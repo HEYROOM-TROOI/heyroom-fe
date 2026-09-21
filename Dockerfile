@@ -1,41 +1,56 @@
-# ============================================
-# HeyRoom Frontend — Next.js Multi-stage Dockerfile
-# ============================================
+# ── Stage 1: base ────────────────────────────────────────────
+# Shared foundation: system deps + pnpm + lockfile-only install
+FROM node:20-alpine3.19 AS base
+WORKDIR /usr/src/app
+RUN apk add --no-cache dumb-init curl git
+RUN npm install -g pnpm
+COPY ["package.json", "pnpm-lock.yaml", "./"]
+RUN pnpm install --frozen-lockfile
 
-# --- Stage 1: Dependencies ---
-FROM node:20-alpine AS deps
-RUN apk add --no-cache libc6-compat
-WORKDIR /app
-
-COPY package.json package-lock.json* ./
-RUN npm ci
-
-# --- Stage 2: Build ---
-FROM node:20-alpine AS builder
-WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
-COPY . .
-
-ENV NEXT_TELEMETRY_DISABLED 1
-RUN npm run build
-
-# --- Stage 3: Runtime ---
-FROM node:20-alpine AS runner
-WORKDIR /app
-
-ENV NODE_ENV production
-ENV NEXT_TELEMETRY_DISABLED 1
-
-RUN addgroup --system --gid 1001 nodejs && \
-    adduser --system --uid 1001 nextjs
-
-COPY --from=builder /app/public ./public
-COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-
-USER nextjs
-
+# ── Stage 2: development ─────────────────────────────────────
+FROM base AS development
+ENV NODE_ENV=development
+RUN chown -R node:node /usr/src/app
+USER node
 EXPOSE 3000
-ENV PORT 3000
+HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
+    CMD curl -f http://localhost:3000/api/health || exit 1
+ENTRYPOINT ["dumb-init", "--"]
+CMD ["pnpm", "dev"]
 
-CMD ["node", "server.js"]
+# ── Stage 3: production-deps ─────────────────────────────────
+# Prune to prod-only dependencies (no devDeps)
+FROM base AS production-deps
+RUN pnpm install --frozen-lockfile --prod
+
+# ── Stage 4: build ───────────────────────────────────────────
+# Next.js standalone build
+FROM base AS build
+COPY . .
+RUN pnpm gen:api || true
+RUN pnpm build
+
+# ── Stage 5: production ──────────────────────────────────────
+FROM node:20-alpine3.19 AS production
+RUN apk add --no-cache dumb-init curl
+RUN addgroup -g 1001 -S appgroup && adduser -S appuser -u 1001 -G appgroup
+WORKDIR /usr/src/app
+ENV TZ="Asia/Ho_Chi_Minh"
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV PORT=3000
+ENV HOSTNAME=0.0.0.0
+# Reuse pruned deps from production-deps stage (no re-install)
+COPY --from=production-deps /usr/src/app/node_modules ./node_modules
+COPY --from=production-deps /usr/src/app/package.json ./package.json
+COPY --from=build /usr/src/app/.next ./.next
+COPY --from=build /usr/src/app/public ./public
+COPY --from=build /usr/src/app/next.config.* ./
+COPY --from=build /usr/src/app/tsconfig.json ./tsconfig.json
+RUN chown -R appuser:appgroup /usr/src/app
+USER appuser
+EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
+    CMD curl -f http://localhost:3000/api/health || exit 1
+ENTRYPOINT ["dumb-init", "--"]
+CMD ["pnpm", "start"]

@@ -1,0 +1,6 @@
+#!/bin/sh
+
+# Cross-platform pre-commit hook using Node.js
+# Skips TypeScript and Build checks when only src/api/ files are staged
+
+node scripts/pre-commit.js

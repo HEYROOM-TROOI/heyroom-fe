@@ -1,0 +1,14 @@
+node_modules
+.next
+dist
+build
+coverage
+
+# Lock files
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
+bun.lockb
+
+src/api/**
+scripts/pre-commit.js

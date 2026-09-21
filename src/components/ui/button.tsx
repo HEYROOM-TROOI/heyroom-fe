@@ -1,47 +1,91 @@
-'use client';
+import * as React from "react";
+import { Slot } from "@radix-ui/react-slot";
+import { cva } from "class-variance-authority";
+import { cn } from "@/lib/utils";
+import type { ButtonProps } from "./types";
 
-import { forwardRef } from 'react';
-import clsx from 'clsx';
+export type { ButtonVariant, ButtonSize } from "./types";
 
-type Variant = 'default' | 'outline' | 'ghost' | 'destructive';
-type Size = 'sm' | 'md' | 'lg';
-
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: Variant;
-  size?: Size;
-}
-
-const variantStyles: Record<Variant, string> = {
-  default: 'bg-blue-600 text-white hover:bg-blue-700',
-  outline: 'border border-blue-600 text-blue-600 hover:bg-blue-50',
-  ghost: 'text-gray-700 hover:bg-gray-100',
-  destructive: 'bg-red-600 text-white hover:bg-red-700',
-};
-
-const sizeStyles: Record<Size, string> = {
-  sm: 'px-3 py-1 text-sm',
-  md: 'px-4 py-2 text-base',
-  lg: 'px-6 py-3 text-lg',
-};
-
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = 'default', size = 'md', children, ...props }, ref) => {
-    return (
-      <button
-        ref={ref}
-        className={clsx(
-          'inline-flex items-center justify-center rounded-md font-medium transition-colors',
-          'disabled:opacity-50 disabled:pointer-events-none',
-          variantStyles[variant],
-          sizeStyles[size],
-          className,
-        )}
-        {...props}
-      >
-        {children}
-      </button>
-    );
+const buttonVariants = cva(
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
+  {
+    variants: {
+      variant: {
+        primary:
+          "bg-brand-500 text-white shadow-xs hover:bg-brand-600 focus-visible:ring-brand-500",
+        secondary:
+          "bg-white text-gray-700 border border-gray-300 shadow-xs hover:bg-gray-50 hover:border-gray-400 focus-visible:ring-brand-500",
+        ghost:
+          "text-gray-600 hover:bg-gray-100 hover:text-gray-800 focus-visible:ring-brand-500",
+        outline:
+          "bg-white text-gray-700 border border-gray-300 shadow-xs hover:bg-gray-50 hover:border-gray-400 focus-visible:ring-brand-500",
+        danger:
+          "bg-error-50 text-error-700 border border-error-200 hover:bg-error-500 hover:text-white hover:border-transparent focus-visible:ring-error-500",
+        link: "text-brand-500 underline-offset-4 hover:underline",
+      },
+      size: {
+        sm: "h-8 px-3 text-xs gap-1.5",
+        md: "h-9 px-4 text-sm gap-2",
+        lg: "h-10 px-5 text-sm gap-2",
+        icon: "h-9 w-9",
+      },
+    },
+    defaultVariants: {
+      variant: "primary",
+      size: "md",
+    },
   },
 );
 
-Button.displayName = 'Button';
+const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  (
+    {
+      className,
+      variant,
+      size,
+      asChild = false,
+      loading,
+      disabled,
+      leftIcon,
+      rightIcon,
+      children,
+      ...props
+    },
+    ref,
+  ) => {
+    const Comp = asChild ? Slot : "button";
+    return (
+      <Comp
+        ref={ref}
+        className={cn(buttonVariants({ variant, size, className }))}
+        disabled={disabled || loading}
+        {...props}
+      >
+        {loading ? (
+          <svg className="size-4 animate-spin" viewBox="0 0 24 24" fill="none">
+            <circle
+              className="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              strokeWidth="4"
+            />
+            <path
+              className="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+            />
+          </svg>
+        ) : (
+          leftIcon
+        )}
+        {children}
+        {!loading && rightIcon}
+      </Comp>
+    );
+  },
+);
+Button.displayName = "Button";
+
+export { Button, buttonVariants };

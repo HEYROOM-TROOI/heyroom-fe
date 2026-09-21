@@ -1,0 +1,420 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import {
+  LayoutDashboard,
+  Users,
+  Building2,
+  FileText,
+  AlertTriangle,
+  Megaphone,
+  Bell,
+  ShieldCheck,
+  ChevronDown,
+  BedDouble,
+  Wrench,
+  ReceiptText,
+  Settings,
+  ClipboardList,
+  ClipboardCheck,
+  CreditCard,
+  AlarmClock,
+  SlidersHorizontal,
+  Home,
+  DoorOpen,
+  Network,
+  PanelLeftClose,
+  PanelLeftOpen,
+  MoreHorizontal,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import type { NavItem, NavGroup } from "./types";
+
+const navItems: NavItem[] = [
+  { label: "Tổng quan", href: "/dashboard", icon: LayoutDashboard },
+  {
+    label: "VẬN HÀNH",
+    icon: Network,
+    children: [
+      { label: "Cư dân", href: "/tenants", icon: Users },
+      { label: "Hồ sơ cư trú", href: "/residence-records", icon: ClipboardCheck },
+      { label: "Hợp đồng", href: "/contract-types", icon: ReceiptText },
+      { label: "Yêu cầu trả phòng", href: "/room-checkout-requests", icon: DoorOpen },
+    ],
+  },
+  {
+    label: "Cơ sở vật chất",
+    icon: Building2,
+    children: [
+      { label: "Tòa nhà", href: "/buildings", icon: Building2 },
+      { label: "Căn hộ", href: "/apartments", icon: Home },
+      { label: "Phòng", href: "/rooms", icon: DoorOpen },
+      { label: "Giường", href: "/beds", icon: BedDouble },
+    ],
+  },
+  {
+    label: "Hóa đơn",
+    icon: CreditCard,
+    children: [
+      { label: "Danh sách hóa đơn", href: "/bills", icon: FileText },
+      { label: "Giao dịch thanh toán", href: "/payments", icon: CreditCard },
+      { label: "Cài đặt nhắc nợ", href: "/payment-reminders", icon: AlarmClock },
+    ],
+  },
+  {
+    label: "Sự cố",
+    icon: AlertTriangle,
+    children: [
+      { label: "Tất cả sự cố", href: "/incidents", icon: AlertTriangle },
+      { label: "Loại sự cố", href: "/incident-types", icon: AlertTriangle },
+      { label: "Bảng kỹ thuật viên", href: "/technician-board", icon: Wrench },
+    ],
+  },
+  { type: "separator", label: "NỘI DUNG" },
+  { label: "Bài đăng", href: "/posts", icon: Megaphone },
+  {
+    label: "Thông báo",
+    icon: Bell,
+    children: [
+      { label: "Gửi thông báo", href: "/notifications", icon: Bell },
+      { label: "Lịch sử gửi", href: "/notifications/history", icon: ClipboardList },
+      { label: "Mẫu thông báo", href: "/notifications/templates", icon: FileText },
+    ],
+  },
+  { type: "separator", label: "HỆ THỐNG" },
+  { label: "Tài khoản nội bộ", href: "/accounts", icon: ShieldCheck },
+  { label: "Cấu hình", href: "/settings", icon: SlidersHorizontal },
+  { label: "Nhật ký hệ thống", href: "/audit-logs", icon: ClipboardList },
+];
+
+const isSeparator = (item: NavItem): item is { type: "separator"; label: string } =>
+  "type" in item && item.type === "separator";
+const isGroup = (item: NavItem): item is NavGroup => "children" in item;
+
+function NavItemRow({
+  item,
+  depth = 0,
+  collapsed,
+  openSubmenu,
+  onToggleSubmenu,
+}: {
+  item: NavItem;
+  depth?: number;
+  collapsed: boolean;
+  openSubmenu: string | null;
+  onToggleSubmenu: (key: string) => void;
+}) {
+  const pathname = usePathname();
+  const submenuKey = `${depth}-${item.label}`;
+
+  if (isSeparator(item)) {
+    if (collapsed)
+      return (
+        <div className="my-3 flex justify-center">
+          <MoreHorizontal className="h-4 w-4" style={{ color: "#d0d5dd" }} />
+        </div>
+      );
+    return (
+      <div className="mt-5 mb-2 px-3">
+        <p
+          className="text-[11px] font-semibold tracking-wider uppercase"
+          style={{ color: "#98a2b3" }}
+        >
+          {item.label}
+        </p>
+      </div>
+    );
+  }
+
+  if (isGroup(item)) {
+    const isGroupActive = item.children.some(
+      (c) => pathname === c.href || pathname.startsWith(c.href + "/"),
+    );
+    const isOpen = openSubmenu === submenuKey;
+
+    if (collapsed) {
+      return (
+        <Link
+          href={item.children[0].href}
+          title={item.label}
+          className="mx-auto flex items-center justify-center rounded-lg p-2.5 transition-colors"
+          style={
+            isGroupActive
+              ? { background: "var(--primary-light)", color: "var(--primary)" }
+              : { color: "var(--navy-text)" }
+          }
+          onMouseEnter={(e) => {
+            if (!isGroupActive) {
+              (e.currentTarget as HTMLElement).style.background = "var(--surface-subtle)";
+              (e.currentTarget as HTMLElement).style.color = "var(--text-secondary)";
+            }
+          }}
+          onMouseLeave={(e) => {
+            if (!isGroupActive) {
+              (e.currentTarget as HTMLElement).style.background = "transparent";
+              (e.currentTarget as HTMLElement).style.color = "var(--navy-text)";
+            }
+          }}
+        >
+          <item.icon className="h-5 w-5 shrink-0" />
+        </Link>
+      );
+    }
+
+    return (
+      <div>
+        <button
+          onClick={() => onToggleSubmenu(submenuKey)}
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors"
+          style={
+            isGroupActive
+              ? { background: "var(--primary-light)", color: "var(--primary)" }
+              : { color: "var(--text-secondary)" }
+          }
+          onMouseEnter={(e) => {
+            if (!isGroupActive) {
+              (e.currentTarget as HTMLElement).style.background = "var(--surface-subtle)";
+            }
+          }}
+          onMouseLeave={(e) => {
+            if (!isGroupActive) {
+              (e.currentTarget as HTMLElement).style.background = "transparent";
+            }
+          }}
+        >
+          <item.icon
+            className="h-5 w-5 shrink-0"
+            style={{ color: isGroupActive ? "var(--primary)" : "var(--text-muted)" }}
+          />
+          <span className="flex-1 text-left">{item.label}</span>
+          <ChevronDown
+            className={cn("h-4 w-4 transition-transform duration-200", isOpen && "rotate-180")}
+            style={{ color: isGroupActive ? "var(--primary)" : "var(--text-muted)" }}
+          />
+        </button>
+        {isOpen && (
+          <div className="mt-1 ml-9 flex flex-col gap-1">
+            {item.children.map((child) => {
+              const childActive =
+                pathname === child.href || pathname.startsWith(child.href + "/");
+              return (
+                <Link
+                  key={child.href}
+                  href={child.href}
+                  className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
+                  style={
+                    childActive
+                      ? { background: "var(--primary-light)", color: "var(--primary)" }
+                      : { color: "var(--text-secondary)" }
+                  }
+                  onMouseEnter={(e) => {
+                    if (!childActive) {
+                      (e.currentTarget as HTMLElement).style.background =
+                        "var(--surface-subtle)";
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!childActive) {
+                      (e.currentTarget as HTMLElement).style.background = "transparent";
+                    }
+                  }}
+                >
+                  {child.icon && <child.icon className="h-4 w-4 shrink-0" />}
+                  <span className="flex-1">{child.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
+
+  if (collapsed) {
+    return (
+      <Link
+        href={item.href}
+        title={item.label}
+        className="mx-auto flex items-center justify-center rounded-lg p-2.5 transition-colors"
+        style={
+          isActive
+            ? { background: "var(--primary-light)", color: "var(--primary)" }
+            : { color: "var(--navy-text)" }
+        }
+        onMouseEnter={(e) => {
+          if (!isActive) {
+            (e.currentTarget as HTMLElement).style.background = "var(--surface-subtle)";
+            (e.currentTarget as HTMLElement).style.color = "var(--text-secondary)";
+          }
+        }}
+        onMouseLeave={(e) => {
+          if (!isActive) {
+            (e.currentTarget as HTMLElement).style.background = "transparent";
+            (e.currentTarget as HTMLElement).style.color = "var(--navy-text)";
+          }
+        }}
+      >
+        {item.icon && <item.icon className="h-5 w-5 shrink-0" />}
+      </Link>
+    );
+  }
+
+  return (
+    <Link
+      href={item.href}
+      className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors"
+      style={
+        isActive
+          ? { background: "var(--primary-light)", color: "var(--primary)" }
+          : { color: "var(--text-secondary)" }
+      }
+      onMouseEnter={(e) => {
+        if (!isActive) {
+          (e.currentTarget as HTMLElement).style.background = "var(--surface-subtle)";
+        }
+      }}
+      onMouseLeave={(e) => {
+        if (!isActive) {
+          (e.currentTarget as HTMLElement).style.background = "transparent";
+        }
+      }}
+    >
+      {item.icon && (
+        <item.icon
+          className="h-5 w-5 shrink-0"
+          style={{ color: isActive ? "var(--primary)" : "var(--text-muted)" }}
+        />
+      )}
+      <span className="flex-1">{item.label}</span>
+    </Link>
+  );
+}
+
+export function Sidebar() {
+  const [collapsed, setCollapsed] = useState(false);
+  const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
+
+  const handleToggleSubmenu = (key: string) => {
+    setOpenSubmenu((prev) => (prev === key ? null : key));
+  };
+
+  return (
+    <aside
+      className="flex h-full shrink-0 flex-col transition-all duration-300"
+      style={{
+        width: collapsed ? "90px" : "290px",
+        background: "var(--navy)",
+        borderRight: "1px solid var(--navy-border)",
+      }}
+    >
+      {/* Header */}
+      <div className="flex h-16 shrink-0 items-center px-5">
+        {collapsed ? (
+          <button
+            onClick={() => setCollapsed(false)}
+            className="flex w-full items-center justify-center transition-colors"
+            style={{ color: "var(--text-secondary)" }}
+            title="Mở rộng"
+            aria-label="Mở rộng sidebar"
+            onMouseEnter={(e) =>
+              ((e.currentTarget as HTMLElement).style.color = "var(--primary)")
+            }
+            onMouseLeave={(e) =>
+              ((e.currentTarget as HTMLElement).style.color = "var(--text-secondary)")
+            }
+          >
+            <div
+              className="flex h-9 w-9 items-center justify-center rounded-xl"
+              style={{ background: "var(--gradient-brand)" }}
+            >
+              <BedDouble className="h-5 w-5 text-white" />
+            </div>
+          </button>
+        ) : (
+          <div className="flex flex-1 items-center gap-2.5">
+            <div
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+              style={{
+                background: "var(--gradient-brand)",
+                boxShadow: "0 2px 8px rgba(70,95,255,0.3)",
+              }}
+            >
+              <BedDouble className="h-5 w-5 text-white" />
+            </div>
+            <span
+              className="flex-1 truncate text-lg font-bold"
+              style={{ color: "var(--text-primary)" }}
+            >
+              HeyRoom
+            </span>
+            <button
+              onClick={() => setCollapsed(true)}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors"
+              style={{ color: "var(--text-muted)", borderColor: "var(--border)" }}
+              title="Thu gọn"
+              aria-label="Thu gọn sidebar"
+              onMouseEnter={(e) => {
+                (e.currentTarget as HTMLElement).style.background = "var(--surface-subtle)";
+                (e.currentTarget as HTMLElement).style.color = "var(--text-secondary)";
+              }}
+              onMouseLeave={(e) => {
+                (e.currentTarget as HTMLElement).style.background = "transparent";
+                (e.currentTarget as HTMLElement).style.color = "var(--text-muted)";
+              }}
+            >
+              <PanelLeftClose className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Nav */}
+      <nav className="flex-1 overflow-y-auto px-3 py-2">
+        <div className="flex flex-col gap-1">
+          {navItems.map((item, idx) => (
+            <NavItemRow
+              key={idx}
+              item={item}
+              collapsed={collapsed}
+              openSubmenu={openSubmenu}
+              onToggleSubmenu={handleToggleSubmenu}
+            />
+          ))}
+        </div>
+      </nav>
+
+      {/* Sidebar Widget */}
+      {!collapsed && (
+        <div className="mx-3 mb-4 rounded-2xl bg-[var(--surface-subtle)] px-4 py-5 text-center">
+          <h3
+            className="mb-1.5 text-sm font-semibold"
+            style={{ color: "var(--text-primary)" }}
+          >
+            HeyRoom Admin
+          </h3>
+          <p className="mb-3 text-xs" style={{ color: "var(--text-muted)" }}>
+            Hệ thống quản lý chung cư trọ nhà ở
+          </p>
+          <Link
+            href="/settings"
+            className="flex items-center justify-center rounded-lg px-3 py-2.5 text-sm font-medium text-white transition-colors"
+            style={{ background: "var(--primary)" }}
+            onMouseEnter={(e) => {
+              (e.currentTarget as HTMLElement).style.background = "var(--primary-hover)";
+            }}
+            onMouseLeave={(e) => {
+              (e.currentTarget as HTMLElement).style.background = "var(--primary)";
+            }}
+          >
+            <Settings className="mr-2 h-4 w-4" />
+            Cài đặt hệ thống
+          </Link>
+        </div>
+      )}
+    </aside>
+  );
+}

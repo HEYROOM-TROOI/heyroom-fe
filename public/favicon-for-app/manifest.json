@@ -1,0 +1,28 @@
+{
+  "name": "HeyRoom - Hệ thống quản lý và vận hành nhà cho thuê thông minh",
+  "short_name": "HeyRoom - Trọ ơi!",
+  "description": "HeyRoom - Nền tảng quản lý và vận hành nhà cho thuê thông minh tích hợp AI Agent, phân tích tiện ích và IoT.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1d4ed8",
+  "icons": [
+    {
+      "src": "/favicon-for-public/web-app-manifest-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/favicon-for-public/web-app-manifest-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/favicon-for-app/icon1.png",
+      "sizes": "any",
+      "type": "image/png"
+    }
+  ]
+}

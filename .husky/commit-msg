@@ -1,0 +1,24 @@
+#!/bin/sh
+
+# Colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+CYAN='\033[0;36m'
+NC='\033[0m' # No Color
+
+echo -e "${CYAN}📝 Validating commit message...${NC}"
+npx commitlint --edit "$1"
+
+if [ $? -eq 0 ]; then
+    echo -e "${GREEN}✓${NC} Commit message format is valid"
+else
+    echo -e "${RED}✗${NC} Invalid commit message format"
+    echo -e "${YELLOW}Expected format: type(scope): description${NC}"
+    echo -e "${YELLOW}Examples:${NC}"
+    echo -e "  ${CYAN}feat(auth): add login page${NC}"
+    echo -e "  ${CYAN}fix(form): handle required validation${NC}"
+    echo -e "  ${CYAN}style(ui): update button spacing${NC}"
+    exit 1
+fi

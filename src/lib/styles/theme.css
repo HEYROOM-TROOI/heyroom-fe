@@ -1,0 +1,444 @@
+/**
+ * HeyRoom Design System — TailAdmin/Kero Style
+ * Property & Apartment Management Platform
+ * Tailwind CSS v4 compatible
+ * Palette: Brand Blue (#2563eb) + Gray scale + Outfit font
+ */
+
+@import "tailwindcss";
+
+/* ─── CSS Custom Properties ──────────────────────────────────────────────── */
+
+:root {
+  /* ── Radius ── */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius: var(--radius-lg);
+
+  /* ── Canvas & Surfaces ── */
+  --canvas: #f9fafb;
+  --surface: #ffffff;
+  --surface-subtle: #f2f4f7;
+  --surface-raised: #ffffff;
+  --surface-overlay: rgba(255, 255, 255, 0.94);
+
+  /* ── Sidebar (White — TailAdmin style) ── */
+  --navy: #ffffff;
+  --navy-hover: #f2f4f7;
+  --navy-active: #f2f4f7;
+  --navy-border: #e4e7ec;
+  --navy-text: #667085;
+  --navy-text-active: #2563eb;
+
+  /* ── Brand — Blue (#2563eb blue-600) ── */
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-dark: #1e40af;
+  --primary-light: #eff6ff;
+  --primary-mid: #3b82f6;
+  --primary-muted: rgba(37, 99, 235, 0.08);
+  --primary-subtle: rgba(37, 99, 235, 0.04);
+
+  /* ── Accent ── */
+  --accent: #2563eb;
+  --accent-muted: rgba(37, 99, 235, 0.1);
+
+  /* ── Semantic (TailAdmin scale) ── */
+  --success: #12b76a;
+  --success-light: #ecfdf3;
+  --success-muted: rgba(18, 183, 106, 0.1);
+  --warning: #f79009;
+  --warning-light: #fffaeb;
+  --warning-muted: rgba(247, 144, 9, 0.1);
+  --danger: #f04438;
+  --danger-light: #fef3f2;
+  --danger-muted: rgba(240, 68, 56, 0.1);
+
+  /* ── Borders (TailAdmin gray-200) ── */
+  --border: #e4e7ec;
+  --border-subtle: #f2f4f7;
+  --border-active: #2563eb;
+  --border-focus: rgba(37, 99, 235, 0.12);
+
+  /* ── Text (TailAdmin gray scale) ── */
+  --text-primary: #101828;
+  --text-secondary: #475467;
+  --text-muted: #667085;
+  --text-inverted: #ffffff;
+
+  /* ── Gradients ── */
+  --gradient-brand: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+  --gradient-mesh:
+    radial-gradient(at 20% 20%, rgba(37, 99, 235, 0.06) 0px, transparent 60%),
+    radial-gradient(at 80% 10%, rgba(59, 130, 246, 0.04) 0px, transparent 60%);
+  --gradient-card-accent: linear-gradient(90deg, #2563eb, #3b82f6, transparent);
+
+  /* ── Shadows (TailAdmin theme shadows) ── */
+  --shadow-xs: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+  --shadow-sm: 0px 1px 3px 0px rgba(16, 24, 40, 0.1), 0px 1px 2px 0px rgba(16, 24, 40, 0.06);
+  --shadow-md: 0px 4px 8px -2px rgba(16, 24, 40, 0.1), 0px 2px 4px -2px rgba(16, 24, 40, 0.06);
+  --shadow-lg:
+    0px 12px 16px -4px rgba(16, 24, 40, 0.08), 0px 4px 6px -2px rgba(16, 24, 40, 0.03);
+  --shadow-xl:
+    0px 20px 24px -4px rgba(16, 24, 40, 0.08), 0px 8px 8px -4px rgba(16, 24, 40, 0.03);
+  --shadow-focus: 0px 0px 0px 4px rgba(37, 99, 235, 0.12);
+  --shadow-hover:
+    0px 12px 16px -4px rgba(16, 24, 40, 0.08), 0px 4px 6px -2px rgba(16, 24, 40, 0.03);
+
+  /* ── Layout ── */
+  --sidebar-width: 290px;
+  --sidebar-collapsed-width: 90px;
+  --topbar-height: 64px;
+}
+
+/* ─── Tailwind v4 Theme Tokens ───────────────────────────────────────────── */
+
+@theme inline {
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-2xl: var(--radius-2xl);
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+
+  --color-navy: var(--navy);
+  --color-navy-hover: var(--navy-hover);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-light: var(--primary-light);
+  --color-primary-muted: var(--primary-muted);
+
+  --color-accent: var(--accent);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+
+  --color-border: var(--border);
+  --color-border-active: var(--border-active);
+
+  /* shadcn/ui compatibility tokens */
+  --color-background: var(--canvas);
+  --color-foreground: var(--text-primary);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text-primary);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--text-primary);
+  --color-muted: var(--surface-subtle);
+  --color-muted-foreground: var(--text-secondary);
+  --color-destructive: var(--danger);
+  --color-ring: var(--primary);
+  --color-input: var(--border);
+
+  /* ── TailAdmin Gray Scale ── */
+  --color-gray-25: #fcfcfd;
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f2f4f7;
+  --color-gray-200: #e4e7ec;
+  --color-gray-300: #d0d5dd;
+  --color-gray-400: #98a2b3;
+  --color-gray-500: #667085;
+  --color-gray-600: #475467;
+  --color-gray-700: #344054;
+  --color-gray-800: #1d2939;
+  --color-gray-900: #101828;
+  --color-gray-950: #0c111d;
+
+  /* ── Brand Blue Scale ── */
+  --color-brand-25: #f0f6ff;
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
+  --color-brand-300: #93c5fd;
+  --color-brand-400: #60a5fa;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-brand-800: #1e40af;
+  --color-brand-900: #1e3a8a;
+  --color-brand-950: #172554;
+
+  /* ── TailAdmin Success Scale ── */
+  --color-success-25: #f6fef9;
+  --color-success-50: #ecfdf3;
+  --color-success-100: #d1fadf;
+  --color-success-200: #a6f4c5;
+  --color-success-300: #6ce9a6;
+  --color-success-400: #32d583;
+  --color-success-500: #12b76a;
+  --color-success-600: #039855;
+  --color-success-700: #027a48;
+
+  /* ── TailAdmin Warning Scale ── */
+  --color-warning-25: #fffcf5;
+  --color-warning-50: #fffaeb;
+  --color-warning-100: #fef0c7;
+  --color-warning-200: #fedf89;
+  --color-warning-300: #fec84b;
+  --color-warning-400: #fdb022;
+  --color-warning-500: #f79009;
+  --color-warning-600: #dc6803;
+
+  /* ── TailAdmin Error Scale ── */
+  --color-error-25: #fffbfa;
+  --color-error-50: #fef3f2;
+  --color-error-100: #fee4e2;
+  --color-error-200: #fecdca;
+  --color-error-300: #fda29b;
+  --color-error-400: #f97066;
+  --color-error-500: #f04438;
+  --color-error-600: #d92d20;
+  --color-error-700: #b42318;
+
+  /* ── TailAdmin Text Size Tokens ── */
+  --text-title-sm: 30px;
+  --text-title-sm--line-height: 38px;
+  --text-theme-xl: 20px;
+  --text-theme-xl--line-height: 30px;
+  --text-theme-sm: 14px;
+  --text-theme-sm--line-height: 20px;
+  --text-theme-xs: 12px;
+  --text-theme-xs--line-height: 18px;
+}
+
+/* ─── Base Layer ─────────────────────────────────────────────────────────── */
+
+@layer base {
+  * {
+    border-color: var(--border);
+    outline-color: color-mix(in srgb, var(--primary) 30%, transparent);
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--canvas);
+    color: var(--text-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  /* Clean minimal scrollbar */
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #e4e7ec;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #d0d5dd;
+  }
+}
+
+/* ─── Keyframes ──────────────────────────────────────────────────────────── */
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ─── Utility Classes ────────────────────────────────────────────────────── */
+
+@layer utilities {
+  /* ── Card system (Stripe-layered depth) ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .card-hover {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+    transition:
+      box-shadow 200ms ease,
+      transform 200ms ease,
+      border-color 200ms ease;
+  }
+  .card-hover:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-1px);
+    border-color: #d0d5dd;
+  }
+
+  /* ── Stat card with top gradient glow ── */
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+    transition:
+      box-shadow 200ms ease,
+      transform 200ms ease;
+  }
+  .stat-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--gradient-card-accent);
+    opacity: 0.6;
+  }
+  .stat-card:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-1px);
+  }
+
+  /* ── Shimmer skeleton ── */
+  .skeleton {
+    background: #f1f5f9;
+    border-radius: var(--radius-md);
+    position: relative;
+    overflow: hidden;
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.7) 50%,
+      transparent 100%
+    );
+    animation: shimmer 1.6s infinite;
+  }
+
+  /* ── Page section slide-up animation ── */
+  .animate-slide-up {
+    animation: slide-up 0.35s ease-out forwards;
+  }
+
+  /* ── Focus ring ── */
+  .focus-ring:focus-visible {
+    outline: none;
+    box-shadow: var(--shadow-focus);
+    border-color: var(--border-active);
+    border-radius: var(--radius-md);
+  }
+
+  /* ── Table styles ── */
+  .table-header-cell {
+    background: var(--surface-subtle);
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0 20px;
+    height: 40px;
+  }
+
+  .table-row {
+    border-bottom: 1px solid var(--border-subtle);
+    transition: background 100ms ease;
+  }
+  .table-row:hover {
+    background: #f9fafb;
+  }
+
+  /* ── Gradient text ── */
+  .text-gradient {
+    background: var(--gradient-brand);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ── Hero mesh background ── */
+  .mesh-bg {
+    background: var(--surface);
+  }
+  .mesh-bg::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--gradient-mesh);
+    pointer-events: none;
+  }
+
+  /* ── Sidebar nav item active ── */
+  .nav-active {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-inverted);
+  }
+
+  /* ── Primary gradient button ── */
+  .btn-gradient {
+    background: var(--gradient-brand);
+    color: white;
+    border: none;
+    box-shadow:
+      0 1px 3px rgba(70, 95, 255, 0.3),
+      0 4px 12px rgba(70, 95, 255, 0.15);
+    transition:
+      box-shadow 150ms ease,
+      transform 150ms ease;
+  }
+  .btn-gradient:hover {
+    box-shadow:
+      0 2px 6px rgba(70, 95, 255, 0.4),
+      0 8px 20px rgba(70, 95, 255, 0.2);
+    transform: translateY(-1px);
+  }
+}

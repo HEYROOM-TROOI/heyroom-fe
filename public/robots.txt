@@ -1,0 +1,29 @@
+User-agent: *
+Allow: /
+Allow: /privacy-policy
+Allow: /login
+Allow: /delete-account
+
+Disallow: /dashboard
+Disallow: /accounts
+Disallow: /apartments
+Disallow: /beds
+Disallow: /bills
+Disallow: /buildings
+Disallow: /contract-types
+Disallow: /incidents
+Disallow: /incident-types
+Disallow: /invoices
+Disallow: /issues
+Disallow: /notifications
+Disallow: /payment-reminders
+Disallow: /payments
+Disallow: /posts
+Disallow: /residence-records
+Disallow: /rooms
+Disallow: /settings
+Disallow: /technician-board
+Disallow: /tenants
+Disallow: /audit-logs
+
+Sitemap: https://heyroom-dev.meucorp.com/sitemap.xml

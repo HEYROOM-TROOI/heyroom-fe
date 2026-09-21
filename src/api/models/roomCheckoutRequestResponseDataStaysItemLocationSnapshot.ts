@@ -1,0 +1,12 @@
+/* eslint-disable */
+import type { RoomCheckoutRequestResponseDataStaysItemLocationSnapshotBuilding } from './roomCheckoutRequestResponseDataStaysItemLocationSnapshotBuilding';
+import type { RoomCheckoutRequestResponseDataStaysItemLocationSnapshotApartment } from './roomCheckoutRequestResponseDataStaysItemLocationSnapshotApartment';
+import type { RoomCheckoutRequestResponseDataStaysItemLocationSnapshotRoom } from './roomCheckoutRequestResponseDataStaysItemLocationSnapshotRoom';
+import type { RoomCheckoutRequestResponseDataStaysItemLocationSnapshotBed } from './roomCheckoutRequestResponseDataStaysItemLocationSnapshotBed';
+
+export type RoomCheckoutRequestResponseDataStaysItemLocationSnapshot = {
+  building: RoomCheckoutRequestResponseDataStaysItemLocationSnapshotBuilding;
+  apartment: RoomCheckoutRequestResponseDataStaysItemLocationSnapshotApartment;
+  room: RoomCheckoutRequestResponseDataStaysItemLocationSnapshotRoom;
+  bed: RoomCheckoutRequestResponseDataStaysItemLocationSnapshotBed;
+};

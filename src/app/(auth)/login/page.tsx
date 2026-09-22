@@ -1,16 +1,18 @@
 "use client";
 
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BedDouble } from "lucide-react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ArrowLeft, ArrowRight, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { useLoginWeb } from "@/api/endpoints/authentication";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useLoginWeb } from "@/api/endpoints/authentication";
 import { useAuthStore } from "@/lib/stores";
-import { loginSchema, type LoginFormValues } from "@/lib/validations";
 import type { User } from "@/lib/types";
-import Link from "next/link";
+import { loginSchema, type LoginFormValues } from "@/lib/validations";
+
 export default function LoginPage() {
   const router = useRouter();
   const { setAuth } = useAuthStore();
@@ -20,26 +22,13 @@ export default function LoginPage() {
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<LoginFormValues>({
-    resolver: zodResolver(loginSchema),
-  });
-
+  } = useForm<LoginFormValues>({ resolver: zodResolver(loginSchema) });
   const onSubmit = async (values: LoginFormValues) => {
     try {
-      const response = await loginMutation.mutateAsync({
-        data: {
-          email: values.email,
-          password: values.password,
-        },
-      });
-
+      const response = await loginMutation.mutateAsync({ data: values });
       const loginData = response.data;
-
-      if (!loginData?.user) {
-        setError("root", { message: "Phản hồi đăng nhập không hợp lệ" });
-        return;
-      }
-
+      if (!loginData?.user)
+        return setError("root", { message: "Phản hồi đăng nhập không hợp lệ" });
       const user: User = {
         id: loginData.user.id,
         email: loginData.user.email,
@@ -54,112 +43,128 @@ export default function LoginPage() {
         createdAt: "",
         updatedAt: "",
       };
-
       setAuth(user);
       router.push("/dashboard");
     } catch {
       setError("root", { message: "Email hoặc mật khẩu không đúng" });
     }
   };
-
   return (
-    <div className="flex min-h-screen">
-      {/* Left — Image Panel */}
-      <div className="relative hidden w-1/2 overflow-hidden lg:block">
-        <img
+    <main className="grid min-h-screen bg-[#f7f4ed] lg:grid-cols-[1.08fr_0.92fr]">
+      <section className="relative hidden overflow-hidden bg-[#123b70] lg:block">
+        <Image
           src="/thumnail.png"
-          alt="HeyRoom Property Management"
-          className="absolute inset-0 h-full w-full object-cover"
+          alt="Khu nhà HeyRoom"
+          fill
+          priority
+          sizes="55vw"
+          className="object-cover"
         />
-        <div className="from-brand-600/80 via-brand-700/60 absolute inset-0 bg-gradient-to-br to-gray-900/70" />
-        <div className="relative z-10 flex h-full flex-col justify-between p-12">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 backdrop-blur-sm">
-              <BedDouble className="h-6 w-6 text-white" />
-            </div>
-            <span className="text-lg font-bold text-white">HeyRoom</span>
-          </div>
-
+        <div className="absolute inset-0 bg-[linear-gradient(145deg,rgba(8,35,69,0.9),rgba(18,59,112,0.44),rgba(18,59,112,0.15))]" />
+        <div className="relative flex h-full flex-col justify-between p-12 text-white">
+          <Link href="/" className="w-fit">
+            <Image
+              src="/ThumnailSeo.png"
+              alt="HeyRoom"
+              width={728}
+              height={355}
+              className="h-auto w-40 brightness-0 invert"
+            />
+          </Link>
           <div className="max-w-md">
-            <h2 className="text-3xl leading-tight font-bold text-white">
-              Hệ thống quản lý chung cư
+            <ShieldCheck className="size-7 text-[#f6a12d]" />
+            <h2 className="mt-7 text-4xl leading-tight font-semibold tracking-[-0.04em]">
+              Mọi việc vận hành, trong tầm tay bạn.
             </h2>
-            <p className="mt-3 text-base text-white/80">
-              Giải pháp toàn diện cho quản lý tòa nhà, sự cố, hóa đơn và cư dân — tất cả trong
-              một nền tảng.
+            <p className="mt-5 text-base leading-7 text-white/80">
+              Quản lý nhà cho thuê theo một dòng công việc rõ ràng, tin cậy và đầy đủ ngữ cảnh.
             </p>
           </div>
-
-          <div className="flex items-center gap-6 text-sm text-white/70">
-            <span>© 2026 HeyRoom</span>
-            <span>·</span>
-            <span>Property Management Platform</span>
-          </div>
+          <p className="text-sm text-white/70">© 2026 HeyRoom · Quản lý nhà cho thuê</p>
         </div>
-      </div>
-
-      {/* Right — Form Panel */}
-      <div className="flex w-full items-center justify-center bg-gray-50 px-6 py-12 lg:w-1/2">
-        <div className="w-full max-w-sm">
-          {/* Mobile logo */}
-          <div className="mb-8 flex items-center justify-center gap-3 lg:hidden">
-            <div className="bg-brand-600 flex h-11 w-11 items-center justify-center rounded-xl">
-              <BedDouble className="h-6 w-6 text-white" />
-            </div>
-            <span className="text-lg font-bold text-gray-900">HeyRoom</span>
-          </div>
-
-          <div className="mb-8">
-            <h1 className="text-2xl font-bold tracking-tight text-gray-900">Đăng nhập</h1>
-            <p className="mt-1.5 text-sm text-gray-500">
-              Chào mừng trở lại! Vui lòng đăng nhập để tiếp tục.
-            </p>
-          </div>
-
-          <form
-            onSubmit={handleSubmit(onSubmit)}
-            className="rounded-2xl border border-gray-200 bg-white p-7 shadow-sm"
+      </section>
+      <section className="flex items-center justify-center px-5 py-12 sm:px-8">
+        <div className="w-full max-w-md">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-[#b85e15]"
           >
-            <div className="flex flex-col gap-5">
-              <Input
-                label="Email"
-                type="email"
-                placeholder="admin@heyroom.vn"
-                error={errors.email?.message}
-                {...register("email")}
-              />
-              <Input
-                label="Mật khẩu"
-                type="password"
-                placeholder="••••••••"
-                error={errors.password?.message}
-                {...register("password")}
-              />
-
-              {errors.root && (
-                <div className="border-error-200 bg-error-50 rounded-lg border px-3 py-2.5">
-                  <p className="text-error-700 text-sm">{errors.root.message}</p>
-                </div>
-              )}
-
-              <Button type="submit" loading={isSubmitting} className="mt-1 w-full" size="lg">
-                Đăng nhập
-              </Button>
-            </div>
-          </form>
-          <div className="mt-6 flex items-center justify-center gap-3 text-xs text-gray-400">
-            <Link href="/privacy-policy">
-              <span className="hover:text-gray-600">
-                © 2026 HeyRoom. Chính sách và bảo mật.
-              </span>
-            </Link>
-            <span>·</span>
-            <Link href="/delete-account">
-              <span className="hover:text-gray-600">Xóa tài khoản</span>
-            </Link>
+            <ArrowLeft className="size-4" /> Về trang chủ
+          </Link>
+          <div className="mt-10 flex items-center justify-between">
+            <Image
+              src="/ThumnailSeo.png"
+              alt="HeyRoom"
+              width={728}
+              height={355}
+              className="h-auto w-32 lg:hidden"
+            />
+            <p className="text-sm text-slate-500">
+              Chưa có tài khoản?{" "}
+              <Link href="/register" className="font-semibold text-[#b85e15] hover:underline">
+                Đăng ký
+              </Link>
+            </p>
           </div>
+          <h1 className="mt-12 text-4xl font-semibold tracking-[-0.04em] text-slate-900">
+            Chào mừng trở lại.
+          </h1>
+          <p className="mt-3 text-base text-slate-600">
+            Đăng nhập để tiếp tục công việc của bạn.
+          </p>
+          <form onSubmit={handleSubmit(onSubmit)} className="mt-10 space-y-5" noValidate>
+            <Input
+              label="Email"
+              type="email"
+              autoComplete="email"
+              placeholder="ban@heyroom.vn"
+              error={errors.email?.message}
+              leftElement={<Mail className="size-4" />}
+              {...register("email")}
+            />
+            <Input
+              label="Mật khẩu"
+              type="password"
+              autoComplete="current-password"
+              placeholder="Nhập mật khẩu của bạn"
+              error={errors.password?.message}
+              leftElement={<LockKeyhole className="size-4" />}
+              {...register("password")}
+            />
+            {errors.root && (
+              <p
+                role="alert"
+                className="border-error-200 bg-error-50 text-error-700 border px-4 py-3 text-sm"
+              >
+                {errors.root.message}
+              </p>
+            )}
+            <div className="flex justify-end">
+              <Link
+                href="/delete-account"
+                className="text-sm font-medium text-slate-500 hover:text-[#b85e15]"
+              >
+                Cần hỗ trợ tài khoản?
+              </Link>
+            </div>
+            <Button
+              type="submit"
+              loading={isSubmitting}
+              size="lg"
+              className="h-12 w-full rounded-full bg-[#123b70] hover:bg-[#0d2f5b]"
+            >
+              Đăng nhập <ArrowRight className="size-4" />
+            </Button>
+          </form>
+          <p className="mt-10 text-xs leading-5 text-slate-500">
+            Bằng việc tiếp tục, bạn đồng ý với{" "}
+            <Link href="/privacy-policy" className="underline underline-offset-2">
+              chính sách bảo mật
+            </Link>{" "}
+            của HeyRoom.
+          </p>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }

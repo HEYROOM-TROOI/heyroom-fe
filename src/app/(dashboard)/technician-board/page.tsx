@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { Plus, Users, Wrench, Clock, CheckCircle2, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui";
@@ -161,9 +162,12 @@ export default function TechnicianBoardPage() {
     <div className="flex flex-col gap-4 md:gap-5">
       {/* Breadcrumb */}
       <nav className="flex items-center gap-1.5 text-sm">
-        <a href="/dashboard" className="text-gray-500 transition-colors hover:text-gray-700">
+        <Link
+          href="/dashboard"
+          className="text-gray-500 transition-colors hover:text-gray-700"
+        >
           Trang chu
-        </a>
+        </Link>
         <span className="text-gray-400">/</span>
         <span className="font-medium text-gray-800">Bảng kỹ thuật viên</span>
       </nav>

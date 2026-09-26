@@ -1,15 +1,69 @@
 import axios, { AxiosError, AxiosRequestConfig, InternalAxiosRequestConfig } from "axios";
 import baseConfig from "@configs/base";
+import { useAuthStore } from "@/lib/stores/auth.store";
 import { getDeviceId } from "@/lib/utils/device-id";
 
-const mainAxiosInstance = axios.create({
+export const mainAxiosInstance = axios.create({
   baseURL: baseConfig.backendDomain,
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
   },
 });
-// Attach X-Device-Id and Authorization headers
+
+const CSRF_ENDPOINT = "/api/v1/auth/csrf";
+const REFRESH_ENDPOINT = "/api/v1/auth/refresh";
+const UNSAFE_METHODS = new Set(["post", "put", "patch", "delete"]);
+let refreshPromise: Promise<void> | null = null;
+
+function getCookieValue(name: string): string | undefined {
+  if (typeof document === "undefined") return undefined;
+  const encodedName = `${encodeURIComponent(name)}=`;
+  const cookie = document.cookie
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(encodedName) || part.startsWith(`${name}=`));
+  if (!cookie) return undefined;
+  const separator = cookie.indexOf("=");
+  return separator >= 0 ? decodeURIComponent(cookie.slice(separator + 1)) : undefined;
+}
+
+function isRefreshRequest(url?: string): boolean {
+  return Boolean(url?.split("?")[0].endsWith(REFRESH_ENDPOINT));
+}
+
+async function getCsrfToken(): Promise<string | undefined> {
+  const response = await mainAxiosInstance.get<{
+    data?: { csrf_token?: string } | null;
+  }>(CSRF_ENDPOINT, { withCredentials: true });
+
+  return response.data.data?.csrf_token ?? getCookieValue("csrf_token");
+}
+
+async function refreshSession(): Promise<void> {
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      const csrfToken = await getCsrfToken();
+      await mainAxiosInstance.post(
+        REFRESH_ENDPOINT,
+        {},
+        {
+          withCredentials: true,
+          ...(csrfToken ? { headers: { "X-CSRF-Token": csrfToken } } : {}),
+        },
+      );
+    })().finally(() => {
+      refreshPromise = null;
+    });
+  }
+
+  return refreshPromise;
+}
+
+function clearAuthSession(): void {
+  useAuthStore.getState().clearAuth();
+}
+
 mainAxiosInstance.interceptors.request.use((config) => {
   if (typeof window !== "undefined") {
     const deviceId = getDeviceId();
@@ -17,6 +71,13 @@ mainAxiosInstance.interceptors.request.use((config) => {
       config.headers["X-Device-Id"] = deviceId;
     }
 
+    const method = config.method?.toLowerCase();
+    const csrfToken = getCookieValue("csrf_token");
+    if (method && UNSAFE_METHODS.has(method) && csrfToken && !isRefreshRequest(config.url)) {
+      if (!config.headers["X-CSRF-Token"]) {
+        config.headers["X-CSRF-Token"] = csrfToken;
+      }
+    }
   }
 
   return config;
@@ -25,12 +86,18 @@ mainAxiosInstance.interceptors.request.use((config) => {
 mainAxiosInstance.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
-    const originalRequest = error.config as InternalAxiosRequestConfig & {
+    const originalRequest = error.config as (InternalAxiosRequestConfig & {
       _retry?: boolean;
-    };
+    }) | undefined;
+    const requestUrl = originalRequest?.url;
 
     // Refresh the HttpOnly session once, then replay the original request.
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (
+      error.response?.status === 401 &&
+      originalRequest &&
+      !originalRequest._retry &&
+      !isRefreshRequest(requestUrl)
+    ) {
       originalRequest._retry = true;
 
       // Clear auth data and redirect to login
@@ -43,11 +110,15 @@ mainAxiosInstance.interceptors.response.use(
 
         if (!isAuthPage) {
           try {
-            await mainAxiosInstance.post("/api/v1/auth/refresh", {}, { withCredentials: true });
+            await refreshSession();
+            const csrfToken = getCookieValue("csrf_token");
+            if (csrfToken) {
+              originalRequest.headers["X-CSRF-Token"] = csrfToken;
+            }
             return mainAxiosInstance(originalRequest);
           } catch {
-            localStorage.removeItem("auth-client");
-            window.location.href = "/login";
+            clearAuthSession();
+            window.location.assign("/login");
           }
         }
       }
@@ -66,7 +137,6 @@ mainAxiosInstance.interceptors.response.use(
     });
   },
 );
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function mainInstance<T = any>(config: AxiosRequestConfig): Promise<T> {
+export function mainInstance<T = unknown>(config: AxiosRequestConfig): Promise<T> {
   return mainAxiosInstance(config).then((res) => res.data);
 }

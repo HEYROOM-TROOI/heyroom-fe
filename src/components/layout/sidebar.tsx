@@ -26,7 +26,6 @@ import {
   DoorOpen,
   Network,
   PanelLeftClose,
-  PanelLeftOpen,
   MoreHorizontal,
 } from "lucide-react";
 import { cn } from "@/lib/utils";

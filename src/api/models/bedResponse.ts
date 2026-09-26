@@ -1,6 +1,6 @@
 /* eslint-disable */
 import type { BedResponseData } from './bedResponseData';
-import type { Error } from './error';
+import type { BedResponseErrorsItem } from './bedResponseErrorsItem';
 
 export interface BedResponse {
   success: boolean;
@@ -9,5 +9,5 @@ export interface BedResponse {
   trace_id: string | null;
   timestamp: string;
   /** @nullable */
-  errors: Error[] | null;
+  errors: BedResponseErrorsItem[] | null;
 }

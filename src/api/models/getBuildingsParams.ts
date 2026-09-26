@@ -3,7 +3,7 @@ import type { GetBuildingsSortOrder } from './getBuildingsSortOrder';
 
 export type GetBuildingsParams = {
 /**
- * Filter for soft delete behavior. Default: deleted_at==null (excludes soft-deleted records). To include soft-deleted records, omit this filter or use deleted_at!=null. Visit https://www.npmjs.com/package/sequelize-api-paginate for syntax.
+ * filter, visit https://www.npmjs.com/package/sequelize-api-paginate for syntax
  */
 filters?: string;
 /**
@@ -27,4 +27,8 @@ page?: number;
  * @exclusiveMinimum
  */
 pageSize?: number;
+property_id?: string;
+building_id?: string;
+room_id?: string;
+status?: string;
 };

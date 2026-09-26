@@ -1,112 +1,80 @@
 "use client";
-
-import { useState, useMemo } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Plus, Edit, Trash2, Eye, DoorOpen } from "lucide-react";
+import { DoorOpen, Edit, Eye, Plus, Trash2 } from "lucide-react";
+import { useDeleteRoom, useGetRooms } from "@/api/endpoints/room";
+import { useGetProperties } from "@/api/endpoints/property";
+import { useGetBuildings } from "@/api/endpoints/building";
 import { DataTablePage } from "@/components/layout/data-table-page";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import {
   Table,
-  TableHeader,
   TableBody,
-  TableRow,
-  TableHead,
   TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { useGetRooms, useDeleteRoom } from "@/api/endpoints/rooms";
-import { useGetBuildings } from "@/api/endpoints/buildings";
-import { useGetApartments } from "@/api/endpoints/apartments";
 import { useDebounce } from "@/lib/hooks/use-debounce";
-import { toast } from "@/lib/utils/toast";
 import { useInvalidate } from "@/lib/query";
-
+import { toast } from "@/lib/utils/toast";
 export default function RoomsPage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const [buildingFilter, setBuildingFilter] = useState("");
-  const [apartmentFilter, setApartmentFilter] = useState("");
+  const [propertyId, setPropertyId] = useState("");
+  const [buildingId, setBuildingId] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [deletingItem, setDeletingItem] = useState<{ id: string; name: string } | null>(null);
-  const debouncedSearch = useDebounce(search, 500);
+  const [deleting, setDeleting] = useState<{ id: string; name: string } | null>(null);
+  const debouncedSearch = useDebounce(search, 350);
   const invalidate = useInvalidate();
-
+  const { data: propertiesData } = useGetProperties({
+    page: 1,
+    pageSize: 100,
+    status: "ACTIVE",
+  });
   const { data: buildingsData } = useGetBuildings({
     page: 1,
     pageSize: 100,
-    filters: "deleted_at==null",
-    sortOrder: "desc",
-    sortField: "created_at",
+    property_id: propertyId || undefined,
+    sortField: "name",
+    sortOrder: "asc",
   });
-  const { data: apartmentsData } = useGetApartments({
-    page: 1,
-    pageSize: 100,
-    filters: buildingFilter
-      ? `deleted_at==null,building_id==${buildingFilter}`
-      : "deleted_at==null",
-    sortOrder: "desc",
-    sortField: "created_at",
-  });
-
-  const filters = useMemo(() => {
-    const conditions = ["deleted_at==null"];
-    if (debouncedSearch) {
-      conditions.push(`name|code@=${debouncedSearch}`);
-    }
-    return conditions.length > 0 ? conditions.join("&&") : undefined;
-  }, [debouncedSearch]);
-
-  const { data, isLoading } = useGetRooms({
+  const filters = useMemo(
+    () => (debouncedSearch ? `name|code@=${debouncedSearch}` : undefined),
+    [debouncedSearch],
+  );
+  const { data, isLoading, isError } = useGetRooms({
     page,
     pageSize: 20,
+    property_id: propertyId || undefined,
+    building_id: buildingId || undefined,
     filters,
-    sortOrder: "desc",
     sortField: "created_at",
+    sortOrder: "desc",
   });
-
-  const deleteRoomMutation = useDeleteRoom({
+  const mutation = useDeleteRoom({
     mutation: {
-      onSuccess: async (_data, vars) => {
+      onSuccess: async () => {
         toast.success("Xóa phòng thành công");
-        invalidate.removeDetail("rooms", vars.id);
         await invalidate.resource("rooms");
+        setDeleting(null);
       },
-      onError: (error: unknown) => {
-        toast.apiError(error, "Có lỗi xảy ra khi xóa phòng");
-      },
+      onError: (error: unknown) => toast.apiError(error, "Không thể xóa phòng"),
     },
   });
-
-  const handleDelete = (id: string, name: string) => {
-    setDeletingItem({ id, name });
-    setConfirmOpen(true);
-  };
-
-  const handleConfirmDelete = () => {
-    if (!deletingItem) return;
-    deleteRoomMutation.mutate({ id: deletingItem.id });
-    setConfirmOpen(false);
-    setDeletingItem(null);
-  };
-
-  const rooms = data?.data?.rows || [];
-  const total = data?.data?.count || 0;
-  const pageSize = data?.data?.pageSize || 20;
-  const totalPages = pageSize ? Math.ceil(total / pageSize) : 1;
-  void buildingFilter;
-  void setBuildingFilter;
-  void apartmentFilter;
-  void setApartmentFilter;
-  void buildingsData;
-  void apartmentsData;
-
+  const rooms = data?.data?.rows ?? [];
+  const total = data?.data?.count ?? 0;
+  const pageSize = data?.data?.pageSize ?? 20;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
   return (
     <>
       <DataTablePage
         title="Phòng"
-        description="Quản lý danh sách phòng"
+        description="Quản lý phòng theo tài sản và tòa nhà"
         icon={<DoorOpen className="h-4 w-4" />}
         actions={
           <Link href="/rooms/create">
@@ -114,85 +82,143 @@ export default function RoomsPage() {
           </Link>
         }
         filters={
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="flex flex-wrap gap-3">
             <Input
-              placeholder="Tìm kiếm theo tên, mã..."
+              className="w-64"
+              placeholder="Tìm theo tên hoặc mã..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
+            />
+            <Select
+              options={[
+                { value: "", label: "Tất cả tài sản" },
+                ...(propertiesData?.data?.rows ?? []).map((item) => ({
+                  value: item.id,
+                  label: item.name,
+                })),
+              ]}
+              value={propertyId}
+              onValueChangeSync={(value) => {
+                setPropertyId(value);
+                setBuildingId("");
+                setPage(1);
+              }}
+            />
+            <Select
+              options={[
+                { value: "", label: "Tất cả tòa nhà" },
+                ...(buildingsData?.data?.rows ?? []).map((item) => ({
+                  value: item.id,
+                  label: item.name,
+                })),
+              ]}
+              value={buildingId}
+              onValueChangeSync={(value) => {
+                setBuildingId(value);
+                setPage(1);
+              }}
+              disabled={!propertyId}
             />
           </div>
         }
         isLoading={isLoading}
-        isEmpty={!isLoading && rooms.length === 0}
-        emptyTitle="Chưa có phòng nào"
-        emptyDescription="Nhấn 'Thêm phòng' để bắt đầu quản lý phòng."
+        isEmpty={!isLoading && !isError && rooms.length === 0}
+        emptyTitle="Chưa có phòng"
+        emptyDescription="Tạo phòng trực tiếp trong tài sản hoặc gắn với tòa nhà."
         pagination={
           totalPages > 1
             ? { page, pageSize, total, totalPages, onPageChange: setPage }
             : undefined
         }
       >
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Tên phòng</TableHead>
-              <TableHead>Mã</TableHead>
-              <TableHead>Tầng</TableHead>
-              <TableHead>Trạng thái</TableHead>
-              <TableHead className="text-right">Thao tác</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rooms.map((room) => (
-              <TableRow key={room.id}>
-                <TableCell className="font-medium">{room.name}</TableCell>
-                <TableCell className="font-mono text-sm">{room.code}</TableCell>
-                <TableCell>{room.floor || "-"}</TableCell>
-                <TableCell>
-                  <Badge variant={room.status === "active" ? "success" : "secondary"}>
-                    {room.status === "active" ? "Hoạt động" : "Không hoạt động"}
-                  </Badge>
-                </TableCell>
-                <TableCell className="text-right">
-                  <div className="flex justify-end gap-1">
-                    <Link href={`/rooms/${room.id}`}>
-                      <Button variant="ghost" size="sm" leftIcon={<Eye className="h-4 w-4" />}>
-                        Xem
-                      </Button>
-                    </Link>
-                    <Link href={`/rooms/${room.id}/edit`}>
+        {isError ? (
+          <div className="text-destructive p-6 text-sm">Không tải được danh sách phòng.</div>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Tên</TableHead>
+                <TableHead>Mã</TableHead>
+                <TableHead>Sức chứa</TableHead>
+                <TableHead>Lấp đầy</TableHead>
+                <TableHead>Trạng thái</TableHead>
+                <TableHead className="text-right">Thao tác</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rooms.map((room) => (
+                <TableRow key={room.id}>
+                  <TableCell className="font-medium">{room.name}</TableCell>
+                  <TableCell className="font-mono text-sm">{room.code}</TableCell>
+                  <TableCell>{room.capacity}</TableCell>
+                  <TableCell>
+                    {room.occupancy ? `${room.occupancy.occupied_beds}/${room.capacity}` : "-"}
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      variant={
+                        room.status === "OCCUPIED"
+                          ? "default"
+                          : room.status === "MAINTENANCE"
+                            ? "secondary"
+                            : "success"
+                      }
+                    >
+                      {room.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex justify-end gap-1">
+                      <Link href={`/rooms/${room.id}`}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          leftIcon={<Eye className="h-4 w-4" />}
+                        >
+                          Xem
+                        </Button>
+                      </Link>
+                      <Link href={`/rooms/${room.id}/edit`}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          leftIcon={<Edit className="h-4 w-4" />}
+                        >
+                          Sửa
+                        </Button>
+                      </Link>
                       <Button
                         variant="ghost"
                         size="sm"
-                        leftIcon={<Edit className="h-4 w-4" />}
+                        leftIcon={<Trash2 className="h-4 w-4" />}
+                        onClick={() => {
+                          setDeleting({ id: room.id, name: room.name });
+                          setConfirmOpen(true);
+                        }}
                       >
-                        Sửa
+                        Xóa
                       </Button>
-                    </Link>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      leftIcon={<Trash2 className="h-4 w-4" />}
-                      onClick={() => handleDelete(room.id, room.name)}
-                    >
-                      Xóa
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
       </DataTablePage>
-
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
         variant="delete"
         title="Xóa phòng"
-        description={`Bạn có chắc chắn muốn xóa phòng "${deletingItem?.name}"? Hành động này không thể hoàn tác.`}
-        isLoading={deleteRoomMutation.isPending}
-        onConfirm={handleConfirmDelete}
+        description={`Bạn có chắc muốn xóa phòng "${deleting?.name ?? ""}"?`}
+        isLoading={mutation.isPending}
+        onConfirm={() => {
+          if (deleting) mutation.mutate({ id: deleting.id });
+        }}
       />
     </>
   );

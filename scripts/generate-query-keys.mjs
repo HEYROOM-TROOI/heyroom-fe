@@ -263,13 +263,29 @@ function main() {
     resources.push(buildResource(resource, entries));
   }
 
-  const out = emitFile(resources);
+  // OpenAPI can expose the same CRUD paths under more than one tag while a
+  // legacy controller is being migrated (for example `bed.ts` and
+  // `beds.ts`).  The generated factories have identical export names in that
+  // case, so keep the first resource for a list path and avoid emitting
+  // duplicate imports/identifiers.  Files are sorted above, which makes the
+  // singular canonical tag win over the legacy plural tag.
+  const seenListPaths = new Set();
+  const dedupedResources = resources.filter((resource) => {
+    if (!resource.listPath) return true;
+    if (seenListPaths.has(resource.listPath)) return false;
+    seenListPaths.add(resource.listPath);
+    return true;
+  });
+
+  const out = emitFile(dedupedResources);
   fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
   fs.writeFileSync(OUT_FILE, out, "utf8");
 
-  const stats = resources.map((r) => `  ${r.resource}: ${r.props.size} key(s)`).join("\n");
+  const stats = dedupedResources
+    .map((r) => `  ${r.resource}: ${r.props.size} key(s)`)
+    .join("\n");
   console.log(
-    `Wrote ${path.relative(ROOT, OUT_FILE)} for ${resources.length} resources:\n${stats}`,
+    `Wrote ${path.relative(ROOT, OUT_FILE)} for ${dedupedResources.length} resources:\n${stats}`,
   );
 }
 

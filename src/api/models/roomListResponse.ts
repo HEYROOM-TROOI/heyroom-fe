@@ -1,10 +1,11 @@
 /* eslint-disable */
-import type { RoomListData } from './roomListData';
+import type { RoomListResponseData } from './roomListResponseData';
 import type { Error } from './error';
 
 export interface RoomListResponse {
   success: boolean;
-  data?: RoomListData;
+  /** @nullable */
+  data?: RoomListResponseData;
   /** @nullable */
   trace_id: string | null;
   timestamp: string;

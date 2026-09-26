@@ -1,88 +1,63 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Plus, Edit, Trash2, Eye, Building2 } from "lucide-react";
+import { Building2, Edit, Eye, Plus, Trash2 } from "lucide-react";
+import { useDeleteBuilding, useGetBuildings } from "@/api/endpoints/building";
 import { DataTablePage } from "@/components/layout/data-table-page";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Input } from "@/components/ui/input";
 import {
   Table,
-  TableHeader,
   TableBody,
-  TableRow,
-  TableHead,
   TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { useGetBuildings, useDeleteBuilding } from "@/api/endpoints/buildings";
 import { useDebounce } from "@/lib/hooks/use-debounce";
-import { makeFilterHandler } from "@/lib/hooks/use-filter";
-import { toast } from "@/lib/utils/toast";
 import { useInvalidate } from "@/lib/query";
+import { toast } from "@/lib/utils/toast";
 
 export default function BuildingsPage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [deletingItem, setDeletingItem] = useState<{ id: string; name: string } | null>(null);
-  const debouncedSearch = useDebounce(search, 500);
+  const [deleting, setDeleting] = useState<{ id: string; name: string } | null>(null);
+  const debouncedSearch = useDebounce(search, 350);
   const invalidate = useInvalidate();
-
-  const filters = useMemo(() => {
-    const parts: string[] = ["deleted_at==null"];
-
-    if (debouncedSearch) parts.push(`name|code|address@=${debouncedSearch}`);
-
-    return parts.length > 0 ? parts.join("||") : undefined;
-  }, [debouncedSearch]);
-
-  const { data, isLoading } = useGetBuildings({
+  const filters = useMemo(
+    () => (debouncedSearch ? `name|code@=${debouncedSearch}` : undefined),
+    [debouncedSearch],
+  );
+  const { data, isLoading, isError } = useGetBuildings({
     page,
     pageSize: 20,
-    sortOrder: "desc",
-    sortField: "created_at",
     filters,
+    sortField: "created_at",
+    sortOrder: "desc",
   });
-
-  const deleteBuildingMutation = useDeleteBuilding({
+  const mutation = useDeleteBuilding({
     mutation: {
-      onSuccess: async (_data, vars) => {
+      onSuccess: async () => {
         toast.success("Xóa tòa nhà thành công");
-        invalidate.removeDetail("buildings", vars.id);
         await invalidate.resource("buildings");
+        setDeleting(null);
       },
-      onError: (error: unknown) => {
-        toast.apiError(error, "Có lỗi xảy ra khi xóa tòa nhà");
-      },
+      onError: (error: unknown) => toast.apiError(error, "Không thể xóa tòa nhà"),
     },
   });
-
-  const handleDelete = useCallback((id: string, name: string) => {
-    setDeletingItem({ id, name });
-    setConfirmOpen(true);
-  }, []);
-
-  const handleConfirmDelete = useCallback(() => {
-    if (!deletingItem) return;
-    deleteBuildingMutation.mutate({ id: deletingItem.id });
-    setConfirmOpen(false);
-    setDeletingItem(null);
-  }, [deletingItem, deleteBuildingMutation]);
-
-  const handleSearchChange = makeFilterHandler(setSearch, setPage);
-
-  const buildings = data?.data?.rows || [];
-  const total = data?.data?.count || 0;
-  const pageSize = data?.data?.pageSize || 20;
-  const totalPages = pageSize ? Math.ceil(total / pageSize) : 1;
-
+  const buildings = data?.data?.rows ?? [];
+  const total = data?.data?.count ?? 0;
+  const pageSize = data?.data?.pageSize ?? 20;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
   return (
     <>
       <DataTablePage
         title="Tòa nhà"
-        description="Quản lý danh sách tòa nhà trong hệ thống"
+        description="Quản lý tòa nhà theo tài sản"
         icon={<Building2 className="h-4 w-4" />}
         actions={
           <Link href="/buildings/create">
@@ -91,84 +66,98 @@ export default function BuildingsPage() {
         }
         filters={
           <Input
-            placeholder="Tìm kiếm theo tên, mã, địa chỉ..."
+            className="w-72"
+            placeholder="Tìm theo tên hoặc mã..."
             value={search}
-            onChange={handleSearchChange}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setPage(1);
+            }}
           />
         }
         isLoading={isLoading}
-        isEmpty={!isLoading && buildings.length === 0}
-        emptyTitle="Chưa có tòa nhà nào"
-        emptyDescription="Nhấn 'Thêm tòa nhà' để bắt đầu quản lý tòa nhà."
+        isEmpty={!isLoading && !isError && buildings.length === 0}
+        emptyTitle="Chưa có tòa nhà"
+        emptyDescription="Tạo tòa nhà bên trong một tài sản đã có."
         pagination={
           totalPages > 1
             ? { page, pageSize, total, totalPages, onPageChange: setPage }
             : undefined
         }
       >
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Tên tòa nhà</TableHead>
-              <TableHead>Mã</TableHead>
-              <TableHead>Địa chỉ</TableHead>
-              <TableHead>Trạng thái</TableHead>
-              <TableHead className="text-right">Thao tác</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {buildings.map((building) => (
-              <TableRow key={building.id}>
-                <TableCell className="font-medium">{building.name}</TableCell>
-                <TableCell className="font-mono text-sm">{building.code}</TableCell>
-                <TableCell className="text-muted-foreground">
-                  {building.address || "-"}
-                </TableCell>
-                <TableCell>
-                  <Badge variant={building.status === "active" ? "success" : "secondary"}>
-                    {building.status === "active" ? "Hoạt động" : "Không hoạt động"}
-                  </Badge>
-                </TableCell>
-                <TableCell className="text-right">
-                  <div className="flex justify-end gap-1">
-                    <Link href={`/buildings/${building.id}`}>
-                      <Button variant="ghost" size="sm" leftIcon={<Eye className="h-4 w-4" />}>
-                        Xem
-                      </Button>
-                    </Link>
-                    <Link href={`/buildings/${building.id}/edit`}>
+        {isError ? (
+          <div className="text-destructive p-6 text-sm">Không tải được danh sách tòa nhà.</div>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Tên</TableHead>
+                <TableHead>Mã</TableHead>
+                <TableHead>Tài sản</TableHead>
+                <TableHead>Trạng thái</TableHead>
+                <TableHead className="text-right">Thao tác</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {buildings.map((building) => (
+                <TableRow key={building.id}>
+                  <TableCell className="font-medium">{building.name}</TableCell>
+                  <TableCell className="font-mono text-sm">{building.code}</TableCell>
+                  <TableCell className="font-mono text-xs">{building.property_id}</TableCell>
+                  <TableCell>
+                    <Badge variant={building.status === "ACTIVE" ? "success" : "secondary"}>
+                      {building.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex justify-end gap-1">
+                      <Link href={`/buildings/${building.id}`}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          leftIcon={<Eye className="h-4 w-4" />}
+                        >
+                          Xem
+                        </Button>
+                      </Link>
+                      <Link href={`/buildings/${building.id}/edit`}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          leftIcon={<Edit className="h-4 w-4" />}
+                        >
+                          Sửa
+                        </Button>
+                      </Link>
                       <Button
                         variant="ghost"
                         size="sm"
-                        leftIcon={<Edit className="h-4 w-4" />}
+                        leftIcon={<Trash2 className="h-4 w-4" />}
+                        onClick={() => {
+                          setDeleting({ id: building.id, name: building.name });
+                          setConfirmOpen(true);
+                        }}
                       >
-                        Sửa
+                        Xóa
                       </Button>
-                    </Link>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      leftIcon={<Trash2 className="h-4 w-4" />}
-                      onClick={() => handleDelete(building.id, building.name)}
-                    >
-                      Xóa
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
       </DataTablePage>
-
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
         variant="delete"
         title="Xóa tòa nhà"
-        description={`Bạn có chắc chắn muốn xóa tòa nhà "${deletingItem?.name}"? Hành động này không thể hoàn tác.`}
-        isLoading={deleteBuildingMutation.isPending}
-        onConfirm={handleConfirmDelete}
+        description={`Bạn có chắc muốn xóa tòa nhà "${deleting?.name ?? ""}"?`}
+        isLoading={mutation.isPending}
+        onConfirm={() => {
+          if (deleting) mutation.mutate({ id: deleting.id });
+        }}
       />
     </>
   );

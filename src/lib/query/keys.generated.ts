@@ -22,12 +22,9 @@ import {
   getGetAuthAuditLogByIdQueryKey,
 } from "@/api/endpoints/auth-audit-logs";
 import { getGetProfileQueryKey } from "@/api/endpoints/authentication";
-import { getGetBedsQueryKey, getGetBedByIdQueryKey } from "@/api/endpoints/beds";
+import { getGetBedsQueryKey, getGetBedByIdQueryKey } from "@/api/endpoints/bed";
 import { getGetBillsQueryKey, getGetBillByIdQueryKey } from "@/api/endpoints/bills";
-import {
-  getGetBuildingsQueryKey,
-  getGetBuildingByIdQueryKey,
-} from "@/api/endpoints/buildings";
+import { getGetBuildingsQueryKey, getGetBuildingByIdQueryKey } from "@/api/endpoints/building";
 import {
   getGetContractFilesQueryKey,
   getGetContractFileByIdQueryKey,
@@ -101,6 +98,11 @@ import {
   getGetPostByIdQueryKey,
 } from "@/api/endpoints/posts";
 import {
+  getGetPropertiesQueryKey,
+  getGetPropertyByIdQueryKey,
+  getGetPropertyBuildingsQueryKey,
+} from "@/api/endpoints/property";
+import {
   getGetRefreshTokenAuditLogsQueryKey,
   getGetRefreshTokenAuditLogByIdQueryKey,
 } from "@/api/endpoints/refresh-token-audit-logs";
@@ -121,11 +123,7 @@ import {
 } from "@/api/endpoints/role-permissions";
 import { getGetRolesQueryKey, getGetRoleByIdQueryKey } from "@/api/endpoints/roles";
 import { getGetRoomCheckoutRequestQueryKey } from "@/api/endpoints/room-checkout-requests";
-import {
-  getGetResidentRoommateRequestsQueryKey,
-  getGetRoommateRequestDetailQueryKey,
-} from "@/api/endpoints/roommate-requests";
-import { getGetRoomsQueryKey, getGetRoomByIdQueryKey } from "@/api/endpoints/rooms";
+import { getGetRoomsQueryKey, getGetRoomByIdQueryKey } from "@/api/endpoints/room";
 import {
   getGetSchemaMigrationsQueryKey,
   getGetSchemaMigrationByIdQueryKey,
@@ -195,7 +193,7 @@ export const queryKeys = {
   auth: {
     profile: getGetProfileQueryKey,
   },
-  beds: {
+  bed: {
     all: ["/api/v1/beds"] as const,
     lists: () => ["/api/v1/beds"] as const,
     list: getGetBedsQueryKey,
@@ -207,7 +205,7 @@ export const queryKeys = {
     list: getGetBillsQueryKey,
     detail: getGetBillByIdQueryKey,
   },
-  buildings: {
+  building: {
     all: ["/api/v1/buildings"] as const,
     lists: () => ["/api/v1/buildings"] as const,
     list: getGetBuildingsQueryKey,
@@ -317,6 +315,13 @@ export const queryKeys = {
     list: getGetPostsQueryKey,
     detail: getGetPostByIdQueryKey,
   },
+  property: {
+    all: ["/api/v1/properties"] as const,
+    lists: () => ["/api/v1/properties"] as const,
+    list: getGetPropertiesQueryKey,
+    detail: getGetPropertyByIdQueryKey,
+    buildings: getGetPropertyBuildingsQueryKey,
+  },
   refreshTokenAuditLogs: {
     all: ["/api/v1/refresh-token-audit-logs"] as const,
     lists: () => ["/api/v1/refresh-token-audit-logs"] as const,
@@ -355,13 +360,7 @@ export const queryKeys = {
     lists: () => ["/api/v1/room-checkout-requests"] as const,
     roomCheckoutRequest: getGetRoomCheckoutRequestQueryKey,
   },
-  roommateRequests: {
-    all: ["/api/v1/residents"] as const,
-    lists: () => ["/api/v1/residents"] as const,
-    residentRoommateRequests: getGetResidentRoommateRequestsQueryKey,
-    detail: getGetRoommateRequestDetailQueryKey,
-  },
-  rooms: {
+  room: {
     all: ["/api/v1/rooms"] as const,
     lists: () => ["/api/v1/rooms"] as const,
     list: getGetRoomsQueryKey,

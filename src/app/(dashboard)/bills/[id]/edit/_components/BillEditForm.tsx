@@ -86,7 +86,7 @@ export function BillEditForm({ billId }: Props) {
   const { data: roomDetail } = useGetRoomById(bill?.room_id ?? "", {
     query: { enabled: !!bill?.room_id },
   });
-  const apartmentIdFromRoom = roomDetail?.data?.apartment_id ?? "";
+  const apartmentIdFromRoom = roomDetail?.data?.property_id ?? "";
 
   // Derive building_id from apartment
   const { data: apartmentDetail } = useGetApartmentById(apartmentIdFromRoom, {

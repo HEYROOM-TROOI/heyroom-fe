@@ -50,7 +50,7 @@ const navItems: NavItem[] = [
     icon: Building2,
     children: [
       { label: "Tòa nhà", href: "/buildings", icon: Building2 },
-      { label: "Căn hộ", href: "/apartments", icon: Home },
+      { label: "Tài sản", href: "/properties", icon: Home },
       { label: "Phòng", href: "/rooms", icon: DoorOpen },
       { label: "Giường", href: "/beds", icon: BedDouble },
     ],
@@ -103,7 +103,7 @@ const ROLE_HIDDEN_PATHS: Record<UserRole, readonly string[]> = {
     "/contract-types",
     "/room-checkout-requests",
     "/buildings",
-    "/apartments",
+    "/properties",
     "/settings",
     "/audit-logs",
     "/accounts",

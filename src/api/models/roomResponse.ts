@@ -1,6 +1,6 @@
 /* eslint-disable */
 import type { RoomResponseData } from './roomResponseData';
-import type { Error } from './error';
+import type { RoomResponseErrorsItem } from './roomResponseErrorsItem';
 
 export interface RoomResponse {
   success: boolean;
@@ -9,5 +9,5 @@ export interface RoomResponse {
   trace_id: string | null;
   timestamp: string;
   /** @nullable */
-  errors: Error[] | null;
+  errors: RoomResponseErrorsItem[] | null;
 }

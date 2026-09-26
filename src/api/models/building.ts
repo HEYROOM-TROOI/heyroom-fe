@@ -3,16 +3,16 @@ import type { BuildingStatus } from './buildingStatus';
 
 export interface Building {
   id: string;
+  /** @nullable */
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+  property_id: string;
   name: string;
   code: string;
   /** @nullable */
-  address: string | null;
+  floor_count: number | null;
   /** @nullable */
-  description: string | null;
+  address_override: string | null;
   status: BuildingStatus;
-  created_at: string;
-  /** @nullable */
-  updated_at: string | null;
-  /** @nullable */
-  deleted_at: string | null;
 }

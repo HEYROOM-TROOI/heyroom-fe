@@ -1,8 +1,7 @@
 /* eslint-disable */
-import type { BedUpdateBodyStatus } from './bedUpdateBodyStatus';
+import type { BedStatus } from './bedStatus';
 
 export interface BedUpdateBody {
-  room_id?: string;
   /**
    * @minLength 1
    * @maxLength 200
@@ -13,5 +12,5 @@ export interface BedUpdateBody {
    * @maxLength 50
    */
   code?: string;
-  status?: BedUpdateBodyStatus;
+  status?: BedStatus;
 }

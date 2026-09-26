@@ -1,99 +1,48 @@
 "use client";
-
-import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useCreateBed } from "@/api/endpoints/bed";
+import { useGetRooms } from "@/api/endpoints/room";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
-import { useCreateBed } from "@/api/endpoints/beds";
-import { useGetBuildings } from "@/api/endpoints/buildings";
-import { useGetApartments } from "@/api/endpoints/apartments";
-import { useGetRooms } from "@/api/endpoints/rooms";
-import { bedCreateSchema, type BedCreateFormValues } from "@/lib/validations/bed";
-import { toast } from "@/lib/utils/toast";
 import { useInvalidate } from "@/lib/query";
-
+import { toast } from "@/lib/utils/toast";
+import { bedCreateSchema, type BedCreateFormValues } from "@/lib/validations/bed";
 export function BedCreateForm() {
   const router = useRouter();
   const invalidate = useInvalidate();
-  const [selectedBuildingId, setSelectedBuildingId] = useState("");
-  const [selectedApartmentId, setSelectedApartmentId] = useState("");
-
-  const { data: buildingsData } = useGetBuildings({
-    page: 1,
-    pageSize: 100,
-    filters: "deleted_at==null",
-    sortOrder: "desc",
-    sortField: "created_at",
-  });
-  const { data: apartmentsData } = useGetApartments({
-    page: 1,
-    pageSize: 100,
-    filters: selectedBuildingId
-      ? `deleted_at==null,building_id==${selectedBuildingId}`
-      : "deleted_at==null",
-    sortOrder: "desc",
-    sortField: "created_at",
-  });
   const { data: roomsData } = useGetRooms({
     page: 1,
     pageSize: 100,
-    filters: selectedApartmentId
-      ? `deleted_at==null,apartment_id==${selectedApartmentId}`
-      : "deleted_at==null",
-    sortOrder: "desc",
-    sortField: "created_at",
+    sortField: "name",
+    sortOrder: "asc",
   });
-
-  const {
-    register,
-    handleSubmit,
-    watch,
-    setValue,
-    formState: { errors, isSubmitting },
-  } = useForm<BedCreateFormValues>({
+  const form = useForm<BedCreateFormValues>({
     resolver: zodResolver(bedCreateSchema),
-    defaultValues: {
-      status: "active",
-    },
+    defaultValues: { status: "AVAILABLE" },
   });
-
-  const watchBuildingId = watch("buildingId");
-  const watchApartmentId = watch("apartmentId");
-
-  useEffect(() => {
-    setSelectedBuildingId(watchBuildingId);
-    if (watchBuildingId) {
-      setValue("apartmentId", "");
-      setValue("roomId", "");
-    }
-  }, [watchBuildingId, setValue]);
-
-  useEffect(() => {
-    setSelectedApartmentId(watchApartmentId);
-    if (watchApartmentId) {
-      setValue("roomId", "");
-    }
-  }, [watchApartmentId, setValue]);
-
-  const createBedMutation = useCreateBed({
+  const mutation = useCreateBed({
     mutation: {
       onSuccess: async () => {
         toast.success("Tạo giường thành công");
         await invalidate.resource("beds");
         router.push("/beds");
       },
-      onError: (error: unknown) => {
-        toast.apiError(error, "Có lỗi xảy ra khi tạo giường");
-      },
+      onError: (error: unknown) => toast.apiError(error, "Không thể tạo giường"),
     },
   });
-
-  const onSubmit = async (values: BedCreateFormValues) => {
-    createBedMutation.mutate({
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    formState: { errors, isSubmitting },
+  } = form;
+  const submit = (values: BedCreateFormValues) =>
+    mutation.mutate({
       data: {
         room_id: values.roomId,
         name: values.name,
@@ -101,105 +50,56 @@ export function BedCreateForm() {
         status: values.status,
       },
     });
-  };
-
-  const buildingOptions = [
-    { value: "", label: "Chọn tòa nhà" },
-    ...(buildingsData?.data?.rows || []).map((building) => ({
-      value: building.id,
-      label: `${building.name} (${building.code})`,
-    })),
-  ];
-
-  const apartmentOptions = [
-    { value: "", label: selectedBuildingId ? "Chọn căn hộ" : "Chọn tòa nhà trước" },
-    ...(apartmentsData?.data?.rows || []).map((apartment) => ({
-      value: apartment.id,
-      label: `${apartment.name} (${apartment.code})`,
-    })),
-  ];
-
   const roomOptions = [
-    { value: "", label: selectedApartmentId ? "Chọn phòng" : "Chọn căn hộ trước" },
-    ...(roomsData?.data?.rows || []).map((room) => ({
-      value: room.id,
-      label: `${room.name} (${room.code})`,
-    })),
+    { value: "", label: "Chọn phòng" },
+    ...(roomsData?.data?.rows ?? [])
+      .filter(
+        (room) => room.capacity > 1 && (room.occupancy?.active_beds ?? 0) < room.capacity,
+      )
+      .map((item) => ({
+        value: item.id,
+        label: `${item.name} (${item.code}) — còn ${item.capacity - (item.occupancy?.active_beds ?? 0)} giường`,
+      })),
   ];
-
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
+    <form onSubmit={handleSubmit(submit)} className="flex flex-col gap-6">
       <Card>
         <CardHeader>
           <CardTitle>Thông tin giường</CardTitle>
         </CardHeader>
-        <CardContent className="mt-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <Select
-                label="Tòa nhà *"
-                options={buildingOptions}
-                value={watchBuildingId}
-                onValueChangeSync={(v) => setValue("buildingId", v)}
-                error={errors.buildingId?.message}
-                required
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <Select
-                label="Căn hộ *"
-                options={apartmentOptions}
-                value={watchApartmentId}
-                onValueChangeSync={(v) => setValue("apartmentId", v)}
-                error={errors.apartmentId?.message}
-                disabled={!selectedBuildingId}
-                required
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <Select
-                label="Phòng *"
-                options={roomOptions}
-                value={watch("roomId")}
-                onValueChangeSync={(v) => setValue("roomId", v)}
-                error={errors.roomId?.message}
-                disabled={!selectedApartmentId}
-                required
-              />
-            </div>
-            <Input
-              label="Tên giường *"
-              placeholder="Giường 1"
-              error={errors.name?.message}
-              required
-              {...register("name")}
-            />
-            <Input
-              label="Mã giường *"
-              placeholder="A101-1"
-              error={errors.code?.message}
-              required
-              {...register("code")}
-            />
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="sm:col-span-2">
             <Select
-              label="Trạng thái *"
-              options={[
-                { value: "active", label: "Hoạt động" },
-                { value: "inactive", label: "Không hoạt động" },
-              ]}
-              value={watch("status")}
-              onValueChangeSync={(v) => setValue("status", v as "active" | "inactive")}
-              error={errors.status?.message}
+              label="Phòng ở chung *"
+              options={roomOptions}
+              value={watch("roomId")}
+              onValueChangeSync={(value) => setValue("roomId", value)}
+              error={errors.roomId?.message}
+              required
             />
           </div>
+          <Input label="Tên giường *" error={errors.name?.message} {...register("name")} />
+          <Input label="Mã giường *" error={errors.code?.message} {...register("code")} />
+          <Select
+            label="Trạng thái"
+            options={[
+              { value: "AVAILABLE", label: "Trống" },
+              { value: "RESERVED", label: "Đã giữ" },
+              { value: "OCCUPIED", label: "Đang thuê" },
+              { value: "MAINTENANCE", label: "Bảo trì" },
+            ]}
+            value={watch("status")}
+            onValueChangeSync={(value) =>
+              setValue("status", value as BedCreateFormValues["status"])
+            }
+          />
         </CardContent>
       </Card>
-
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" onClick={() => router.push("/beds")}>
           Hủy
         </Button>
-        <Button type="submit" loading={isSubmitting}>
+        <Button type="submit" loading={isSubmitting || mutation.isPending}>
           Tạo giường
         </Button>
       </div>

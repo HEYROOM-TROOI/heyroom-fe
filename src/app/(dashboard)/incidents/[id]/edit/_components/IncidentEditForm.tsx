@@ -138,7 +138,7 @@ export function IncidentEditForm({ incidentId, mode = "edit" }: IncidentEditForm
     if (incident.room_id) {
       const room = roomsData?.data?.rows?.find((r) => r.id === incident.room_id);
       if (room) {
-        resolvedApartmentId = room.apartment_id;
+        resolvedApartmentId = room.building_id ?? "";
         const apartment = apartmentsData?.data?.rows?.find(
           (a) => a.id === resolvedApartmentId,
         );

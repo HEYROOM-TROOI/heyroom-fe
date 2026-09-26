@@ -105,12 +105,12 @@ export function TenantCreateForm() {
 
     const room = allRooms.find((item) => item.id === firstBed.room_id);
     const apartment = room
-      ? allApartments.find((item) => item.id === room.apartment_id)
+      ? allApartments.find((item) => item.id === room.building_id)
       : undefined;
 
     return {
       buildingId: apartment?.building_id ?? "",
-      apartmentId: room?.apartment_id ?? "",
+      apartmentId: room?.building_id ?? "",
       roomId: firstBed.room_id ?? "",
     };
   }, [allApartments, allBeds, allRooms, bedIds]);

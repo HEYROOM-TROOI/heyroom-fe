@@ -1,5 +1,5 @@
 /* eslint-disable */
-import type { BuildingUpdateBodyStatus } from './buildingUpdateBodyStatus';
+import type { BuildingStatus } from './buildingStatus';
 
 export interface BuildingUpdateBody {
   /**
@@ -12,7 +12,16 @@ export interface BuildingUpdateBody {
    * @maxLength 50
    */
   code?: string;
-  address?: string;
-  description?: string;
-  status?: BuildingUpdateBodyStatus;
+  /**
+   * @minimum 1
+   * @maximum 300
+   * @nullable
+   */
+  floor_count?: number | null;
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  address_override?: string | null;
+  status?: BuildingStatus;
 }

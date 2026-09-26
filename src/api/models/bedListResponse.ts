@@ -1,10 +1,11 @@
 /* eslint-disable */
-import type { BedListData } from './bedListData';
+import type { BedListResponseData } from './bedListResponseData';
 import type { Error } from './error';
 
 export interface BedListResponse {
   success: boolean;
-  data?: BedListData;
+  /** @nullable */
+  data?: BedListResponseData;
   /** @nullable */
   trace_id: string | null;
   timestamp: string;

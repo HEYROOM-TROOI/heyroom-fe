@@ -1,10 +1,11 @@
 /* eslint-disable */
-import type { BuildingListData } from './buildingListData';
+import type { BuildingListResponseData } from './buildingListResponseData';
 import type { Error } from './error';
 
 export interface BuildingListResponse {
   success: boolean;
-  data?: BuildingListData;
+  /** @nullable */
+  data?: BuildingListResponseData;
   /** @nullable */
   trace_id: string | null;
   timestamp: string;

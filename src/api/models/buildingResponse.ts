@@ -1,6 +1,6 @@
 /* eslint-disable */
 import type { BuildingResponseData } from './buildingResponseData';
-import type { Error } from './error';
+import type { BuildingResponseErrorsItem } from './buildingResponseErrorsItem';
 
 export interface BuildingResponse {
   success: boolean;
@@ -9,5 +9,5 @@ export interface BuildingResponse {
   trace_id: string | null;
   timestamp: string;
   /** @nullable */
-  errors: Error[] | null;
+  errors: BuildingResponseErrorsItem[] | null;
 }

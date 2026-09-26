@@ -1,5 +1,5 @@
 /* eslint-disable */
-import type { BedCreateBodyStatus } from './bedCreateBodyStatus';
+import type { BedStatus } from './bedStatus';
 
 export interface BedCreateBody {
   room_id: string;
@@ -13,5 +13,5 @@ export interface BedCreateBody {
    * @maxLength 50
    */
   code: string;
-  status?: BedCreateBodyStatus;
+  status?: BedStatus;
 }

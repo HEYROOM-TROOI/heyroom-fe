@@ -1,26 +1,15 @@
 import { z } from "zod";
 
-/**
- * Bed validation schemas
- */
+const status = z.enum(["AVAILABLE", "RESERVED", "OCCUPIED", "MAINTENANCE"]);
 
 export const bedCreateSchema = z.object({
-  buildingId: z.string().min(1, "Vui lòng chọn tòa nhà"),
-  apartmentId: z.string().min(1, "Vui lòng chọn căn hộ"),
-  roomId: z.string().min(1, "Vui lòng chọn phòng"),
-  name: z.string().min(1, "Vui lòng nhập tên giường"),
-  code: z.string().min(1, "Vui lòng nhập mã giường"),
-  status: z.enum(["active", "inactive"]),
+  roomId: z.string().uuid("Vui lòng chọn phòng"),
+  name: z.string().trim().min(1, "Vui lòng nhập tên giường").max(200),
+  code: z.string().trim().min(1, "Vui lòng nhập mã giường").max(50),
+  status,
 });
 
-export const bedEditSchema = z.object({
-  buildingId: z.string().min(1, "Vui lòng chọn tòa nhà"),
-  apartmentId: z.string().min(1, "Vui lòng chọn căn hộ"),
-  roomId: z.string().min(1, "Vui lòng chọn phòng"),
-  name: z.string().min(1, "Vui lòng nhập tên giường"),
-  code: z.string().min(1, "Vui lòng nhập mã giường"),
-  status: z.enum(["active", "inactive"]),
-});
+export const bedEditSchema = bedCreateSchema;
 
 export type BedCreateFormValues = z.infer<typeof bedCreateSchema>;
 export type BedEditFormValues = z.infer<typeof bedEditSchema>;

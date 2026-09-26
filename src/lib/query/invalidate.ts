@@ -49,6 +49,7 @@ export type InvalidatableResource =
   | "notifications"
   | "permissions"
   | "posts"
+  | "property"
   | "residents"
   | "rolePermissions"
   | "roles"
@@ -79,6 +80,7 @@ const resourcesWithDetail = [
   "notifications",
   "permissions",
   "posts",
+  "property",
   "residents",
   "roles",
   "rooms",
@@ -89,6 +91,12 @@ const resourcesWithDetail = [
 ] as const;
 
 export type ResourceWithDetail = (typeof resourcesWithDetail)[number];
+
+const queryKeyAliases: Record<string, string> = {
+  beds: "bed",
+  buildings: "building",
+  rooms: "room",
+};
 
 function hasDetail(r: InvalidatableResource): r is ResourceWithDetail {
   return (resourcesWithDetail as ReadonlyArray<string>).includes(r);
@@ -118,12 +126,16 @@ export function createInvalidator(queryClient: QueryClient) {
       : [resource as InvalidatableResource];
     return Promise.all(
       resources.flatMap((r) => {
-        const entry = queryKeys[r] as { all: readonly [string] };
+        const entry = queryKeys[(queryKeyAliases[r] ?? r) as keyof typeof queryKeys] as {
+          all: readonly [string];
+        };
         const promises: Array<Promise<void>> = [
           queryClient.invalidateQueries({ queryKey: entry.all }),
         ];
         if (id && hasDetail(r)) {
-          const detailEntry = queryKeys[r] as unknown as {
+          const detailEntry = queryKeys[
+            (queryKeyAliases[r] ?? r) as keyof typeof queryKeys
+          ] as unknown as {
             detail: (id?: string) => readonly unknown[];
           };
           promises.push(
@@ -142,7 +154,9 @@ export function createInvalidator(queryClient: QueryClient) {
    * when you want it gone instantly without waiting for refetch).
    */
   function removeDetail(r: ResourceWithDetail, id: string) {
-    const detailEntry = queryKeys[r] as unknown as {
+    const detailEntry = queryKeys[
+      (queryKeyAliases[r] ?? r) as keyof typeof queryKeys
+    ] as unknown as {
       detail: (id?: string) => readonly unknown[];
     };
     queryClient.removeQueries({ queryKey: detailEntry.detail(id) });
@@ -153,7 +167,9 @@ export function createInvalidator(queryClient: QueryClient) {
    * Returns the previous value so an `onError` handler can roll back.
    */
   function setDetail<TData>(r: ResourceWithDetail, id: string, data: TData) {
-    const detailEntry = queryKeys[r] as unknown as {
+    const detailEntry = queryKeys[
+      (queryKeyAliases[r] ?? r) as keyof typeof queryKeys
+    ] as unknown as {
       detail: (id?: string) => readonly unknown[];
     };
     const key = detailEntry.detail(id);
@@ -171,7 +187,9 @@ export function createInvalidator(queryClient: QueryClient) {
     r: InvalidatableResource,
     updater: (page: TPage) => TPage | undefined,
   ) {
-    const entry = queryKeys[r] as { all: readonly [string] };
+    const entry = queryKeys[(queryKeyAliases[r] ?? r) as keyof typeof queryKeys] as {
+      all: readonly [string];
+    };
     queryClient.setQueriesData<TPage>({ queryKey: entry.all }, (page) => {
       if (page === undefined) return page;
       const next = updater(page);

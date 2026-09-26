@@ -19,18 +19,10 @@ export const useAuthStore = create<AuthState>()(
       isAuthenticated: false,
 
       setAuth: (user, accessToken, refreshToken) => {
-        if (accessToken) {
-          localStorage.setItem("access_token", accessToken);
-        }
-        if (refreshToken) {
-          localStorage.setItem("refresh_token", refreshToken);
-        }
         set({ user, accessToken: accessToken ?? null, isAuthenticated: true });
       },
 
       clearAuth: () => {
-        localStorage.removeItem("access_token");
-        localStorage.removeItem("refresh_token");
         set({ user: null, accessToken: null, isAuthenticated: false });
       },
 

@@ -31,6 +31,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { NavItem, NavGroup } from "./types";
+import { useAuthStore } from "@/lib/stores";
+import type { UserRole } from "@/lib/types";
 
 const navItems: NavItem[] = [
   { label: "Tổng quan", href: "/dashboard", icon: LayoutDashboard },
@@ -92,6 +94,27 @@ const navItems: NavItem[] = [
 const isSeparator = (item: NavItem): item is { type: "separator"; label: string } =>
   "type" in item && item.type === "separator";
 const isGroup = (item: NavItem): item is NavGroup => "children" in item;
+
+const ROLE_HIDDEN_PATHS: Record<UserRole, readonly string[]> = {
+  admin: [],
+  owner: ["/accounts"],
+  staff: ["/accounts", "/settings", "/audit-logs"],
+  tenant: [
+    "/residence-records",
+    "/contract-types",
+    "/room-checkout-requests",
+    "/buildings",
+    "/apartments",
+    "/settings",
+    "/audit-logs",
+    "/accounts",
+  ],
+};
+
+const canSeePath = (role: UserRole | undefined, href: string) => {
+  if (!role) return false;
+  return !ROLE_HIDDEN_PATHS[role].some((path) => href === path || href.startsWith(`${path}/`));
+};
 
 function NavItemRow({
   item,
@@ -297,6 +320,17 @@ function NavItemRow({
 export function Sidebar() {
   const [collapsed, setCollapsed] = useState(false);
   const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
+  const role = useAuthStore((state) => state.user?.role);
+  const visibleNavItems = navItems
+    .map((item) => {
+      if ("children" in item) {
+        const children = item.children.filter((child) => canSeePath(role, child.href));
+        return children.length ? { ...item, children } : null;
+      }
+      if ("href" in item && !canSeePath(role, item.href)) return null;
+      return item;
+    })
+    .filter((item): item is NavItem => item !== null);
 
   const handleToggleSubmenu = (key: string) => {
     setOpenSubmenu((prev) => (prev === key ? null : key));
@@ -375,7 +409,7 @@ export function Sidebar() {
       {/* Nav */}
       <nav className="flex-1 overflow-y-auto px-3 py-2">
         <div className="flex flex-col gap-1">
-          {navItems.map((item, idx) => (
+          {visibleNavItems.map((item, idx) => (
             <NavItemRow
               key={idx}
               item={item}

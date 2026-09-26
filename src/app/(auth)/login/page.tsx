@@ -29,6 +29,9 @@ export default function LoginPage() {
       const loginData = response.data;
       if (!loginData?.user)
         return setError("root", { message: "Phản hồi đăng nhập không hợp lệ" });
+      const role = loginData.user.roles.find((candidate) =>
+        ["admin", "owner", "staff", "tenant"].includes(candidate),
+      ) as User["role"] | undefined;
       const user: User = {
         id: loginData.user.id,
         email: loginData.user.email,
@@ -37,7 +40,7 @@ export default function LoginPage() {
           loginData.user.username ||
           loginData.user.email,
         avatar: loginData.user.avatar_id ?? undefined,
-        role: (loginData.user.roles[0] as User["role"]) || "staff",
+        role: role || "tenant",
         status: loginData.user.status as User["status"],
         permissions: loginData.user.permissions,
         createdAt: "",

@@ -17,11 +17,6 @@ mainAxiosInstance.interceptors.request.use((config) => {
       config.headers["X-Device-Id"] = deviceId;
     }
 
-    // Attach Bearer token from localStorage (mobile login returns tokens in body)
-    const accessToken = localStorage.getItem("access_token");
-    if (accessToken && !config.headers["Authorization"]) {
-      config.headers["Authorization"] = `Bearer ${accessToken}`;
-    }
   }
 
   return config;
@@ -34,7 +29,7 @@ mainAxiosInstance.interceptors.response.use(
       _retry?: boolean;
     };
 
-    // Handle 401 Unauthorized
+    // Refresh the HttpOnly session once, then replay the original request.
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
@@ -46,10 +41,14 @@ mainAxiosInstance.interceptors.response.use(
           window.location.pathname.startsWith("/forgot-password") ||
           window.location.pathname.startsWith("/delete-account");
 
-        // Only redirect if not on auth pages
         if (!isAuthPage) {
-          localStorage.removeItem("auth-client");
-          window.location.href = "/login";
+          try {
+            await mainAxiosInstance.post("/api/v1/auth/refresh", {}, { withCredentials: true });
+            return mainAxiosInstance(originalRequest);
+          } catch {
+            localStorage.removeItem("auth-client");
+            window.location.href = "/login";
+          }
         }
       }
     }

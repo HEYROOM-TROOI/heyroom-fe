@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import DashboardPage from "../page";
 import { USER_ROLES, type UserRole } from "@/lib/types/user";
+import { RoleDashboardGate } from "../_components/RoleDashboardGate";
 
 export function generateStaticParams() {
   return USER_ROLES.map((role) => ({ role }));
@@ -14,5 +14,5 @@ export default async function RoleDashboardPage({
   const { role } = await params;
   if (!USER_ROLES.includes(role as UserRole)) notFound();
 
-  return <DashboardPage />;
+  return <RoleDashboardGate role={role as UserRole} />;
 }

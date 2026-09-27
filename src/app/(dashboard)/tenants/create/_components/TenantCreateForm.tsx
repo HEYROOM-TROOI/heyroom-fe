@@ -1,174 +1,124 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
-import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Controller, useForm } from "react-hook-form";
+import { z } from "zod";
 import { ArrowLeft, Save } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { MultiBedSelector } from "@/components/filters/multi-bed-selector";
-import { useCreateResident } from "@/api/endpoints/residents";
-import { tenantCreateSchema, type TenantCreateFormValues } from "@/lib/validations/tenant";
 import { toast } from "@/lib/utils/toast";
-import { useInvalidate } from "@/lib/query";
 import {
-  useGetApartmentsInfinite,
-  useGetBedsInfinite,
-  useGetRoomsInfinite,
-} from "@/lib/hooks/use-location-infinite-queries";
+  createResident,
+  createResidentStay,
+  type ResidentCreateInput,
+  type ResidentStayCreateInput,
+} from "@/lib/api/resident-domain";
+import { useGetProperties } from "@/api/endpoints/property";
+
+const schema = z.object({
+  property_id: z.string().uuid("Nhập property ID hợp lệ"),
+  full_name: z.string().trim().min(1, "Họ tên là bắt buộc").max(200),
+  email: z.union([z.string().email("Email không hợp lệ"), z.literal("")]),
+  phone: z.string().max(25).optional(),
+  id_number: z.string().max(50).optional(),
+  date_of_birth: z.string().optional(),
+  gender: z.string().max(20).optional(),
+  emergency_contact_name: z.string().max(200).optional(),
+  emergency_contact_phone: z.string().max(25).optional(),
+  emergency_contact_relation: z.string().max(100).optional(),
+  room_id: z.string().optional(),
+  bed_id: z.string().optional(),
+  move_in_at: z.string().optional(),
+});
+
+type FormValues = z.infer<typeof schema>;
 
 export function TenantCreateForm() {
   const router = useRouter();
-  const invalidate = useInvalidate();
-
   const {
     register,
+    control,
     handleSubmit,
-    watch,
-    setValue,
     formState: { errors, isSubmitting },
-  } = useForm<TenantCreateFormValues>({
-    resolver: zodResolver(tenantCreateSchema),
+  } = useForm<FormValues>({
+    resolver: zodResolver(schema),
     defaultValues: {
-      bedIds: [],
-      buildingId: "",
-      apartmentId: "",
-      roomId: "",
+      property_id: "",
+      email: "",
+      phone: "",
+      id_number: "",
+      gender: "",
+      room_id: "",
+      bed_id: "",
+      move_in_at: "",
     },
   });
+  const properties = useGetProperties({ page: 1, pageSize: 100, status: "ACTIVE" });
+  const propertyOptions = (properties.data?.data?.rows ?? []).map((property) => ({
+    value: property.id,
+    label: `${property.name} · ${property.address_line}`,
+  }));
 
-  const watchedBedIds = watch("bedIds");
-  const bedIds = useMemo(() => watchedBedIds ?? [], [watchedBedIds]);
-
-  const bedsQuery = useGetBedsInfinite(
-    {
-      pageSize: 100,
-      sortOrder: "asc",
-      sortField: "name",
-      filters: "deleted_at==null",
-    },
-    { enabled: bedIds.length > 0 },
-  );
-  const roomsQuery = useGetRoomsInfinite(
-    {
-      pageSize: 100,
-      sortOrder: "asc",
-      sortField: "name",
-      filters: "deleted_at==null",
-    },
-    { enabled: bedIds.length > 0 },
-  );
-  const apartmentsQuery = useGetApartmentsInfinite(
-    {
-      pageSize: 100,
-      sortOrder: "asc",
-      sortField: "name",
-      filters: "deleted_at==null",
-    },
-    { enabled: bedIds.length > 0 },
-  );
-
-  const allBeds = useMemo(
-    () => bedsQuery.data?.pages.flatMap((page) => page.data?.rows ?? []) ?? [],
-    [bedsQuery.data],
-  );
-  const allRooms = useMemo(
-    () => roomsQuery.data?.pages.flatMap((page) => page.data?.rows ?? []) ?? [],
-    [roomsQuery.data],
-  );
-  const allApartments = useMemo(
-    () => apartmentsQuery.data?.pages.flatMap((page) => page.data?.rows ?? []) ?? [],
-    [apartmentsQuery.data],
-  );
-
-  const selectedLocation = useMemo(() => {
-    if (bedIds.length === 0) {
-      return {
-        buildingId: "",
-        apartmentId: "",
-        roomId: "",
-      };
-    }
-
-    const firstBed = allBeds.find((bed) => bedIds.includes(bed.id));
-    if (!firstBed) {
-      return {
-        buildingId: "",
-        apartmentId: "",
-        roomId: "",
-      };
-    }
-
-    const room = allRooms.find((item) => item.id === firstBed.room_id);
-    const apartment = room
-      ? allApartments.find((item) => item.id === room.building_id)
-      : undefined;
-
-    return {
-      buildingId: apartment?.building_id ?? "",
-      apartmentId: room?.building_id ?? "",
-      roomId: firstBed.room_id ?? "",
+  async function onSubmit(values: FormValues) {
+    const payload: ResidentCreateInput = {
+      property_id: values.property_id,
+      full_name: values.full_name,
+      email: values.email || null,
+      phone: values.phone || null,
+      id_number: values.id_number || null,
+      date_of_birth: values.date_of_birth || null,
+      gender: values.gender || null,
+      emergency_contact_name: values.emergency_contact_name || null,
+      emergency_contact_phone: values.emergency_contact_phone || null,
+      emergency_contact_relation: values.emergency_contact_relation || null,
     };
-  }, [allApartments, allBeds, allRooms, bedIds]);
-
-  useEffect(() => {
-    setValue("buildingId", selectedLocation.buildingId, { shouldValidate: true });
-    setValue("apartmentId", selectedLocation.apartmentId, { shouldValidate: true });
-    setValue("roomId", selectedLocation.roomId, { shouldValidate: true });
-  }, [selectedLocation, setValue]);
-
-  const createResidentMutation = useCreateResident({
-    mutation: {
-      onSuccess: async () => {
-        toast.success("Tạo cư dân thành công");
-        // Beds are linked at create time, so reflect the bed change too.
-        await invalidate.resource(["residents", "beds"]);
-        router.push("/tenants");
-      },
-      onError: (error: unknown) => {
-        toast.apiError(error, "Có lỗi xảy ra khi tạo cư dân");
-      },
-    },
-  });
-
-  const onSubmit = (values: TenantCreateFormValues) => {
-    createResidentMutation.mutate({
-      data: {
-        full_name: values.fullName,
-        email: values.email || undefined,
-        phone: values.phone,
-        id_card: values.nationalId,
-        date_of_birth: values.dateOfBirth || undefined,
-        nationality: values.nationality || undefined,
-        job: values.job || undefined,
-        move_in_at: values.moveInAt || undefined,
-        emergency_contact_name: values.emergencyContactName || undefined,
-        emergency_contact_phone: values.emergencyContactPhone || undefined,
-        emergency_contact_relationship: values.emergencyContactRelationship || undefined,
-        bed_ids: values.bedIds,
-      },
-    });
-  };
+    try {
+      const residentResponse = await createResident(payload);
+      const resident = residentResponse.data;
+      if (resident && values.room_id) {
+        const stay: ResidentStayCreateInput = {
+          property_id: values.property_id,
+          room_id: values.room_id,
+          bed_id: values.bed_id || null,
+          ...(values.move_in_at
+            ? { move_in_at: new Date(values.move_in_at).toISOString() }
+            : {}),
+        };
+        await createResidentStay(resident.id, stay);
+      }
+      toast.success(
+        values.room_id ? "Đã tạo hồ sơ và ghi nhận lưu trú" : "Đã tạo hồ sơ cư dân",
+      );
+      router.push(resident ? `/tenants/${resident.id}` : "/tenants");
+    } catch (error) {
+      toast.apiError(error, "Không thể tạo hồ sơ cư dân");
+    }
+  }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
       <PageHeader
-        title="Thêm cư dân mới"
-        description="Điền đầy đủ thông tin để tạo hồ sơ cư dân"
+        title="Thêm cư dân"
+        description="Tạo hồ sơ và tùy chọn ghi nhận phòng ở ngay trong một giao dịch"
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex gap-2">
             <Link href="/tenants">
-              <Button variant="outline" leftIcon={<ArrowLeft className="h-4 w-4" />}>
+              <Button
+                type="button"
+                variant="outline"
+                leftIcon={<ArrowLeft className="h-4 w-4" />}
+              >
                 Quay lại
               </Button>
             </Link>
             <Button
               type="submit"
-              loading={isSubmitting || createResidentMutation.isPending}
+              loading={isSubmitting}
               leftIcon={<Save className="h-4 w-4" />}
             >
               Lưu hồ sơ
@@ -176,152 +126,118 @@ export function TenantCreateForm() {
           </div>
         }
       />
-
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <div className="flex flex-col gap-6 xl:col-span-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Thông tin cá nhân</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="sm:col-span-2">
-                  <Input
-                    label={
-                      <>
-                        Họ và tên <span className="text-destructive">*</span>
-                      </>
-                    }
-                    placeholder="Nguyễn Văn An"
-                    error={errors.fullName?.message}
-                    required
-                    {...register("fullName")}
-                  />
-                </div>
+      <div className="grid gap-6 xl:grid-cols-3">
+        <Card className="xl:col-span-2">
+          <CardHeader>
+            <CardTitle>Thông tin cá nhân</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">
                 <Input
-                  label="Email"
-                  type="email"
-                  placeholder="email@example.com"
-                  error={errors.email?.message}
-                  {...register("email")}
-                />
-                <Input
-                  label={
-                    <>
-                      Số điện thoại <span className="text-destructive">*</span>
-                    </>
-                  }
-                  placeholder="0901234567"
-                  error={errors.phone?.message}
-                  required
-                  {...register("phone")}
-                />
-                <Input
-                  label={
-                    <>
-                      CCCD / CMND <span className="text-destructive">*</span>
-                    </>
-                  }
-                  placeholder="001234567890"
-                  error={errors.nationalId?.message}
-                  required
-                  {...register("nationalId")}
-                />
-                <Input
-                  label="Ngày sinh"
-                  type="date"
-                  error={errors.dateOfBirth?.message}
-                  {...register("dateOfBirth")}
-                />
-                <Input
-                  label="Quốc tịch"
-                  placeholder="Việt Nam"
-                  error={errors.nationality?.message}
-                  {...register("nationality")}
-                />
-                <Input
-                  label="Nghề nghiệp"
-                  placeholder="Kỹ sư phần mềm"
-                  error={errors.job?.message}
-                  {...register("job")}
+                  label="Họ và tên *"
+                  placeholder="Nguyễn Văn An"
+                  error={errors.full_name?.message}
+                  {...register("full_name")}
                 />
               </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Liên hệ khẩn cấp</CardTitle>
-            </CardHeader>
-            <CardContent className="mt-4">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Input
-                  label="Họ tên người liên hệ"
-                  placeholder="Nguyễn Thị Mẹ"
-                  error={errors.emergencyContactName?.message}
-                  {...register("emergencyContactName")}
-                />
-                <Input
-                  label="Số điện thoại"
-                  placeholder="0901234567"
-                  error={errors.emergencyContactPhone?.message}
-                  {...register("emergencyContactPhone")}
-                />
-                <Input
-                  label="Quan hệ"
-                  placeholder="Mẹ, Ba, Vợ, Bạn bè..."
-                  error={errors.emergencyContactRelationship?.message}
-                  {...register("emergencyContactRelationship")}
-                />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="flex flex-col gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Thông tin cư trú</CardTitle>
-            </CardHeader>
-            <CardContent className="mt-4">
-              <div className="flex flex-col gap-4">
-                <div>
-                  <p className="text-foreground mb-1.5 text-sm font-medium">
-                    Vị trí và giường <span className="text-destructive">*</span>
-                  </p>
-                  <MultiBedSelector
-                    value={bedIds}
-                    onChange={(ids) => setValue("bedIds", ids, { shouldValidate: true })}
-                    className="flex flex-col gap-3"
-                  />
-                  {(errors.buildingId ||
-                    errors.apartmentId ||
-                    errors.roomId ||
-                    errors.bedIds) && (
-                    <p className="text-destructive mt-1 text-xs">
-                      {errors.bedIds?.message ??
-                        errors.roomId?.message ??
-                        errors.apartmentId?.message ??
-                        errors.buildingId?.message}
-                    </p>
+              <Input
+                label="Email"
+                type="email"
+                placeholder="email@example.com"
+                error={errors.email?.message}
+                {...register("email")}
+              />
+              <Input
+                label="Số điện thoại"
+                placeholder="0901234567"
+                error={errors.phone?.message}
+                {...register("phone")}
+              />
+              <Input
+                label="CCCD / Hộ chiếu"
+                placeholder="001234567890"
+                error={errors.id_number?.message}
+                {...register("id_number")}
+              />
+              <Input
+                label="Ngày sinh"
+                type="date"
+                error={errors.date_of_birth?.message}
+                {...register("date_of_birth")}
+              />
+              <Input
+                label="Giới tính"
+                placeholder="female / male / other"
+                error={errors.gender?.message}
+                {...register("gender")}
+              />
+              <div className="sm:col-span-2">
+                <Controller
+                  control={control}
+                  name="property_id"
+                  render={({ field }) => (
+                    <Select
+                      label="Bất động sản *"
+                      placeholder={
+                        properties.isLoading ? "Đang tải bất động sản..." : "Chọn bất động sản"
+                      }
+                      options={propertyOptions}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      error={errors.property_id?.message}
+                      disabled={properties.isLoading || properties.isError}
+                    />
                   )}
-                </div>
-
-                <Input
-                  label="Ngày dọn vào"
-                  type="date"
-                  error={errors.moveInAt?.message}
-                  {...register("moveInAt")}
                 />
               </div>
-            </CardContent>
-          </Card>
-        </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Lưu trú ban đầu</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-col gap-4">
+              <Input
+                label="Room ID"
+                placeholder="UUID phòng (tùy chọn)"
+                error={errors.room_id?.message}
+                {...register("room_id")}
+              />
+              <Input
+                label="Bed ID"
+                placeholder="UUID giường (tùy chọn)"
+                error={errors.bed_id?.message}
+                {...register("bed_id")}
+              />
+              <Input
+                label="Ngày nhận phòng"
+                type="datetime-local"
+                error={errors.move_in_at?.message}
+                {...register("move_in_at")}
+              />
+              <p className="text-xs leading-5 text-gray-500">
+                Bỏ trống Room ID nếu chỉ tạo hồ sơ. Khi có Room ID, hệ thống kiểm tra scope
+                property và chống trùng khoảng thời gian ở.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="xl:col-span-3">
+          <CardHeader>
+            <CardTitle>Liên hệ khẩn cấp</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <Input label="Họ tên" {...register("emergency_contact_name")} />
+              <Input label="Số điện thoại" {...register("emergency_contact_phone")} />
+              <Input label="Mối quan hệ" {...register("emergency_contact_relation")} />
+            </div>
+          </CardContent>
+        </Card>
       </div>
-
-      <input type="hidden" {...register("buildingId")} />
-      <input type="hidden" {...register("apartmentId")} />
-      <input type="hidden" {...register("roomId")} />
     </form>
   );
 }

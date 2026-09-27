@@ -1,248 +1,194 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
 import Link from "next/link";
-import { Plus, Search, Users, FileSpreadsheet, FileDown } from "lucide-react";
+import { Plus, Search, Users, Eye, Trash2 } from "lucide-react";
+import { useMemo, useState } from "react";
 import { DataTablePage } from "@/components/layout/data-table-page";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import {
-  LocationCascadeFilter,
-  EMPTY_LOCATION_VALUE,
-  type LocationCascadeValue,
-} from "@/components/filters/location-cascade-filter";
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useDebounce } from "@/lib/hooks/use-debounce";
-import { TenantsTable } from "./_components/TenantsTable";
-import { ExcelImportDialog } from "./_components/ExcelImportDialog";
 import {
-  statusConfig,
-  residenceRecordStatusConfig,
-  statusOptions,
-  residenceRecordStatusOptions,
-} from "./_mockup";
-import { useGetResidents, useDeleteResident } from "@/api/endpoints/residents";
+  useDeleteResidentDomain,
+  useResidents,
+  type ResidentStatus,
+} from "@/lib/api/resident-domain";
 import { toast } from "@/lib/utils/toast";
-import { useInvalidate } from "@/lib/query";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { exportResidents } from "@/api/endpoints/residents";
-import type { Tenant } from "./_types";
+
+const statuses = [
+  { value: "", label: "Tất cả trạng thái" },
+  { value: "ACTIVE", label: "Đang ở" },
+  { value: "INACTIVE", label: "Không hoạt động" },
+  { value: "PENDING_INVITE", label: "Chờ mời" },
+  { value: "MOVED_OUT", label: "Đã chuyển đi" },
+  { value: "ARCHIVED", label: "Lưu trữ" },
+];
+
+const statusLabels: Record<
+  ResidentStatus,
+  { label: string; variant: "success" | "warning" | "danger" | "info" | "default" }
+> = {
+  ACTIVE: { label: "Đang ở", variant: "success" },
+  INACTIVE: { label: "Không hoạt động", variant: "default" },
+  PENDING_INVITE: { label: "Chờ mời", variant: "warning" },
+  MOVED_OUT: { label: "Đã chuyển đi", variant: "info" },
+  ARCHIVED: { label: "Lưu trữ", variant: "danger" },
+};
+
+function mask(value: string | null): string {
+  if (!value) return "—";
+  if (value.length <= 4) return "••••";
+  return `${value.slice(0, 2)}••••${value.slice(-2)}`;
+}
 
 export default function TenantsPage() {
-  const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
-  const [recordStatusFilter, setRecordStatusFilter] = useState("");
-  const [location, setLocation] = useState<LocationCascadeValue>(EMPTY_LOCATION_VALUE);
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [deletingItem, setDeletingItem] = useState<{ id: string; name: string } | null>(null);
-  const [importOpen, setImportOpen] = useState(false);
-  const [isExporting, setIsExporting] = useState(false);
-  const debouncedSearch = useDebounce(search, 500);
-  const invalidate = useInvalidate();
+  const [status, setStatus] = useState("");
+  const query = useDebounce(search, 350);
+  const params = useMemo(
+    () => ({
+      page: 1,
+      pageSize: 50,
+      ...(query ? { search: query } : {}),
+      ...(status ? { status: status as ResidentStatus } : {}),
+    }),
+    [query, status],
+  );
+  const residents = useResidents(params);
+  const deleteResident = useDeleteResidentDomain();
+  const rows = residents.data?.data?.rows ?? [];
 
-  const handleLocationChange = useCallback((next: LocationCascadeValue) => {
-    setLocation(next);
-    setPage(1);
-  }, []);
-
-  const filters = useMemo(() => {
-    const parts: string[] = ["deleted_at==null"];
-
-    if (debouncedSearch) parts.push(`full_name|phone|id_card@=${debouncedSearch}`);
-    if (statusFilter) parts.push(`status==${statusFilter}`);
-    if (recordStatusFilter) parts.push(`residence_record.status==${recordStatusFilter}`);
-    if (location.buildingId) parts.push(`building_id==${location.buildingId}`);
-    if (location.apartmentId) parts.push(`apartment_id==${location.apartmentId}`);
-    if (location.roomId) parts.push(`room_id==${location.roomId}`);
-    if (location.bedId) parts.push(`bed_id==${location.bedId}`);
-
-    return parts.join(",");
-  }, [debouncedSearch, statusFilter, recordStatusFilter, location]);
-
-  const { data, isLoading } = useGetResidents({
-    page,
-    pageSize: 20,
-    filters,
-    sortOrder: "desc",
-    sortField: "created_at",
-  });
-
-  const deleteResidentMutation = useDeleteResident({
-    mutation: {
-      onSuccess: async (_data, vars) => {
-        toast.success("Xóa cư dân thành công");
-        invalidate.removeDetail("residents", vars.id);
-        await invalidate.resource(["residents", "beds"]);
-      },
-      onError: (error: unknown) => {
-        toast.apiError(error, "Có lỗi xảy ra khi xóa cư dân");
-      },
-    },
-  });
-
-  const handleDelete = useCallback((id: string, name: string) => {
-    setDeletingItem({ id, name });
-    setConfirmOpen(true);
-  }, []);
-
-  const handleConfirmDelete = useCallback(async () => {
-    if (!deletingItem) return;
+  async function handleDelete(id: string, name: string) {
+    if (!window.confirm(`Xóa hồ sơ ${name}?`)) return;
     try {
-      await deleteResidentMutation.mutateAsync({ id: deletingItem.id });
-    } catch (error: unknown) {
-      toast.apiError(error, "Có lỗi xảy ra khi xóa cư dân");
-    } finally {
-      setConfirmOpen(false);
-      setDeletingItem(null);
+      await deleteResident.mutateAsync(id);
+      toast.success("Đã xóa hồ sơ cư dân");
+    } catch (error) {
+      toast.apiError(error, "Không thể xóa hồ sơ cư dân");
     }
-  }, [deletingItem, deleteResidentMutation]);
-
-  const tenants: Tenant[] = useMemo(() => {
-    if (!data?.data?.rows) return [];
-    return data.data.rows.map((resident) => ({
-      id: resident.id,
-      fullName: resident.full_name,
-      email: resident.email || "",
-      phone: resident.phone || "",
-      nationalId: resident.id_card || "",
-      room: resident.residence?.room_name || resident.residence?.room_code || "-",
-      building: resident.residence?.building_name || resident.residence?.building_code || "-",
-      checkInDate: resident.residence?.move_in_at || resident.created_at,
-      status: resident.status as "active" | "inactive",
-      residenceRecordStatus: (resident.residence_record?.status ||
-        "not_registered") as Tenant["residenceRecordStatus"],
-    }));
-  }, [data]);
-
-  const totalPages = data?.data?.pageSize
-    ? Math.ceil((data?.data?.count || 0) / data.data.pageSize)
-    : 1;
-
-  /** Called by ExcelImportDialog after a successful (or partial) import */
-  const handleImportSuccess = useCallback(() => {
-    void invalidate.resource("residents");
-  }, [invalidate]);
-
-  /** Export residents using current filter / sort state */
-  const handleExport = useCallback(async () => {
-    setIsExporting(true);
-    try {
-      const data = await exportResidents({
-        filters,
-        sortField: "created_at",
-        sortOrder: "desc",
-      });
-      const blob = new Blob([data], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `cu_dan_${new Date().toISOString().slice(0, 10)}.xlsx`;
-      a.click();
-      URL.revokeObjectURL(url);
-    } catch {
-      toast.error("Không thể xuất file. Vui lòng thử lại.");
-    } finally {
-      setIsExporting(false);
-    }
-  }, [filters]);
+  }
 
   return (
-    <>
-      <DataTablePage
-        title="Cư dân / Người thuê"
-        description="Quản lý cư dân và người thuê phòng"
-        icon={<Users className="h-4 w-4" />}
-        actions={
-          <div className="flex items-center gap-2">
-            <Button
-              variant="secondary"
-              leftIcon={<FileDown className="h-4 w-4" />}
-              onClick={handleExport}
-              loading={isExporting}
-              disabled={isExporting}
-            >
-              Xuất Excel
-            </Button>
-            <Button
-              variant="secondary"
-              leftIcon={<FileSpreadsheet className="h-4 w-4" />}
-              onClick={() => setImportOpen(true)}
-            >
-              Import Excel
-            </Button>
-            <Link href="/tenants/create">
-              <Button leftIcon={<Plus className="h-4 w-4" />}>Thêm cư dân</Button>
-            </Link>
-          </div>
-        }
-        filters={
-          <div className="flex flex-wrap items-center gap-3">
-            <Input
-              placeholder="Tìm theo tên, CCCD, SĐT..."
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              leftElement={<Search className="h-4 w-4" />}
-              className="w-72"
-            />
-            <Select
-              options={statusOptions}
-              value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value);
-                setPage(1);
-              }}
-              className="w-48"
-            />
-            <Select
-              options={residenceRecordStatusOptions}
-              value={recordStatusFilter}
-              onChange={(e) => {
-                setRecordStatusFilter(e.target.value);
-                setPage(1);
-              }}
-              className="w-48"
-            />
-            <LocationCascadeFilter value={location} onChange={handleLocationChange} />
-          </div>
-        }
-        isLoading={isLoading}
-        isEmpty={!isLoading && tenants.length === 0}
-        emptyTitle="Chưa có cư dân nào"
-        emptyDescription="Nhấn 'Thêm cư dân' để bắt đầu quản lý cư dân."
-      >
-        <TenantsTable
-          tenants={tenants}
-          statusConfig={statusConfig}
-          residenceRecordStatusConfig={residenceRecordStatusConfig}
-          page={page}
-          totalPages={totalPages}
-          onPageChange={setPage}
-          onDelete={handleDelete}
-          isDeleting={deleteResidentMutation.isPending}
-        />
-      </DataTablePage>
-
-      <ConfirmDialog
-        open={confirmOpen}
-        onOpenChange={setConfirmOpen}
-        variant="delete"
-        title="Xóa cư dân"
-        description={`Bạn có chắc chắn muốn xóa cư dân "${deletingItem?.name}"? Hành động này không thể hoàn tác.`}
-        isLoading={deleteResidentMutation.isPending}
-        onConfirm={handleConfirmDelete}
-      />
-
-      <ExcelImportDialog
-        open={importOpen}
-        onOpenChange={setImportOpen}
-        onSuccess={handleImportSuccess}
-      />
-    </>
+    <DataTablePage
+      title="Cư dân / Người thuê"
+      description="Quản lý hồ sơ cư dân, quyền truy cập và lịch sử lưu trú"
+      icon={<Users className="h-4 w-4" />}
+      actions={
+        <Link href="/tenants/create">
+          <Button leftIcon={<Plus className="h-4 w-4" />}>Thêm cư dân</Button>
+        </Link>
+      }
+      filters={
+        <div className="flex flex-wrap items-center gap-3">
+          <Input
+            className="w-full sm:w-80"
+            placeholder="Tìm theo tên, email, số điện thoại..."
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            leftElement={<Search className="h-4 w-4" />}
+          />
+          <Select
+            className="w-full sm:w-52"
+            options={statuses}
+            value={status}
+            onChange={(event) => setStatus(event.target.value)}
+          />
+        </div>
+      }
+      isLoading={residents.isLoading}
+      isEmpty={!residents.isLoading && rows.length === 0}
+      emptyTitle="Chưa có hồ sơ cư dân"
+      emptyDescription="Tạo hồ sơ đầu tiên để bắt đầu quản lý lưu trú."
+    >
+      {residents.isError ? (
+        <div className="text-error-700 p-6 text-sm">
+          Không thể tải dữ liệu cư dân. Vui lòng thử lại.
+        </div>
+      ) : (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Họ tên</TableHead>
+              <TableHead>Liên hệ</TableHead>
+              <TableHead>Định danh</TableHead>
+              <TableHead>Trạng thái</TableHead>
+              <TableHead>Lưu trú</TableHead>
+              <TableHead className="text-right">Thao tác</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((resident) => {
+              const state = statusLabels[resident.status];
+              const activeStay = resident.stays?.find(
+                (stay) => stay.derived_status === "ACTIVE",
+              );
+              return (
+                <TableRow key={resident.id}>
+                  <TableCell>
+                    <Link
+                      href={`/tenants/${resident.id}`}
+                      className="text-brand-600 font-semibold hover:underline"
+                    >
+                      {resident.full_name}
+                    </Link>
+                    <div className="mt-0.5 text-xs text-gray-500">
+                      {resident.id.slice(0, 8)}…
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div>{mask(resident.email)}</div>
+                    <div className="text-xs text-gray-500">{mask(resident.phone)}</div>
+                  </TableCell>
+                  <TableCell className="font-mono text-xs">
+                    {mask(resident.id_number)}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={state.variant}>{state.label}</Badge>
+                  </TableCell>
+                  <TableCell>
+                    {activeStay ? (
+                      <Badge variant="info">Đang có phòng</Badge>
+                    ) : (
+                      <span className="text-gray-500">Chưa gán phòng</span>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex justify-end gap-1">
+                      <Link href={`/tenants/${resident.id}`}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Xem ${resident.full_name}`}
+                        >
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                      </Link>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Xóa ${resident.full_name}`}
+                        onClick={() => void handleDelete(resident.id, resident.full_name)}
+                        disabled={deleteResident.isPending}
+                      >
+                        <Trash2 className="text-error-600 h-4 w-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      )}
+    </DataTablePage>
   );
 }

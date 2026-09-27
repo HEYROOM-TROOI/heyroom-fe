@@ -10,8 +10,8 @@ import { useLoginWeb } from "@/api/endpoints/authentication";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuthStore } from "@/lib/stores";
-import type { User } from "@/lib/types";
 import { loginSchema, type LoginFormValues } from "@/lib/validations";
+import { mapPublicUser } from "@/lib/auth/user-mapper";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -29,24 +29,7 @@ export default function LoginPage() {
       const loginData = response.data;
       if (!loginData?.user)
         return setError("root", { message: "Phản hồi đăng nhập không hợp lệ" });
-      const role = loginData.user.roles.find((candidate) =>
-        ["admin", "owner", "staff", "tenant"].includes(candidate),
-      ) as User["role"] | undefined;
-      const user: User = {
-        id: loginData.user.id,
-        email: loginData.user.email,
-        fullName:
-          [loginData.user.first_name, loginData.user.last_name].filter(Boolean).join(" ") ||
-          loginData.user.username ||
-          loginData.user.email,
-        avatar: loginData.user.avatar_id ?? undefined,
-        role: role || "tenant",
-        status: loginData.user.status as User["status"],
-        permissions: loginData.user.permissions,
-        createdAt: "",
-        updatedAt: "",
-      };
-      setAuth(user);
+      setAuth(mapPublicUser(loginData.user));
       router.push("/dashboard");
     } catch {
       setError("root", { message: "Email hoặc mật khẩu không đúng" });

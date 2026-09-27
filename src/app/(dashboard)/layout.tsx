@@ -1,28 +1,43 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/lib/stores";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
+import { getProfile } from "@/api/endpoints/authentication";
+import { mapPublicUser } from "@/lib/auth/user-mapper";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const user = useAuthStore((s) => s.user);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const [mounted, setMounted] = useState(false);
+  const isHydrated = useAuthStore((s) => s.isHydrated);
+  const setAuth = useAuthStore((s) => s.setAuth);
+  const clearAuth = useAuthStore((s) => s.clearAuth);
+  const sessionChecked = useRef(false);
+  const [sessionState, setSessionState] = useState<
+    "checking" | "authenticated" | "unauthenticated"
+  >("checking");
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true);
-  }, []);
+    if (!isHydrated || sessionChecked.current) return;
+    sessionChecked.current = true;
+    void getProfile()
+      .then((response) => {
+        if (!response.data) throw new Error("Profile response is empty");
+        setAuth(mapPublicUser(response.data));
+        setSessionState("authenticated");
+      })
+      .catch(() => {
+        clearAuth();
+        setSessionState("unauthenticated");
+        router.replace("/login");
+      });
+  }, [clearAuth, isHydrated, router, setAuth]);
 
-  useEffect(() => {
-    if (mounted && !isAuthenticated) {
-      router.replace("/login");
-    }
-  }, [mounted, isAuthenticated, router]);
-
-  if (!mounted || !isAuthenticated) return null;
+  if (!isHydrated || sessionState === "checking") return null;
+  if (sessionState === "unauthenticated" || !isAuthenticated || !user) return null;
 
   return (
     <div className="flex h-screen w-screen overflow-hidden">

@@ -14,6 +14,8 @@ export interface UserPublic {
   /** @nullable */
   avatar_id?: string | null;
   roles: string[];
+  /** @nullable */
+  primary_role?: string | null;
   permissions: string[];
   /** @nullable */
   last_login_at?: string | null;

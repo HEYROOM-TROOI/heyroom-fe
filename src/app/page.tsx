@@ -6,36 +6,24 @@ import {
   ArrowRight,
   Building2,
   Check,
+  Compass,
   CreditCard,
   FileSignature,
   Home,
   KeyRound,
   LayoutDashboard,
   MapPin,
-  RadioTower,
+  MessageCircle,
   ReceiptText,
   Search,
   ShieldCheck,
   UserRoundCheck,
   Wrench,
 } from "lucide-react";
+import { PublicSiteFooter } from "@/components/public-site/PublicSiteFooter";
+import { PublicSiteHeader } from "@/components/public-site/PublicSiteHeader";
+import { DEMO_LISTINGS, formatMonthlyRent } from "@/lib/public-marketplace/demo-listings";
 import { useAuthStore } from "@/lib/stores";
-
-const rooms = [
-  [
-    "Studio đầy đủ nội thất",
-    "Quận 7 · 24 m²",
-    "3.500.000₫",
-    "/landing/property-apartment.jpg",
-  ],
-  ["Căn hộ một phòng ngủ", "Bình Thạnh · 36 m²", "5.200.000₫", "/landing/property-house.jpg"],
-  [
-    "Nhà cho thuê dành cho gia đình",
-    "Thủ Đức · 42 m²",
-    "6.800.000₫",
-    "/landing/property-villa.jpg",
-  ],
-];
 
 const categories = [
   {
@@ -43,18 +31,21 @@ const categories = [
     title: "Căn hộ dịch vụ",
     description: "Cho thuê theo phòng hoặc căn hộ độc lập",
     image: "/landing/property-apartment.jpg",
+    kind: "studio",
   },
   {
     icon: Home,
     title: "Nhà trọ & phòng ở",
     description: "Quản lý theo dãy, tầng, phòng và giường",
     image: "/landing/property-house.jpg",
+    kind: "room",
   },
   {
     icon: KeyRound,
     title: "Nhà nguyên căn",
     description: "Không gian thuê dài hạn cho hộ gia đình",
     image: "/landing/property-villa.jpg",
+    kind: "house",
   },
 ];
 
@@ -77,10 +68,26 @@ const workflows = [
 ];
 
 const modules = [
-  { icon: Building2, title: "Property & phòng", state: "M1 · Domain core" },
-  { icon: UserRoundCheck, title: "Khách thuê & hợp đồng", state: "M1 · Domain core" },
-  { icon: ReceiptText, title: "Hoá đơn & thanh toán", state: "M1 · Domain core" },
-  { icon: RadioTower, title: "Điện nước IoT", state: "M3 · Realtime" },
+  {
+    icon: Search,
+    title: "Khách tìm trọ",
+    state: "Khám phá khu vực và xem thông tin trước khi liên hệ.",
+  },
+  {
+    icon: Building2,
+    title: "Chủ trọ",
+    state: "Quản lý nhiều khu nhà, phòng và người thuê theo phạm vi.",
+  },
+  {
+    icon: UserRoundCheck,
+    title: "Người thuê",
+    state: "Theo dõi việc thuê, thông báo và yêu cầu hỗ trợ.",
+  },
+  {
+    icon: LayoutDashboard,
+    title: "Quản trị HeyRoom",
+    state: "Vận hành tài khoản và dịch vụ trên toàn nền tảng.",
+  },
 ];
 
 const features = [
@@ -108,37 +115,7 @@ export default function RootPage() {
 
   return (
     <main className="relative min-h-screen overflow-x-clip bg-[#fbfaf7] text-slate-900">
-      <header className="absolute inset-x-0 top-0 z-20">
-        <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-10">
-          <Link href="/" aria-label="HeyRoom - Trang chủ">
-            <Image
-              src="/ThumnailSeo.png"
-              alt="HeyRoom"
-              width={728}
-              height={355}
-              priority
-              className="h-auto w-36 sm:w-40"
-            />
-          </Link>
-          <div className="hidden items-center gap-8 text-sm font-medium text-slate-700 md:flex">
-            <a href="#tinh-nang" className="hover:text-[#e88022]">
-              Tính năng
-            </a>
-            <a href="#phong-trong" className="hover:text-[#e88022]">
-              Phòng tham khảo
-            </a>
-            <a href="#van-hanh" className="hover:text-[#e88022]">
-              Vận hành
-            </a>
-          </div>
-          <Link
-            href={isAuthenticated ? "/dashboard" : "/login"}
-            className="rounded-full border border-slate-300 bg-white/80 px-4 py-2 text-sm font-semibold text-slate-800 backdrop-blur transition hover:border-[#e88022] hover:text-[#c96a13] sm:px-5"
-          >
-            {isAuthenticated ? "Vào dashboard" : "Đăng nhập"}
-          </Link>
-        </nav>
-      </header>
+      <PublicSiteHeader />
 
       <section className="relative isolate overflow-hidden border-b border-[#e8e2d8] bg-[#f1eee7] pt-28 sm:pt-32">
         <div
@@ -149,63 +126,100 @@ export default function RootPage() {
           className="absolute inset-0 bg-[linear-gradient(90deg,#f1eee7_0%,#f1eee7_34%,rgba(241,238,231,0.88)_49%,rgba(241,238,231,0.22)_68%,rgba(18,59,112,0.08)_100%)]"
           aria-hidden="true"
         />
-        <div className="relative mx-auto grid min-h-[650px] max-w-7xl items-end px-5 pb-14 sm:px-8 sm:pb-20 lg:grid-cols-[1.05fr_0.95fr] lg:px-10 lg:pb-24">
+        <div className="relative mx-auto grid min-h-[650px] max-w-7xl items-end px-5 pb-14 sm:px-8 sm:pb-20 lg:grid-cols-[1.08fr_0.92fr] lg:px-10 lg:pb-24">
           <div className="max-w-xl">
             <p className="mb-5 flex items-center gap-2 text-sm font-semibold text-[#b85e15]">
-              <span className="h-px w-8 bg-[#e88022]" /> QUẢN LÝ NHÀ TRỌ THÔNG MINH
+              <span className="h-px w-8 bg-[#e88022]" /> TÌM TRỌ VÀ QUẢN LÝ NƠI Ở
             </p>
             <h1 className="text-5xl leading-[0.98] font-semibold tracking-[-0.045em] text-slate-950 sm:text-6xl lg:text-7xl">
-              Mỗi căn phòng đều được chăm sóc chu đáo.
+              Tìm nơi ở phù hợp. Thuê trọ an tâm hơn.
             </h1>
             <p className="mt-7 max-w-lg text-base leading-7 text-slate-600 sm:text-lg">
-              HeyRoom giúp chủ trọ vận hành phòng, khách thuê, hợp đồng và hoá đơn trong một
-              nhịp làm việc nhẹ nhàng hơn.
+              Xem thông tin khu nhà, phòng và khu vực trước khi liên hệ. Khi đã thuê, người
+              thuê và chủ trọ tiếp tục làm việc trong cùng một hệ thống.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <Link
-                href={destination}
+                href="/find-room"
                 className="inline-flex items-center gap-2 rounded-full bg-[#123b70] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_12px_24px_-12px_rgba(18,59,112,0.55)] transition hover:bg-[#0d2f5b]"
               >
-                {isAuthenticated ? "Mở dashboard" : "Bắt đầu với HeyRoom"}{" "}
-                <ArrowRight className="size-4" />
+                Tìm nhà trọ <ArrowRight className="size-4" />
               </Link>
-              <a
-                href="#tinh-nang"
+              <Link
+                href={destination}
                 className="rounded-full px-4 py-3 text-sm font-semibold text-slate-700 hover:text-[#c96a13]"
               >
-                Khám phá cách hoạt động
-              </a>
+                {isAuthenticated ? "Mở không gian quản lý" : "Dành cho chủ trọ"}
+              </Link>
             </div>
+            <form
+              action="/find-room"
+              method="get"
+              className="mt-7 grid gap-3 border border-white/80 bg-white p-3 shadow-[0_20px_45px_-30px_rgba(15,23,42,0.5)] sm:grid-cols-[1fr_auto]"
+            >
+              <label className="sr-only" htmlFor="home-search-location">
+                Khu vực muốn tìm
+              </label>
+              <span className="relative">
+                <MapPin className="pointer-events-none absolute top-3.5 left-3 size-4 text-slate-400" />
+                <input
+                  id="home-search-location"
+                  name="q"
+                  placeholder="Bạn muốn tìm ở khu vực nào?"
+                  className="h-11 w-full border border-slate-200 pr-3 pl-10 text-sm outline-none focus:border-[#123b70] focus:ring-2 focus:ring-[#123b70]/20"
+                />
+              </span>
+              <button
+                type="submit"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#e88022] px-5 text-sm font-semibold text-slate-950 transition hover:bg-[#f19a45] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b85e15]"
+              >
+                <Search className="size-4" /> Tìm kiếm
+              </button>
+            </form>
+            <p className="mt-3 text-xs leading-5 text-slate-500">
+              Khách có thể xem trang công khai mà không cần đăng nhập.
+            </p>
           </div>
-          <div className="relative mt-12 hidden justify-self-end lg:block">
-            <div className="w-60 border border-white/70 bg-white/90 p-5 shadow-[0_20px_45px_-25px_rgba(15,23,42,0.4)] backdrop-blur">
-              <p className="text-xs font-medium text-slate-500">Hôm nay</p>
-              <p className="mt-5 text-3xl font-semibold tracking-tight">08</p>
-              <p className="mt-1 text-sm text-slate-600">việc cần theo dõi</p>
-              <p className="mt-5 border-t border-slate-200 pt-4 text-xs text-slate-500">
-                Minh hoạ giao diện vận hành
-              </p>
+          <div className="relative mt-12 hidden max-w-sm justify-self-end lg:block">
+            <div className="border border-white/80 bg-white p-6 shadow-[0_20px_45px_-25px_rgba(15,23,42,0.4)]">
+              <Compass className="size-6 text-[#e88022]" />
+              <h2 className="mt-5 text-xl font-semibold text-slate-950">
+                Từ tìm phòng đến nhận nhà
+              </h2>
+              <ol className="mt-5 space-y-4 text-sm text-slate-600">
+                {[
+                  "Xem thông tin và khu vực",
+                  "Liên hệ hoặc hẹn chủ trọ",
+                  "Gặp trực tiếp, thống nhất việc thuê",
+                ].map((step, index) => (
+                  <li key={step} className="flex items-start gap-3">
+                    <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-[#f1eee7] text-xs font-semibold text-[#123b70]">
+                      {index + 1}
+                    </span>
+                    {step}
+                  </li>
+                ))}
+              </ol>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="lo-trinh" className="bg-[#ede7dc]">
+      <section id="gioi-thieu" className="bg-[#ede7dc]">
         <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[0.75fr_1.25fr] lg:px-10 lg:py-28">
           <div>
-            <p className="text-sm font-semibold text-[#b85e15]">ĐANG MỞ RỘNG THEO ROADMAP</p>
             <h2 className="mt-4 text-3xl leading-tight font-semibold tracking-[-0.035em] sm:text-4xl">
-              Một nền tảng lớn dần cùng khu nhà của bạn.
+              Một hành trình rõ ràng cho mỗi người.
             </h2>
             <p className="mt-5 max-w-sm text-sm leading-6 text-slate-600">
-              Foundation đã sẵn sàng cho xác thực, phân quyền, file, audit và thông báo. Các
-              module nghiệp vụ sẽ được thêm theo thứ tự có ích nhất cho hành trình thuê.
+              HeyRoom hướng tới việc kết nối người đang tìm trọ với chủ nhà, rồi tiếp tục hỗ
+              trợ việc quản lý sau khi hai bên thống nhất thuê.
             </p>
             <Link
-              href={destination}
+              href="/find-room"
               className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#123b70] hover:text-[#b85e15]"
             >
-              Khám phá HeyRoom <ArrowRight className="size-4" />
+              Bắt đầu tìm trọ <ArrowRight className="size-4" />
             </Link>
           </div>
           <div className="grid gap-px overflow-hidden border border-[#d8cfc0] bg-[#d8cfc0] sm:grid-cols-2">
@@ -253,10 +267,7 @@ export default function RootPage() {
         </div>
       </section>
 
-      <section
-        id="tinh-nang"
-        className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10 lg:py-28"
-      >
+      <section id="dich-vu" className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
         <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-end">
           <h2 className="max-w-md text-3xl leading-tight font-semibold tracking-[-0.035em] sm:text-4xl">
             Một nơi yên tâm để vận hành cả khu nhà.
@@ -287,16 +298,21 @@ export default function RootPage() {
                 Tìm đúng loại hình cho nhu cầu của bạn.
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600">
-                Các danh mục sẽ trở thành bộ lọc tìm phòng công khai khi module Property và
-                Room được kết nối ở giai đoạn tiếp theo.
+                Chọn loại không gian trước, sau đó lọc theo khu vực và mức thuê.
               </p>
             </div>
-            <span className="text-sm font-semibold text-[#b85e15]">Danh mục dự kiến</span>
+            <Link
+              href="/find-room"
+              className="text-sm font-semibold text-[#123b70] hover:text-[#b85e15]"
+            >
+              Xem danh mục <ArrowRight className="ml-1 inline size-4" />
+            </Link>
           </div>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
-            {categories.map(({ icon: Icon, title, description, image }) => (
-              <article
+            {categories.map(({ icon: Icon, title, description, image, kind }) => (
+              <Link
                 key={title}
+                href={`/find-room?kind=${kind}`}
                 className="group relative min-h-80 overflow-hidden bg-slate-900"
               >
                 <Image
@@ -311,8 +327,11 @@ export default function RootPage() {
                   <Icon className="size-5 text-[#f6a12d]" />
                   <h3 className="mt-10 text-xl font-semibold">{title}</h3>
                   <p className="mt-2 text-sm leading-6 text-white/75">{description}</p>
+                  <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-white">
+                    Xem mẫu <ArrowRight className="size-4" />
+                  </span>
                 </div>
-              </article>
+              </Link>
             ))}
           </div>
         </div>
@@ -340,52 +359,124 @@ export default function RootPage() {
         </ol>
       </section>
 
+      <section id="cam-nang" className="border-y border-[#e8e2d8] bg-[#f1eee7]">
+        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10 lg:py-24">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 className="max-w-2xl text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">
+                Một vài điều nên chuẩn bị trước buổi xem trọ.
+              </h2>
+              <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600">
+                Cẩm nang giúp người thuê biết nên hỏi gì và cần kiểm tra gì khi gặp chủ trọ.
+              </p>
+            </div>
+            <Link
+              href="/blog"
+              className="text-sm font-semibold text-[#123b70] hover:text-[#b85e15]"
+            >
+              Xem cẩm nang <ArrowRight className="ml-1 inline size-4" />
+            </Link>
+          </div>
+          <div className="mt-9 grid gap-6 md:grid-cols-3">
+            {[
+              {
+                title: "Checklist xem phòng",
+                text: "Quan sát ánh sáng, thông gió, khoá cửa và khu vực sinh hoạt chung.",
+                icon: Home,
+                id: "checklist-xem-phong",
+              },
+              {
+                title: "Hỏi rõ các khoản phí",
+                text: "Ghi lại tiền thuê, điện nước, dịch vụ và thời điểm thanh toán.",
+                icon: ReceiptText,
+                id: "chi-phi-thue",
+              },
+              {
+                title: "Chuẩn bị buổi gặp",
+                text: "Hẹn giờ trước, xác nhận địa chỉ và trao đổi điều kiện thuê trực tiếp.",
+                icon: MessageCircle,
+                id: "buoi-gap",
+              },
+            ].map(({ title, text, icon: Icon, id }) => (
+              <Link
+                key={id}
+                href={`/blog#${id}`}
+                className="group border-t border-slate-400 pt-5"
+              >
+                <Icon className="size-5 text-[#b85e15]" />
+                <h3 className="mt-5 text-lg font-semibold text-slate-950 group-hover:text-[#123b70]">
+                  {title}
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>
+                <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#123b70]">
+                  Đọc hướng dẫn <ArrowRight className="size-4" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section id="phong-trong" className="border-y border-[#e8e2d8] bg-white">
         <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div>
               <h2 className="text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">
-                Không gian để gọi là nhà.
+                Xem thử một trang trọ trên HeyRoom.
               </h2>
-              <p className="mt-3 text-sm text-slate-500">
-                Dữ liệu minh hoạ — danh sách thực tế sẽ được kết nối khi API phòng sẵn sàng.
+              <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600">
+                Các thẻ dưới đây là mẫu giao diện, không phải tin cho thuê đang hoạt động. Tin
+                thật sẽ xuất hiện sau khi chủ trọ đăng công khai.
               </p>
             </div>
-            <span className="text-sm font-semibold text-[#b85e15]">
-              Khám phá không gian sống
-            </span>
+            <Link
+              href="/find-room"
+              className="text-sm font-semibold text-[#123b70] hover:text-[#b85e15]"
+            >
+              Mở trang tìm trọ <ArrowRight className="ml-1 inline size-4" />
+            </Link>
           </div>
           <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {rooms.map(([name, detail, price, image], index) => (
+            {DEMO_LISTINGS.map((listing) => (
               <article
-                key={name}
+                key={listing.slug}
                 className="group overflow-hidden border border-slate-200 bg-white transition-shadow hover:shadow-[0_18px_35px_-24px_rgba(15,23,42,0.55)]"
               >
-                <div className="relative h-56 overflow-hidden">
-                  <Image
-                    src={image}
-                    alt="Không gian bất động sản minh hoạ"
-                    fill
-                    sizes="(min-width: 768px) 33vw, 100vw"
-                    className="object-cover transition duration-500 group-hover:scale-[1.03]"
-                  />
-                  <span className="absolute top-4 left-4 bg-white px-3 py-1.5 text-xs font-semibold text-[#b85e15]">
-                    {index === 1 ? "Sắp có" : "Còn trống"}
-                  </span>
-                </div>
-                <div className="p-6">
-                  <p className="flex items-center gap-1.5 text-xs text-slate-500">
-                    <MapPin className="size-3.5" /> {detail}
-                  </p>
-                  <h3 className="mt-4 text-lg font-semibold">{name}</h3>
-                  <div className="mt-6 flex items-end justify-between">
-                    <p className="text-base font-semibold text-[#123b70]">
-                      {price}
-                      <span className="ml-1 text-xs font-normal text-slate-500">/ tháng</span>
-                    </p>
-                    <KeyRound className="size-4 text-[#e88022]" />
+                <Link href={`/find-room/${listing.slug}`} className="block">
+                  <div className="relative h-56 overflow-hidden bg-[#e9e2d6]">
+                    <Image
+                      src={listing.image}
+                      alt={`${listing.title} — ảnh không gian minh hoạ`}
+                      fill
+                      sizes="(min-width: 768px) 33vw, 100vw"
+                      className="object-cover transition duration-500 group-hover:scale-[1.03]"
+                    />
+                    <span className="absolute top-4 left-4 bg-white px-3 py-1.5 text-xs font-semibold text-[#8b541b]">
+                      Mẫu minh hoạ
+                    </span>
                   </div>
-                </div>
+                  <div className="p-6">
+                    <p className="flex items-center gap-1.5 text-xs text-slate-500">
+                      <MapPin className="size-3.5" /> {listing.addressLabel}
+                    </p>
+                    <h3 className="mt-4 text-lg font-semibold">{listing.title}</h3>
+                    <div className="mt-6 flex items-end justify-between">
+                      <p className="text-base font-semibold text-[#123b70]">
+                        {formatMonthlyRent(listing.price)}
+                        <span className="ml-1 text-xs font-normal text-slate-500">
+                          / tháng · ví dụ
+                        </span>
+                      </p>
+                      <KeyRound className="size-4 text-[#e88022]" />
+                    </div>
+                  </div>
+                </Link>
+                <Link
+                  href={`/find-room/${listing.slug}`}
+                  className="block border-t border-slate-200 px-6 py-3 text-sm font-semibold text-[#123b70] hover:text-[#b85e15]"
+                >
+                  Xem thông tin mẫu <ArrowRight className="ml-1 inline size-4" />
+                </Link>
               </article>
             ))}
           </div>
@@ -393,7 +484,7 @@ export default function RootPage() {
       </section>
 
       <section
-        id="van-hanh"
+        id="chu-tro"
         className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:px-10 lg:py-28"
       >
         <div className="relative min-h-96 overflow-hidden bg-[#123b70] p-8 text-white sm:p-12">
@@ -434,26 +525,7 @@ export default function RootPage() {
           </Link>
         </div>
       </section>
-      <footer className="border-t border-[#e8e2d8] bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-8 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
-          <Image
-            src="/ThumnailSeo.png"
-            alt="HeyRoom"
-            width={728}
-            height={355}
-            className="h-auto w-28"
-          />
-          <p>© 2026 HeyRoom. Nền tảng quản lý nhà cho thuê.</p>
-          <div className="flex gap-4">
-            <Link href="/privacy-policy" className="hover:text-[#b85e15]">
-              Chính sách
-            </Link>
-            <Link href="/login" className="hover:text-[#b85e15]">
-              Đăng nhập
-            </Link>
-          </div>
-        </div>
-      </footer>
+      <PublicSiteFooter />
     </main>
   );
 }

@@ -39,6 +39,8 @@ export interface User {
   updatedAt: string;
   /** Backend returns all assignments; role remains the primary display role for compatibility. */
   roles?: UserRole[];
+  /** Stable dashboard role selected by the backend user_roles.is_primary contract. */
+  primaryRole?: UserRole | null;
   scopes?: UserRoleScope[];
 }
 

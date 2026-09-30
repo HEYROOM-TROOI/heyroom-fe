@@ -130,7 +130,8 @@ export function BillEditForm({ billId }: Props) {
   const residentFilters = useMemo(() => {
     const parts: string[] = ["deleted_at==null"];
     if (location.roomId) parts.push(`room_id==${location.roomId}`);
-    if (residentSearch.trim()) parts.push(`full_name|phone|id_card@=${residentSearch.trim()}`);
+    if (residentSearch.trim())
+      parts.push(`full_name|phone|id_number@=${residentSearch.trim()}`);
     return parts.join(",");
   }, [location.roomId, residentSearch]);
 
@@ -150,7 +151,7 @@ export function BillEditForm({ billId }: Props) {
     const opts = rows.map((r) => ({
       value: r.id,
       label: r.full_name,
-      description: r.phone || r.id_card || undefined,
+      description: r.phone || r.id_number || undefined,
     }));
     // Make sure the currently selected resident shows up even if not in the latest page
     if (residentId && bill?.resident_full_name && !opts.some((o) => o.value === residentId)) {

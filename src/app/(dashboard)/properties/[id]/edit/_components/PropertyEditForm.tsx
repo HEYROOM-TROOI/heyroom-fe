@@ -70,7 +70,6 @@ export function PropertyEditForm({
       id: propertyId,
       data: {
         name: values.name,
-        code: values.code,
         property_type: values.propertyType,
         address_line: values.addressLine,
         city: values.city,
@@ -95,9 +94,9 @@ export function PropertyEditForm({
             {...register("name")}
           />
           <Input
-            label="Mã tài sản *"
+            label="Mã tài sản do hệ thống cấp"
             error={errors.code?.message}
-            disabled={readOnly}
+            readOnly
             {...register("code")}
           />
           <Select

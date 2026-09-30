@@ -1,32 +1,19 @@
 /* eslint-disable */
+import type { UserRole } from './userRole';
+import type { RoleScope } from './roleScope';
 
 export interface Role {
   id: string;
+  name: UserRole;
   /**
-   * @minLength 1
-   * @maxLength 200
+   * @maxLength 500
+   * @nullable
    */
-  name: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  description: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  tenant_id: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  is_system_role: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  scope: string;
+  description: string | null;
+  /** @nullable */
+  tenant_id: string | null;
+  is_system_role: boolean;
+  scope: RoleScope;
   created_at: string;
   /** @nullable */
   updated_at: string | null;

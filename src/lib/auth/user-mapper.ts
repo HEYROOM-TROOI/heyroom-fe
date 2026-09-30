@@ -58,6 +58,12 @@ export function mapPublicUser(source: UserPublic): User {
     primaryRole: role,
     status: statusOf(source.status),
     permissions: source.permissions ?? [],
+    dashboardCapabilities:
+      (
+        source as UserPublic & { dashboard_capabilities?: string[] }
+      ).dashboard_capabilities?.filter((candidate): candidate is UserRole =>
+        USER_ROLES.includes(candidate as UserRole),
+      ) ?? [],
     createdAt: "",
     updatedAt: "",
   };

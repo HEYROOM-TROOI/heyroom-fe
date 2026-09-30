@@ -1,154 +1,219 @@
 "use client";
 
-import { Spinner } from "@/components/ui";
-import { AlertBanner } from "@/components/ui/alert-banner";
-import { PremiumPageHeader } from "@/components/ui/premium-page-header";
-import { PremiumChartCard } from "@/components/ui/premium-chart-card";
-import { PremiumDashboardAlerts } from "./_components/PremiumDashboardAlerts";
-import { PremiumStatCards } from "./_components/PremiumStatCards";
-import { PremiumQuickActions } from "./_components/PremiumQuickActions";
-import { RevenueChart } from "./_components/RevenueChart";
-import { IssuesChart } from "./_components/IssuesChart";
-import { OccupancyChart } from "./_components/OccupancyChart";
-import { TopIncidentRooms } from "./_components/TopIncidentRooms";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
-  useGetDashboardSummary,
-  useGetDashboardAnalytics,
-  useGetDashboardIncidentAnalytics,
-} from "@/api/endpoints/dashboard";
-import { motion } from "framer-motion";
+  Bell,
+  Building2,
+  ClipboardList,
+  CreditCard,
+  FileText,
+  MessageCircle,
+  Settings,
+  ShieldCheck,
+  Users,
+  Wrench,
+} from "lucide-react";
+import { useAuthStore } from "@/lib/stores";
+import type { UserRole } from "@/lib/types/user";
+import { workspaceFromPath, workspaceHref } from "@/lib/auth/workspace-routes";
+
+const workspaceContent: Record<
+  UserRole,
+  {
+    eyebrow: string;
+    title: string;
+    description: string;
+    actions: Array<{
+      title: string;
+      description: string;
+      href: string;
+      icon: typeof Building2;
+    }>;
+  }
+> = {
+  admin: {
+    eyebrow: "QUẢN TRỊ NỀN TẢNG",
+    title: "Điều hành HeyRoom",
+    description:
+      "Quản lý tài khoản, yêu cầu tham gia dịch vụ và cấu hình nền tảng trong một không gian riêng.",
+    actions: [
+      {
+        title: "Tài khoản",
+        description: "Quản lý user, role và quyền truy cập hệ thống.",
+        href: "/accounts",
+        icon: Users,
+      },
+      {
+        title: "Yêu cầu chủ trọ",
+        description: "Duyệt hồ sơ đăng ký sử dụng dịch vụ HeyRoom.",
+        href: "/owner-applications",
+        icon: Building2,
+      },
+      {
+        title: "Cấu hình nền tảng",
+        description: "Quản lý cấu hình vận hành dành cho admin.",
+        href: "/settings",
+        icon: Settings,
+      },
+      {
+        title: "Nhật ký hệ thống",
+        description: "Tra cứu các hoạt động quản trị và thay đổi dữ liệu.",
+        href: "/audit-logs",
+        icon: ShieldCheck,
+      },
+    ],
+  },
+  owner: {
+    eyebrow: "KHÔNG GIAN CHỦ TRỌ",
+    title: "Quản lý cơ sở cho thuê",
+    description:
+      "Theo dõi cơ sở, phòng, cư dân và các yêu cầu xem hoặc thuê do khách gửi đến.",
+    actions: [
+      {
+        title: "Cơ sở và phòng",
+        description: "Tạo cơ sở, tòa nhà, phòng và giường trong phạm vi của bạn.",
+        href: "/properties",
+        icon: Building2,
+      },
+      {
+        title: "Yêu cầu xem / thuê",
+        description: "Xem yêu cầu mới và cập nhật trạng thái xử lý.",
+        href: "/property-inquiries",
+        icon: MessageCircle,
+      },
+      {
+        title: "Cư dân",
+        description: "Quản lý hồ sơ cư dân và lịch sử cư trú.",
+        href: "/tenants",
+        icon: Users,
+      },
+      {
+        title: "Hợp đồng",
+        description: "Theo dõi hồ sơ hợp đồng của các phòng đang quản lý.",
+        href: "/contracts",
+        icon: FileText,
+      },
+      {
+        title: "Hóa đơn",
+        description: "Lập và theo dõi hóa đơn trong phạm vi cơ sở.",
+        href: "/bills",
+        icon: CreditCard,
+      },
+      {
+        title: "Sự cố",
+        description: "Tiếp nhận và xử lý yêu cầu hỗ trợ tại khu nhà.",
+        href: "/incidents",
+        icon: Wrench,
+      },
+    ],
+  },
+  staff: {
+    eyebrow: "KHÔNG GIAN NHÂN VIÊN",
+    title: "Công việc được phân công",
+    description: "Mở các khu vực vận hành theo phạm vi cơ sở hoặc tòa nhà được giao.",
+    actions: [
+      {
+        title: "Bảng sự cố",
+        description: "Theo dõi và cập nhật tiến độ xử lý sự cố.",
+        href: "/incidents",
+        icon: Wrench,
+      },
+      {
+        title: "Bảng kỹ thuật viên",
+        description: "Xem các công việc kỹ thuật cần phối hợp.",
+        href: "/technician-board",
+        icon: ClipboardList,
+      },
+      {
+        title: "Phòng",
+        description: "Tra cứu phòng trong phạm vi được phân quyền.",
+        href: "/rooms",
+        icon: Building2,
+      },
+      {
+        title: "Thông báo",
+        description: "Xem các thông báo vận hành liên quan.",
+        href: "/notifications",
+        icon: Bell,
+      },
+    ],
+  },
+  tenant: {
+    eyebrow: "KHÔNG GIAN NGƯỜI THUÊ",
+    title: "Thông tin thuê trọ của bạn",
+    description: "Truy cập các thông tin và yêu cầu gắn với hồ sơ thuê của chính bạn.",
+    actions: [
+      {
+        title: "Hợp đồng",
+        description: "Xem hồ sơ hợp đồng được liên kết với tài khoản.",
+        href: "/contracts",
+        icon: FileText,
+      },
+      {
+        title: "Hóa đơn",
+        description: "Theo dõi hóa đơn và trạng thái thanh toán.",
+        href: "/bills",
+        icon: CreditCard,
+      },
+      {
+        title: "Yêu cầu hỗ trợ",
+        description: "Gửi hoặc theo dõi các yêu cầu liên quan chỗ ở.",
+        href: "/incidents",
+        icon: Wrench,
+      },
+      {
+        title: "Thông báo",
+        description: "Đọc thông tin được gửi đến tài khoản của bạn.",
+        href: "/notifications",
+        icon: Bell,
+      },
+    ],
+  },
+};
 
 export default function DashboardOverview() {
-  const {
-    data: summaryData,
-    isLoading: isLoadingSummary,
-    isError: isErrorSummary,
-  } = useGetDashboardSummary();
-  const { data: analyticsData, isLoading: isLoadingAnalytics } = useGetDashboardAnalytics();
-  const { data: incidentsData, isLoading: isLoadingIncidents } =
-    useGetDashboardIncidentAnalytics();
+  const pathname = usePathname();
+  const user = useAuthStore((state) => state.user);
+  const role = workspaceFromPath(pathname) ?? user?.primaryRole ?? user?.role;
 
-  const summary = summaryData?.data;
-  const analytics = analyticsData?.data;
-  const incidents = incidentsData?.data;
+  if (!role) return null;
 
-  const generatedAt = summary?.generated_at
-    ? new Date(summary.generated_at).toLocaleString("vi-VN", {
-        hour: "2-digit",
-        minute: "2-digit",
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-      })
-    : new Date().toLocaleString("vi-VN", {
-        hour: "2-digit",
-        minute: "2-digit",
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-      });
-
-  if (isLoadingSummary) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Spinner />
-      </div>
-    );
-  }
-
-  if (isErrorSummary || !summary) {
-    return (
-      <AlertBanner
-        variant="error"
-        title="Không thể tải dữ liệu dashboard"
-        description="Đã xảy ra lỗi khi tải dữ liệu tổng quan."
-      />
-    );
-  }
+  const content = workspaceContent[role];
 
   return (
-    <div className="flex flex-col gap-6 md:gap-8">
-      <PremiumPageHeader title="Tổng quan" description={`Cập nhật lúc: ${generatedAt}`} />
-
-      <PremiumDashboardAlerts
-        billsOverdue={summary.cards.unpaid_bills.overdue}
-        issuesNew={summary.cards.open_incidents.new}
-      />
-
-      <PremiumStatCards cards={summary.cards} />
-
-      <motion.div
-        className="grid grid-cols-1 gap-6 lg:grid-cols-12"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.6 }}
+    <section className="mx-auto max-w-6xl py-6 md:py-10" aria-labelledby="workspace-title">
+      <p className="text-xs font-semibold tracking-[0.16em] text-[#b85e15]">
+        {content.eyebrow}
+      </p>
+      <h1
+        id="workspace-title"
+        className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 md:text-4xl"
       >
-        <div className="lg:col-span-8">
-          <PremiumChartCard
-            title="Doanh thu theo tháng"
-            subtitle="6 tháng gần nhất"
-            delay={0.65}
-          >
-            {isLoadingAnalytics || !analytics ? (
-              <Spinner />
-            ) : (
-              <RevenueChart data={analytics.monthly_finance} />
-            )}
-          </PremiumChartCard>
-        </div>
-        <div className="lg:col-span-4">
-          <PremiumChartCard title="Tỷ lệ lấp đầy" subtitle="Tháng hiện tại" delay={0.7}>
-            {isLoadingAnalytics || !analytics ? (
-              <Spinner />
-            ) : (
-              <OccupancyChart data={analytics.occupancy} />
-            )}
-          </PremiumChartCard>
-        </div>
-      </motion.div>
+        {content.title}
+      </h1>
+      <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 md:text-base">
+        {content.description}
+      </p>
 
-      <motion.div
-        className="grid grid-cols-1 gap-6 lg:grid-cols-12"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.75 }}
-      >
-        <div className="lg:col-span-5">
-          <PremiumChartCard title="Sự cố đã giải quyết" subtitle="Xu hướng 6 tuần" delay={0.8}>
-            {isLoadingIncidents || !incidents ? (
-              <Spinner />
-            ) : (
-              <IssuesChart data={incidents.incident_trend} />
-            )}
-          </PremiumChartCard>
-        </div>
-        <div className="lg:col-span-7">
-          <PremiumChartCard
-            title="Phòng nhiều sự cố nhất"
-            subtitle="Top 5 tháng này"
-            delay={0.85}
-          >
-            {isLoadingIncidents || !incidents ? (
-              <Spinner />
-            ) : (
-              <TopIncidentRooms data={incidents.top_incident_rooms} />
-            )}
-          </PremiumChartCard>
-        </div>
-      </motion.div>
-
-      <motion.div
-        className="grid grid-cols-1 gap-6 lg:grid-cols-12"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.9 }}
-      >
-        <div className="lg:col-span-12">
-          <PremiumChartCard title="Thao tác nhanh" subtitle="Truy cập nhanh" delay={0.95}>
-            <PremiumQuickActions />
-          </PremiumChartCard>
-        </div>
-      </motion.div>
-    </div>
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {content.actions.map((action) => {
+          const Icon = action.icon;
+          return (
+            <Link
+              key={action.href}
+              href={workspaceHref(role, action.href)}
+              className="group rounded-2xl border border-slate-200 bg-white p-5 transition duration-200 hover:-translate-y-0.5 hover:border-[#b7c8df] hover:shadow-[0_16px_35px_-26px_rgba(18,59,112,0.5)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
+            >
+              <span className="flex size-11 items-center justify-center rounded-xl bg-[#edf3fb] text-[#123b70] transition group-hover:bg-[#123b70] group-hover:text-white">
+                <Icon className="size-5" aria-hidden="true" />
+              </span>
+              <h2 className="mt-4 text-base font-semibold text-slate-900">{action.title}</h2>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{action.description}</p>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
   );
 }

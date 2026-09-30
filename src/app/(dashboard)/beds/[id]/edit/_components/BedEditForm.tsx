@@ -62,7 +62,7 @@ export function BedEditForm({ bedId, mode = "edit" }: BedEditFormProps) {
   const submit = (values: BedEditFormValues) =>
     mutation.mutate({
       id: bedId,
-      data: { name: values.name, code: values.code, status: values.status },
+      data: { name: values.name, status: values.status },
     });
   const roomOptions = [
     { value: "", label: "Chọn phòng" },
@@ -95,9 +95,9 @@ export function BedEditForm({ bedId, mode = "edit" }: BedEditFormProps) {
             {...register("name")}
           />
           <Input
-            label="Mã giường *"
+            label="Mã giường do hệ thống cấp"
             error={errors.code?.message}
-            disabled={readOnly}
+            readOnly
             {...register("code")}
           />
           <Select

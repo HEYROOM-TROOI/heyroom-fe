@@ -46,7 +46,6 @@ export function BedCreateForm() {
       data: {
         room_id: values.roomId,
         name: values.name,
-        code: values.code,
         status: values.status,
       },
     });
@@ -79,7 +78,9 @@ export function BedCreateForm() {
             />
           </div>
           <Input label="Tên giường *" error={errors.name?.message} {...register("name")} />
-          <Input label="Mã giường *" error={errors.code?.message} {...register("code")} />
+          <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-600 sm:col-span-2">
+            Mã giường và ID kỹ thuật sẽ được hệ thống tự sinh sau khi tạo.
+          </p>
           <Select
             label="Trạng thái"
             options={[

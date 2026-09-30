@@ -1,25 +1,17 @@
 /* eslint-disable */
+import type { ResidenceRecordStatus } from './residenceRecordStatus';
 
 export interface ResidenceRecordUpdateBody {
-  /**
-   * @maxLength 255
-   * @nullable
-   */
-  record_code: string | null;
-  /** @nullable */
-  registration_date: string | null;
-  /** @nullable */
-  expiration_date: string | null;
-  /**
-   * @maxLength 255
-   * @nullable
-   */
-  processor: string | null;
+  status?: ResidenceRecordStatus;
   /**
    * @maxLength 5000
    * @nullable
    */
-  note: string | null;
-  /** @maxItems 10 */
-  file_ids: string[];
+  processing_note?: string | null;
+  /** @nullable */
+  residence_start_date?: string | null;
+  /** @nullable */
+  residence_end_date?: string | null;
+  /** @maxItems 20 */
+  file_ids?: string[];
 }

@@ -4,17 +4,19 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import DashboardOverview from "../DashboardOverview";
 import { useAuthStore } from "@/lib/stores";
-import { ROLE_DASHBOARD_ROUTES, type UserRole } from "@/lib/types/user";
+import type { UserRole } from "@/lib/types/user";
+import { workspaceFallbackPath } from "@/lib/auth/workspace-routes";
 
 export function RoleDashboardGate({ role }: { role: UserRole }) {
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
-  const roles = user?.roles?.length ? user.roles : user ? [user.role] : [];
-  const allowed = roles.includes(role);
+  const capabilities = user?.dashboardCapabilities ?? [];
+  const allowed = capabilities.includes(role);
+  const fallbackPath = workspaceFallbackPath(capabilities);
 
   useEffect(() => {
-    if (user && !allowed) router.replace(ROLE_DASHBOARD_ROUTES[user.role]);
-  }, [allowed, router, user]);
+    if (user && !allowed) router.replace(fallbackPath);
+  }, [allowed, fallbackPath, router, user]);
 
   if (!user || !allowed) return null;
   return <DashboardOverview />;

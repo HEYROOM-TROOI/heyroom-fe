@@ -58,7 +58,6 @@ export function BuildingEditForm({ buildingId, mode = "edit" }: BuildingEditForm
       id: buildingId,
       data: {
         name: values.name,
-        code: values.code,
         floor_count: values.floorCount ?? null,
         address_override: values.addressOverride ?? null,
         status: values.status,
@@ -78,9 +77,9 @@ export function BuildingEditForm({ buildingId, mode = "edit" }: BuildingEditForm
             {...register("name")}
           />
           <Input
-            label="Mã tòa nhà *"
+            label="Mã tòa nhà do hệ thống cấp"
             error={errors.code?.message}
-            disabled={readOnly}
+            readOnly
             {...register("code")}
           />
           <Input

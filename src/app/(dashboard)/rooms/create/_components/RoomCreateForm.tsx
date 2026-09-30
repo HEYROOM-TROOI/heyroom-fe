@@ -60,7 +60,6 @@ export function RoomCreateForm() {
         property_id: values.propertyId,
         building_id: values.buildingId ?? undefined,
         name: values.name,
-        code: values.code,
         floor: values.floor ?? null,
         area_m2: values.areaM2 ?? null,
         capacity: values.capacity,
@@ -113,7 +112,9 @@ export function RoomCreateForm() {
             />
           </div>
           <Input label="Tên phòng *" error={errors.name?.message} {...register("name")} />
-          <Input label="Mã phòng *" error={errors.code?.message} {...register("code")} />
+          <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-600 sm:col-span-2">
+            Mã phòng và ID kỹ thuật sẽ được hệ thống tự sinh sau khi tạo.
+          </p>
           <Input label="Tầng" type="number" {...register("floor", { valueAsNumber: true })} />
           <Input
             label="Diện tích (m²)"

@@ -58,18 +58,18 @@ export default function ResidenceRecordsPage() {
   return (
     <DataTablePage
       title="Hồ sơ cư trú"
-      description="Theo dõi hồ sơ cư trú và minh chứng đã được quét"
+      description="Theo dõi hồ sơ cư trú và minh chứng đã được quét. Hồ sơ được tạo từ trang chi tiết của từng cư dân."
       icon={<ClipboardCheck className="h-4 w-4" />}
       actions={
         <Link href="/tenants/create">
-          <Button>Tạo hồ sơ cư dân</Button>
+          <Button>Thêm cư dân</Button>
         </Link>
       }
       filters={
         <div className="flex flex-wrap gap-3">
           <Input
             className="w-full sm:w-80"
-            placeholder="Tìm theo resident ID..."
+            placeholder="Tìm theo mã cư dân..."
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             leftElement={<Search className="h-4 w-4" />}

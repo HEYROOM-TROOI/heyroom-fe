@@ -36,7 +36,8 @@ import {
 import {
   getGetContractsQueryKey,
   getGetContractByIdQueryKey,
-} from "@/api/endpoints/contracts";
+  getGetContractTimelineQueryKey,
+} from "@/api/endpoints/contract";
 import {
   getGetDashboardSummaryQueryKey,
   getGetDashboardAnalyticsQueryKey,
@@ -85,6 +86,10 @@ import {
   getGetNotificationDevicesQueryKey,
 } from "@/api/endpoints/notifications";
 import {
+  getGetMyOwnerApplicationQueryKey,
+  getGetOwnerApplicationsQueryKey,
+} from "@/api/endpoints/owner-application";
+import {
   getGetPasswordResetTokensQueryKey,
   getGetPasswordResetTokenByIdQueryKey,
 } from "@/api/endpoints/password-reset-tokens";
@@ -97,15 +102,25 @@ import {
   getGetPostsQueryKey,
   getGetPostByIdQueryKey,
 } from "@/api/endpoints/posts";
+import { getGetPropertyInquiriesQueryKey } from "@/api/endpoints/property-inquiry";
 import {
   getGetPropertiesQueryKey,
   getGetPropertyByIdQueryKey,
   getGetPropertyBuildingsQueryKey,
 } from "@/api/endpoints/property";
 import {
+  getGetPublicListingsQueryKey,
+  getGetPublicListingBySlugQueryKey,
+  getGetPublicListingMediaQueryKey,
+} from "@/api/endpoints/public-listing";
+import {
   getGetRefreshTokenAuditLogsQueryKey,
   getGetRefreshTokenAuditLogByIdQueryKey,
 } from "@/api/endpoints/refresh-token-audit-logs";
+import {
+  getGetResidenceRecordsQueryKey,
+  getGetResidenceRecordByIdQueryKey,
+} from "@/api/endpoints/residence-record";
 import {
   getGetResidenceExpirationAlertsQueryKey,
   getGetResidenceRecordDetailQueryKey,
@@ -114,9 +129,9 @@ import {
 import {
   getGetResidentsQueryKey,
   getGetResidentByIdQueryKey,
+  getGetResidentStaysQueryKey,
   getGetResidentDocumentsQueryKey,
-  getGetResidentRoommatesQueryKey,
-} from "@/api/endpoints/residents";
+} from "@/api/endpoints/resident";
 import {
   getGetRolePermissionsQueryKey,
   getGetRolePermissionByIdQueryKey,
@@ -223,11 +238,12 @@ export const queryKeys = {
     list: getGetContractTypesQueryKey,
     detail: getGetContractTypeByIdQueryKey,
   },
-  contracts: {
+  contract: {
     all: ["/api/v1/contracts"] as const,
     lists: () => ["/api/v1/contracts"] as const,
     list: getGetContractsQueryKey,
     detail: getGetContractByIdQueryKey,
+    timeline: getGetContractTimelineQueryKey,
   },
   dashboard: {
     all: ["/api/v1/dashboard/summary"] as const,
@@ -296,6 +312,12 @@ export const queryKeys = {
     preferences: getGetNotificationPreferencesQueryKey,
     devices: getGetNotificationDevicesQueryKey,
   },
+  ownerApplication: {
+    all: ["/api/v1/owner-applications"] as const,
+    lists: () => ["/api/v1/owner-applications"] as const,
+    me: getGetMyOwnerApplicationQueryKey,
+    list: getGetOwnerApplicationsQueryKey,
+  },
   passwordResetTokens: {
     all: ["/api/v1/password-reset-tokens"] as const,
     lists: () => ["/api/v1/password-reset-tokens"] as const,
@@ -315,6 +337,11 @@ export const queryKeys = {
     list: getGetPostsQueryKey,
     detail: getGetPostByIdQueryKey,
   },
+  propertyInquiry: {
+    all: ["/api/v1/property-inquiries"] as const,
+    lists: () => ["/api/v1/property-inquiries"] as const,
+    list: getGetPropertyInquiriesQueryKey,
+  },
   property: {
     all: ["/api/v1/properties"] as const,
     lists: () => ["/api/v1/properties"] as const,
@@ -322,11 +349,24 @@ export const queryKeys = {
     detail: getGetPropertyByIdQueryKey,
     buildings: getGetPropertyBuildingsQueryKey,
   },
+  publicListing: {
+    all: ["/api/v1/public/listings"] as const,
+    lists: () => ["/api/v1/public/listings"] as const,
+    list: getGetPublicListingsQueryKey,
+    bySlug: getGetPublicListingBySlugQueryKey,
+    media: getGetPublicListingMediaQueryKey,
+  },
   refreshTokenAuditLogs: {
     all: ["/api/v1/refresh-token-audit-logs"] as const,
     lists: () => ["/api/v1/refresh-token-audit-logs"] as const,
     list: getGetRefreshTokenAuditLogsQueryKey,
     detail: getGetRefreshTokenAuditLogByIdQueryKey,
+  },
+  residenceRecord: {
+    all: ["/api/v1/residence-records"] as const,
+    lists: () => ["/api/v1/residence-records"] as const,
+    list: getGetResidenceRecordsQueryKey,
+    detail: getGetResidenceRecordByIdQueryKey,
   },
   residenceRecords: {
     all: ["/api/v1/residence-records/dashboard"] as const,
@@ -335,13 +375,13 @@ export const queryKeys = {
     detail: getGetResidenceRecordDetailQueryKey,
     list: getGetResidenceRecordDashboardQueryKey,
   },
-  residents: {
+  resident: {
     all: ["/api/v1/residents"] as const,
     lists: () => ["/api/v1/residents"] as const,
     list: getGetResidentsQueryKey,
     detail: getGetResidentByIdQueryKey,
+    stays: getGetResidentStaysQueryKey,
     documents: getGetResidentDocumentsQueryKey,
-    roommates: getGetResidentRoommatesQueryKey,
   },
   rolePermissions: {
     all: ["/api/v1/role-permissions"] as const,

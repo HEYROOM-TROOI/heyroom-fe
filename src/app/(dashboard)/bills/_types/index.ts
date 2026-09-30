@@ -1,4 +1,4 @@
-export type BillStatus = "draft" | "pending" | "paid" | "overdue" | "cancelled";
+export type BillStatus = "DRAFT" | "ISSUED" | "OVERDUE" | "PAID" | "CANCELLED";
 
 export interface Bill {
   id: string;

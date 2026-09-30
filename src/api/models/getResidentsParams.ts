@@ -1,9 +1,10 @@
 /* eslint-disable */
 import type { GetResidentsSortOrder } from './getResidentsSortOrder';
+import type { ResidentStatus } from './residentStatus';
 
 export type GetResidentsParams = {
 /**
- * Filter residents by residence-record status. Supported values: not_registered, in_progress, returned, registered, expiring_soon, expired, pending_deletion, deleted. Residents without a residence record are included in not_registered.
+ * filter, visit https://www.npmjs.com/package/sequelize-api-paginate for syntax
  */
 filters?: string;
 /**
@@ -27,4 +28,11 @@ page?: number;
  * @exclusiveMinimum
  */
 pageSize?: number;
+property_id?: string;
+room_id?: string;
+status?: ResidentStatus;
+/**
+ * @maxLength 255
+ */
+search?: string;
 };

@@ -29,6 +29,7 @@ import { uploadFile } from "@/api/endpoints/files";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/utils/toast";
 import { useAuthStore } from "@/lib/stores/auth.store";
+import { ResidenceRecordPanel } from "./_components/ResidenceRecordDialog";
 
 const statusLabels = {
   ACTIVE: "Đang ở",
@@ -254,6 +255,13 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
           )}
         </CardContent>
       </Card>
+      {canManageDocuments && (
+        <Card>
+          <CardContent className="pt-6">
+            <ResidenceRecordPanel residentId={id} />
+          </CardContent>
+        </Card>
+      )}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">

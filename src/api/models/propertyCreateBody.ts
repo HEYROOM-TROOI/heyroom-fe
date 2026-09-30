@@ -12,7 +12,7 @@ export interface PropertyCreateBody {
    * @minLength 1
    * @maxLength 50
    */
-  code: string;
+  code?: string;
   property_type?: PropertyType;
   /**
    * @minLength 1

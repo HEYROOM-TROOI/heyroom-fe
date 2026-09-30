@@ -5,8 +5,9 @@ export type ResidentStatus = typeof ResidentStatus[keyof typeof ResidentStatus];
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const ResidentStatus = {
-  active: 'active',
-  inactive: 'inactive',
-  pending: 'pending',
-  moved_out: 'moved_out',
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+  PENDING_INVITE: 'PENDING_INVITE',
+  MOVED_OUT: 'MOVED_OUT',
+  ARCHIVED: 'ARCHIVED',
 } as const;

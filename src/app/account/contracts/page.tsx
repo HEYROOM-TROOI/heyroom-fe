@@ -1,0 +1,277 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, CalendarDays, FileText, MapPin } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { PublicSiteFooter } from "@/components/public-site/PublicSiteFooter";
+import { PublicSiteHeader } from "@/components/public-site/PublicSiteHeader";
+import { useAuthStore } from "@/lib/stores";
+import {
+  contractFileUrl,
+  reviewContract,
+  type ContractRecord,
+  type ContractStatus,
+} from "@/lib/api/contracts";
+import { useContracts } from "@/lib/api/contracts";
+import { toast } from "@/lib/utils/toast";
+
+const statusLabels: Record<ContractStatus, string> = {
+  DRAFT: "Bản nháp",
+  PENDING_SIGNATURE: "Chờ hoàn tất ký",
+  SIGNED: "Đã ghi nhận bản ký",
+  ACTIVE: "Đang hiệu lực",
+  ENDING_SOON: "Sắp kết thúc",
+  ENDED: "Đã hết hạn",
+  TERMINATED: "Đã chấm dứt",
+  ARCHIVED: "Đã lưu trữ",
+  CANCELLED: "Đã hủy",
+};
+
+function formatMoney(value: number | string) {
+  return new Intl.NumberFormat("vi-VN", {
+    style: "currency",
+    currency: "VND",
+    maximumFractionDigits: 0,
+  }).format(Number(value));
+}
+
+function ContractCard({
+  contract,
+  onReview,
+  reviewing,
+}: {
+  contract: ContractRecord;
+  onReview: (decision: "ACKNOWLEDGE" | "DECLINE", version: number) => void;
+  reviewing: boolean;
+}) {
+  return (
+    <article className="rounded-2xl border border-[#e8e2d8] bg-white p-5 sm:p-7">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold tracking-wide text-[#b85e15]">
+            {contract.contract_number}
+          </p>
+          <h2 className="mt-2 text-lg font-semibold">Hợp đồng thuê</h2>
+        </div>
+        <span className="rounded-full bg-[#f3eee5] px-3 py-1.5 text-xs font-semibold text-slate-700">
+          {statusLabels[contract.status]}
+        </span>
+      </div>
+      <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-3">
+        <div>
+          <dt className="text-slate-500">Tiền thuê tháng</dt>
+          <dd className="mt-1 font-semibold">{formatMoney(contract.monthly_rent)}</dd>
+        </div>
+        <div>
+          <dt className="text-slate-500">Bắt đầu</dt>
+          <dd className="mt-1 inline-flex items-center gap-1.5 font-medium">
+            <CalendarDays className="size-4 text-slate-400" />
+            {contract.start_date}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-slate-500">Phòng</dt>
+          <dd className="mt-1 inline-flex items-center gap-1.5 font-medium">
+            <MapPin className="size-4 text-slate-400" />
+            Thông tin theo hợp đồng
+          </dd>
+        </div>
+      </dl>
+      {contract.status === "PENDING_SIGNATURE" && contract.terms_snapshot && (
+        <section className="mt-6 rounded-xl border border-[#eee5d5] bg-[#fcfaf5] p-4 sm:p-5">
+          <h3 className="font-semibold">Bản điều khoản đang chờ xem xét</h3>
+          <p className="mt-2 text-sm leading-6 text-slate-600">
+            Xác nhận dưới đây chỉ ghi nhận bạn đã xem và đồng ý tiếp tục quy trình ký. Đây chưa
+            phải thao tác ký hợp đồng điện tử.
+          </p>
+          <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+            <p>
+              <span className="text-slate-500">Tiền thuê:</span>{" "}
+              <strong>
+                {formatMoney(
+                  String(contract.terms_snapshot.monthly_rent ?? contract.monthly_rent),
+                )}
+              </strong>
+            </p>
+            <p>
+              <span className="text-slate-500">Tiền cọc:</span>{" "}
+              <strong>
+                {formatMoney(
+                  String(contract.terms_snapshot.deposit_amount ?? contract.deposit_amount),
+                )}
+              </strong>
+            </p>
+            <p>
+              <span className="text-slate-500">Ngày bắt đầu:</span>{" "}
+              <strong>
+                {String(contract.terms_snapshot.start_date ?? contract.start_date)}
+              </strong>
+            </p>
+            <p>
+              <span className="text-slate-500">Ngày thanh toán:</span>{" "}
+              <strong>
+                Ngày {String(contract.terms_snapshot.payment_day ?? contract.payment_day)} hàng
+                tháng
+              </strong>
+            </p>
+            {contract.signature_method === "EXTERNAL_ESIGN" && (
+              <p className="sm:col-span-2">
+                <span className="text-slate-500">Cách ký:</span>{" "}
+                <strong>{contract.signing_provider ?? "Nhà cung cấp bên ngoài"}</strong>.
+                HeyRoom chưa kết nối trực tiếp; hãy làm theo hướng dẫn ký mà chủ trọ gửi.
+              </p>
+            )}
+          </div>
+          {contract.draft_file_id && (
+            <a
+              href={contractFileUrl(contract.draft_file_id)}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#123b70] hover:text-[#b85e15]"
+            >
+              <FileText className="size-4" />
+              Tải bản điều khoản để kiểm tra / ký
+            </a>
+          )}
+          <div className="mt-5 flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={reviewing}
+              onClick={() => onReview("ACKNOWLEDGE", contract.version)}
+              className="min-h-10 rounded-full bg-[#123b70] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0d2f5b] disabled:opacity-60"
+            >
+              Đã xem, tiếp tục bước ký
+            </button>
+            <button
+              type="button"
+              disabled={reviewing}
+              onClick={() => onReview("DECLINE", contract.version)}
+              className="min-h-10 rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-white disabled:opacity-60"
+            >
+              Từ chối bản này
+            </button>
+          </div>
+        </section>
+      )}
+      {contract.signed_file_id && (
+        <a
+          href={contractFileUrl(contract.signed_file_id)}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#123b70] hover:text-[#b85e15]"
+        >
+          <FileText className="size-4" /> Tải bản hợp đồng đã ghi nhận
+        </a>
+      )}
+      {contract.termination_reason && (
+        <p className="mt-4 text-sm text-slate-600">
+          <span className="font-medium">Lý do kết thúc:</span> {contract.termination_reason}
+        </p>
+      )}
+    </article>
+  );
+}
+
+export default function MyContractsPage() {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const isHydrated = useAuthStore((state) => state.isHydrated);
+  const contracts = useContracts({ page: 1, pageSize: 50 }, isHydrated && isAuthenticated);
+  const reviewMutation = useMutation({
+    mutationFn: ({
+      id,
+      decision,
+      version,
+    }: {
+      id: string;
+      decision: "ACKNOWLEDGE" | "DECLINE";
+      version: number;
+    }) => reviewContract(id, { decision, version }),
+    onSuccess: async (_response, variables) => {
+      toast.success(
+        variables.decision === "ACKNOWLEDGE"
+          ? "Đã ghi nhận xác nhận xem điều khoản"
+          : "Đã ghi nhận lựa chọn từ chối; nếu dùng nhà cung cấp ngoài, chủ trọ cần đóng quy trình ký bên đó",
+      );
+      await queryClient.invalidateQueries({ queryKey: ["/api/v1/contracts"] });
+    },
+    onError: (error: unknown) =>
+      toast.apiError(error, "Không thể cập nhật trạng thái xem xét hợp đồng"),
+  });
+
+  useEffect(() => {
+    if (isHydrated && !isAuthenticated)
+      router.replace(`/login?returnTo=${encodeURIComponent("/account/contracts")}`);
+  }, [isAuthenticated, isHydrated, router]);
+
+  const rows = contracts.data?.data?.rows ?? [];
+
+  return (
+    <main className="min-h-screen bg-[#fbfaf7] text-slate-900">
+      <PublicSiteHeader />
+      <div className="mx-auto max-w-5xl px-5 py-12 sm:px-8 sm:py-16">
+        <Link
+          href="/account"
+          className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-[#b85e15]"
+        >
+          <ArrowLeft className="size-4" /> Hồ sơ tài khoản
+        </Link>
+        <p className="mt-9 text-sm font-semibold tracking-wide text-[#b85e15]">
+          HỒ SƠ THUÊ CỦA BẠN
+        </p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+          Hợp đồng của tôi
+        </h1>
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">
+          Chỉ hợp đồng gắn với hồ sơ người thuê của bạn mới xuất hiện ở đây.
+        </p>
+
+        {contracts.isLoading ? (
+          <div
+            className="mt-8 h-40 animate-pulse rounded-2xl bg-[#eee8de]"
+            aria-label="Đang tải hợp đồng"
+          />
+        ) : contracts.isError ? (
+          <div
+            role="alert"
+            className="mt-8 rounded-2xl border border-[#efd5ce] bg-white p-6 text-sm text-[#9b3f31]"
+          >
+            Không tải được hợp đồng. Hãy đăng nhập lại hoặc thử lại sau.
+          </div>
+        ) : rows.length === 0 ? (
+          <section className="mt-8 rounded-2xl border border-dashed border-[#d7cdbd] bg-white p-8 text-center">
+            <FileText className="mx-auto size-8 text-[#b85e15]" />
+            <h2 className="mt-4 text-lg font-semibold">Chưa có hợp đồng được liên kết</h2>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">
+              Bạn vẫn có thể tiếp tục tìm trọ công khai. Khi chủ trọ tạo hồ sơ thuê gắn với tài
+              khoản của bạn, hợp đồng sẽ hiển thị tại đây.
+            </p>
+            <Link
+              href="/find-room"
+              className="mt-5 inline-flex rounded-full bg-[#123b70] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0d2f5b]"
+            >
+              Tiếp tục tìm trọ
+            </Link>
+          </section>
+        ) : (
+          <div className="mt-8 space-y-4">
+            {rows.map((contract) => (
+              <ContractCard
+                key={contract.id}
+                contract={contract}
+                reviewing={reviewMutation.isPending}
+                onReview={(decision, version) =>
+                  reviewMutation.mutate({ id: contract.id, decision, version })
+                }
+              />
+            ))}
+          </div>
+        )}
+      </div>
+      <PublicSiteFooter />
+    </main>
+  );
+}

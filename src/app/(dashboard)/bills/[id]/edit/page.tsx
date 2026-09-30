@@ -1,9 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { use } from "react";
-import { BillEditForm } from "./_components/BillEditForm";
-
-export default function BillEditPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
-  return <BillEditForm billId={id} />;
+export default async function BillEditRoute({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  redirect(`/bills/${id}`);
 }

@@ -12,18 +12,14 @@ import { Spinner } from "@/components/ui";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
-import { useGetResidentById, useUpdateResident } from "@/api/endpoints/residents";
-import type { ResidenceInfo } from "@/api/models";
+import { useResident, useUpdateResident } from "@/lib/api/resident-domain";
 import { toast } from "@/lib/utils/toast";
-import { useInvalidate } from "@/lib/query";
 import { tenantEditSchema, type TenantEditFormValues } from "@/lib/validations/tenant";
 import type { TenantEditFormProps } from "../_types";
-import { ResidentBedsManager } from "./ResidentBedsManager";
 
 export function TenantEditForm({ id }: TenantEditFormProps) {
   const router = useRouter();
-  const invalidate = useInvalidate();
-  const { data, isLoading, error } = useGetResidentById(id);
+  const { data, isLoading, error } = useResident(id);
   const updateMutation = useUpdateResident();
 
   const {
@@ -49,12 +45,14 @@ export function TenantEditForm({ id }: TenantEditFormProps) {
         user_id: resident.user_id || null,
         full_name: resident.full_name,
         email: resident.email || "",
-        id_card: resident.id_card || "",
+        phone: resident.phone || "",
+        id_number: resident.id_number || "",
         date_of_birth: formattedDate,
+        gender: resident.gender || "",
         emergency_contact_name: resident.emergency_contact_name || null,
         emergency_contact_phone: resident.emergency_contact_phone || null,
-        emergency_contact_relationship: resident.emergency_contact_relationship || null,
-        status: resident.status as "active" | "inactive",
+        emergency_contact_relation: resident.emergency_contact_relation || null,
+        status: resident.status,
         version: resident.version,
       });
     }
@@ -66,11 +64,13 @@ export function TenantEditForm({ id }: TenantEditFormProps) {
         user_id: formData.user_id || undefined,
         full_name: formData.full_name,
         email: formData.email && formData.email.trim() !== "" ? formData.email : undefined,
-        id_card: formData.id_card,
+        phone: formData.phone || null,
+        id_number: formData.id_number || null,
         date_of_birth: formData.date_of_birth || undefined,
+        gender: formData.gender || null,
         emergency_contact_name: formData.emergency_contact_name || undefined,
         emergency_contact_phone: formData.emergency_contact_phone || undefined,
-        emergency_contact_relationship: formData.emergency_contact_relationship || undefined,
+        emergency_contact_relation: formData.emergency_contact_relation || undefined,
         status: formData.status,
         version: formData.version,
       };
@@ -81,7 +81,6 @@ export function TenantEditForm({ id }: TenantEditFormProps) {
       });
 
       toast.success("Cập nhật hồ sơ cư dân thành công");
-      await invalidate.resource("residents", id);
       router.push(`/tenants/${id}`);
     } catch (error: unknown) {
       toast.apiError(error, "Có lỗi xảy ra khi cập nhật hồ sơ");
@@ -159,11 +158,16 @@ export function TenantEditForm({ id }: TenantEditFormProps) {
                     disabled={isSubmitting}
                   />
                   <Input
-                    label="CCCD / CMND *"
-                    {...register("id_card")}
-                    error={errors.id_card?.message}
+                    label="Số giấy tờ tùy thân"
+                    {...register("id_number")}
+                    error={errors.id_number?.message}
                     disabled={isSubmitting}
-                    required
+                  />
+                  <Input
+                    label="Số điện thoại"
+                    {...register("phone")}
+                    error={errors.phone?.message}
+                    disabled={isSubmitting}
                   />
                   <Input
                     label="Ngày sinh"
@@ -175,12 +179,17 @@ export function TenantEditForm({ id }: TenantEditFormProps) {
                   <Select
                     label="Trạng thái *"
                     value={watch("status")}
-                    onValueChangeSync={(v) => setValue("status", v as "active" | "inactive")}
+                    onValueChangeSync={(v) =>
+                      setValue("status", v as TenantEditFormValues["status"])
+                    }
                     error={errors.status?.message}
                     disabled={isSubmitting}
                     options={[
-                      { value: "active", label: "Đang ở" },
-                      { value: "inactive", label: "Không hoạt động" },
+                      { value: "ACTIVE", label: "Đang ở" },
+                      { value: "INACTIVE", label: "Không hoạt động" },
+                      { value: "PENDING_INVITE", label: "Chờ mời" },
+                      { value: "MOVED_OUT", label: "Đã chuyển đi" },
+                      { value: "ARCHIVED", label: "Lưu trữ" },
                     ]}
                   />
                 </div>
@@ -210,22 +219,13 @@ export function TenantEditForm({ id }: TenantEditFormProps) {
                   <Input
                     label="Quan hệ"
                     placeholder="Ví dụ: Mẹ, Vợ, Anh trai..."
-                    {...register("emergency_contact_relationship")}
-                    error={errors.emergency_contact_relationship?.message}
+                    {...register("emergency_contact_relation")}
+                    error={errors.emergency_contact_relation?.message}
                     disabled={isSubmitting}
                   />
                 </div>
               </CardContent>
             </Card>
-
-            <div className="mt-6">
-              <ResidentBedsManager
-                residentId={id}
-                residences={
-                  (data?.data as unknown as { residences?: ResidenceInfo[] })?.residences
-                }
-              />
-            </div>
           </div>
 
           <div></div>

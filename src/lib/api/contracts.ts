@@ -1,0 +1,258 @@
+import { useQuery } from "@tanstack/react-query";
+import type { AxiosRequestConfig } from "axios";
+import { mainInstance } from "@/api/mutator/custom-instance";
+
+export type ContractStatus =
+  | "DRAFT"
+  | "PENDING_SIGNATURE"
+  | "SIGNED"
+  | "ACTIVE"
+  | "ENDING_SOON"
+  | "ENDED"
+  | "TERMINATED"
+  | "ARCHIVED"
+  | "CANCELLED";
+
+export type ContractSignatureMethod = "PAPER_SCAN" | "EXTERNAL_ESIGN";
+
+export function contractFileUrl(id: string): string {
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
+  return `${baseUrl ?? ""}/api/v1/files/${encodeURIComponent(id)}/content?mode=download`;
+}
+
+export interface ContractRecord {
+  id: string;
+  contract_number: string;
+  contract_type_id: string | null;
+  property_id: string;
+  room_id: string;
+  bed_id: string | null;
+  resident_id: string;
+  start_date: string;
+  end_date: string | null;
+  signed_at: string | null;
+  monthly_rent: number | string;
+  deposit_amount: number | string;
+  payment_day: number;
+  status: ContractStatus;
+  termination_reason: string | null;
+  terminated_at: string | null;
+  version: number;
+  terms_snapshot: Record<string, unknown> | null;
+  signed_file_id: string | null;
+  draft_file_id?: string | null;
+  signature_method: ContractSignatureMethod | null;
+  signing_provider: string | null;
+  signing_reference: string | null;
+  renewal_of_contract_id: string | null;
+  ended_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ContractEvent {
+  id: string;
+  contract_id: string;
+  actor_id: string | null;
+  event_type: string;
+  from_status: ContractStatus | null;
+  to_status: ContractStatus | null;
+  contract_version: number;
+  event_data: Record<string, unknown>;
+  request_id: string | null;
+  trace_id: string | null;
+  created_at: string;
+}
+
+export interface ApiEnvelope<T> {
+  success: boolean;
+  data?: T | null;
+  trace_id?: string | null;
+  timestamp?: string;
+  errors?: unknown[] | null;
+}
+
+export interface PageData<T> {
+  count: number;
+  rows: T[];
+  page: number;
+  pageSize: number;
+}
+
+export interface ContractQuery {
+  page?: number;
+  pageSize?: number;
+  property_id?: string;
+  resident_id?: string;
+  status?: ContractStatus;
+}
+
+export interface ContractDraftInput {
+  property_id: string;
+  room_id: string;
+  resident_id: string;
+  bed_id?: string | null;
+  contract_type_id?: string | null;
+  start_date: string;
+  end_date?: string | null;
+  monthly_rent: number;
+  deposit_amount: number;
+  payment_day: number;
+}
+
+function request<T>(config: AxiosRequestConfig): Promise<T> {
+  return mainInstance<T>(config);
+}
+
+export function listContracts(params: ContractQuery = {}) {
+  return request<ApiEnvelope<PageData<ContractRecord>>>({
+    url: "/api/v1/contracts",
+    method: "GET",
+    params,
+  });
+}
+
+export function getContract(id: string) {
+  return request<ApiEnvelope<ContractRecord>>({
+    url: `/api/v1/contracts/${id}`,
+    method: "GET",
+  });
+}
+
+export function getContractTimeline(id: string) {
+  return request<ApiEnvelope<ContractEvent[]>>({
+    url: `/api/v1/contracts/${id}/timeline`,
+    method: "GET",
+  });
+}
+
+export function createContractDraft(data: ContractDraftInput) {
+  return request<ApiEnvelope<ContractRecord>>({
+    url: "/api/v1/contracts",
+    method: "POST",
+    data,
+  });
+}
+
+export function updateContractDraft(
+  id: string,
+  data: Partial<ContractDraftInput> & { version: number },
+) {
+  return request<ApiEnvelope<ContractRecord>>({
+    url: `/api/v1/contracts/${id}`,
+    method: "PATCH",
+    data,
+  });
+}
+
+export function submitContract(
+  id: string,
+  data: {
+    version: number;
+    draft_file_id: string;
+    signature_method: ContractSignatureMethod;
+    signing_provider?: string;
+  },
+) {
+  return request<ApiEnvelope<ContractRecord>>({
+    url: `/api/v1/contracts/${id}/submit`,
+    method: "POST",
+    data,
+  });
+}
+
+export function recordContractExecution(
+  id: string,
+  data: {
+    version: number;
+    signed_file_id: string;
+    signed_at?: string;
+    signing_reference?: string;
+  },
+) {
+  return request<ApiEnvelope<ContractRecord>>({
+    url: `/api/v1/contracts/${id}/execution`,
+    method: "POST",
+    data,
+  });
+}
+
+export function cancelContract(
+  id: string,
+  data: { version: number; reason: string; external_handoff_cancelled?: boolean },
+) {
+  return request<ApiEnvelope<ContractRecord>>({
+    url: `/api/v1/contracts/${id}/cancel`,
+    method: "POST",
+    data,
+  });
+}
+
+export function reviewContract(
+  id: string,
+  data: { version: number; decision: "ACKNOWLEDGE" | "DECLINE"; comment?: string },
+) {
+  return request<ApiEnvelope<ContractRecord>>({
+    url: `/api/v1/contracts/${id}/review`,
+    method: "POST",
+    data,
+  });
+}
+
+export function activateContract(id: string, version: number) {
+  return request<ApiEnvelope<ContractRecord>>({
+    url: `/api/v1/contracts/${id}/activate`,
+    method: "POST",
+    data: { version },
+  });
+}
+
+export function terminateContract(id: string, data: { version: number; reason: string }) {
+  return request<ApiEnvelope<ContractRecord>>({
+    url: `/api/v1/contracts/${id}/terminate`,
+    method: "POST",
+    data,
+  });
+}
+
+export function renewContract(
+  id: string,
+  data: {
+    version: number;
+    start_date: string;
+    end_date?: string | null;
+    monthly_rent?: number;
+    deposit_amount?: number;
+    payment_day?: number;
+  },
+) {
+  return request<ApiEnvelope<ContractRecord>>({
+    url: `/api/v1/contracts/${id}/renew`,
+    method: "POST",
+    data,
+  });
+}
+
+export function endExpiredContract(id: string, version: number) {
+  return request<ApiEnvelope<ContractRecord>>({
+    url: `/api/v1/contracts/${id}/end`,
+    method: "POST",
+    data: { version },
+  });
+}
+
+export function useContracts(params: ContractQuery = {}, enabled = true) {
+  return useQuery({
+    queryKey: ["/api/v1/contracts", params],
+    queryFn: () => listContracts(params),
+    enabled,
+  });
+}
+
+export function useContractTimeline(id: string) {
+  return useQuery({
+    queryKey: ["/api/v1/contracts", id, "timeline"],
+    queryFn: () => getContractTimeline(id),
+    enabled: Boolean(id),
+  });
+}

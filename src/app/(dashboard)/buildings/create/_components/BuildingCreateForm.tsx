@@ -55,7 +55,6 @@ export function BuildingCreateForm() {
       data: {
         property_id: values.propertyId,
         name: values.name,
-        code: values.code,
         floor_count: values.floorCount ?? null,
         address_override: values.addressOverride ?? null,
         status: values.status,
@@ -79,7 +78,9 @@ export function BuildingCreateForm() {
             />
           </div>
           <Input label="Tên tòa nhà *" error={errors.name?.message} {...register("name")} />
-          <Input label="Mã tòa nhà *" error={errors.code?.message} {...register("code")} />
+          <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-600 sm:col-span-2">
+            Mã tòa nhà và ID kỹ thuật sẽ được hệ thống tự sinh sau khi tạo.
+          </p>
           <Input
             label="Số tầng"
             type="number"

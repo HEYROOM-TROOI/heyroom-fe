@@ -7,6 +7,6 @@ import type { UserRoleDetail } from './userRoleDetail';
 export type UserRoleDetailListData = {
   count: number;
   rows: UserRoleDetail[];
-  page: number;
-  pageSize: number;
+  page?: number;
+  pageSize?: number;
 } | null;

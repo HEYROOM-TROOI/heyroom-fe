@@ -12,6 +12,6 @@ export interface BedCreateBody {
    * @minLength 1
    * @maxLength 50
    */
-  code: string;
+  code?: string;
   status?: BedStatus;
 }

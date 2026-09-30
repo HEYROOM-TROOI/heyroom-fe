@@ -14,7 +14,7 @@ export interface RoomCreateBody {
    * @minLength 1
    * @maxLength 50
    */
-  code: string;
+  code?: string;
   /**
    * @minimum -10
    * @maximum 300

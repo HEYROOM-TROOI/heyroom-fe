@@ -1,46 +1,28 @@
 /* eslint-disable */
-import type { ContractCreateBodyStatus } from './contractCreateBodyStatus';
 
 export interface ContractCreateBody {
-  /** Resident ID */
+  property_id: string;
+  room_id: string;
+  bed_id?: string;
   resident_id: string;
+  contract_type_id?: string;
+  start_date: string;
+  /** @nullable */
+  end_date?: string | null;
   /**
-   * Contract number (Mã HĐ)
-   * @minLength 1
-   * @maxLength 100
-   */
-  contract_number: string;
-  /**
-   * Contract name (Tên HĐ)
-   * @maxLength 255
-   */
-  contract_name?: string;
-  /** Contract Type ID (Loại HĐ) */
-  contract_type_id: string;
-  /** Description (Mô tả) */
-  description?: string;
-  /**
-   * Rent amount (Giá thuê)
    * @minimum 0
+   * @maximum 1000000000
    * @exclusiveMinimum
    */
-  rent_amount?: number;
+  monthly_rent: number;
   /**
-   * Deposit amount (Tiền coc)
    * @minimum 0
-   * @exclusiveMinimum
+   * @maximum 1000000000
    */
   deposit_amount?: number;
   /**
-   * Payment day (Chu kỳ TT: 1-31)
    * @minimum 1
    * @maximum 31
    */
   payment_day?: number;
-  /** Signed date (Ngày ký) */
-  signed_date?: string;
-  /** Expiry date (Ngày hết hạn) */
-  expiry_date?: string;
-  /** Contract status (Trạng thái hợp đồng): draft, active, expired, cancelled, terminated, pending (default: draft) */
-  status?: ContractCreateBodyStatus;
 }

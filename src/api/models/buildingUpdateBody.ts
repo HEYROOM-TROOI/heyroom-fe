@@ -8,11 +8,6 @@ export interface BuildingUpdateBody {
    */
   name?: string;
   /**
-   * @minLength 1
-   * @maxLength 50
-   */
-  code?: string;
-  /**
    * @minimum 1
    * @maximum 300
    * @nullable

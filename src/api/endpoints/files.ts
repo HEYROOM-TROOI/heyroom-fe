@@ -48,7 +48,7 @@ import { mainInstance } from '../mutator/custom-instance';
 
 
 /**
- * Admin/system_admin: all files. Regular user: own uploads only. By default, soft-deleted records are excluded (deleted_at==null). To include soft-deleted records, omit the filters parameter or use filters=deleted_at!=null.
+ * Admin: all files. Regular user: own uploads only. By default, soft-deleted records are excluded (deleted_at==null). To include soft-deleted records, omit the filters parameter or use filters=deleted_at!=null.
  * @summary Get all files
  */
 export const getFiles = (

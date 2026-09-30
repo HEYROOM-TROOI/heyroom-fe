@@ -23,7 +23,6 @@ import {
 import { PublicSiteFooter } from "@/components/public-site/PublicSiteFooter";
 import { PublicSiteHeader } from "@/components/public-site/PublicSiteHeader";
 import { DEMO_LISTINGS, formatMonthlyRent } from "@/lib/public-marketplace/demo-listings";
-import { useAuthStore } from "@/lib/stores";
 
 const categories = [
   {
@@ -110,9 +109,6 @@ const features = [
 ];
 
 export default function RootPage() {
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const destination = isAuthenticated ? "/dashboard" : "/register";
-
   return (
     <main className="relative min-h-screen overflow-x-clip bg-[#fbfaf7] text-slate-900">
       <PublicSiteHeader />
@@ -146,10 +142,10 @@ export default function RootPage() {
                 Tìm nhà trọ <ArrowRight className="size-4" />
               </Link>
               <Link
-                href={destination}
+                href="/register"
                 className="rounded-full px-4 py-3 text-sm font-semibold text-slate-700 hover:text-[#c96a13]"
               >
-                {isAuthenticated ? "Mở không gian quản lý" : "Dành cho chủ trọ"}
+                Dành cho chủ trọ
               </Link>
             </div>
             <form

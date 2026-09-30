@@ -1,132 +1,206 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { Plus, Search, Download } from "lucide-react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowRight, Plus, Settings2 } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import { useDebounce } from "@/lib/hooks";
-import type { BadgeVariant } from "@/components/ui/badge";
-import { BillsSummaryBadges } from "./_components/BillsSummaryBadges";
 import { BillsTable } from "./_components/BillsTable";
-import { statusConfig, statusOptions, monthOptions } from "./_mockup";
-import { useGetBills } from "@/api/endpoints/bills";
-import type { BillListItem } from "@/api/models";
 import type { Bill } from "./_types";
+import type { BadgeVariant } from "@/components/ui/badge";
+import { useAuthStore } from "@/lib/stores/auth.store";
+import {
+  BILL_STATUS_LABELS,
+  billingNumber,
+  billingQueryKeys,
+  formatBillingPeriod,
+  getBillingBills,
+  getBillingProperties,
+  type BillStatus,
+} from "@/lib/api/billing";
 
-function formatPeriod(period: string): string {
-  const [year, month] = period.split("-");
-  return `Tháng ${parseInt(month, 10)}/${year}`;
-}
+const STATUS_CONFIG: Record<BillStatus, { label: string; variant: BadgeVariant }> = {
+  DRAFT: { label: BILL_STATUS_LABELS.DRAFT, variant: "default" },
+  ISSUED: { label: BILL_STATUS_LABELS.ISSUED, variant: "warning" },
+  OVERDUE: { label: BILL_STATUS_LABELS.OVERDUE, variant: "danger" },
+  PAID: { label: BILL_STATUS_LABELS.PAID, variant: "success" },
+  CANCELLED: { label: BILL_STATUS_LABELS.CANCELLED, variant: "secondary" },
+};
 
-function mapApiBillToUi(apiBill: BillListItem): Bill {
-  return {
-    id: apiBill.id,
-    invoiceNumber: apiBill.code,
-    tenant: apiBill.resident_full_name || "",
-    room: apiBill.room_name || "",
-    building: apiBill.building_name || "",
-    total: apiBill.total_amount ?? 0,
-    status: apiBill.status as Bill["status"],
-    dueDate: apiBill.due_date,
-    period: formatPeriod(apiBill.billing_period),
-  };
-}
+const STATUS_OPTIONS = [
+  { value: "", label: "Tất cả trạng thái" },
+  { value: "DRAFT", label: "Nháp" },
+  { value: "ISSUED", label: "Chờ thanh toán" },
+  { value: "OVERDUE", label: "Quá hạn" },
+  { value: "PAID", label: "Đã thanh toán đủ" },
+  { value: "CANCELLED", label: "Đã hủy" },
+];
 
 export default function BillsPage() {
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
+  const user = useAuthStore((state) => state.user);
+  const canManage = Boolean(
+    user?.roles?.some((role) => ["admin", "owner", "staff"].includes(role)),
+  );
+  const [propertyId, setPropertyId] = useState("");
+  const [status, setStatus] = useState("");
+  const [period, setPeriod] = useState("");
   const [page, setPage] = useState(1);
-  const debouncedSearch = useDebounce(search);
-
-  const filters = useMemo(() => {
-    const conditions: string[] = [];
-    if (debouncedSearch) {
-      conditions.push(`(code|resident_full_name|room_name)@=${debouncedSearch}`);
-    }
-    if (statusFilter) {
-      conditions.push(`status==${statusFilter}`);
-    }
-    return conditions.length > 0 ? conditions.join("&&") : undefined;
-  }, [debouncedSearch, statusFilter]);
-
-  const { data, isLoading } = useGetBills({
-    page,
-    pageSize: 20,
-    sortField: "created_at",
-    sortOrder: "desc",
-    filters,
+  const propertiesQuery = useQuery({
+    queryKey: ["/api/v1/properties", "billing"],
+    queryFn: ({ signal }) => getBillingProperties(signal),
+    enabled: canManage,
+  });
+  const query = useQuery({
+    queryKey: [...billingQueryKeys.bills, { propertyId, status, period, page }],
+    queryFn: ({ signal }) =>
+      getBillingBills(
+        {
+          ...(propertyId ? { property_id: propertyId } : {}),
+          ...(status ? { status: status as BillStatus } : {}),
+          ...(period ? { period } : {}),
+          page,
+          pageSize: 20,
+        },
+        signal,
+      ),
   });
 
-  const apiRows = data?.data?.rows || [];
-  const bills = apiRows.map(mapApiBillToUi);
-
-  const summary = {
-    total: data?.data?.count || 0,
-    pending: apiRows.filter((b) => b.status === "pending").length,
-    overdue: apiRows.filter((b) => b.status === "overdue").length,
-    paid: apiRows.filter((b) => b.status === "paid").length,
-  };
-
-  const summaryItems = [
-    { label: "Tổng", value: summary.total, variant: "default" as BadgeVariant },
-    { label: "Chờ thu", value: summary.pending, variant: "warning" as BadgeVariant },
-    { label: "Quá hạn", value: summary.overdue, variant: "danger" as BadgeVariant },
-    { label: "Đã thu", value: summary.paid, variant: "success" as BadgeVariant },
-  ];
-
-  const total = data?.data?.count || 0;
-  const pageSize = data?.data?.pageSize || 20;
-  const totalPages = pageSize ? Math.ceil(total / pageSize) : 1;
-
-  const paginationMeta = { page, pageSize, total, totalPages };
+  const data = query.data?.data;
+  const bills: Bill[] = (data?.rows ?? []).map((item) => ({
+    id: item.id,
+    invoiceNumber: item.bill_code,
+    tenant: item.resident_name,
+    room: item.room_name,
+    building: item.property_name,
+    total: billingNumber(item.total_amount),
+    status: item.status,
+    dueDate: item.due_date,
+    period: formatBillingPeriod(item.period),
+  }));
+  const totalOutstanding = (data?.rows ?? []).reduce(
+    (sum, bill) => sum + billingNumber(bill.remaining_amount),
+    0,
+  );
+  const totalCollected = (data?.rows ?? []).reduce(
+    (sum, bill) => sum + billingNumber(bill.paid_amount),
+    0,
+  );
+  const pageSize = data?.pageSize ?? 20;
+  const total = data?.count ?? 0;
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Hóa đơn"
-        description={`${summary.pending} chờ thu · ${summary.overdue} quá hạn · ${summary.paid} đã thu`}
+        title="Bảng kê tiền thuê"
+        description="Theo dõi khoản phải thu của từng kỳ thuê. Đây là bảng kê nội bộ, không thay thế hóa đơn điện tử thuế."
         actions={
-          <div className="flex gap-2">
-            <Button variant="outline" leftIcon={<Download className="h-4 w-4" />}>
-              Xuất Excel
-            </Button>
-            <Link href="/bills/create">
-              <Button leftIcon={<Plus className="h-4 w-4" />}>Tạo hóa đơn</Button>
+          <div className="flex flex-wrap gap-2">
+            {canManage && (
+              <>
+                <Link href="/bills/settings">
+                  <Button variant="outline" leftIcon={<Settings2 className="h-4 w-4" />}>
+                    Thiết lập thu phí
+                  </Button>
+                </Link>
+                <Link href="/bills/create">
+                  <Button leftIcon={<Plus className="h-4 w-4" />}>Tạo bảng kê kỳ</Button>
+                </Link>
+              </>
+            )}
+            <Link href="/payments">
+              <Button variant="ghost" rightIcon={<ArrowRight className="h-4 w-4" />}>
+                Giao dịch
+              </Button>
             </Link>
           </div>
         }
       />
 
-      <BillsSummaryBadges items={summaryItems} />
+      {canManage && (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-xl border bg-white p-4">
+            <p className="text-sm text-gray-500">Bảng kê trong bộ lọc</p>
+            <p className="mt-1 text-xl font-semibold">{total}</p>
+          </div>
+          <div className="rounded-xl border bg-white p-4">
+            <p className="text-sm text-gray-500">Còn phải thu trên trang này</p>
+            <p className="mt-1 text-xl font-semibold">
+              {totalOutstanding.toLocaleString("vi-VN")} ₫
+            </p>
+          </div>
+          <div className="rounded-xl border bg-white p-4">
+            <p className="text-sm text-gray-500">Đã xác nhận thu trên trang này</p>
+            <p className="mt-1 text-xl font-semibold">
+              {totalCollected.toLocaleString("vi-VN")} ₫
+            </p>
+          </div>
+        </div>
+      )}
 
-      <div className="flex flex-wrap gap-3">
-        <Input
-          placeholder="Tìm theo tên, số HĐ, phòng..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          leftElement={<Search className="h-4 w-4" />}
-          className="w-72"
-        />
+      <div className="flex flex-wrap gap-3 rounded-xl border bg-white p-4">
+        {canManage && (
+          <Select
+            options={[
+              { value: "", label: "Tất cả khu trọ" },
+              ...(propertiesQuery.data?.data?.rows ?? []).map((property) => ({
+                value: property.id,
+                label: property.name,
+              })),
+            ]}
+            value={propertyId}
+            onChange={(event) => {
+              setPropertyId(event.target.value);
+              setPage(1);
+            }}
+            className="min-w-52"
+          />
+        )}
         <Select
-          options={statusOptions}
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="w-48"
+          options={STATUS_OPTIONS}
+          value={status}
+          onChange={(event) => {
+            setStatus(event.target.value);
+            setPage(1);
+          }}
+          className="min-w-48"
         />
-        <Select options={monthOptions} className="w-40" />
+        <label className="flex items-center gap-2 text-sm text-gray-600">
+          <span>Kỳ</span>
+          <input
+            type="month"
+            value={period}
+            onChange={(event) => {
+              setPeriod(event.target.value);
+              setPage(1);
+            }}
+            className="rounded-md border px-3 py-2 text-gray-900"
+          />
+        </label>
       </div>
 
-      <div className="rounded-lg border border-gray-200 bg-white">
+      {query.isError && (
+        <p
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+        >
+          Không tải được bảng kê. Vui lòng thử tải lại.
+        </p>
+      )}
+      <div className="rounded-xl border border-gray-200 bg-white">
         <BillsTable
           bills={bills}
-          statusConfig={statusConfig}
+          statusConfig={STATUS_CONFIG}
           page={page}
           onPageChange={setPage}
-          isLoading={isLoading}
-          meta={paginationMeta}
+          isLoading={query.isLoading}
+          meta={{
+            page,
+            pageSize,
+            total,
+            totalPages: Math.max(1, Math.ceil(total / pageSize)),
+          }}
         />
       </div>
     </div>

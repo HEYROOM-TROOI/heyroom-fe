@@ -1,11 +1,17 @@
 /* eslint-disable */
-import type { ResidentDocumentCreateBodyDocumentType } from './residentDocumentCreateBodyDocumentType';
+import type { ResidentDocumentType } from './residentDocumentType';
 
 export interface ResidentDocumentCreateBody {
   file_id: string;
-  document_type: ResidentDocumentCreateBodyDocumentType;
-  /** @maxLength 255 */
-  document_name?: string;
-  description?: string;
+  document_type: ResidentDocumentType;
+  /**
+   * @maxLength 255
+   * @nullable
+   */
+  document_name?: string | null;
+  /** @nullable */
+  issued_date?: string | null;
+  /** @nullable */
+  expiry_date?: string | null;
   is_primary?: boolean;
 }

@@ -1,24 +1,15 @@
 /* eslint-disable */
 import type { ResidentResidenceRecordSummaryStatus } from './residentResidenceRecordSummaryStatus';
 
-/**
- * @nullable
- */
-export type ResidentResidenceRecordSummary = {
+export interface ResidentResidenceRecordSummary {
   id: string;
+  resident_id: string;
   status: ResidentResidenceRecordSummaryStatus;
   /** @nullable */
-  record_code: string | null;
+  processing_note: string | null;
   /** @nullable */
-  registration_date: string | null;
+  residence_start_date: string | null;
   /** @nullable */
-  expiration_date: string | null;
-  /** @nullable */
-  processor: string | null;
-  /** @nullable */
-  note: string | null;
-  /** @nullable */
-  processing_started_at: string | null;
-  /** @nullable */
-  submitted_at: string | null;
-} | null;
+  residence_end_date: string | null;
+  file_ids: string[];
+}

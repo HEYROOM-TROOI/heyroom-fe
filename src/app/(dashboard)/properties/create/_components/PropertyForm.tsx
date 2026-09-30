@@ -43,7 +43,6 @@ export function PropertyForm() {
     mutation.mutate({
       data: {
         name: values.name,
-        code: values.code,
         property_type: values.propertyType,
         address_line: values.addressLine,
         city: values.city,
@@ -62,7 +61,9 @@ export function PropertyForm() {
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Input label="Tên tài sản *" error={errors.name?.message} {...register("name")} />
-          <Input label="Mã tài sản *" error={errors.code?.message} {...register("code")} />
+          <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-600 sm:col-span-2">
+            Mã tài sản và ID kỹ thuật sẽ được hệ thống tự sinh sau khi tạo.
+          </div>
           <Select
             label="Loại tài sản"
             options={[

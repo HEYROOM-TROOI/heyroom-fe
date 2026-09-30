@@ -26,12 +26,14 @@ export const tenantEditSchema = z.object({
   user_id: z.string().optional().nullable(),
   full_name: z.string().min(1, "Họ và tên là bắt buộc"),
   email: z.string().email("Email không hợp lệ").optional().or(z.literal("")).nullable(),
-  id_card: z.string().min(1, "CCCD/CMND là bắt buộc"),
+  phone: z.string().max(25).optional().nullable(),
+  id_number: z.string().max(50).optional().nullable(),
   date_of_birth: z.string().optional().nullable(),
+  gender: z.string().max(20).optional().nullable(),
   emergency_contact_name: z.string().optional().nullable(),
   emergency_contact_phone: z.string().optional().nullable(),
-  emergency_contact_relationship: z.string().optional().nullable(),
-  status: z.enum(["active", "inactive"]),
+  emergency_contact_relation: z.string().optional().nullable(),
+  status: z.enum(["ACTIVE", "INACTIVE", "PENDING_INVITE", "MOVED_OUT", "ARCHIVED"]),
   version: z.number(),
 });
 

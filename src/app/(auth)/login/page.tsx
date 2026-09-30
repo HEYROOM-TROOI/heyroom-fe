@@ -12,6 +12,8 @@ import { Input } from "@/components/ui/input";
 import { useAuthStore } from "@/lib/stores";
 import { loginSchema, type LoginFormValues } from "@/lib/validations";
 import { mapPublicUser } from "@/lib/auth/user-mapper";
+import { getProfile } from "@/api/endpoints/authentication";
+import { safeReturnTo } from "@/lib/auth/safe-return-to";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -30,7 +32,16 @@ export default function LoginPage() {
       if (!loginData?.user)
         return setError("root", { message: "Phản hồi đăng nhập không hợp lệ" });
       setAuth(mapPublicUser(loginData.user));
-      router.push("/dashboard");
+      try {
+        const profile = await getProfile();
+        if (profile.data) setAuth(mapPublicUser(profile.data));
+      } catch {
+        // The successful login session remains usable if profile enrichment is temporarily unavailable.
+      }
+      const returnTo = safeReturnTo(
+        new URLSearchParams(window.location.search).get("returnTo"),
+      );
+      router.replace(returnTo ?? "/");
     } catch {
       setError("root", { message: "Email hoặc mật khẩu không đúng" });
     }

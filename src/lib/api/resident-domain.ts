@@ -66,6 +66,9 @@ export interface Resident {
   id_number: string | null;
   date_of_birth: string | null;
   gender: string | null;
+  emergency_contact_name: string | null;
+  emergency_contact_phone: string | null;
+  emergency_contact_relation: string | null;
   status: ResidentStatus;
   version: number;
   property_access?: ResidentAccess[];
@@ -117,6 +120,12 @@ export interface ResidentCreateInput {
   emergency_contact_name?: string | null;
   emergency_contact_phone?: string | null;
   emergency_contact_relation?: string | null;
+  initial_stay?: {
+    room_id: string;
+    bed_id?: string | null;
+    move_in_at?: string;
+    stay_type?: ResidentStayType;
+  };
   status?: ResidentStatus;
 }
 
@@ -294,6 +303,23 @@ export function useResidenceRecords(params?: ResidenceRecordListParams) {
   return useQuery({
     queryKey: residentQueryKeys.records(params),
     queryFn: () => listResidenceRecords(params),
+  });
+}
+
+export function useCreateResidenceRecord() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createResidenceRecord,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: residentQueryKeys.all }),
+  });
+}
+
+export function useUpdateResidenceRecord() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: ResidenceRecordUpdateInput }) =>
+      updateResidenceRecord(id, data),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: residentQueryKeys.all }),
   });
 }
 

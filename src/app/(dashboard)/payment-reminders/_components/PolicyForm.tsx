@@ -429,7 +429,7 @@ function EntitySelector({ targetType, values, onValuesChange }: EntitySelectorPr
         page: 1,
         pageSize: 50,
         filters: search
-          ? "deleted_at==null,full_name|phone|id_card@=" + search
+          ? "deleted_at==null,full_name|phone|id_number@=" + search
           : "deleted_at==null",
       }),
       [search],
@@ -466,7 +466,7 @@ function EntitySelector({ targetType, values, onValuesChange }: EntitySelectorPr
           residentSearch.data?.data?.rows.map((r) => ({
             value: r.id,
             label: r.full_name,
-            description: [r.phone, r.id_card].filter(Boolean).join(" · "),
+            description: [r.phone, r.id_number].filter(Boolean).join(" · "),
           })) ?? []
         );
       default:

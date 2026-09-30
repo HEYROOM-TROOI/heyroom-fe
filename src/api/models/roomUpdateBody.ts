@@ -10,11 +10,6 @@ export interface RoomUpdateBody {
    */
   name?: string;
   /**
-   * @minLength 1
-   * @maxLength 50
-   */
-  code?: string;
-  /**
    * @minimum -10
    * @maximum 300
    * @nullable

@@ -1,30 +1,52 @@
 /* eslint-disable */
-import type { ResidentCreateBodyStatus } from './residentCreateBodyStatus';
+import type { ResidentStatus } from './residentStatus';
+import type { ResidentInitialStayCreateBody } from './residentInitialStayCreateBody';
 
 export interface ResidentCreateBody {
+  property_id: string;
   /**
    * @minLength 1
    * @maxLength 200
    */
   full_name: string;
-  /** @maxLength 255 */
-  email?: string;
-  /** @maxLength 25 */
-  phone?: string;
-  /** @maxLength 50 */
-  id_card?: string;
-  date_of_birth?: string;
-  /** @maxLength 100 */
-  nationality?: string;
-  /** @maxLength 255 */
-  job?: string;
-  /** @maxLength 200 */
-  emergency_contact_name?: string;
-  /** @maxLength 25 */
-  emergency_contact_phone?: string;
-  /** @maxLength 100 */
-  emergency_contact_relationship?: string;
-  status?: ResidentCreateBodyStatus;
-  bed_ids?: string[];
-  move_in_at?: string;
+  user_id?: string;
+  /**
+   * @maxLength 255
+   * @nullable
+   */
+  email?: string | null;
+  /**
+   * @maxLength 25
+   * @nullable
+   */
+  phone?: string | null;
+  /**
+   * @maxLength 50
+   * @nullable
+   */
+  id_number?: string | null;
+  /** @nullable */
+  date_of_birth?: string | null;
+  /**
+   * @maxLength 20
+   * @nullable
+   */
+  gender?: string | null;
+  /**
+   * @maxLength 200
+   * @nullable
+   */
+  emergency_contact_name?: string | null;
+  /**
+   * @maxLength 25
+   * @nullable
+   */
+  emergency_contact_phone?: string | null;
+  /**
+   * @maxLength 100
+   * @nullable
+   */
+  emergency_contact_relation?: string | null;
+  status?: ResidentStatus;
+  initial_stay?: ResidentInitialStayCreateBody;
 }

@@ -5,8 +5,8 @@ import type { Contract } from './contract';
  * @nullable
  */
 export type ContractListResponseData = {
-  items: Contract[];
-  total: number;
+  count: number;
+  rows: Contract[];
   page: number;
-  limit: number;
+  pageSize: number;
 } | null;

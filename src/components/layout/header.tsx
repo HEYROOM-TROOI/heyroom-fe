@@ -1,16 +1,19 @@
 "use client";
 
-import { Bell, LogOut, Settings, Search, Menu, Sun } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { Bell, LogOut, Settings, UserRound } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { useAuthStore } from "@/lib/stores";
 import { useLogout } from "@api/endpoints/authentication";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import { workspaceFromPath, workspaceHref } from "@/lib/auth/workspace-routes";
 
 export function Header() {
   const router = useRouter();
+  const pathname = usePathname();
   const { user, clearAuth } = useAuthStore();
+  const workspace = workspaceFromPath(pathname) ?? user?.primaryRole ?? user?.role;
   const logoutMutation = useLogout();
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -115,10 +118,18 @@ export function Header() {
               <DropdownMenu.Item
                 className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors outline-none"
                 style={{ color: "var(--text-secondary)" }}
-                onSelect={() => router.push("/settings")}
+                onSelect={() =>
+                  router.push(
+                    workspace === "admin" ? workspaceHref("admin", "/settings") : "/account",
+                  )
+                }
               >
-                <Settings className="h-4 w-4" style={{ color: "var(--text-muted)" }} />
-                Cai dat
+                {workspace === "admin" ? (
+                  <Settings className="h-4 w-4" style={{ color: "var(--text-muted)" }} />
+                ) : (
+                  <UserRound className="h-4 w-4" style={{ color: "var(--text-muted)" }} />
+                )}
+                {workspace === "admin" ? "Cài đặt hệ thống" : "Hồ sơ tài khoản"}
               </DropdownMenu.Item>
               <DropdownMenu.Item
                 className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors outline-none"

@@ -1,13 +1,12 @@
 /* eslint-disable */
 
-export interface UserRole {
-  id: string;
-  user_id: string;
-  role_id: string;
-  /** @nullable */
-  assigned_at: string | null;
-  /** @nullable */
-  assigned_by: string | null;
-  /** @nullable */
-  updated_at: string | null;
-}
+export type UserRole = typeof UserRole[keyof typeof UserRole];
+
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const UserRole = {
+  admin: 'admin',
+  owner: 'owner',
+  staff: 'staff',
+  tenant: 'tenant',
+} as const;

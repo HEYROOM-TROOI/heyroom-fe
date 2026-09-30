@@ -1,9 +1,10 @@
 /* eslint-disable */
 import type { GetContractsSortOrder } from './getContractsSortOrder';
+import type { ContractStatus } from './contractStatus';
 
 export type GetContractsParams = {
 /**
- * Filter for soft delete behavior. Default: deleted_at==null (excludes soft-deleted records). To include soft-deleted records, omit this filter or use deleted_at!=null. Visit https://www.npmjs.com/package/sequelize-api-paginate for syntax.
+ * filter, visit https://www.npmjs.com/package/sequelize-api-paginate for syntax
  */
 filters?: string;
 /**
@@ -27,4 +28,7 @@ page?: number;
  * @exclusiveMinimum
  */
 pageSize?: number;
+property_id?: string;
+resident_id?: string;
+status?: ContractStatus;
 };

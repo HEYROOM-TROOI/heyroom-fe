@@ -1,67 +1,110 @@
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Pagination } from "@/components/ui/pagination";
 import {
   Table,
-  TableHeader,
   TableBody,
-  TableRow,
-  TableHead,
   TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
-import { formatCurrency } from "@/lib/utils";
-import type { Payment } from "../_types";
+import { formatCurrency, formatDate } from "@/lib/utils";
+import { billingNumber, type PaymentListItem } from "@/lib/api/billing";
+import type { PaginationMeta } from "@/lib/types";
 
 interface Props {
-  payments: Payment[];
-  methodLabel: Record<string, string>;
+  payments: PaymentListItem[];
   page: number;
   onPageChange: (page: number) => void;
+  meta: PaginationMeta;
+  isLoading: boolean;
 }
 
-export function PaymentsTable({ payments, methodLabel, page, onPageChange }: Props) {
+export function PaymentsTable({ payments, page, onPageChange, meta, isLoading }: Props) {
+  if (isLoading)
+    return (
+      <div className="flex flex-col gap-4 p-5">
+        {Array.from({ length: 5 }, (_, i) => (
+          <div key={i} className="h-10 animate-pulse rounded bg-gray-100" />
+        ))}
+      </div>
+    );
+  if (payments.length === 0) return <EmptyState title="Chưa có giao dịch thanh toán" />;
   return (
     <>
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Mã GD</TableHead>
-            <TableHead>Cư dân</TableHead>
-            <TableHead>Hóa đơn</TableHead>
-            <TableHead>Hình thức</TableHead>
-            <TableHead>Thời gian</TableHead>
-            <TableHead className="text-right">Số tiền</TableHead>
+            <TableHead>Mã giao dịch</TableHead>
+            <TableHead>Người thuê</TableHead>
+            <TableHead>Bảng kê</TableHead>
+            <TableHead>Phương thức</TableHead>
+            <TableHead>Số tiền</TableHead>
             <TableHead>Trạng thái</TableHead>
+            <TableHead>Thời điểm</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {payments.map((p) => (
-            <TableRow key={p.id}>
-              <TableCell className="font-mono text-xs">{p.txId}</TableCell>
+          {payments.map((payment) => (
+            <TableRow key={payment.id}>
+              <TableCell className="font-mono text-xs">{payment.id.slice(0, 12)}</TableCell>
               <TableCell>
-                <p className="font-medium text-gray-900">{p.tenant}</p>
-                <p className="text-xs text-gray-500">Phòng {p.room}</p>
-              </TableCell>
-              <TableCell className="font-mono text-xs text-blue-600">
-                {p.invoiceNumber}
-              </TableCell>
-              <TableCell>{methodLabel[p.method] ?? p.method}</TableCell>
-              <TableCell className="text-sm text-gray-600">{p.paidAt}</TableCell>
-              <TableCell className="text-right font-semibold">
-                {formatCurrency(p.amount)}
+                <p className="font-medium">{payment.resident_name}</p>
+                <p className="text-xs text-gray-500">
+                  {payment.property_name} · {payment.room_name}
+                </p>
               </TableCell>
               <TableCell>
-                <Badge variant={p.status === "success" ? "success" : "danger"}>
-                  {p.status === "success" ? "Thành công" : "Thất bại"}
+                <Link
+                  className="font-mono text-xs text-blue-700 hover:underline"
+                  href={`/bills/${payment.bill_id}`}
+                >
+                  {payment.bill_code}
+                </Link>
+              </TableCell>
+              <TableCell>
+                {payment.method === "BANK_TRANSFER"
+                  ? "Chuyển khoản"
+                  : payment.method === "CASH"
+                    ? "Tiền mặt"
+                    : "Khác"}
+              </TableCell>
+              <TableCell className="font-semibold">
+                {formatCurrency(billingNumber(payment.amount))}
+              </TableCell>
+              <TableCell>
+                <Badge
+                  variant={
+                    payment.status === "CONFIRMED"
+                      ? "success"
+                      : payment.status === "PENDING"
+                        ? "warning"
+                        : payment.status === "FAILED" || payment.status === "REFUNDED"
+                          ? "danger"
+                          : "secondary"
+                  }
+                >
+                  {payment.status === "CONFIRMED"
+                    ? "Đã xác nhận"
+                    : payment.status === "PENDING"
+                      ? "Chờ xác nhận"
+                      : payment.status === "PARTIAL"
+                        ? "Một phần (dữ liệu cũ)"
+                        : payment.status === "REFUNDED"
+                          ? "Hoàn tiền"
+                          : payment.status}
                 </Badge>
+              </TableCell>
+              <TableCell>
+                {formatDate(payment.confirmed_at ?? payment.paid_at ?? payment.created_at)}
               </TableCell>
             </TableRow>
           ))}
         </TableBody>
       </Table>
-      <Pagination
-        meta={{ page, pageSize: 20, total: payments.length, totalPages: 1 }}
-        onPageChange={onPageChange}
-      />
+      <Pagination meta={meta} onPageChange={onPageChange} />
     </>
   );
 }

@@ -1,4 +1,6 @@
 /* eslint-disable */
+import type { UserRole } from './userRole';
+import type { UserPublicPrimaryRole } from './userPublicPrimaryRole';
 import type { ResidentProfile } from './residentProfile';
 
 export interface UserPublic {
@@ -10,13 +12,17 @@ export interface UserPublic {
   first_name: string | null;
   /** @nullable */
   last_name: string | null;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  profile_address?: string | null;
   status: string;
   /** @nullable */
   avatar_id?: string | null;
-  roles: string[];
-  /** @nullable */
-  primary_role?: string | null;
+  roles: UserRole[];
+  primary_role?: UserPublicPrimaryRole;
   permissions: string[];
+  dashboard_capabilities?: UserRole[];
   /** @nullable */
   last_login_at?: string | null;
   /** @nullable */

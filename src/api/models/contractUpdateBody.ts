@@ -1,44 +1,33 @@
 /* eslint-disable */
-import type { ContractUpdateBodyStatus } from './contractUpdateBodyStatus';
 
 export interface ContractUpdateBody {
-  /**
-   * Contract number
-   * @minLength 1
-   * @maxLength 100
-   */
-  contract_number?: string;
-  /**
-   * Contract name
-   * @maxLength 255
-   */
-  contract_name?: string;
-  /** Contract Type ID */
+  property_id?: string;
+  room_id?: string;
+  bed_id?: string;
+  resident_id?: string;
   contract_type_id?: string;
-  /** Description */
-  description?: string;
+  start_date?: string;
+  /** @nullable */
+  end_date?: string | null;
   /**
-   * Rent amount
    * @minimum 0
+   * @maximum 1000000000
    * @exclusiveMinimum
    */
-  rent_amount?: number;
+  monthly_rent?: number;
   /**
-   * Deposit amount
    * @minimum 0
-   * @exclusiveMinimum
+   * @maximum 1000000000
    */
   deposit_amount?: number;
   /**
-   * Payment day
    * @minimum 1
    * @maximum 31
    */
   payment_day?: number;
-  /** Signed date */
-  signed_date?: string;
-  /** Expiry date */
-  expiry_date?: string;
-  /** Contract status (Trạng thái hợp đồng): draft, active, expired, cancelled, terminated, pending */
-  status?: ContractUpdateBodyStatus;
+  /**
+   * @minimum 0
+   * @exclusiveMinimum
+   */
+  version: number;
 }

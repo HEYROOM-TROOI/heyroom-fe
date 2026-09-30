@@ -72,7 +72,6 @@ export function RoomEditForm({ roomId, mode = "edit" }: RoomEditFormProps) {
       data: {
         building_id: values.buildingId ?? undefined,
         name: values.name,
-        code: values.code,
         floor: values.floor ?? null,
         area_m2: values.areaM2 ?? null,
         capacity: values.capacity,
@@ -111,9 +110,9 @@ export function RoomEditForm({ roomId, mode = "edit" }: RoomEditFormProps) {
             {...register("name")}
           />
           <Input
-            label="Mã phòng *"
+            label="Mã phòng do hệ thống cấp"
             error={errors.code?.message}
-            disabled={readOnly}
+            readOnly
             {...register("code")}
           />
           <Input

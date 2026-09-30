@@ -1,30 +1,23 @@
 /* eslint-disable */
 import {
-  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
-  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
-  UseMutationOptions,
-  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
-  DeleteUserRoleDetail200,
   GetUserRoleDetailsParams,
-  UserRoleDetailCreateBody,
   UserRoleDetailListResponse,
-  UserRoleDetailResponse,
-  UserRoleDetailUpdateBody
+  UserRoleDetailResponse
 } from '../models';
 
 import { mainInstance } from '../mutator/custom-instance';
@@ -127,70 +120,6 @@ export function useGetUserRoleDetails<TData = Awaited<ReturnType<typeof getUserR
 
 
 /**
- * @summary Create user role detail
- */
-export const createUserRoleDetail = (
-    userRoleDetailCreateBody: UserRoleDetailCreateBody,
- signal?: AbortSignal
-) => {
-      
-      
-      return mainInstance<UserRoleDetailResponse>(
-      {url: `/api/v1/user-role-details`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: userRoleDetailCreateBody, signal
-    },
-      );
-    }
-  
-
-
-export const getCreateUserRoleDetailMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createUserRoleDetail>>, TError,{data: UserRoleDetailCreateBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof createUserRoleDetail>>, TError,{data: UserRoleDetailCreateBody}, TContext> => {
-
-const mutationKey = ['createUserRoleDetail'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createUserRoleDetail>>, {data: UserRoleDetailCreateBody}> = (props) => {
-          const {data} = props ?? {};
-
-          return  createUserRoleDetail(data,)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CreateUserRoleDetailMutationResult = NonNullable<Awaited<ReturnType<typeof createUserRoleDetail>>>
-    export type CreateUserRoleDetailMutationBody = UserRoleDetailCreateBody
-    export type CreateUserRoleDetailMutationError = void
-
-    /**
- * @summary Create user role detail
- */
-export const useCreateUserRoleDetail = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createUserRoleDetail>>, TError,{data: UserRoleDetailCreateBody}, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof createUserRoleDetail>>,
-        TError,
-        {data: UserRoleDetailCreateBody},
-        TContext
-      > => {
-
-      const mutationOptions = getCreateUserRoleDetailMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
  * @summary Get user role detail by ID
  */
 export const getUserRoleDetailById = (
@@ -282,129 +211,3 @@ export function useGetUserRoleDetailById<TData = Awaited<ReturnType<typeof getUs
 
 
 
-/**
- * @summary Update user role detail
- */
-export const updateUserRoleDetail = (
-    id: string,
-    userRoleDetailUpdateBody: UserRoleDetailUpdateBody,
- ) => {
-      
-      
-      return mainInstance<UserRoleDetailResponse>(
-      {url: `/api/v1/user-role-details/${id}`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: userRoleDetailUpdateBody
-    },
-      );
-    }
-  
-
-
-export const getUpdateUserRoleDetailMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUserRoleDetail>>, TError,{id: string;data: UserRoleDetailUpdateBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof updateUserRoleDetail>>, TError,{id: string;data: UserRoleDetailUpdateBody}, TContext> => {
-
-const mutationKey = ['updateUserRoleDetail'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateUserRoleDetail>>, {id: string;data: UserRoleDetailUpdateBody}> = (props) => {
-          const {id,data} = props ?? {};
-
-          return  updateUserRoleDetail(id,data,)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type UpdateUserRoleDetailMutationResult = NonNullable<Awaited<ReturnType<typeof updateUserRoleDetail>>>
-    export type UpdateUserRoleDetailMutationBody = UserRoleDetailUpdateBody
-    export type UpdateUserRoleDetailMutationError = void
-
-    /**
- * @summary Update user role detail
- */
-export const useUpdateUserRoleDetail = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUserRoleDetail>>, TError,{id: string;data: UserRoleDetailUpdateBody}, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof updateUserRoleDetail>>,
-        TError,
-        {id: string;data: UserRoleDetailUpdateBody},
-        TContext
-      > => {
-
-      const mutationOptions = getUpdateUserRoleDetailMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
- * @summary Delete user role detail
- */
-export const deleteUserRoleDetail = (
-    id: string,
- ) => {
-      
-      
-      return mainInstance<DeleteUserRoleDetail200>(
-      {url: `/api/v1/user-role-details/${id}`, method: 'DELETE'
-    },
-      );
-    }
-  
-
-
-export const getDeleteUserRoleDetailMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteUserRoleDetail>>, TError,{id: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof deleteUserRoleDetail>>, TError,{id: string}, TContext> => {
-
-const mutationKey = ['deleteUserRoleDetail'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteUserRoleDetail>>, {id: string}> = (props) => {
-          const {id} = props ?? {};
-
-          return  deleteUserRoleDetail(id,)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type DeleteUserRoleDetailMutationResult = NonNullable<Awaited<ReturnType<typeof deleteUserRoleDetail>>>
-    
-    export type DeleteUserRoleDetailMutationError = void
-
-    /**
- * @summary Delete user role detail
- */
-export const useDeleteUserRoleDetail = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteUserRoleDetail>>, TError,{id: string}, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof deleteUserRoleDetail>>,
-        TError,
-        {id: string},
-        TContext
-      > => {
-
-      const mutationOptions = getDeleteUserRoleDetailMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    

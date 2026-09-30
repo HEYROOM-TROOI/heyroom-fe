@@ -1,40 +1,38 @@
 /* eslint-disable */
-import type { UserInfo } from './userInfo';
 import type { ResidentStatus } from './residentStatus';
+import type { ResidentPropertyAccess } from './residentPropertyAccess';
+import type { ResidentStay } from './residentStay';
+import type { ResidentDocument } from './residentDocument';
+import type { ResidentResidenceRecordSummary } from './residentResidenceRecordSummary';
 
 export interface Resident {
   id: string;
-  /** @nullable */
-  user_id: string | null;
-  user?: UserInfo;
+  user_id: string;
   full_name: string;
   /** @nullable */
   email: string | null;
   /** @nullable */
   phone: string | null;
   /** @nullable */
-  id_card: string | null;
+  id_number: string | null;
   /** @nullable */
   date_of_birth: string | null;
   /** @nullable */
-  nationality: string | null;
-  /** @nullable */
-  job: string | null;
+  gender: string | null;
   /** @nullable */
   emergency_contact_name: string | null;
   /** @nullable */
   emergency_contact_phone: string | null;
   /** @nullable */
-  emergency_contact_relationship: string | null;
+  emergency_contact_relation: string | null;
   status: ResidentStatus;
   /**
    * @minimum 0
    * @exclusiveMinimum
    */
   version: number;
-  created_at: string;
-  /** @nullable */
-  updated_at: string | null;
-  /** @nullable */
-  deleted_at: string | null;
+  property_access?: ResidentPropertyAccess[];
+  stays?: ResidentStay[];
+  documents?: ResidentDocument[];
+  residence_records?: ResidentResidenceRecordSummary[];
 }

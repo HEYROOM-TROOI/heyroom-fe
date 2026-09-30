@@ -1,5 +1,5 @@
 /* eslint-disable */
-import type { ResidenceRecordSummary } from './residenceRecordSummary';
+import type { ResidenceRecord } from './residenceRecord';
 import type { ResidenceRecordResponseDataAllOf } from './residenceRecordResponseDataAllOf';
 
-export type ResidenceRecordResponseData = ResidenceRecordSummary & ResidenceRecordResponseDataAllOf;
+export type ResidenceRecordResponseData = ResidenceRecord & ResidenceRecordResponseDataAllOf;

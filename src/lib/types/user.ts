@@ -18,10 +18,10 @@ export interface UserRoleScope {
 
 /** Stable role entry points used by the dashboard shell. */
 export const ROLE_DASHBOARD_ROUTES: Record<UserRole, string> = {
-  admin: "/dashboard/admin",
-  owner: "/dashboard/owner",
-  staff: "/dashboard/staff",
-  tenant: "/dashboard/tenant",
+  admin: "/admin/dashboard",
+  owner: "/owner/dashboard",
+  staff: "/staff/dashboard",
+  tenant: "/tenant/dashboard",
 };
 
 export type UserStatus = "active" | "inactive" | "suspended";
@@ -42,6 +42,8 @@ export interface User {
   /** Stable dashboard role selected by the backend user_roles.is_primary contract. */
   primaryRole?: UserRole | null;
   scopes?: UserRoleScope[];
+  /** Server-derived dashboard entry points; a role alone does not grant navigation. */
+  dashboardCapabilities?: UserRole[];
 }
 
 export interface AuthSession {

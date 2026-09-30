@@ -21,9 +21,14 @@ import type {
 import type {
   ChangePasswordBody,
   ChangePasswordResponse,
+  CsrfTokenResponse,
   DeleteAccountByOtp,
   DeleteAccountByOtp200,
   DeleteAccountOtpRequest,
+  EmailChangeConfirmBody,
+  EmailChangeConfirmResponse,
+  EmailChangeRequestBody,
+  EmailChangeRequestResponse,
   ErrorResponse,
   ForgotPasswordSendOtpBody,
   ListSessionsParams,
@@ -36,6 +41,8 @@ import type {
   PasswordResetRequestResponse,
   PasswordResetSubmitResponse,
   ProfileResponse,
+  ProfileUpdateBody,
+  ProfileUpdateResponse,
   RefreshTokenBody,
   RefreshTokenResponse,
   RegisterBody,
@@ -409,6 +416,290 @@ export function useListSessions<TData = Awaited<ReturnType<typeof listSessions>>
 
 
 /**
+ * @summary Update authenticated user profile
+ */
+export const updateMyProfile = (
+    profileUpdateBody: ProfileUpdateBody,
+ ) => {
+      
+      
+      return mainInstance<ProfileUpdateResponse>(
+      {url: `/api/v1/auth/profile`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: profileUpdateBody
+    },
+      );
+    }
+  
+
+
+export const getUpdateMyProfileMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMyProfile>>, TError,{data: ProfileUpdateBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof updateMyProfile>>, TError,{data: ProfileUpdateBody}, TContext> => {
+
+const mutationKey = ['updateMyProfile'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMyProfile>>, {data: ProfileUpdateBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateMyProfile(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateMyProfileMutationResult = NonNullable<Awaited<ReturnType<typeof updateMyProfile>>>
+    export type UpdateMyProfileMutationBody = ProfileUpdateBody
+    export type UpdateMyProfileMutationError = ErrorResponse
+
+    /**
+ * @summary Update authenticated user profile
+ */
+export const useUpdateMyProfile = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMyProfile>>, TError,{data: ProfileUpdateBody}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateMyProfile>>,
+        TError,
+        {data: ProfileUpdateBody},
+        TContext
+      > => {
+
+      const mutationOptions = getUpdateMyProfileMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary Get authenticated user profile
+ */
+export const getProfile = (
+    
+ signal?: AbortSignal
+) => {
+      
+      
+      return mainInstance<ProfileResponse>(
+      {url: `/api/v1/auth/profile`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+
+
+export const getGetProfileQueryKey = () => {
+    return [
+    `/api/v1/auth/profile`
+    ] as const;
+    }
+
+    
+export const getGetProfileQueryOptions = <TData = Awaited<ReturnType<typeof getProfile>>, TError = ErrorResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfile>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetProfileQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getProfile>>> = ({ signal }) => getProfile(signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getProfile>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetProfileQueryResult = NonNullable<Awaited<ReturnType<typeof getProfile>>>
+export type GetProfileQueryError = ErrorResponse
+
+
+export function useGetProfile<TData = Awaited<ReturnType<typeof getProfile>>, TError = ErrorResponse>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfile>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getProfile>>,
+          TError,
+          Awaited<ReturnType<typeof getProfile>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetProfile<TData = Awaited<ReturnType<typeof getProfile>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfile>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getProfile>>,
+          TError,
+          Awaited<ReturnType<typeof getProfile>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetProfile<TData = Awaited<ReturnType<typeof getProfile>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfile>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get authenticated user profile
+ */
+
+export function useGetProfile<TData = Awaited<ReturnType<typeof getProfile>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfile>>, TError, TData>>, }
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetProfileQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * Requires password or a sensitive-action OTP; sends a code to the new email address.
+ * @summary Request an email change
+ */
+export const requestEmailChange = (
+    emailChangeRequestBody: EmailChangeRequestBody,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mainInstance<EmailChangeRequestResponse>(
+      {url: `/api/v1/auth/profile/email-change/request`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: emailChangeRequestBody, signal
+    },
+      );
+    }
+  
+
+
+export const getRequestEmailChangeMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestEmailChange>>, TError,{data: EmailChangeRequestBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof requestEmailChange>>, TError,{data: EmailChangeRequestBody}, TContext> => {
+
+const mutationKey = ['requestEmailChange'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestEmailChange>>, {data: EmailChangeRequestBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  requestEmailChange(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestEmailChangeMutationResult = NonNullable<Awaited<ReturnType<typeof requestEmailChange>>>
+    export type RequestEmailChangeMutationBody = EmailChangeRequestBody
+    export type RequestEmailChangeMutationError = ErrorResponse
+
+    /**
+ * @summary Request an email change
+ */
+export const useRequestEmailChange = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestEmailChange>>, TError,{data: EmailChangeRequestBody}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof requestEmailChange>>,
+        TError,
+        {data: EmailChangeRequestBody},
+        TContext
+      > => {
+
+      const mutationOptions = getRequestEmailChangeMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary Confirm a new email address
+ */
+export const confirmEmailChange = (
+    emailChangeConfirmBody: EmailChangeConfirmBody,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mainInstance<EmailChangeConfirmResponse>(
+      {url: `/api/v1/auth/profile/email-change/confirm`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: emailChangeConfirmBody, signal
+    },
+      );
+    }
+  
+
+
+export const getConfirmEmailChangeMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmEmailChange>>, TError,{data: EmailChangeConfirmBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof confirmEmailChange>>, TError,{data: EmailChangeConfirmBody}, TContext> => {
+
+const mutationKey = ['confirmEmailChange'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof confirmEmailChange>>, {data: EmailChangeConfirmBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  confirmEmailChange(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConfirmEmailChangeMutationResult = NonNullable<Awaited<ReturnType<typeof confirmEmailChange>>>
+    export type ConfirmEmailChangeMutationBody = EmailChangeConfirmBody
+    export type ConfirmEmailChangeMutationError = ErrorResponse
+
+    /**
+ * @summary Confirm a new email address
+ */
+export const useConfirmEmailChange = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmEmailChange>>, TError,{data: EmailChangeConfirmBody}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof confirmEmailChange>>,
+        TError,
+        {data: EmailChangeConfirmBody},
+        TContext
+      > => {
+
+      const mutationOptions = getConfirmEmailChangeMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
  * Revoke a specific active session belonging to the authenticated user
  * @summary Revoke a specific session
  */
@@ -664,16 +955,17 @@ export const useRefreshToken = <TError = ErrorResponse,
       return useMutation(mutationOptions, queryClient);
     }
     /**
- * @summary Get authenticated user profile
+ * Issues the readable double-submit token used by cookie-authenticated web refresh requests.
+ * @summary Bootstrap the browser CSRF token
  */
-export const getProfile = (
+export const getCsrfToken = (
     
  signal?: AbortSignal
 ) => {
       
       
-      return mainInstance<ProfileResponse>(
-      {url: `/api/v1/auth/profile`, method: 'GET', signal
+      return mainInstance<CsrfTokenResponse>(
+      {url: `/api/v1/auth/csrf`, method: 'GET', signal
     },
       );
     }
@@ -681,69 +973,69 @@ export const getProfile = (
 
 
 
-export const getGetProfileQueryKey = () => {
+export const getGetCsrfTokenQueryKey = () => {
     return [
-    `/api/v1/auth/profile`
+    `/api/v1/auth/csrf`
     ] as const;
     }
 
     
-export const getGetProfileQueryOptions = <TData = Awaited<ReturnType<typeof getProfile>>, TError = ErrorResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfile>>, TError, TData>>, }
+export const getGetCsrfTokenQueryOptions = <TData = Awaited<ReturnType<typeof getCsrfToken>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCsrfToken>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetProfileQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetCsrfTokenQueryKey();
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getProfile>>> = ({ signal }) => getProfile(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCsrfToken>>> = ({ signal }) => getCsrfToken(signal);
 
       
 
       
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getProfile>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCsrfToken>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type GetProfileQueryResult = NonNullable<Awaited<ReturnType<typeof getProfile>>>
-export type GetProfileQueryError = ErrorResponse
+export type GetCsrfTokenQueryResult = NonNullable<Awaited<ReturnType<typeof getCsrfToken>>>
+export type GetCsrfTokenQueryError = unknown
 
 
-export function useGetProfile<TData = Awaited<ReturnType<typeof getProfile>>, TError = ErrorResponse>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfile>>, TError, TData>> & Pick<
+export function useGetCsrfToken<TData = Awaited<ReturnType<typeof getCsrfToken>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCsrfToken>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getProfile>>,
+          Awaited<ReturnType<typeof getCsrfToken>>,
           TError,
-          Awaited<ReturnType<typeof getProfile>>
+          Awaited<ReturnType<typeof getCsrfToken>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetProfile<TData = Awaited<ReturnType<typeof getProfile>>, TError = ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfile>>, TError, TData>> & Pick<
+export function useGetCsrfToken<TData = Awaited<ReturnType<typeof getCsrfToken>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCsrfToken>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getProfile>>,
+          Awaited<ReturnType<typeof getCsrfToken>>,
           TError,
-          Awaited<ReturnType<typeof getProfile>>
+          Awaited<ReturnType<typeof getCsrfToken>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetProfile<TData = Awaited<ReturnType<typeof getProfile>>, TError = ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfile>>, TError, TData>>, }
+export function useGetCsrfToken<TData = Awaited<ReturnType<typeof getCsrfToken>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCsrfToken>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get authenticated user profile
+ * @summary Bootstrap the browser CSRF token
  */
 
-export function useGetProfile<TData = Awaited<ReturnType<typeof getProfile>>, TError = ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfile>>, TError, TData>>, }
+export function useGetCsrfToken<TData = Awaited<ReturnType<typeof getCsrfToken>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCsrfToken>>, TError, TData>>, }
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetProfileQueryOptions(options)
+  const queryOptions = getGetCsrfTokenQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

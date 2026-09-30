@@ -12,7 +12,7 @@ export interface BuildingCreateBody {
    * @minLength 1
    * @maxLength 50
    */
-  code: string;
+  code?: string;
   /**
    * @minimum 1
    * @maximum 300

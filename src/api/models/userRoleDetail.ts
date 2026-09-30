@@ -1,58 +1,33 @@
 /* eslint-disable */
+import type { UserRole } from './userRole';
+import type { ScopeType } from './scopeType';
 
 export interface UserRoleDetail {
   id: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
   user_id: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  email: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  username: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
+  /** @nullable */
+  email: string | null;
+  /** @nullable */
+  username: string | null;
   role_id: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  role_name: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  role_description: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  is_primary: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  assigned_at: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  assigned_by: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  assigned_by_email: string;
-  created_at: string;
+  role_name: UserRole;
+  /** @nullable */
+  role_description: string | null;
+  /** @nullable */
+  is_primary: boolean | null;
+  /** @nullable */
+  assigned_at: string | null;
+  /** @nullable */
+  assigned_by: string | null;
+  /** @nullable */
+  assigned_by_email: string | null;
+  scope_type: ScopeType;
+  /** @nullable */
+  property_id: string | null;
+  /** @nullable */
+  building_id: string | null;
+  /** @nullable */
+  created_at: string | null;
   /** @nullable */
   updated_at: string | null;
   /** @nullable */

@@ -1,29 +1,13 @@
 /* eslint-disable */
+import type { UserRole } from './userRole';
+import type { RoleScope } from './roleScope';
 
 export interface RoleUpdateBody {
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  name?: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
+  name?: UserRole;
+  /** @maxLength 500 */
   description?: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  tenant_id?: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  is_system_role?: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  scope?: string;
+  /** @nullable */
+  tenant_id?: string | null;
+  is_system_role?: boolean;
+  scope?: RoleScope;
 }

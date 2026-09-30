@@ -1,97 +1,41 @@
 "use client";
 
-import { useState, useRef } from "react";
-import {
-  Upload,
-  FileText,
-  X,
-  Loader2,
-  Eye,
-  Download,
-  Play,
-  CheckCircle2,
-  RotateCcw,
-  Trash2,
-  AlertTriangle,
-  CalendarClock,
-} from "lucide-react";
+import { useRef, useState } from "react";
+import { ExternalLink, FileText, Loader2, Plus, Save, Upload, X } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
-import { Spinner } from "@/components/ui";
 import { toast } from "@/lib/utils/toast";
-import { useQueryClient } from "@tanstack/react-query";
 import {
-  useStartResidenceRecordProcessing,
-  useUpdateResidenceRecordDetails,
-  useUpdateResidenceRecordStatus,
-  useReopenResidenceRecord,
-} from "@/api/endpoints/residence-records";
+  useCreateResidenceRecord,
+  useResidenceRecords,
+  useResident,
+  useUpdateResidenceRecord,
+  type ResidenceRecordStatus,
+} from "@/lib/api/resident-domain";
 import { useUploadMultipleFiles, getFileLink } from "@/api/endpoints/files";
-import { useGetResidentById } from "@/api/endpoints/residents";
-import type { ResidentWithResidenceAndDocuments } from "@/api/models/residentWithResidenceAndDocuments";
-import type { ResidenceRecordStatusBodyStatus } from "@/api/models/residenceRecordStatusBodyStatus";
 
-const STATUS_LABELS: Record<string, string> = {
-  not_registered: "Chưa đăng ký",
-  in_progress: "Đang xử lý",
-  returned: "Bị trả về",
-  registered: "Đã có tạm trú",
-  expiring_soon: "Sắp hết hạn",
-  expired: "Hết hạn",
-  pending_deletion: "Cần xóa tạm trú",
-  deleted: "Đã xóa tạm trú",
-};
-
-const STATUS_VARIANT: Record<
-  string,
-  "default" | "warning" | "success" | "danger" | "secondary"
-> = {
-  not_registered: "secondary",
-  in_progress: "warning",
-  returned: "danger",
-  registered: "success",
-  expiring_soon: "warning",
-  expired: "danger",
-  pending_deletion: "warning",
-  deleted: "secondary",
-};
-
-const ALLOWED_MIME = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
-
-const EDITABLE_STATUSES = ["in_progress", "returned"];
-const COMPLETED_STATUSES = ["registered", "expiring_soon", "expired"];
-const REOPENABLE_STATUSES = ["registered", "expiring_soon", "expired", "pending_deletion"];
-
-const STATUS_SELECT_OPTIONS = [
-  { label: "Đang xử lý", value: "in_progress" },
-  { label: "Bị trả về", value: "returned" },
-  { label: "Đã có tạm trú", value: "registered" },
-  { label: "Sắp hết hạn", value: "expiring_soon" },
-  { label: "Hết hạn", value: "expired" },
-  { label: "Cần xóa tạm trú", value: "pending_deletion" },
-  { label: "Đã xóa tạm trú", value: "deleted" },
+const statusOptions = [
+  { value: "IN_PROGRESS", label: "Đang xử lý" },
+  { value: "AVAILABLE", label: "Đã có hồ sơ" },
+  { value: "NOT_AVAILABLE", label: "Chưa có hồ sơ" },
 ];
 
-function getDaysRemaining(expDate: string): number | null {
-  if (!expDate) return null;
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const exp = new Date(expDate);
-  exp.setHours(0, 0, 0, 0);
-  const diff = Math.ceil((exp.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-  return diff;
-}
+const statusLabels: Record<ResidenceRecordStatus, string> = {
+  NOT_AVAILABLE: "Chưa có hồ sơ",
+  IN_PROGRESS: "Đang xử lý",
+  AVAILABLE: "Đã có hồ sơ",
+};
 
-interface UploadedFile {
-  id: string;
-  original_name: string;
-  mime_type: string;
-  size_bytes: number | null;
-}
+type ResidenceRecordFormOverrides = {
+  status: ResidenceRecordStatus;
+  startDate: string;
+  endDate: string;
+  note: string;
+  fileIds: string[];
+};
 
 interface ResidenceRecordPanelProps {
   residentId: string | null;
@@ -101,850 +45,339 @@ interface ResidenceRecordPanelProps {
 export function ResidenceRecordPanel({ residentId, onClose }: ResidenceRecordPanelProps) {
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const { data: residentData } = useGetResidentById(residentId || "", {
-    query: { enabled: !!residentId },
+  const residentQuery = useResident(residentId ?? "");
+  const recordsQuery = useResidenceRecords({
+    resident_id: residentId ?? undefined,
+    page: 1,
+    pageSize: 50,
   });
-  const resident =
-    (residentData?.data as unknown as ResidentWithResidenceAndDocuments) || null;
-
-  const startProcessingMutation = useStartResidenceRecordProcessing();
-  const updateDetailsMutation = useUpdateResidenceRecordDetails();
-  const updateStatusMutation = useUpdateResidenceRecordStatus();
-  const reopenMutation = useReopenResidenceRecord();
-  const uploadFilesMutation = useUploadMultipleFiles();
-
+  const createRecord = useCreateResidenceRecord();
+  const updateRecord = useUpdateResidenceRecord();
+  const uploadFiles = useUploadMultipleFiles();
+  const records = recordsQuery.data?.data?.rows ?? [];
+  const latestRecord = records[0] ?? null;
   const [recordId, setRecordId] = useState<string | null>(null);
-  const [status, setStatus] = useState<string>("not_registered");
-  const [recordCode, setRecordCode] = useState("");
-  const [registrationDate, setRegistrationDate] = useState("");
-  const [expirationDate, setExpirationDate] = useState("");
-  const [processor, setProcessor] = useState("");
-  const [note, setNote] = useState("");
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
-  const [isUploading, setIsUploading] = useState(false);
-  const [confirmReopen, setConfirmReopen] = useState(false);
-  const [reopenReason, setReopenReason] = useState("");
-  const [prevResidentId, setPrevResidentId] = useState<string | null>(null);
-  const [pendingStatus, setPendingStatus] = useState<string | null>(null);
+  const [newRecord, setNewRecord] = useState(false);
+  const [formOverrides, setFormOverrides] = useState<Partial<ResidenceRecordFormOverrides>>(
+    {},
+  );
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
 
-  // Sync state when resident changes (React "adjusting state during render" pattern)
-  if (resident && resident.id !== prevResidentId) {
-    setPrevResidentId(resident.id);
-    const record = resident.residence_record as unknown as {
-      id: string;
-      status: string;
-      record_code: string | null;
-      registration_date: string | null;
-      expiration_date: string | null;
-      processor: string | null;
-      note: string | null;
-      files?: UploadedFile[];
-    } | null;
-    if (record) {
-      setRecordId(record.id);
-      setStatus(record.status);
-      setRecordCode(record.record_code || "");
-      setRegistrationDate(record.registration_date || "");
-      setExpirationDate(record.expiration_date || "");
-      setProcessor(record.processor || "");
-      setNote(record.note || "");
-      setUploadedFiles(record.files || []);
+  const selectedRecord =
+    records.find((record) => record.id === recordId) ?? (!newRecord ? latestRecord : null);
+  const status = formOverrides.status ?? selectedRecord?.status ?? "IN_PROGRESS";
+  const startDate = formOverrides.startDate ?? selectedRecord?.residence_start_date ?? "";
+  const endDate = formOverrides.endDate ?? selectedRecord?.residence_end_date ?? "";
+  const note = formOverrides.note ?? selectedRecord?.processing_note ?? "";
+  const fileIds = formOverrides.fileIds ?? selectedRecord?.file_ids ?? [];
+  const setField = <K extends keyof ResidenceRecordFormOverrides>(
+    field: K,
+    value: ResidenceRecordFormOverrides[K],
+  ) => {
+    setFormOverrides((current) => ({ ...current, [field]: value }));
+  };
+
+  const resetForNewRecord = () => {
+    setRecordId(null);
+    setNewRecord(true);
+    setFormOverrides({});
+    setPendingFiles([]);
+  };
+
+  const handleSelectFiles = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = Array.from(event.target.files ?? []);
+    const accepted = selected.filter((file) => {
+      const validType = ["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(
+        file.type,
+      );
+      if (!validType) toast.error(`${file.name}: chỉ nhận JPG, PNG, WEBP hoặc PDF.`);
+      if (file.size > 10 * 1024 * 1024) toast.error(`${file.name}: dung lượng tối đa 10 MB.`);
+      return validType && file.size <= 10 * 1024 * 1024;
+    });
+    if (fileIds.length + pendingFiles.length + accepted.length > 10) {
+      toast.error("Mỗi hồ sơ có tối đa 10 file minh chứng.");
     } else {
-      setRecordId(null);
-      setStatus("not_registered");
-      setRecordCode("");
-      setRegistrationDate("");
-      setExpirationDate("");
-      setProcessor("");
-      setNote("");
-      setUploadedFiles([]);
+      setPendingFiles((current) => [...current, ...accepted]);
     }
-    setSelectedFiles([]);
-    setConfirmReopen(false);
-    setReopenReason("");
-  }
-
-  const invalidateAll = async () => {
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ["/api/v1/residents"] }),
-      queryClient.invalidateQueries({
-        queryKey: ["/api/v1/residence-records/dashboard"],
-      }),
-      queryClient.invalidateQueries({
-        queryKey: [`/api/v1/residents/${resident?.id}`],
-      }),
-    ]);
+    event.target.value = "";
   };
 
-  const handleStartProcessing = async () => {
-    if (!resident) return;
+  const handleOpenFile = async (id: string) => {
     try {
-      const result = await startProcessingMutation.mutateAsync({
-        id: resident.id,
-      });
-      const newRecord = result.data;
-      if (newRecord) {
-        setRecordId(newRecord.id);
-        setStatus(newRecord.status);
-        toast.success("Đã bắt đầu xử lý hồ sơ cư trú");
-        await invalidateAll();
-      }
-    } catch (error: unknown) {
-      toast.apiError(error, "Không thể bắt đầu xử lý hồ sơ");
+      const response = await getFileLink(id, { mode: "view" });
+      if (response.data?.fallback_endpoint)
+        window.open(response.data.fallback_endpoint, "_blank", "noopener,noreferrer");
+      else toast.error("Không lấy được liên kết file.");
+    } catch (error) {
+      toast.apiError(error, "Không thể mở file minh chứng.");
     }
   };
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    const valid: File[] = [];
-    for (const file of files) {
-      if (!ALLOWED_MIME.includes(file.type)) {
-        toast.error(`File "${file.name}" không hợp lệ. Chỉ chấp nhận JPG, PNG, WEBP, PDF`);
-        continue;
-      }
-      if (file.size > MAX_FILE_SIZE) {
-        toast.error(`File "${file.name}" vượt quá 10MB`);
-        continue;
-      }
-      valid.push(file);
-    }
-    const total = uploadedFiles.length + selectedFiles.length + valid.length;
-    if (total > 10) {
-      toast.error("Tối đa 10 file minh chứng");
+  const handleSave = async () => {
+    if (!residentId) return;
+    if (status === "AVAILABLE" && !startDate) {
+      toast.error("Cần ngày bắt đầu cư trú khi đánh dấu hồ sơ đã có.");
       return;
     }
-    setSelectedFiles((prev) => [...prev, ...valid]);
-    if (fileInputRef.current) fileInputRef.current.value = "";
-  };
-
-  const handleRemoveSelected = (index: number) => {
-    setSelectedFiles((prev) => prev.filter((_, i) => i !== index));
-  };
-
-  const handleSubmit = async () => {
-    if (!recordId) return;
-    if (!registrationDate) {
-      toast.error("Vui lòng nhập ngày đăng ký");
-      return;
-    }
-    if (expirationDate && expirationDate < registrationDate) {
-      toast.error("Ngày hết hạn phải sau ngày đăng ký");
-      return;
-    }
-    if (uploadedFiles.length + selectedFiles.length === 0) {
-      toast.error("Vui lòng chọn ít nhất 1 file minh chứng");
+    if (endDate && startDate && endDate < startDate) {
+      toast.error("Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.");
       return;
     }
     try {
-      let allFileIds = uploadedFiles.map((f) => f.id);
-      if (selectedFiles.length > 0) {
-        setIsUploading(true);
-        const uploadResult = await uploadFilesMutation.mutateAsync({
-          data: {
-            files: selectedFiles,
-            title: "Hồ sơ cư trú",
-            description: `Minh chứng hồ sơ cư trú - ${resident?.full_name}`,
-          },
+      let nextFileIds = fileIds;
+      if (pendingFiles.length) {
+        const uploadResponse = await uploadFiles.mutateAsync({
+          data: { files: pendingFiles, title: "Hồ sơ cư trú" },
         });
-        const uploaded = uploadResult.data as unknown as UploadedFile[] | null;
-        if (!uploaded || uploaded.length === 0) {
-          throw new Error("Upload file thất bại");
-        }
-        const newFiles: UploadedFile[] = uploaded.map((f) => ({
-          id: f.id,
-          original_name: f.original_name || "unknown",
-          mime_type: f.mime_type || "",
-          size_bytes: f.size_bytes ?? null,
-        }));
-        setUploadedFiles((prev) => [...prev, ...newFiles]);
-        allFileIds = [...allFileIds, ...newFiles.map((f) => f.id)];
-        setSelectedFiles([]);
-        setIsUploading(false);
+        const uploadedIds = (uploadResponse.data ?? []).map((file) => file.id);
+        if (uploadedIds.length !== pendingFiles.length)
+          throw new Error("Có file chưa tải lên thành công.");
+        nextFileIds = [...fileIds, ...uploadedIds];
       }
-
-      // PUT update details
-      await updateDetailsMutation.mutateAsync({
-        id: recordId,
-        data: {
-          record_code: recordCode || null,
-          registration_date: registrationDate || null,
-          expiration_date: expirationDate || null,
-          processor: processor || null,
-          note: note || null,
-          file_ids: allFileIds,
-        },
-      });
-
-      // PATCH status to registered
-      await updateStatusMutation.mutateAsync({
-        id: recordId,
-        data: { status: "registered" as ResidenceRecordStatusBodyStatus },
-      });
-      setStatus("registered");
-      toast.success("Đã hoàn tất hồ sơ cư trú");
-      await invalidateAll();
+      const payload = {
+        status,
+        processing_note: note.trim() || null,
+        residence_start_date: startDate || null,
+        residence_end_date: endDate || null,
+        file_ids: nextFileIds,
+      };
+      if (selectedRecord && !newRecord) {
+        await updateRecord.mutateAsync({ id: selectedRecord.id, data: payload });
+      } else {
+        await createRecord.mutateAsync({ resident_id: residentId, ...payload });
+      }
+      setPendingFiles([]);
+      setNewRecord(false);
+      await queryClient.invalidateQueries({ queryKey: ["resident-domain"] });
+      toast.success("Đã lưu hồ sơ cư trú.");
       onClose?.();
-    } catch (error: unknown) {
-      setIsUploading(false);
-      toast.apiError(error, "Không thể hoàn tất hồ sơ");
+    } catch (error) {
+      toast.apiError(error, "Không thể lưu hồ sơ cư trú.");
     }
   };
 
-  const handleStatusChange = async (newStatus: ResidenceRecordStatusBodyStatus) => {
-    if (!recordId) return;
-    try {
-      await updateStatusMutation.mutateAsync({
-        id: recordId,
-        data: { status: newStatus },
-      });
-      setStatus(newStatus);
-      setPendingStatus(null);
-      toast.success("Đã chuyển trạng thái");
-      await invalidateAll();
-    } catch (error: unknown) {
-      toast.apiError(error, "Không thể chuyển trạng thái");
-    }
-  };
+  const isBusy = createRecord.isPending || updateRecord.isPending || uploadFiles.isPending;
+  const resident = residentQuery.data?.data;
 
-  const handleReopen = async () => {
-    if (!recordId) return;
-    if (!reopenReason.trim()) {
-      toast.error("Vui lòng nhập lý do mở lại");
-      return;
-    }
-    try {
-      await reopenMutation.mutateAsync({
-        id: recordId,
-        data: { reason: reopenReason },
-      });
-      setStatus("in_progress");
-      setConfirmReopen(false);
-      setReopenReason("");
-      toast.success("Đã mở lại hồ sơ");
-      await invalidateAll();
-    } catch (error: unknown) {
-      toast.apiError(error, "Không thể mở lại hồ sơ");
-    }
-  };
-
-  const handleViewFile = async (fileId: string, fileName: string) => {
-    try {
-      const result = await getFileLink(fileId, { mode: "view" });
-      const url = result.data?.fallback_endpoint;
-      if (url) {
-        window.open(url, "_blank");
-      } else {
-        toast.error("Không lấy được link xem file");
-      }
-    } catch (error: unknown) {
-      toast.apiError(error, `Không thể xem file "${fileName}"`);
-    }
-  };
-
-  const handleDownloadFile = async (fileId: string, fileName: string) => {
-    try {
-      const result = await getFileLink(fileId, { mode: "download" });
-      const url = result.data?.fallback_endpoint;
-      if (url) {
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-      } else {
-        toast.error("Không lấy được link tải file");
-      }
-    } catch (error: unknown) {
-      toast.apiError(error, `Không thể tải file "${fileName}"`);
-    }
-  };
-
-  const handleRemoveUploadedFile = (index: number) => {
-    setUploadedFiles((prev) => prev.filter((_, i) => i !== index));
-  };
-
-  if (!resident) {
+  if (!residentId)
+    return <p className="text-sm text-slate-500">Chọn cư dân để quản lý hồ sơ cư trú.</p>;
+  if (residentQuery.isLoading || recordsQuery.isLoading)
+    return <p className="py-8 text-center text-sm text-slate-500">Đang tải hồ sơ…</p>;
+  if (residentQuery.isError || recordsQuery.isError || !resident)
     return (
-      <div className="flex items-center justify-center py-12">
-        <Spinner />
-      </div>
+      <p className="py-8 text-center text-sm text-red-600">
+        Không tải được thông tin cư dân hoặc hồ sơ cư trú.
+      </p>
     );
-  }
 
-  const isBusy =
-    startProcessingMutation.isPending ||
-    updateDetailsMutation.isPending ||
-    updateStatusMutation.isPending ||
-    reopenMutation.isPending ||
-    isUploading;
-
-  const isEditable = EDITABLE_STATUSES.includes(status);
-  const isCompleted = COMPLETED_STATUSES.includes(status);
-  const isReopenable = REOPENABLE_STATUSES.includes(status);
-
-  const residence = resident.residences?.[0];
+  const canStartNew = latestRecord?.status === "AVAILABLE" && !newRecord;
+  const busyState = isBusy;
 
   return (
-    <div className="relative flex flex-col gap-5">
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-gray-200 pb-3">
+    <section className="space-y-5">
+      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
         <div>
-          <h3 className="text-base font-semibold text-gray-900">
-            Hồ sơ cư trú - {resident.full_name}
+          <h3 className="text-base font-semibold text-slate-900">
+            Hồ sơ cư trú · {resident.full_name}
           </h3>
-          <p className="text-sm text-gray-500">Quản lý hồ sơ cư trú và file minh chứng</p>
+          <p className="mt-1 text-sm text-slate-500">
+            Mã hồ sơ và mã cư dân do hệ thống quản lý; chỉ lưu giấy tờ, trạng thái và thời gian
+            cư trú.
+          </p>
         </div>
-      </div>
+        {canStartNew && (
+          <Button type="button" variant="outline" onClick={resetForNewRecord}>
+            <Plus className="mr-2 size-4" />
+            Tạo hồ sơ mới
+          </Button>
+        )}
+      </header>
 
-      <div className="flex flex-col gap-5">
-        {/* Resident info */}
-        <div className="grid grid-cols-2 gap-3 rounded-lg border border-gray-200 bg-gray-50 p-4">
-          <div>
-            <p className="text-xs text-gray-500">Họ tên</p>
-            <p className="text-sm font-medium text-gray-800">{resident.full_name}</p>
-          </div>
-          <div>
-            <p className="text-xs text-gray-500">SĐT</p>
-            <p className="text-sm font-medium text-gray-800">{resident.phone || "-"}</p>
-          </div>
-          <div>
-            <p className="text-xs text-gray-500">Vị trí</p>
-            <p className="text-sm font-medium text-gray-800">
-              {residence
-                ? [residence.building_name, residence.apartment_name, residence.room_name]
-                    .filter(Boolean)
-                    .join(" · ")
-                : "Chưa xếp chỗ"}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-gray-500">Trạng thái hồ sơ</p>
-            {recordId ? (
-              <div className="mt-0.5 flex items-center gap-2">
-                <Select
-                  options={STATUS_SELECT_OPTIONS}
-                  value={pendingStatus ?? status}
-                  onChange={(e) => setPendingStatus(e.target.value)}
-                  disabled={isBusy}
-                  className="w-full"
-                />
-                {pendingStatus && pendingStatus !== status && (
-                  <Button
-                    size="sm"
-                    onClick={() =>
-                      handleStatusChange(pendingStatus as ResidenceRecordStatusBodyStatus)
-                    }
-                    disabled={isBusy}
-                    leftIcon={
-                      isBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : undefined
-                    }
-                  >
-                    {isBusy ? "" : "Lưu"}
-                  </Button>
-                )}
-              </div>
-            ) : (
-              <Badge variant={STATUS_VARIANT[status] || "default"} className="mt-0.5">
-                {STATUS_LABELS[status] || status}
-              </Badge>
-            )}
-          </div>
-        </div>
-
-        {/* Expiration warning banner */}
-        {expirationDate &&
-          recordId &&
-          (() => {
-            const daysLeft = getDaysRemaining(expirationDate);
-            if (daysLeft === null || daysLeft > 30 || daysLeft < 0) return null;
-            const isUrgent = daysLeft <= 7;
-            const isWarning = daysLeft <= 15;
-            return (
-              <div
-                className={`flex items-center gap-3 rounded-lg border p-3 ${
-                  isUrgent
-                    ? "border-red-200 bg-red-50"
-                    : isWarning
-                      ? "border-orange-200 bg-orange-50"
-                      : "border-yellow-200 bg-yellow-50"
-                }`}
-              >
-                <CalendarClock
-                  className={`h-5 w-5 shrink-0 ${
-                    isUrgent
-                      ? "text-red-600"
-                      : isWarning
-                        ? "text-orange-600"
-                        : "text-yellow-600"
-                  }`}
-                />
-                <div>
-                  <p
-                    className={`text-sm font-semibold ${
-                      isUrgent
-                        ? "text-red-800"
-                        : isWarning
-                          ? "text-orange-800"
-                          : "text-yellow-800"
-                    }`}
-                  >
-                    {isUrgent
-                      ? `Cảnh báo: Còn ${daysLeft} ngày hết hạn tạm trú`
-                      : `Lưu ý: Còn ${daysLeft} ngày hết hạn tạm trú`}
-                  </p>
-                  <p
-                    className={`text-xs ${
-                      isUrgent
-                        ? "text-red-600"
-                        : isWarning
-                          ? "text-orange-600"
-                          : "text-yellow-600"
-                    }`}
-                  >
-                    Ngày hết hạn: {expirationDate}
-                  </p>
-                </div>
-              </div>
-            );
-          })()}
-
-        {/* Not registered - start processing */}
-        {status === "not_registered" && (
-          <div className="flex flex-col items-center gap-3 py-6">
-            <p className="text-sm text-gray-600">
-              Cư dân này chưa có hồ sơ cư trú. Bắt đầu xử lý để tạo mới.
-            </p>
+      {records.length > 1 && !newRecord && (
+        <div className="flex flex-wrap gap-2">
+          {records.map((record) => (
             <Button
-              onClick={handleStartProcessing}
-              disabled={isBusy}
-              leftIcon={
-                startProcessingMutation.isPending ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Play className="h-4 w-4" />
-                )
-              }
+              key={record.id}
+              type="button"
+              size="sm"
+              variant={record.id === selectedRecord?.id ? "primary" : "outline"}
+              onClick={() => {
+                setRecordId(record.id);
+                setNewRecord(false);
+                setFormOverrides({});
+                setPendingFiles([]);
+              }}
             >
-              {startProcessingMutation.isPending ? "Đang tạo..." : "Bắt đầu xử lý"}
+              {statusLabels[record.status]} ·{" "}
+              {(record.submitted_at ?? record.processing_started_at)
+                ? new Date(
+                    record.submitted_at ?? record.processing_started_at!,
+                  ).toLocaleDateString("vi-VN")
+                : record.id.slice(0, 8)}
             </Button>
-          </div>
+          ))}
+        </div>
+      )}
+
+      {latestRecord &&
+        !newRecord &&
+        latestRecord.status !== "AVAILABLE" &&
+        selectedRecord?.id === latestRecord.id && (
+          <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
+            Cư dân đã có hồ sơ đang mở. Hãy tiếp tục cập nhật hồ sơ đó để tránh tạo trùng.
+          </p>
         )}
 
-        {/* Editable states: in_progress, returned */}
-        {isEditable && recordId && (
-          <div className="flex flex-col gap-4">
-            {status === "returned" && (
-              <div className="flex items-center gap-3 rounded-lg border border-red-200 bg-red-50 p-3">
-                <AlertTriangle className="h-5 w-5 shrink-0 text-red-600" />
-                <div>
-                  <p className="text-sm font-semibold text-red-800">Hồ sơ bị trả về</p>
-                  <p className="text-xs text-red-600">
-                    Vui lòng cập nhật thông tin và hoàn tất lại
-                  </p>
-                </div>
-              </div>
-            )}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="space-y-1.5 text-sm font-medium text-slate-700">
+          Trạng thái
+          <Select
+            options={statusOptions}
+            value={status}
+            onChange={(event) =>
+              setField("status", event.target.value as ResidenceRecordStatus)
+            }
+            disabled={busyState}
+          />
+        </label>
+        <label className="space-y-1.5 text-sm font-medium text-slate-700">
+          Ngày bắt đầu cư trú
+          <Input
+            type="date"
+            value={startDate}
+            onChange={(event) => setField("startDate", event.target.value)}
+            disabled={busyState}
+          />
+        </label>
+        <label className="space-y-1.5 text-sm font-medium text-slate-700">
+          Ngày kết thúc cư trú
+          <Input
+            type="date"
+            value={endDate}
+            onChange={(event) => setField("endDate", event.target.value)}
+            disabled={busyState}
+          />
+        </label>
+      </div>
 
-            {/* Record code */}
-            <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-gray-700">Mã hồ sơ</label>
-              <Input
-                value={recordCode}
-                onChange={(e) => setRecordCode(e.target.value)}
-                placeholder="VD: HS-2026-001"
-              />
-            </div>
+      <label className="block space-y-1.5 text-sm font-medium text-slate-700">
+        Ghi chú xử lý
+        <Textarea
+          value={note}
+          onChange={(event) => setField("note", event.target.value)}
+          rows={3}
+          maxLength={5000}
+          disabled={busyState}
+          placeholder="Ghi chú nội bộ về tình trạng hồ sơ…"
+        />
+      </label>
 
-            {/* Dates */}
-            <div className="grid grid-cols-2 gap-4">
-              <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium text-gray-700">
-                  Ngày đăng ký <span className="text-red-500">*</span>
-                </label>
-                <Input
-                  type="date"
-                  value={registrationDate}
-                  onChange={(e) => setRegistrationDate(e.target.value)}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium text-gray-700">Ngày hết hạn</label>
-                <Input
-                  type="date"
-                  value={expirationDate}
-                  onChange={(e) => setExpirationDate(e.target.value)}
-                />
-              </div>
-            </div>
-
-            {/* Processor */}
-            <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-gray-700">Người xử lý</label>
-              <Input
-                value={processor}
-                onChange={(e) => setProcessor(e.target.value)}
-                placeholder="Tên người xử lý hồ sơ"
-              />
-            </div>
-
-            {/* Note */}
-            <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-gray-700">Ghi chú</label>
-              <Textarea
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                rows={2}
-                placeholder="Ghi chú nội bộ cho admin..."
-              />
-            </div>
-
-            {/* File upload */}
-            <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium text-gray-700">
-                File minh chứng (1-10 file, JPG/PNG/WEBP/PDF){" "}
-                <span className="text-red-500">*</span>
-              </label>
-
-              {/* Uploaded files */}
-              {uploadedFiles.length > 0 && (
-                <div className="flex flex-col gap-1.5">
-                  {uploadedFiles.map((file, idx) => (
-                    <div
-                      key={file.id}
-                      className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2"
-                    >
-                      <FileText className="h-4 w-4 text-gray-500" />
-                      <span className="flex-1 truncate text-sm text-gray-700">
-                        {file.original_name}
-                      </span>
-                      <span className="text-xs text-gray-400">
-                        {file.size_bytes ? `${(file.size_bytes / 1024).toFixed(1)} KB` : ""}
-                      </span>
-                      <button
-                        onClick={() => handleViewFile(file.id, file.original_name)}
-                        className="text-blue-500 hover:text-blue-600"
-                        title="Xem file"
-                      >
-                        <Eye className="h-4 w-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDownloadFile(file.id, file.original_name)}
-                        className="text-gray-500 hover:text-gray-700"
-                        title="Tải xuống"
-                      >
-                        <Download className="h-4 w-4" />
-                      </button>
-                      <button
-                        onClick={() => handleRemoveUploadedFile(idx)}
-                        className="text-red-500 hover:text-red-600"
-                        disabled={isBusy}
-                        title="Xóa file"
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Selected files pending upload */}
-              {selectedFiles.length > 0 && (
-                <div className="flex flex-col gap-1.5">
-                  {selectedFiles.map((file, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2"
-                    >
-                      <Upload className="h-4 w-4 text-blue-500" />
-                      <span className="flex-1 truncate text-sm text-gray-700">
-                        {file.name}
-                      </span>
-                      <span className="text-xs text-gray-400">
-                        {(file.size / 1024).toFixed(1)} KB
-                      </span>
-                      <button
-                        onClick={() => handleRemoveSelected(idx)}
-                        className="text-red-500 hover:text-red-600"
-                        disabled={isBusy}
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    </div>
-                  ))}
-                  <p className="text-xs text-gray-400">
-                    File sẽ được upload khi nhấn &quot;Hoàn tất hồ sơ&quot;
-                  </p>
-                </div>
-              )}
-
-              <label
-                className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 py-6 hover:border-gray-400"
-                htmlFor="residence-file-upload"
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm font-medium text-slate-700">
+            Minh chứng ({fileIds.length + pendingFiles.length}/10)
+          </p>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={busyState || fileIds.length + pendingFiles.length >= 10}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <Upload className="mr-2 size-4" />
+            Thêm file
+          </Button>
+          <input
+            ref={fileInputRef}
+            className="hidden"
+            type="file"
+            multiple
+            accept="image/jpeg,image/png,image/webp,application/pdf"
+            onChange={handleSelectFiles}
+          />
+        </div>
+        <div className="space-y-2">
+          {fileIds.map((id) => (
+            <div
+              key={id}
+              className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm"
+            >
+              <FileText className="size-4 shrink-0 text-slate-500" />
+              <span className="min-w-0 flex-1 truncate font-mono text-xs">{id}</span>
+              <button
+                type="button"
+                title="Mở file"
+                onClick={() => void handleOpenFile(id)}
+                className="text-blue-700 hover:text-blue-900"
               >
-                <Upload className="h-6 w-6 text-gray-400" />
-                <span className="mt-2 text-xs text-gray-500">Chọn file để upload</span>
-                <input
-                  ref={fileInputRef}
-                  id="residence-file-upload"
-                  type="file"
-                  multiple
-                  accept="image/jpeg,image/png,image/webp,application/pdf"
-                  className="hidden"
-                  onChange={handleFileSelect}
-                  disabled={isBusy}
-                />
-              </label>
-            </div>
-
-            {/* Submit button */}
-            <div className="flex justify-end gap-2 border-t border-gray-100 pt-4">
-              <Button variant="outline" onClick={() => onClose?.()} disabled={isBusy}>
-                Đóng
-              </Button>
-              <Button
-                onClick={handleSubmit}
-                disabled={isBusy}
-                leftIcon={
-                  isBusy ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <CheckCircle2 className="h-4 w-4" />
+                <ExternalLink className="size-4" />
+              </button>
+              <button
+                type="button"
+                title="Gỡ file khỏi hồ sơ"
+                disabled={busyState}
+                onClick={() =>
+                  setField(
+                    "fileIds",
+                    fileIds.filter((item) => item !== id),
                   )
                 }
+                className="text-red-600 hover:text-red-800"
               >
-                {isBusy ? "Đang xử lý..." : "Hoàn tất hồ sơ"}
-              </Button>
+                <X className="size-4" />
+              </button>
             </div>
-          </div>
-        )}
-
-        {/* Completed states: registered, expiring_soon, expired */}
-        {isCompleted && recordId && (
-          <div className="flex flex-col gap-4">
-            {/* Banner */}
+          ))}
+          {pendingFiles.map((file, index) => (
             <div
-              className={`flex items-center gap-3 rounded-lg border p-3 ${
-                status === "expired"
-                  ? "border-red-200 bg-red-50"
-                  : status === "expiring_soon"
-                    ? "border-orange-200 bg-orange-50"
-                    : "border-emerald-200 bg-emerald-50"
-              }`}
+              key={`${file.name}-${file.lastModified}`}
+              className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm"
             >
-              <CheckCircle2
-                className={`h-5 w-5 shrink-0 ${
-                  status === "expired"
-                    ? "text-red-600"
-                    : status === "expiring_soon"
-                      ? "text-orange-600"
-                      : "text-emerald-600"
-                }`}
-              />
-              <div>
-                <p
-                  className={`text-sm font-semibold ${
-                    status === "expired"
-                      ? "text-red-800"
-                      : status === "expiring_soon"
-                        ? "text-orange-800"
-                        : "text-emerald-800"
-                  }`}
-                >
-                  {status === "expired"
-                    ? "Hồ sơ đã hết hạn"
-                    : status === "expiring_soon"
-                      ? "Hồ sơ sắp hết hạn"
-                      : "Hồ sơ đã hoàn tất"}
-                </p>
-              </div>
-            </div>
-
-            {/* Details */}
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <p className="text-xs text-gray-500">Mã hồ sơ</p>
-                <p className="text-sm font-medium text-gray-800">{recordCode || "-"}</p>
-              </div>
-              <div>
-                <p className="text-xs text-gray-500">Người xử lý</p>
-                <p className="text-sm font-medium text-gray-800">{processor || "-"}</p>
-              </div>
-              <div>
-                <p className="text-xs text-gray-500">Ngày đăng ký</p>
-                <p className="text-sm font-medium text-gray-800">{registrationDate || "-"}</p>
-              </div>
-              <div>
-                <p className="text-xs text-gray-500">Ngày hết hạn</p>
-                <p className="text-sm font-medium text-gray-800">
-                  {expirationDate || "Không giới hạn"}
-                </p>
-              </div>
-            </div>
-
-            {/* Note */}
-            {note && (
-              <div>
-                <p className="text-xs text-gray-500">Ghi chú</p>
-                <p className="text-sm text-gray-700">{note}</p>
-              </div>
-            )}
-
-            {/* Files */}
-            <div className="flex flex-col gap-2">
-              <p className="text-sm font-medium text-gray-700">File minh chứng</p>
-              {uploadedFiles.length > 0 ? (
-                <div className="flex flex-col gap-1.5">
-                  {uploadedFiles.map((file) => (
-                    <div
-                      key={file.id}
-                      className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2"
-                    >
-                      <FileText className="h-4 w-4 text-gray-500" />
-                      <span className="flex-1 truncate text-sm text-gray-700">
-                        {file.original_name}
-                      </span>
-                      <span className="text-xs text-gray-400">
-                        {file.size_bytes ? `${(file.size_bytes / 1024).toFixed(1)} KB` : ""}
-                      </span>
-                      <button
-                        onClick={() => handleViewFile(file.id, file.original_name)}
-                        className="text-blue-500 hover:text-blue-600"
-                        title="Xem file"
-                      >
-                        <Eye className="h-4 w-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDownloadFile(file.id, file.original_name)}
-                        className="text-gray-500 hover:text-gray-700"
-                        title="Tải xuống"
-                      >
-                        <Download className="h-4 w-4" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-sm text-gray-400">Không có file</p>
-              )}
-            </div>
-
-            {/* Actions */}
-            <div className="border-t border-gray-100 pt-4">
-              {!confirmReopen ? (
-                <div className="flex flex-wrap justify-end gap-2">
-                  {status === "registered" && (
-                    <Button
-                      variant="outline"
-                      className="border-orange-500 text-orange-600"
-                      onClick={() => handleStatusChange("pending_deletion")}
-                      disabled={isBusy}
-                      leftIcon={<AlertTriangle className="h-4 w-4" />}
-                    >
-                      Yêu cầu xóa tạm trú
-                    </Button>
-                  )}
-                  {isReopenable && (
-                    <Button
-                      variant="outline"
-                      className="border-amber-400 text-amber-600"
-                      onClick={() => setConfirmReopen(true)}
-                      disabled={isBusy}
-                      leftIcon={<RotateCcw className="h-4 w-4" />}
-                    >
-                      Mở lại hồ sơ
-                    </Button>
-                  )}
-                </div>
-              ) : (
-                <div className="flex flex-col gap-2">
-                  <label className="text-sm font-medium text-gray-700">
-                    Lý do mở lại <span className="text-red-500">*</span>
-                  </label>
-                  <Textarea
-                    value={reopenReason}
-                    onChange={(e) => setReopenReason(e.target.value)}
-                    rows={2}
-                    placeholder="Nhập lý do mở lại hồ sơ..."
-                  />
-                  <div className="flex justify-end gap-2">
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        setConfirmReopen(false);
-                        setReopenReason("");
-                      }}
-                      disabled={isBusy}
-                    >
-                      Hủy
-                    </Button>
-                    <Button onClick={handleReopen} disabled={isBusy || !reopenReason.trim()}>
-                      {reopenMutation.isPending ? "Đang mở lại..." : "Xác nhận mở lại"}
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* pending_deletion state */}
-        {status === "pending_deletion" && recordId && (
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-3 rounded-lg border border-orange-200 bg-orange-50 p-3">
-              <AlertTriangle className="h-5 w-5 shrink-0 text-orange-600" />
-              <div>
-                <p className="text-sm font-semibold text-orange-800">Cần xóa tạm trú</p>
-                <p className="text-xs text-orange-600">Hồ sơ đang chờ xóa tạm trú</p>
-              </div>
-            </div>
-            <div className="flex flex-wrap justify-end gap-2 border-t border-gray-100 pt-4">
-              <Button
-                variant="outline"
-                onClick={() => handleStatusChange("registered")}
-                disabled={isBusy}
-                leftIcon={<RotateCcw className="h-4 w-4" />}
+              <FileText className="size-4 shrink-0 text-blue-700" />
+              <span className="min-w-0 flex-1 truncate">{file.name}</span>
+              <span className="text-xs text-slate-500">
+                {(file.size / 1024).toFixed(1)} KB
+              </span>
+              <button
+                type="button"
+                title="Bỏ file"
+                disabled={busyState}
+                onClick={() =>
+                  setPendingFiles((current) => current.filter((_, i) => i !== index))
+                }
+                className="text-red-600 hover:text-red-800"
               >
-                Hủy yêu cầu xóa
-              </Button>
-              <Button
-                variant="danger"
-                onClick={() => handleStatusChange("deleted")}
-                disabled={isBusy}
-                leftIcon={<Trash2 className="h-4 w-4" />}
-              >
-                Xác nhận xóa tạm trú
-              </Button>
+                <X className="size-4" />
+              </button>
             </div>
-          </div>
-        )}
-
-        {/* deleted state */}
-        {status === "deleted" && recordId && (
-          <div className="flex flex-col items-center gap-3 py-6">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-gray-200 bg-gray-50">
-              <Trash2 className="h-5 w-5 text-gray-400" />
-            </div>
-            <p className="text-sm text-gray-600">Tạm trú đã bị xóa</p>
-            <Button
-              variant="outline"
-              onClick={() => handleStatusChange("in_progress")}
-              disabled={isBusy}
-              leftIcon={<RotateCcw className="h-4 w-4" />}
-            >
-              Khôi phục & xử lý lại
-            </Button>
-          </div>
-        )}
-
-        {isBusy && (
-          <div className="absolute inset-0 flex items-center justify-center bg-white/50">
-            <Spinner />
-          </div>
-        )}
+          ))}
+          {!fileIds.length && !pendingFiles.length && (
+            <p className="rounded-lg border border-dashed border-slate-300 px-4 py-5 text-center text-sm text-slate-500">
+              Chưa có file minh chứng.
+            </p>
+          )}
+        </div>
+        <p className="text-xs text-slate-500">
+          Chấp nhận JPG, PNG, WEBP, PDF; tối đa 10 MB mỗi file. File được quét trước khi gắn
+          vào hồ sơ.
+        </p>
       </div>
-    </div>
+
+      <footer className="flex justify-end gap-2 border-t border-slate-200 pt-4">
+        {onClose && (
+          <Button type="button" variant="outline" onClick={onClose} disabled={busyState}>
+            Đóng
+          </Button>
+        )}
+        <Button type="button" onClick={() => void handleSave()} disabled={busyState}>
+          {busyState ? (
+            <Loader2 className="mr-2 size-4 animate-spin" />
+          ) : (
+            <Save className="mr-2 size-4" />
+          )}
+          {busyState ? "Đang lưu…" : "Lưu hồ sơ"}
+        </Button>
+      </footer>
+    </section>
   );
 }

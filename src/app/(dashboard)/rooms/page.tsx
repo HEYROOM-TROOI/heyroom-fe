@@ -74,7 +74,7 @@ export default function RoomsPage() {
     <>
       <DataTablePage
         title="Phòng"
-        description="Quản lý phòng theo tài sản và tòa nhà"
+        description="Mỗi phòng là một đơn vị đăng tin, yêu cầu thuê, hợp đồng và occupancy. Sức chứa là số người tối đa; nhiều người cùng thuê vẫn chỉ tính một phòng."
         icon={<DoorOpen className="h-4 w-4" />}
         actions={
           <Link href="/rooms/create">

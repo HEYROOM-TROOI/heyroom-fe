@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowLeft,
   CalendarDays,
@@ -13,7 +14,11 @@ import {
 import { PublicSiteFooter } from "@/components/public-site/PublicSiteFooter";
 import { PublicSiteHeader } from "@/components/public-site/PublicSiteHeader";
 import { ListingInquiryForm } from "@/components/public-site/ListingInquiryForm";
-import { publicListingMediaUrl, usePublicListing } from "@/lib/api/public-marketplace";
+import {
+  publicListingMediaUrl,
+  usePublicListing,
+  type PublicProperty,
+} from "@/lib/api/public-marketplace";
 
 function currency(value: number): string {
   return `${new Intl.NumberFormat("vi-VN").format(value)} ₫`;
@@ -52,9 +57,18 @@ function OSMEmbed({
   );
 }
 
-export function LiveListingDetail({ slug }: { slug: string }) {
-  const listingQuery = usePublicListing(slug);
+export function LiveListingDetail({
+  slug,
+  initialListing,
+}: {
+  slug: string;
+  initialListing?: PublicProperty;
+}) {
+  const listingQuery = usePublicListing(slug, initialListing);
   const listing = listingQuery.data?.data;
+  const startingRent = listing
+    ? (listing.monthly_rent ?? listing.rooms[0]?.monthly_rent ?? null)
+    : null;
 
   return (
     <main className="min-h-screen bg-[#fbfaf7] text-slate-900">
@@ -114,10 +128,7 @@ export function LiveListingDetail({ slug }: { slug: string }) {
             <div className="md:text-right">
               <p className="text-xs text-slate-500">Giá thuê từ</p>
               <p className="mt-1 text-2xl font-semibold text-[#123b70]">
-                {currency(
-                  listing.monthly_rent ??
-                    Math.min(...listing.rooms.map((room) => room.monthly_rent)),
-                )}
+                {startingRent !== null ? currency(startingRent) : "Liên hệ"}
                 <span className="ml-1 text-sm font-normal text-slate-500">/ tháng</span>
               </p>
               <p className="mt-1 text-xs text-slate-500">
@@ -149,10 +160,14 @@ export function LiveListingDetail({ slug }: { slug: string }) {
                           aria-label={`Video ${listing.title}`}
                         />
                       ) : (
-                        <img
+                        <Image
                           src={publicListingMediaUrl(cover.url)}
                           alt={`Ảnh tin đăng ${listing.title}`}
-                          className="h-full min-h-[280px] w-full object-cover md:min-h-[430px]"
+                          fill
+                          unoptimized
+                          priority
+                          sizes="(min-width: 1024px) 60vw, 100vw"
+                          className="object-cover"
                         />
                       )}
                     </div>
@@ -171,10 +186,13 @@ export function LiveListingDetail({ slug }: { slug: string }) {
                               aria-label={`Video ${index + 2} của ${listing.title}`}
                             />
                           ) : (
-                            <img
+                            <Image
                               src={publicListingMediaUrl(media.url)}
                               alt={`Ảnh ${index + 2} của ${listing.title}`}
-                              className="h-full w-full object-cover"
+                              fill
+                              unoptimized
+                              sizes="(min-width: 768px) 40vw, 33vw"
+                              className="object-cover"
                             />
                           )}
                         </div>
@@ -328,7 +346,8 @@ export function LiveListingDetail({ slug }: { slug: string }) {
               </p>
               <div className="mt-5 border-y border-slate-200 py-4 text-sm text-slate-500">
                 <p>
-                  Điện thoại và email trực tiếp chưa được chủ trọ chọn công khai cho tin này.
+                  Tin hiện chưa hiển thị số điện thoại hoặc email trực tiếp. Bạn có thể gửi yêu
+                  cầu để chủ trọ liên hệ lại.
                 </p>
                 <p className="mt-2">Chat trực tuyến chưa được kết nối.</p>
               </div>
@@ -357,8 +376,8 @@ export function LiveListingDetail({ slug }: { slug: string }) {
                   Gửi yêu cầu cho chủ trọ
                 </h2>
                 <p className="mt-3 text-sm leading-6 text-slate-600">
-                  Chọn thời gian đến xem, hoặc gửi lời nhắn về việc thuê. Bạn có thể gửi với tư
-                  cách khách; chưa cần tải giấy tờ tùy thân.
+                  Chọn thời gian đến xem, hoặc gửi lời nhắn về việc thuê. Bạn cần đăng nhập để
+                  gửi và theo dõi yêu cầu; không cần tải giấy tờ tùy thân ở bước này.
                 </p>
               </div>
               <ListingInquiryForm listing={listing} />

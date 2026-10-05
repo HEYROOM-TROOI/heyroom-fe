@@ -319,7 +319,7 @@ export function useGetPublicListingMedia<TData = Awaited<ReturnType<typeof getPu
 
 
 /**
- * @summary Request a property viewing or rental follow-up
+ * @summary Authenticated user requests a property viewing or rental follow-up
  */
 export const createPublicPropertyInquiry = (
     publicPropertyInquiryCreateBody: PublicPropertyInquiryCreateBody,
@@ -367,7 +367,7 @@ const {mutation: mutationOptions} = options ?
     export type CreatePublicPropertyInquiryMutationError = ErrorResponse
 
     /**
- * @summary Request a property viewing or rental follow-up
+ * @summary Authenticated user requests a property viewing or rental follow-up
  */
 export const useCreatePublicPropertyInquiry = <TError = ErrorResponse,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPublicPropertyInquiry>>, TError,{data: PublicPropertyInquiryCreateBody}, TContext>, }

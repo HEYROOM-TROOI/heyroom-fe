@@ -23,7 +23,12 @@ import {
 } from "@/api/endpoints/auth-audit-logs";
 import { getGetProfileQueryKey } from "@/api/endpoints/authentication";
 import { getGetBedsQueryKey, getGetBedByIdQueryKey } from "@/api/endpoints/bed";
-import { getGetBillsQueryKey, getGetBillByIdQueryKey } from "@/api/endpoints/bills";
+import {
+  getGetBillingBillsQueryKey,
+  getGetBillingPaymentsQueryKey,
+  getGetBillingBillQueryKey,
+  getGetPropertyBillingSettingsQueryKey,
+} from "@/api/endpoints/billing";
 import { getGetBuildingsQueryKey, getGetBuildingByIdQueryKey } from "@/api/endpoints/building";
 import {
   getGetContractFilesQueryKey,
@@ -39,9 +44,9 @@ import {
   getGetContractTimelineQueryKey,
 } from "@/api/endpoints/contract";
 import {
-  getGetDashboardSummaryQueryKey,
-  getGetDashboardAnalyticsQueryKey,
-  getGetDashboardIncidentAnalyticsQueryKey,
+  getGetOwnerDashboardQueryKey,
+  getGetAdminDashboardQueryKey,
+  getGetTenantDashboardQueryKey,
 } from "@/api/endpoints/dashboard";
 import {
   getGetDebtReminderPoliciesQueryKey,
@@ -89,6 +94,7 @@ import {
   getGetMyOwnerApplicationQueryKey,
   getGetOwnerApplicationsQueryKey,
 } from "@/api/endpoints/owner-application";
+import { getGetOwnerDirectoryQueryKey } from "@/api/endpoints/owner-directory";
 import {
   getGetPasswordResetTokensQueryKey,
   getGetPasswordResetTokenByIdQueryKey,
@@ -102,7 +108,10 @@ import {
   getGetPostsQueryKey,
   getGetPostByIdQueryKey,
 } from "@/api/endpoints/posts";
-import { getGetPropertyInquiriesQueryKey } from "@/api/endpoints/property-inquiry";
+import {
+  getGetMyPropertyInquiriesQueryKey,
+  getGetPropertyInquiriesQueryKey,
+} from "@/api/endpoints/property-inquiry";
 import {
   getGetPropertiesQueryKey,
   getGetPropertyByIdQueryKey,
@@ -214,11 +223,13 @@ export const queryKeys = {
     list: getGetBedsQueryKey,
     detail: getGetBedByIdQueryKey,
   },
-  bills: {
+  billing: {
     all: ["/api/v1/bills"] as const,
     lists: () => ["/api/v1/bills"] as const,
-    list: getGetBillsQueryKey,
-    detail: getGetBillByIdQueryKey,
+    list: getGetBillingBillsQueryKey,
+    payments: getGetBillingPaymentsQueryKey,
+    bill: getGetBillingBillQueryKey,
+    propertyBillingSettings: getGetPropertyBillingSettingsQueryKey,
   },
   building: {
     all: ["/api/v1/buildings"] as const,
@@ -246,11 +257,11 @@ export const queryKeys = {
     timeline: getGetContractTimelineQueryKey,
   },
   dashboard: {
-    all: ["/api/v1/dashboard/summary"] as const,
-    lists: () => ["/api/v1/dashboard/summary"] as const,
-    list: getGetDashboardSummaryQueryKey,
-    analytics: getGetDashboardAnalyticsQueryKey,
-    incidentAnalytics: getGetDashboardIncidentAnalyticsQueryKey,
+    all: ["/api/v1/dashboard/owner"] as const,
+    lists: () => ["/api/v1/dashboard/owner"] as const,
+    list: getGetOwnerDashboardQueryKey,
+    adminDashboard: getGetAdminDashboardQueryKey,
+    tenantDashboard: getGetTenantDashboardQueryKey,
   },
   debtReminderPolicies: {
     all: ["/api/v1/debt-reminder-policies"] as const,
@@ -318,6 +329,11 @@ export const queryKeys = {
     me: getGetMyOwnerApplicationQueryKey,
     list: getGetOwnerApplicationsQueryKey,
   },
+  ownerDirectory: {
+    all: ["/api/v1/owners"] as const,
+    lists: () => ["/api/v1/owners"] as const,
+    list: getGetOwnerDirectoryQueryKey,
+  },
   passwordResetTokens: {
     all: ["/api/v1/password-reset-tokens"] as const,
     lists: () => ["/api/v1/password-reset-tokens"] as const,
@@ -340,6 +356,7 @@ export const queryKeys = {
   propertyInquiry: {
     all: ["/api/v1/property-inquiries"] as const,
     lists: () => ["/api/v1/property-inquiries"] as const,
+    mine: getGetMyPropertyInquiriesQueryKey,
     list: getGetPropertyInquiriesQueryKey,
   },
   property: {

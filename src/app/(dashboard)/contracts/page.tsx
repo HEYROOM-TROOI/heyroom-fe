@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CalendarDays, FileSignature, Plus, RefreshCw, Upload } from "lucide-react";
 import { useGetProperties } from "@/api/endpoints/property";
 import { useGetRooms } from "@/api/endpoints/room";
+import { useGetOwnerDirectory } from "@/api/endpoints/owner-directory";
 import { useUploadMultipleFiles } from "@/api/endpoints/files";
 import { useResidents } from "@/lib/api/resident-domain";
 import {
@@ -23,6 +24,7 @@ import {
   type ContractStatus,
 } from "@/lib/api/contracts";
 import { PageHeader } from "@/components/layout/page-header";
+import { Pagination } from "@/components/ui/pagination";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuthStore } from "@/lib/stores";
@@ -538,8 +540,10 @@ function ContractActionCard({
 export default function ContractsPage() {
   const queryClient = useQueryClient();
   const roles = useAuthStore((state) => state.user?.roles ?? []);
+  const isAdmin = roles.includes("admin");
   const canManage = roles.includes("admin") || roles.includes("owner");
   const canDownload = canManage || roles.includes("tenant");
+  const [page, setPage] = useState(1);
   const [propertyId, setPropertyId] = useState("");
   const [roomId, setRoomId] = useState("");
   const [residentId, setResidentId] = useState("");
@@ -549,8 +553,22 @@ export default function ContractsPage() {
   const [depositAmount, setDepositAmount] = useState("0");
   const [paymentDay, setPaymentDay] = useState("5");
 
-  const properties = useGetProperties({ page: 1, pageSize: 100, status: "ACTIVE" });
-  const rooms = useGetRooms({ page: 1, pageSize: 100, property_id: propertyId || undefined });
+  const properties = useGetProperties(
+    { page: 1, pageSize: 100, status: "ACTIVE" },
+    { query: { enabled: canManage } },
+  );
+  const propertyDirectory = useGetProperties(
+    { page: 1, pageSize: 100 },
+    { query: { enabled: canManage, staleTime: 60_000 } },
+  );
+  const ownerDirectory = useGetOwnerDirectory(
+    { page: 1, pageSize: 100 },
+    { query: { enabled: isAdmin, staleTime: 60_000 } },
+  );
+  const rooms = useGetRooms(
+    { page: 1, pageSize: 100, property_id: propertyId || undefined },
+    { query: { enabled: canManage } },
+  );
   const residents = useResidents({
     page: 1,
     pageSize: 100,
@@ -558,8 +576,8 @@ export default function ContractsPage() {
     status: "ACTIVE",
   });
   const contracts = useContracts({
-    page: 1,
-    pageSize: 50,
+    page,
+    pageSize: 20,
     ...(propertyId ? { property_id: propertyId } : {}),
   });
   const createMutation = useMutation({
@@ -577,6 +595,7 @@ export default function ContractsPage() {
     onSuccess: async () => {
       toast.success("Đã tạo bản hợp đồng nháp");
       await queryClient.invalidateQueries({ queryKey: ["/api/v1/contracts"] });
+      setPage(1);
       setResidentId("");
       setRoomId("");
       setMonthlyRent("");
@@ -598,11 +617,74 @@ export default function ContractsPage() {
     startDate &&
     (!endDate || endDate >= startDate),
   );
-  const rows = contracts.data?.data?.rows ?? [];
+  const rows = useMemo(() => contracts.data?.data?.rows ?? [], [contracts.data?.data?.rows]);
+  const total = contracts.data?.data?.count ?? 0;
+  const pageSize = contracts.data?.data?.pageSize ?? 20;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const propertyLabel = useMemo(
     () => new Map(propertyOptions.map((property) => [property.id, property.name])),
     [propertyOptions],
   );
+  const propertyDirectoryById = useMemo(
+    () =>
+      new Map(
+        (propertyDirectory.data?.data?.rows ?? []).map((property) => [property.id, property]),
+      ),
+    [propertyDirectory.data?.data?.rows],
+  );
+  const ownerLabels = useMemo(
+    () =>
+      new Map(
+        (ownerDirectory.data?.data?.rows ?? []).map((owner) => [
+          owner.user_id,
+          {
+            name:
+              [owner.first_name, owner.last_name].filter(Boolean).join(" ") ||
+              owner.username ||
+              "Chủ trọ chưa cập nhật tên",
+            email: owner.email,
+          },
+        ]),
+      ),
+    [ownerDirectory.data?.data?.rows],
+  );
+  const ownerGroups = useMemo(() => {
+    const grouped = new Map<
+      string,
+      {
+        ownerName: string;
+        ownerEmail?: string;
+        properties: Map<string, { name: string; contracts: ContractRecord[] }>;
+      }
+    >();
+
+    for (const contract of rows) {
+      const property = propertyDirectoryById.get(contract.property_id);
+      const ownerId = isAdmin ? (property?.owner_id ?? "unknown-owner") : "current-owner";
+      const owner = ownerLabels.get(ownerId);
+      const ownerGroup = grouped.get(ownerId) ?? {
+        ownerName: isAdmin
+          ? (owner?.name ?? "Chủ trọ chưa xác định")
+          : "Danh sách của chủ trọ",
+        ...(owner?.email ? { ownerEmail: owner.email } : {}),
+        properties: new Map(),
+      };
+      const propertyGroup = ownerGroup.properties.get(contract.property_id) ?? {
+        name:
+          property?.name ??
+          propertyLabel.get(contract.property_id) ??
+          `Cơ sở ${contract.property_id.slice(0, 8)}`,
+        contracts: [],
+      };
+      propertyGroup.contracts.push(contract);
+      ownerGroup.properties.set(contract.property_id, propertyGroup);
+      grouped.set(ownerId, ownerGroup);
+    }
+
+    return [...grouped.entries()].sort((left, right) =>
+      left[1].ownerName.localeCompare(right[1].ownerName, "vi"),
+    );
+  }, [isAdmin, ownerLabels, propertyDirectoryById, propertyLabel, rows]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -763,6 +845,7 @@ export default function ContractsPage() {
                 setPropertyId(event.target.value);
                 setRoomId("");
                 setResidentId("");
+                setPage(1);
               }}
               className="h-10 rounded-lg border border-slate-300 bg-white px-3"
             >
@@ -789,15 +872,52 @@ export default function ContractsPage() {
             Chưa có hợp đồng trong phạm vi này.
           </div>
         ) : (
-          rows.map((contract) => (
-            <ContractActionCard
-              key={contract.id}
-              contract={contract}
-              canManage={canManage}
-              canDownload={canDownload}
-            />
+          ownerGroups.map(([ownerId, ownerGroup]) => (
+            <section
+              key={ownerId}
+              className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5"
+            >
+              <header className="flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <h3 className="font-semibold text-slate-900">
+                    {isAdmin ? ownerGroup.ownerName : "Hợp đồng của bạn"}
+                  </h3>
+                  {isAdmin && ownerGroup.ownerEmail ? (
+                    <p className="text-sm text-slate-500">{ownerGroup.ownerEmail}</p>
+                  ) : null}
+                </div>
+                <span className="text-xs text-slate-500">
+                  {Array.from(ownerGroup.properties.values()).reduce(
+                    (count, property) => count + property.contracts.length,
+                    0,
+                  )}{" "}
+                  hợp đồng
+                </span>
+              </header>
+              {[...ownerGroup.properties.entries()].map(([groupPropertyId, propertyGroup]) => (
+                <div
+                  key={groupPropertyId}
+                  className="space-y-3 rounded-xl bg-white p-3 sm:p-4"
+                >
+                  <h4 className="border-b border-slate-100 pb-2 text-sm font-medium text-slate-700">
+                    {propertyGroup.name}
+                  </h4>
+                  {propertyGroup.contracts.map((contract) => (
+                    <ContractActionCard
+                      key={contract.id}
+                      contract={contract}
+                      canManage={canManage}
+                      canDownload={canDownload}
+                    />
+                  ))}
+                </div>
+              ))}
+            </section>
           ))
         )}
+        {!contracts.isLoading && !contracts.isError && totalPages > 1 ? (
+          <Pagination meta={{ page, pageSize, total, totalPages }} onPageChange={setPage} />
+        ) : null}
       </section>
     </div>
   );

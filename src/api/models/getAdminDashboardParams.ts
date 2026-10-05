@@ -1,0 +1,9 @@
+/* eslint-disable */
+
+export type GetAdminDashboardParams = {
+property_id?: string;
+/**
+ * @pattern ^\d{4}-(0[1-9]|1[0-2])$
+ */
+period?: string;
+};

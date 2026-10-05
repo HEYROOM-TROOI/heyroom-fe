@@ -64,7 +64,7 @@ export default function PropertiesPage() {
     <>
       <DataTablePage
         title="Tài sản"
-        description="Quản lý tài sản và phạm vi nhà trọ"
+        description="Quản lý cơ sở cho thuê. Dãy trọ nhà trệt có thể tạo phòng trực tiếp; tòa nhà chỉ cần khi cơ sở có nhiều block hoặc tầng."
         icon={<Home className="h-4 w-4" />}
         actions={
           <Link href="/properties/create">
@@ -85,7 +85,7 @@ export default function PropertiesPage() {
         isLoading={isLoading}
         isEmpty={!isLoading && !isError && properties.length === 0}
         emptyTitle="Chưa có tài sản"
-        emptyDescription="Tạo tài sản đầu tiên để bắt đầu quản lý tòa nhà, phòng và giường."
+        emptyDescription="Tạo cơ sở trước, sau đó khai báo phòng cho thuê nguyên phòng và sức chứa tối đa người ở."
         pagination={
           totalPages > 1
             ? { page, pageSize, total, totalPages, onPageChange: setPage }

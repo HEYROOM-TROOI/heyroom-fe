@@ -6,7 +6,7 @@ export default function SettingsPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Cấu hình hệ thống"
-        description="Cac thiet lap chung cho toan bo he thong HeyRoom Admin"
+        description="Kiểm kê cấu hình nền tảng theo nhóm. Chỉ quản trị viên mới có quyền truy cập; giá trị cấu hình chưa được chỉnh sửa từ màn hình này."
       />
       <SettingsTabs />
     </div>

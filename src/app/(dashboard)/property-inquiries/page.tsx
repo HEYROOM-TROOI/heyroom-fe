@@ -22,6 +22,8 @@ import {
   type PropertyInquiry,
 } from "@/lib/api/public-marketplace";
 import { toast } from "@/lib/utils/toast";
+import { usePathname } from "next/navigation";
+import { workspaceFromPath } from "@/lib/auth/workspace-routes";
 
 const filters: { value: InquiryStatus | ""; label: string }[] = [
   { value: "PENDING", label: "Chờ xử lý" },
@@ -47,7 +49,12 @@ function localDate(value: string | null): string {
 }
 
 export default function PropertyInquiriesPage() {
-  const [status, setStatus] = useState<InquiryStatus | "">("PENDING");
+  const pathname = usePathname();
+  const workspace = workspaceFromPath(pathname);
+  const isOwnerWorkspace = workspace === "owner";
+  const [status, setStatus] = useState<InquiryStatus | "">(() =>
+    isOwnerWorkspace ? "PENDING" : "",
+  );
   const [notes, setNotes] = useState<Record<string, string>>({});
   const inquiriesQuery = usePropertyInquiries(status || undefined);
   const reviewMutation = useReviewPropertyInquiry();
@@ -92,10 +99,12 @@ export default function PropertyInquiriesPage() {
             PUBLIC MARKETPLACE
           </p>
           <h1 className="mt-2 text-2xl font-semibold text-slate-950">
-            Yêu cầu xem trọ và thuê trọ
+            {isOwnerWorkspace ? "Hộp thư yêu cầu xem / thuê" : "Lịch sử yêu cầu xem / thuê"}
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-            Yêu cầu từ các tin công khai của những cơ sở thuộc phạm vi tài khoản của bạn.
+            {isOwnerWorkspace
+              ? "Xem và phản hồi yêu cầu từ các tin của cơ sở bạn quản lý. Chấp nhận yêu cầu không tự giữ phòng hoặc tạo hợp đồng."
+              : "Admin theo dõi lịch sử và tình hình xử lý toàn nền tảng. Việc xác nhận lịch hoặc từ chối yêu cầu thuộc chủ trọ của cơ sở."}
           </p>
         </div>
         <Button
@@ -215,7 +224,7 @@ export default function PropertyInquiriesPage() {
                 <p className="mt-3 text-sm text-slate-600">Ghi chú xử lý: {row.owner_note}</p>
               )}
 
-              {row.status === "PENDING" ? (
+              {isOwnerWorkspace && row.status === "PENDING" ? (
                 <div className="mt-5 flex flex-col gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:items-end sm:justify-between">
                   <label className="block w-full space-y-1.5 text-sm font-medium text-slate-700 sm:max-w-xl">
                     Ghi chú cho khách
@@ -253,7 +262,7 @@ export default function PropertyInquiriesPage() {
                     </Button>
                   </div>
                 </div>
-              ) : row.status === "ACCEPTED" ? (
+              ) : isOwnerWorkspace && row.status === "ACCEPTED" ? (
                 <div className="mt-5 flex justify-end border-t border-slate-200 pt-4">
                   <Button
                     variant="outline"

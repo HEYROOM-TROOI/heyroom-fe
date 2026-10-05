@@ -1,16 +1,16 @@
 /* eslint-disable */
+import type { BillItemType } from './billItemType';
+import type { BillItemQuantity } from './billItemQuantity';
+import type { BillItemUnitPrice } from './billItemUnitPrice';
+import type { BillItemAmount } from './billItemAmount';
+import type { BillItemMetadata } from './billItemMetadata';
 
 export interface BillItem {
   id: string;
-  bill_id: string;
-  /**
-   * @minLength 1
-   * @maxLength 255
-   */
-  fee_name: string;
-  /** @minimum 1 */
-  quantity?: number;
-  /** @minimum 0 */
-  unit_price: number;
-  created_at: string;
+  item_type: BillItemType;
+  description: string;
+  quantity: BillItemQuantity;
+  unit_price: BillItemUnitPrice;
+  amount: BillItemAmount;
+  metadata: BillItemMetadata;
 }

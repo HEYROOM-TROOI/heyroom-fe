@@ -1,40 +1,25 @@
 /* eslint-disable */
-import type { BillItem } from './billItem';
+import type { BillingPeriod } from './billingPeriod';
+import type { BillListItemTotalAmount } from './billListItemTotalAmount';
+import type { BillListItemPaidAmount } from './billListItemPaidAmount';
+import type { BillListItemRemainingAmount } from './billListItemRemainingAmount';
+import type { BillStatus } from './billStatus';
 
 export interface BillListItem {
   id: string;
-  code: string;
-  room_id: string;
+  contract_id: string;
   resident_id: string;
-  billing_period: string;
+  property_id: string;
+  property_name: string;
+  room_name: string;
+  resident_name: string;
+  bill_code: string;
+  period: BillingPeriod;
+  total_amount: BillListItemTotalAmount;
+  paid_amount: BillListItemPaidAmount;
+  remaining_amount: BillListItemRemainingAmount;
+  status: BillStatus;
   due_date: string;
-  /** @nullable */
-  payment_method: string | null;
-  /** @nullable */
-  notes: string | null;
-  /** @nullable */
-  total_amount: number | null;
-  status: string;
-  /** @nullable */
-  created_by: string | null;
+  version: number;
   created_at: string;
-  /** @nullable */
-  room_name: string | null;
-  /** @nullable */
-  apartment_name: string | null;
-  /** @nullable */
-  building_name: string | null;
-  /** @nullable */
-  resident_full_name: string | null;
-  /** @nullable */
-  resident_email: string | null;
-  /** @nullable */
-  resident_phone: string | null;
-  bill_items?: BillItem[];
-  /** @nullable */
-  updated_at: string | null;
-  /** @nullable */
-  deleted_by: string | null;
-  /** @nullable */
-  deleted_at: string | null;
 }

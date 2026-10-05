@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Pagination } from "@/components/ui/pagination";
 import { useDebounce } from "@/lib/hooks";
 import { toast } from "@/lib/utils/toast";
@@ -23,6 +24,23 @@ import type { UserRoleRow, SelectOption } from "./_types";
 
 const PAGE_SIZE = 20;
 
+type UserRoleRowRaw = {
+  id: string;
+  user_id: string;
+  role_id: string;
+  assigned_at: string | null;
+  created_at: string | null;
+  user?: {
+    id: string;
+    email?: string;
+    first_name?: string;
+    last_name?: string;
+    status?: string;
+    created_at?: string;
+  };
+  role?: { id: string; name: string };
+};
+
 export default function AccountsPage() {
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
@@ -30,28 +48,48 @@ export default function AccountsPage() {
   const [assignOpen, setAssignOpen] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState("");
   const [selectedRoleId, setSelectedRoleId] = useState("");
+  const [roleToRevoke, setRoleToRevoke] = useState<{
+    id: string;
+    userName: string;
+    roleName: string;
+  } | null>(null);
   const debouncedSearch = useDebounce(search);
 
   const queryClient = useQueryClient();
-
-  // Server-side pagination via direct API call with params
-  const { data: userRolesData, isLoading } = useQuery({
-    queryKey: ["user-roles", page, PAGE_SIZE],
-    queryFn: ({ signal }) =>
-      mainInstance<UserRoleListResponse>({
-        url: "/api/v1/user-roles",
-        method: "GET",
-        params: { page, pageSize: PAGE_SIZE },
-        signal,
-      }),
-    placeholderData: keepPreviousData,
-  });
-
   const { data: rolesData } = useGetRoles({
     page: 1,
     pageSize: 100,
     filters: "deleted_at==null",
   });
+
+  const internalRoleIds =
+    (rolesData?.data?.rows as Role[] | undefined)
+      ?.filter((role) => ["admin", "staff"].includes(role.name))
+      .map((role) => role.id) ?? [];
+  const roleIdsForQuery =
+    roleFilter && internalRoleIds.includes(roleFilter) ? [roleFilter] : internalRoleIds;
+  const filters = [
+    "deleted_at==null",
+    ...(roleIdsForQuery.length ? [`role_id==${roleIdsForQuery.join("|")}`] : []),
+    ...(debouncedSearch.trim()
+      ? [`user.email|user.first_name|user.last_name|user.phone@=${debouncedSearch.trim()}`]
+      : []),
+  ].join(",");
+
+  // Filter and paginate only internal assignments on the server, so totals/pages match the table.
+  const { data: userRolesData, isLoading } = useQuery({
+    queryKey: ["user-roles", "internal-accounts", page, PAGE_SIZE, filters],
+    queryFn: ({ signal }) =>
+      mainInstance<UserRoleListResponse>({
+        url: "/api/v1/user-roles",
+        method: "GET",
+        params: { page, pageSize: PAGE_SIZE, filters },
+        signal,
+      }),
+    enabled: roleIdsForQuery.length > 0,
+    placeholderData: keepPreviousData,
+  });
+
   const { data: usersData } = useGetUsers({
     page: 1,
     pageSize: 100,
@@ -93,56 +131,41 @@ export default function AccountsPage() {
     },
   });
 
-  const roles = (rolesData?.data?.rows as Role[]) || [];
-  const users = (usersData?.data?.rows as User[]) || [];
-
-  type UserRoleRowRaw = {
-    id: string;
-    user_id: string;
-    role_id: string;
-    assigned_at: string | null;
-    created_at: string | null;
-    user?: {
-      id: string;
-      email?: string;
-      first_name?: string;
-      last_name?: string;
-      status?: string;
-      created_at?: string;
-    };
-    role?: { id: string; name: string };
-  };
-  const rawRows = (userRolesData?.data?.rows as unknown as UserRoleRowRaw[]) || [];
+  const roles = useMemo(
+    () => (rolesData?.data?.rows as Role[] | undefined) ?? [],
+    [rolesData],
+  );
+  const users = useMemo(
+    () => (usersData?.data?.rows as User[] | undefined) ?? [],
+    [usersData],
+  );
+  const rawRows = useMemo(
+    () => (userRolesData?.data?.rows as unknown as UserRoleRowRaw[] | undefined) ?? [],
+    [userRolesData],
+  );
 
   const rows: UserRoleRow[] = useMemo(() => {
-    return rawRows.map((ur) => {
-      const user = ur.user;
-      const role = ur.role;
-      return {
-        id: ur.id,
-        user_id: ur.user_id,
-        role_id: ur.role_id,
-        userName:
-          [user?.first_name, user?.last_name].filter(Boolean).join(" ") ||
-          user?.email ||
-          ur.user_id,
-        userEmail: user?.email || "-",
-        roleName: role?.name || ur.role_id,
-        status: user?.status || "unknown",
-        assigned_at: ur.assigned_at,
-        created_at: ur.created_at || user?.created_at || null,
-      };
-    });
+    return rawRows
+      .map((ur) => {
+        const user = ur.user;
+        const role = ur.role;
+        return {
+          id: ur.id,
+          user_id: ur.user_id,
+          role_id: ur.role_id,
+          userName:
+            [user?.first_name, user?.last_name].filter(Boolean).join(" ") ||
+            user?.email ||
+            ur.user_id,
+          userEmail: user?.email || "-",
+          roleName: role?.name || ur.role_id,
+          status: user?.status || "unknown",
+          assigned_at: ur.assigned_at,
+          created_at: ur.created_at || user?.created_at || null,
+        };
+      })
+      .filter((row) => ["admin", "staff"].includes(row.roleName));
   }, [rawRows]);
-
-  const filtered = rows.filter((r) => {
-    const matchSearch =
-      !debouncedSearch ||
-      r.userName.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
-      r.userEmail.toLowerCase().includes(debouncedSearch.toLowerCase());
-    const matchRole = !roleFilter || r.role_id === roleFilter;
-    return matchSearch && matchRole;
-  });
 
   const total = userRolesData?.data?.count || 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -151,7 +174,9 @@ export default function AccountsPage() {
   const roleOptions: SelectOption[] = useMemo(
     () => [
       { value: "", label: "Tất cả role" },
-      ...roles.map((r) => ({ value: r.id, label: r.name })),
+      ...roles
+        .filter((r) => ["admin", "staff"].includes(r.name))
+        .map((r) => ({ value: r.id, label: r.name })),
     ],
     [roles],
   );
@@ -183,7 +208,7 @@ export default function AccountsPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Tài khoản nội bộ"
-        description="Quản lý nhân sự và phân quyền truy cập hệ thống"
+        description="Quản lý tài khoản quản trị và nhân viên HeyRoom. Chủ trọ được quản lý riêng trong danh bạ Chủ trọ; người thuê nằm trong Cư dân."
         actions={
           <div className="flex gap-2">
             <Button
@@ -204,14 +229,20 @@ export default function AccountsPage() {
         <Input
           placeholder="Tìm tên, email..."
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
           leftElement={<Search className="h-4 w-4" />}
           className="w-64"
         />
         <Select
           options={roleOptions}
           value={roleFilter}
-          onChange={(e) => setRoleFilter(e.target.value)}
+          onChange={(e) => {
+            setRoleFilter(e.target.value);
+            setPage(1);
+          }}
           className="w-40"
         />
       </div>
@@ -223,7 +254,14 @@ export default function AccountsPage() {
           </div>
         ) : (
           <>
-            <AccountsTable rows={filtered} onDelete={handleDelete} />
+            <AccountsTable
+              rows={rows}
+              onDelete={(id) => {
+                const row = rows.find((item) => item.id === id);
+                if (row)
+                  setRoleToRevoke({ id, userName: row.userName, roleName: row.roleName });
+              }}
+            />
             <Pagination
               meta={{ page: currentPage, pageSize: PAGE_SIZE, total, totalPages }}
               onPageChange={setPage}
@@ -244,7 +282,9 @@ export default function AccountsPage() {
             />
             <Select
               label="Quyền *"
-              options={roles.map((r) => ({ value: r.id, label: r.name }))}
+              options={roles
+                .filter((r) => ["admin", "staff"].includes(r.name))
+                .map((r) => ({ value: r.id, label: r.name }))}
               value={selectedRoleId}
               onChange={(e) => setSelectedRoleId(e.target.value)}
             />
@@ -267,6 +307,27 @@ export default function AccountsPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <ConfirmDialog
+        open={roleToRevoke !== null}
+        onOpenChange={(open) => {
+          if (!open) setRoleToRevoke(null);
+        }}
+        title="Thu hồi quyền nội bộ?"
+        description={
+          roleToRevoke
+            ? `Tài khoản ${roleToRevoke.userName} sẽ mất quyền ${roleToRevoke.roleName}. Việc này không xóa tài khoản cá nhân.`
+            : undefined
+        }
+        confirmLabel="Thu hồi quyền"
+        variant="warning"
+        isLoading={deleteMutation.isPending}
+        onConfirm={() => {
+          if (roleToRevoke) {
+            handleDelete(roleToRevoke.id);
+            setRoleToRevoke(null);
+          }
+        }}
+      />
     </div>
   );
 }

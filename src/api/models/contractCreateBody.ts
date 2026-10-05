@@ -3,7 +3,6 @@
 export interface ContractCreateBody {
   property_id: string;
   room_id: string;
-  bed_id?: string;
   resident_id: string;
   contract_type_id?: string;
   start_date: string;

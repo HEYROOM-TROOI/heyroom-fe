@@ -57,7 +57,7 @@ export default function BuildingsPage() {
     <>
       <DataTablePage
         title="Tòa nhà"
-        description="Quản lý tòa nhà theo tài sản"
+        description="Tòa nhà là nhóm vật lý tùy chọn bên trong cơ sở, phù hợp khi có nhiều block/tầng. Dãy phòng trệt không cần tạo tòa nhà giả."
         icon={<Building2 className="h-4 w-4" />}
         actions={
           <Link href="/buildings/create">

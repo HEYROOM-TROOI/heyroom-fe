@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { PublicSiteFooter } from "@/components/public-site/PublicSiteFooter";
 import { PublicSiteHeader } from "@/components/public-site/PublicSiteHeader";
-import { DEMO_LISTINGS, formatMonthlyRent } from "@/lib/public-marketplace/demo-listings";
+import { FeaturedPublicListings } from "@/components/public-site/FeaturedPublicListings";
 
 const categories = [
   {
@@ -421,8 +421,8 @@ export default function RootPage() {
                 Xem thử một trang trọ trên HeyRoom.
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600">
-                Các thẻ dưới đây là mẫu giao diện, không phải tin cho thuê đang hoạt động. Tin
-                thật sẽ xuất hiện sau khi chủ trọ đăng công khai.
+                Khám phá các tin đã được chủ trọ công khai trên HeyRoom. Bạn có thể xem chi
+                tiết, vị trí và gửi yêu cầu gặp trực tiếp.
               </p>
             </div>
             <Link
@@ -432,50 +432,7 @@ export default function RootPage() {
               Mở trang tìm trọ <ArrowRight className="ml-1 inline size-4" />
             </Link>
           </div>
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {DEMO_LISTINGS.map((listing) => (
-              <article
-                key={listing.slug}
-                className="group overflow-hidden border border-slate-200 bg-white transition-shadow hover:shadow-[0_18px_35px_-24px_rgba(15,23,42,0.55)]"
-              >
-                <Link href={`/find-room/${listing.slug}`} className="block">
-                  <div className="relative h-56 overflow-hidden bg-[#e9e2d6]">
-                    <Image
-                      src={listing.image}
-                      alt={`${listing.title} — ảnh không gian minh hoạ`}
-                      fill
-                      sizes="(min-width: 768px) 33vw, 100vw"
-                      className="object-cover transition duration-500 group-hover:scale-[1.03]"
-                    />
-                    <span className="absolute top-4 left-4 bg-white px-3 py-1.5 text-xs font-semibold text-[#8b541b]">
-                      Mẫu minh hoạ
-                    </span>
-                  </div>
-                  <div className="p-6">
-                    <p className="flex items-center gap-1.5 text-xs text-slate-500">
-                      <MapPin className="size-3.5" /> {listing.addressLabel}
-                    </p>
-                    <h3 className="mt-4 text-lg font-semibold">{listing.title}</h3>
-                    <div className="mt-6 flex items-end justify-between">
-                      <p className="text-base font-semibold text-[#123b70]">
-                        {formatMonthlyRent(listing.price)}
-                        <span className="ml-1 text-xs font-normal text-slate-500">
-                          / tháng · ví dụ
-                        </span>
-                      </p>
-                      <KeyRound className="size-4 text-[#e88022]" />
-                    </div>
-                  </div>
-                </Link>
-                <Link
-                  href={`/find-room/${listing.slug}`}
-                  className="block border-t border-slate-200 px-6 py-3 text-sm font-semibold text-[#123b70] hover:text-[#b85e15]"
-                >
-                  Xem thông tin mẫu <ArrowRight className="ml-1 inline size-4" />
-                </Link>
-              </article>
-            ))}
-          </div>
+          <FeaturedPublicListings />
         </div>
       </section>
 

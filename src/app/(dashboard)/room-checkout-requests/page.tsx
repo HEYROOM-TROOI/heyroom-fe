@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { DoorOpen } from "lucide-react";
 import { DataTablePage } from "@/components/layout/data-table-page";
 import { Input } from "@/components/ui/input";
@@ -29,6 +30,8 @@ const statusOptions = [
 ];
 
 export default function RoomCheckoutRequestsPage() {
+  const pathname = usePathname();
+  const isAdminWorkspace = pathname.startsWith("/admin/");
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -52,8 +55,12 @@ export default function RoomCheckoutRequestsPage() {
 
   return (
     <DataTablePage
-      title="Yêu cầu trả phòng"
-      description="Danh sách yêu cầu trả phòng của cư dân"
+      title={isAdminWorkspace ? "Lịch sử yêu cầu Tenant trả phòng" : "Yêu cầu trả phòng"}
+      description={
+        isAdminWorkspace
+          ? "Theo dõi yêu cầu rời phòng giữa Tenant và Owner trên toàn nền tảng. Yêu cầu Owner chấm dứt dịch vụ HeyRoom là quy trình riêng."
+          : "Các yêu cầu rời phòng thuộc cơ sở bạn được cấp quyền; Owner xử lý bàn giao, công nợ và ngày kết thúc thuê."
+      }
       icon={<DoorOpen className="h-5 w-5" />}
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

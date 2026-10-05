@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { PageHeader } from "@/components/layout/page-header";
 import { Select } from "@/components/ui/select";
@@ -30,6 +31,8 @@ const METHOD_OPTIONS = [
 ];
 
 export default function PaymentsPage() {
+  const pathname = usePathname();
+  const isAdminWorkspace = pathname.startsWith("/admin/");
   const user = useAuthStore((state) => state.user);
   const canManage = Boolean(
     user?.roles?.some((role) => ["admin", "owner", "staff"].includes(role)),
@@ -64,8 +67,12 @@ export default function PaymentsPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Giao dịch thanh toán"
-        description="Tenant báo chuyển khoản ở trạng thái chờ; chủ trọ xác nhận sau khi đối chiếu tiền đã nhận."
+        title={isAdminWorkspace ? "Lịch sử thanh toán tiền thuê" : "Giao dịch thanh toán"}
+        description={
+          isAdminWorkspace
+            ? "Lịch sử Tenant thanh toán cho Owner để giám sát và hỗ trợ. Không gộp với phí gói dịch vụ Owner trả HeyRoom."
+            : "Tenant báo chuyển khoản ở trạng thái chờ; chủ trọ xác nhận sau khi đối chiếu tiền đã nhận."
+        }
       />
       <div className="flex flex-wrap gap-3 rounded-xl border bg-white p-4">
         {canManage && (

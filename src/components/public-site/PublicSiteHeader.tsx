@@ -8,6 +8,7 @@ import {
   FileText,
   LayoutDashboard,
   LogOut,
+  MessageCircle,
   Menu,
   UserRound,
   X,
@@ -95,6 +96,15 @@ function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
               className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition outline-none hover:bg-[#f5f1e9] focus:bg-[#f5f1e9]"
             >
               <FileText className="size-4 text-slate-500" /> Hợp đồng của tôi
+            </Link>
+          </DropdownMenu.Item>
+          <DropdownMenu.Item asChild>
+            <Link
+              href="/account/requests"
+              onClick={onNavigate}
+              className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition outline-none hover:bg-[#f5f1e9] focus:bg-[#f5f1e9]"
+            >
+              <MessageCircle className="size-4 text-slate-500" /> Lịch xem và yêu cầu thuê
             </Link>
           </DropdownMenu.Item>
           {capabilities.length > 0 && (

@@ -58,7 +58,7 @@ export default function ResidenceRecordsPage() {
   return (
     <DataTablePage
       title="Hồ sơ cư trú"
-      description="Theo dõi hồ sơ cư trú và minh chứng đã được quét. Hồ sơ được tạo từ trang chi tiết của từng cư dân."
+      description="Hồ sơ nội bộ HeyRoom gắn với một cư dân, gồm trạng thái xử lý và tệp minh chứng. Hồ sơ này không tự xác nhận đã khai báo tạm trú với cơ quan nhà nước."
       icon={<ClipboardCheck className="h-4 w-4" />}
       actions={
         <Link href="/tenants/create">

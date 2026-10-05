@@ -17,6 +17,9 @@ import {
 import { useAuthStore } from "@/lib/stores";
 import type { UserRole } from "@/lib/types/user";
 import { workspaceFromPath, workspaceHref } from "@/lib/auth/workspace-routes";
+import { OwnerDashboardPanel } from "./_components/OwnerDashboardPanel";
+import { AdminDashboardPanel } from "./_components/AdminDashboardPanel";
+import { TenantDashboardPanel } from "./_components/TenantDashboardPanel";
 
 const workspaceContent: Record<
   UserRole,
@@ -72,7 +75,7 @@ const workspaceContent: Record<
     actions: [
       {
         title: "Cơ sở và phòng",
-        description: "Tạo cơ sở, tòa nhà, phòng và giường trong phạm vi của bạn.",
+        description: "Tạo cơ sở, tòa nhà và phòng. Mỗi phòng là một đơn vị cho thuê.",
         href: "/properties",
         icon: Building2,
       },
@@ -195,6 +198,22 @@ export default function DashboardOverview() {
       <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 md:text-base">
         {content.description}
       </p>
+
+      {role === "owner" ? (
+        <div className="mt-8">
+          <OwnerDashboardPanel />
+        </div>
+      ) : null}
+      {role === "admin" ? (
+        <div className="mt-8">
+          <AdminDashboardPanel />
+        </div>
+      ) : null}
+      {role === "tenant" ? (
+        <div className="mt-8">
+          <TenantDashboardPanel />
+        </div>
+      ) : null}
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {content.actions.map((action) => {

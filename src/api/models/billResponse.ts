@@ -1,10 +1,10 @@
 /* eslint-disable */
-import type { BillDetail } from './billDetail';
+import type { Bill } from './bill';
 import type { Error } from './error';
 
 export interface BillResponse {
   success: boolean;
-  data?: BillDetail;
+  data?: Bill;
   /** @nullable */
   trace_id: string | null;
   timestamp: string;

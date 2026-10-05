@@ -124,7 +124,7 @@ export default function PostsPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Bài đăng"
-        description="Quản lý nội dung bảng tin cư dân"
+        description="Quản lý bài đăng theo chức năng hiện có. Bài đăng tại đây chưa đồng nghĩa nội dung đã được xuất bản lên trang chủ/blog công khai HeyRoom."
         actions={
           <Link href="/posts/create">
             <Button leftIcon={<Plus className="h-4 w-4" />}>Tạo bài đăng</Button>

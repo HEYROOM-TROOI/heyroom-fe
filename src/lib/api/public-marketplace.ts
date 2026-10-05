@@ -10,7 +10,6 @@ export interface ApiEnvelope<T> {
 export interface PublicPropertyRoom {
   id: string;
   name: string;
-  code: string;
   capacity: number;
   monthly_rent: number;
   area_m2: number | null;
@@ -77,20 +76,42 @@ export interface PropertyInquiryPage {
 }
 
 const keys = {
-  publicProperties: (city?: string) => ["public-properties", city ?? ""] as const,
+  publicProperties: (filters: PublicListingFilters) => ["public-properties", filters] as const,
   publicProperty: (id: string) => ["public-property", id] as const,
   ownerInquiries: (status?: InquiryStatus) => ["property-inquiries", status ?? ""] as const,
+  myInquiries: (page: number, pageSize: number) =>
+    ["my-property-inquiries", page, pageSize] as const,
 };
+
+export interface PublicListingFilters {
+  q?: string;
+  city?: string;
+  district?: string;
+  property_type?: PublicProperty["property_type"];
+  min_rent?: number;
+  max_rent?: number;
+  page?: number;
+  pageSize?: number;
+}
 
 export function publicListingMediaUrl(url: string): string {
   return new URL(url, baseConfig.backendDomain).toString();
 }
 
-export async function listPublicListings(city?: string) {
+export async function listPublicListings(filters: PublicListingFilters = {}) {
   return mainInstance<ApiEnvelope<PublicPropertyPage>>({
     url: "/api/v1/public/listings",
     method: "GET",
-    params: { page: 1, pageSize: 50, ...(city ? { city } : {}) },
+    params: {
+      page: filters.page ?? 1,
+      pageSize: filters.pageSize ?? 12,
+      ...(filters.q?.trim() ? { q: filters.q.trim() } : {}),
+      ...(filters.city?.trim() ? { city: filters.city.trim() } : {}),
+      ...(filters.district?.trim() ? { district: filters.district.trim() } : {}),
+      ...(filters.property_type ? { property_type: filters.property_type } : {}),
+      ...(filters.min_rent !== undefined ? { min_rent: filters.min_rent } : {}),
+      ...(filters.max_rent !== undefined ? { max_rent: filters.max_rent } : {}),
+    },
   });
 }
 
@@ -126,18 +147,47 @@ export async function createPublicPropertyInquiry(data: {
   });
 }
 
-export function usePublicListings(city?: string) {
+export function usePublicListings(
+  filters: PublicListingFilters = {},
+  initialPage?: PublicPropertyPage,
+) {
   return useQuery({
-    queryKey: keys.publicProperties(city),
-    queryFn: () => listPublicListings(city),
+    queryKey: keys.publicProperties(filters),
+    queryFn: () => listPublicListings(filters),
+    ...(initialPage
+      ? {
+          initialData: { success: true, data: initialPage } as ApiEnvelope<PublicPropertyPage>,
+          staleTime: 30_000,
+        }
+      : {}),
   });
 }
 
-export function usePublicListing(slug: string) {
+export function useMyPropertyInquiries(page = 1, pageSize = 20, enabled = true) {
+  return useQuery({
+    queryKey: keys.myInquiries(page, pageSize),
+    queryFn: () =>
+      mainInstance<ApiEnvelope<PropertyInquiryPage>>({
+        url: "/api/v1/property-inquiries/mine",
+        method: "GET",
+        params: { page, pageSize },
+      }),
+    enabled,
+    refetchOnWindowFocus: true,
+  });
+}
+
+export function usePublicListing(slug: string, initialListing?: PublicProperty) {
   return useQuery({
     queryKey: keys.publicProperty(slug),
     queryFn: () => getPublicListing(slug),
     enabled: Boolean(slug),
+    ...(initialListing
+      ? {
+          initialData: { success: true, data: initialListing } as ApiEnvelope<PublicProperty>,
+          staleTime: 30_000,
+        }
+      : {}),
   });
 }
 

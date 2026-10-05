@@ -79,7 +79,7 @@ const navItems: NavItem[] = [
   },
   { type: "separator", label: "NỘI DUNG" },
   { label: "Yêu cầu xem / thuê", href: "/property-inquiries", icon: MessageCircle },
-  { label: "Bài đăng", href: "/posts", icon: Megaphone },
+  { label: "Bảng tin cư dân", href: "/posts", icon: Megaphone },
   {
     label: "Thông báo",
     icon: Bell,
@@ -96,13 +96,70 @@ const navItems: NavItem[] = [
   { label: "Nhật ký hệ thống", href: "/audit-logs", icon: ClipboardList },
 ];
 
+const adminNavItems: NavItem[] = [
+  { label: "Tổng quan nền tảng", href: "/dashboard", icon: LayoutDashboard },
+  {
+    label: "CHỦ TRỌ & NGƯỜI DÙNG",
+    icon: Users,
+    children: [
+      { label: "Danh bạ chủ trọ", href: "/owners", icon: Building2 },
+      { label: "Cư dân / người thuê", href: "/tenants", icon: Users },
+      { label: "Tài khoản nội bộ", href: "/accounts", icon: ShieldCheck },
+      { label: "Yêu cầu cấp quyền Owner", href: "/owner-applications", icon: ClipboardCheck },
+    ],
+  },
+  {
+    label: "HỒ SƠ THUÊ",
+    icon: ReceiptText,
+    children: [
+      { label: "Hồ sơ cư trú nội bộ", href: "/residence-records", icon: ClipboardCheck },
+      { label: "Kho hợp đồng", href: "/contracts", icon: ReceiptText },
+      { label: "Mẫu & loại hợp đồng", href: "/contract-types", icon: FileText },
+      { label: "Lịch sử trả phòng", href: "/room-checkout-requests", icon: DoorOpen },
+    ],
+  },
+  {
+    label: "THU TIỀN THUÊ",
+    icon: CreditCard,
+    children: [
+      { label: "Hóa đơn thuê Tenant → Owner", href: "/bills", icon: FileText },
+      { label: "Báo thanh toán tiền thuê", href: "/payments", icon: CreditCard },
+    ],
+  },
+  {
+    label: "VẬN HÀNH NỀN TẢNG",
+    icon: Network,
+    children: [
+      {
+        label: "Yêu cầu xem / thuê · lịch sử",
+        href: "/property-inquiries",
+        icon: MessageCircle,
+      },
+      { label: "Bài đăng / bảng tin", href: "/posts", icon: Megaphone },
+      { label: "Thông báo nền tảng", href: "/notifications", icon: Bell },
+      { label: "Sự cố", href: "/incidents", icon: AlertTriangle },
+      { label: "Loại sự cố", href: "/incident-types", icon: AlertTriangle },
+      { label: "Bảng kỹ thuật viên", href: "/technician-board", icon: Wrench },
+      { label: "Cấu hình hệ thống", href: "/settings", icon: SlidersHorizontal },
+      { label: "Nhật ký kiểm toán", href: "/audit-logs", icon: ClipboardList },
+    ],
+  },
+];
+
 const isSeparator = (item: NavItem): item is { type: "separator"; label: string } =>
   "type" in item && item.type === "separator";
 const isGroup = (item: NavItem): item is NavGroup => "children" in item;
 
 const ROLE_HIDDEN_PATHS: Record<UserRole, readonly string[]> = {
   admin: [],
-  owner: ["/accounts", "/owner-applications", "/settings", "/audit-logs"],
+  owner: [
+    "/accounts",
+    "/owner-applications",
+    "/settings",
+    "/audit-logs",
+    "/beds",
+    "/technician-board",
+  ],
   staff: [
     "/accounts",
     "/owner-applications",
@@ -385,11 +442,10 @@ export function Sidebar() {
   };
   const activeWorkspace = role ? workspaceInfo[role] : null;
   const canLoadPendingInquiries =
-    (role === "admin" || role === "owner") &&
-    (user?.dashboardCapabilities?.includes(role) ?? false);
+    role === "owner" && (user?.dashboardCapabilities?.includes(role) ?? false);
   const pendingInquiriesQuery = usePropertyInquiries("PENDING", canLoadPendingInquiries);
   const pendingInquiryCount = pendingInquiriesQuery.data?.data?.count ?? 0;
-  const visibleNavItems = navItems
+  const visibleNavItems = (role === "admin" ? adminNavItems : navItems)
     .map((item) => {
       if ("children" in item) {
         const children = item.children

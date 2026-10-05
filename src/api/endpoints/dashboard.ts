@@ -15,10 +15,12 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  DashboardAnalyticsResponse,
-  DashboardIncidentAnalyticsResponse,
-  DashboardSummaryResponse,
-  ErrorResponse
+  AdminDashboardResponse,
+  ErrorResponse,
+  GetAdminDashboardParams,
+  GetOwnerDashboardParams,
+  OwnerDashboardResponse,
+  TenantDashboardResponse
 } from '../models';
 
 import { mainInstance } from '../mutator/custom-instance';
@@ -28,17 +30,17 @@ import { mainInstance } from '../mutator/custom-instance';
 
 
 /**
- * Returns the eight aggregate metrics used by the administration dashboard.
- * @summary Get admin dashboard summary
+ * @summary Get owner portfolio occupancy and billing summary in the authenticated owner scope
  */
-export const getDashboardSummary = (
-    
+export const getOwnerDashboard = (
+    params?: GetOwnerDashboardParams,
  signal?: AbortSignal
 ) => {
       
       
-      return mainInstance<DashboardSummaryResponse>(
-      {url: `/api/v1/dashboard/summary`, method: 'GET', signal
+      return mainInstance<OwnerDashboardResponse>(
+      {url: `/api/v1/dashboard/owner`, method: 'GET',
+        params, signal
     },
       );
     }
@@ -46,69 +48,69 @@ export const getDashboardSummary = (
 
 
 
-export const getGetDashboardSummaryQueryKey = () => {
+export const getGetOwnerDashboardQueryKey = (params?: GetOwnerDashboardParams,) => {
     return [
-    `/api/v1/dashboard/summary`
+    `/api/v1/dashboard/owner`, ...(params ? [params]: [])
     ] as const;
     }
 
     
-export const getGetDashboardSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getDashboardSummary>>, TError = ErrorResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardSummary>>, TError, TData>>, }
+export const getGetOwnerDashboardQueryOptions = <TData = Awaited<ReturnType<typeof getOwnerDashboard>>, TError = ErrorResponse>(params?: GetOwnerDashboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnerDashboard>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetDashboardSummaryQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetOwnerDashboardQueryKey(params);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDashboardSummary>>> = ({ signal }) => getDashboardSummary(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOwnerDashboard>>> = ({ signal }) => getOwnerDashboard(params, signal);
 
       
 
       
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDashboardSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOwnerDashboard>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type GetDashboardSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getDashboardSummary>>>
-export type GetDashboardSummaryQueryError = ErrorResponse
+export type GetOwnerDashboardQueryResult = NonNullable<Awaited<ReturnType<typeof getOwnerDashboard>>>
+export type GetOwnerDashboardQueryError = ErrorResponse
 
 
-export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDashboardSummary>>, TError = ErrorResponse>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardSummary>>, TError, TData>> & Pick<
+export function useGetOwnerDashboard<TData = Awaited<ReturnType<typeof getOwnerDashboard>>, TError = ErrorResponse>(
+ params: undefined |  GetOwnerDashboardParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnerDashboard>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getDashboardSummary>>,
+          Awaited<ReturnType<typeof getOwnerDashboard>>,
           TError,
-          Awaited<ReturnType<typeof getDashboardSummary>>
+          Awaited<ReturnType<typeof getOwnerDashboard>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDashboardSummary>>, TError = ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardSummary>>, TError, TData>> & Pick<
+export function useGetOwnerDashboard<TData = Awaited<ReturnType<typeof getOwnerDashboard>>, TError = ErrorResponse>(
+ params?: GetOwnerDashboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnerDashboard>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getDashboardSummary>>,
+          Awaited<ReturnType<typeof getOwnerDashboard>>,
           TError,
-          Awaited<ReturnType<typeof getDashboardSummary>>
+          Awaited<ReturnType<typeof getOwnerDashboard>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDashboardSummary>>, TError = ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardSummary>>, TError, TData>>, }
+export function useGetOwnerDashboard<TData = Awaited<ReturnType<typeof getOwnerDashboard>>, TError = ErrorResponse>(
+ params?: GetOwnerDashboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnerDashboard>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get admin dashboard summary
+ * @summary Get owner portfolio occupancy and billing summary in the authenticated owner scope
  */
 
-export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDashboardSummary>>, TError = ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardSummary>>, TError, TData>>, }
+export function useGetOwnerDashboard<TData = Awaited<ReturnType<typeof getOwnerDashboard>>, TError = ErrorResponse>(
+ params?: GetOwnerDashboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnerDashboard>>, TError, TData>>, }
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetDashboardSummaryQueryOptions(options)
+  const queryOptions = getGetOwnerDashboardQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -121,17 +123,17 @@ export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDash
 
 
 /**
- * Returns paid bill revenue for the latest six billing periods and current bed occupancy. Expense data is unavailable and returned as null.
- * @summary Get dashboard finance and occupancy analytics
+ * @summary Get platform dashboard totals and operational billing context
  */
-export const getDashboardAnalytics = (
-    
+export const getAdminDashboard = (
+    params?: GetAdminDashboardParams,
  signal?: AbortSignal
 ) => {
       
       
-      return mainInstance<DashboardAnalyticsResponse>(
-      {url: `/api/v1/dashboard/analytics`, method: 'GET', signal
+      return mainInstance<AdminDashboardResponse>(
+      {url: `/api/v1/dashboard/admin`, method: 'GET',
+        params, signal
     },
       );
     }
@@ -139,69 +141,69 @@ export const getDashboardAnalytics = (
 
 
 
-export const getGetDashboardAnalyticsQueryKey = () => {
+export const getGetAdminDashboardQueryKey = (params?: GetAdminDashboardParams,) => {
     return [
-    `/api/v1/dashboard/analytics`
+    `/api/v1/dashboard/admin`, ...(params ? [params]: [])
     ] as const;
     }
 
     
-export const getGetDashboardAnalyticsQueryOptions = <TData = Awaited<ReturnType<typeof getDashboardAnalytics>>, TError = ErrorResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardAnalytics>>, TError, TData>>, }
+export const getGetAdminDashboardQueryOptions = <TData = Awaited<ReturnType<typeof getAdminDashboard>>, TError = ErrorResponse>(params?: GetAdminDashboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminDashboard>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetDashboardAnalyticsQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminDashboardQueryKey(params);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDashboardAnalytics>>> = ({ signal }) => getDashboardAnalytics(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminDashboard>>> = ({ signal }) => getAdminDashboard(params, signal);
 
       
 
       
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDashboardAnalytics>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminDashboard>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type GetDashboardAnalyticsQueryResult = NonNullable<Awaited<ReturnType<typeof getDashboardAnalytics>>>
-export type GetDashboardAnalyticsQueryError = ErrorResponse
+export type GetAdminDashboardQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminDashboard>>>
+export type GetAdminDashboardQueryError = ErrorResponse
 
 
-export function useGetDashboardAnalytics<TData = Awaited<ReturnType<typeof getDashboardAnalytics>>, TError = ErrorResponse>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardAnalytics>>, TError, TData>> & Pick<
+export function useGetAdminDashboard<TData = Awaited<ReturnType<typeof getAdminDashboard>>, TError = ErrorResponse>(
+ params: undefined |  GetAdminDashboardParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminDashboard>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getDashboardAnalytics>>,
+          Awaited<ReturnType<typeof getAdminDashboard>>,
           TError,
-          Awaited<ReturnType<typeof getDashboardAnalytics>>
+          Awaited<ReturnType<typeof getAdminDashboard>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetDashboardAnalytics<TData = Awaited<ReturnType<typeof getDashboardAnalytics>>, TError = ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardAnalytics>>, TError, TData>> & Pick<
+export function useGetAdminDashboard<TData = Awaited<ReturnType<typeof getAdminDashboard>>, TError = ErrorResponse>(
+ params?: GetAdminDashboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminDashboard>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getDashboardAnalytics>>,
+          Awaited<ReturnType<typeof getAdminDashboard>>,
           TError,
-          Awaited<ReturnType<typeof getDashboardAnalytics>>
+          Awaited<ReturnType<typeof getAdminDashboard>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetDashboardAnalytics<TData = Awaited<ReturnType<typeof getDashboardAnalytics>>, TError = ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardAnalytics>>, TError, TData>>, }
+export function useGetAdminDashboard<TData = Awaited<ReturnType<typeof getAdminDashboard>>, TError = ErrorResponse>(
+ params?: GetAdminDashboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminDashboard>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get dashboard finance and occupancy analytics
+ * @summary Get platform dashboard totals and operational billing context
  */
 
-export function useGetDashboardAnalytics<TData = Awaited<ReturnType<typeof getDashboardAnalytics>>, TError = ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardAnalytics>>, TError, TData>>, }
+export function useGetAdminDashboard<TData = Awaited<ReturnType<typeof getAdminDashboard>>, TError = ErrorResponse>(
+ params?: GetAdminDashboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminDashboard>>, TError, TData>>, }
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetDashboardAnalyticsQueryOptions(options)
+  const queryOptions = getGetAdminDashboardQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -214,17 +216,16 @@ export function useGetDashboardAnalytics<TData = Awaited<ReturnType<typeof getDa
 
 
 /**
- * Returns resolved incident counts for the latest six weeks and the top five rooms by incidents created in the current month. Until completed_at is available, resolved incidents are grouped by updated_at.
- * @summary Get dashboard incident analytics
+ * @summary Get the authenticated tenant contracts and issued bill snapshots
  */
-export const getDashboardIncidentAnalytics = (
+export const getTenantDashboard = (
     
  signal?: AbortSignal
 ) => {
       
       
-      return mainInstance<DashboardIncidentAnalyticsResponse>(
-      {url: `/api/v1/dashboard/incidents-analytics`, method: 'GET', signal
+      return mainInstance<TenantDashboardResponse>(
+      {url: `/api/v1/dashboard/tenant`, method: 'GET', signal
     },
       );
     }
@@ -232,69 +233,69 @@ export const getDashboardIncidentAnalytics = (
 
 
 
-export const getGetDashboardIncidentAnalyticsQueryKey = () => {
+export const getGetTenantDashboardQueryKey = () => {
     return [
-    `/api/v1/dashboard/incidents-analytics`
+    `/api/v1/dashboard/tenant`
     ] as const;
     }
 
     
-export const getGetDashboardIncidentAnalyticsQueryOptions = <TData = Awaited<ReturnType<typeof getDashboardIncidentAnalytics>>, TError = ErrorResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardIncidentAnalytics>>, TError, TData>>, }
+export const getGetTenantDashboardQueryOptions = <TData = Awaited<ReturnType<typeof getTenantDashboard>>, TError = ErrorResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTenantDashboard>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetDashboardIncidentAnalyticsQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetTenantDashboardQueryKey();
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDashboardIncidentAnalytics>>> = ({ signal }) => getDashboardIncidentAnalytics(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTenantDashboard>>> = ({ signal }) => getTenantDashboard(signal);
 
       
 
       
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDashboardIncidentAnalytics>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTenantDashboard>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type GetDashboardIncidentAnalyticsQueryResult = NonNullable<Awaited<ReturnType<typeof getDashboardIncidentAnalytics>>>
-export type GetDashboardIncidentAnalyticsQueryError = ErrorResponse
+export type GetTenantDashboardQueryResult = NonNullable<Awaited<ReturnType<typeof getTenantDashboard>>>
+export type GetTenantDashboardQueryError = ErrorResponse
 
 
-export function useGetDashboardIncidentAnalytics<TData = Awaited<ReturnType<typeof getDashboardIncidentAnalytics>>, TError = ErrorResponse>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardIncidentAnalytics>>, TError, TData>> & Pick<
+export function useGetTenantDashboard<TData = Awaited<ReturnType<typeof getTenantDashboard>>, TError = ErrorResponse>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTenantDashboard>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getDashboardIncidentAnalytics>>,
+          Awaited<ReturnType<typeof getTenantDashboard>>,
           TError,
-          Awaited<ReturnType<typeof getDashboardIncidentAnalytics>>
+          Awaited<ReturnType<typeof getTenantDashboard>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetDashboardIncidentAnalytics<TData = Awaited<ReturnType<typeof getDashboardIncidentAnalytics>>, TError = ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardIncidentAnalytics>>, TError, TData>> & Pick<
+export function useGetTenantDashboard<TData = Awaited<ReturnType<typeof getTenantDashboard>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTenantDashboard>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getDashboardIncidentAnalytics>>,
+          Awaited<ReturnType<typeof getTenantDashboard>>,
           TError,
-          Awaited<ReturnType<typeof getDashboardIncidentAnalytics>>
+          Awaited<ReturnType<typeof getTenantDashboard>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetDashboardIncidentAnalytics<TData = Awaited<ReturnType<typeof getDashboardIncidentAnalytics>>, TError = ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardIncidentAnalytics>>, TError, TData>>, }
+export function useGetTenantDashboard<TData = Awaited<ReturnType<typeof getTenantDashboard>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTenantDashboard>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get dashboard incident analytics
+ * @summary Get the authenticated tenant contracts and issued bill snapshots
  */
 
-export function useGetDashboardIncidentAnalytics<TData = Awaited<ReturnType<typeof getDashboardIncidentAnalytics>>, TError = ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardIncidentAnalytics>>, TError, TData>>, }
+export function useGetTenantDashboard<TData = Awaited<ReturnType<typeof getTenantDashboard>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTenantDashboard>>, TError, TData>>, }
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetDashboardIncidentAnalyticsQueryOptions(options)
+  const queryOptions = getGetTenantDashboardQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

@@ -102,7 +102,7 @@ export default function ContractTypesPage() {
     <>
       <DataTablePage
         title="Loại hợp đồng"
-        description="Quản lý danh sách loại hợp đồng trong hệ thống"
+        description="Danh mục mẫu/loại dùng khi lập hợp đồng mới. Đây không phải danh sách hợp đồng đã ký; sửa danh mục không thay đổi bản hợp đồng và tệp đã lưu."
         icon={<FileText className="h-4 w-4" />}
         actions={
           <Button

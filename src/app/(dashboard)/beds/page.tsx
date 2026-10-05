@@ -65,7 +65,7 @@ export default function BedsPage() {
     <>
       <DataTablePage
         title="Giường"
-        description="Quản lý giường trong phòng ở chung"
+        description="Dữ liệu vật lý/legacy để tương thích hồ sơ cũ. HeyRoom không cho thuê, đăng tin, đặt chỗ, tính occupancy hoặc tính tiền theo giường."
         icon={<BedDouble className="h-4 w-4" />}
         actions={
           <Link href="/beds/create">
@@ -102,7 +102,7 @@ export default function BedsPage() {
         isLoading={isLoading}
         isEmpty={!isLoading && !isError && beds.length === 0}
         emptyTitle="Chưa có giường"
-        emptyDescription="Chỉ phòng ở chung có sức chứa lớn hơn một mới được thêm giường."
+        emptyDescription="Giường không phải đơn vị thuê của HeyRoom. Chỉ truy cập trang này khi cần đối soát dữ liệu vật lý cũ."
         pagination={
           totalPages > 1
             ? { page, pageSize, total, totalPages, onPageChange: setPage }

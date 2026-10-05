@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Plus, Settings2 } from "lucide-react";
@@ -39,6 +40,8 @@ const STATUS_OPTIONS = [
 ];
 
 export default function BillsPage() {
+  const pathname = usePathname();
+  const isAdminWorkspace = pathname.startsWith("/admin/");
   const user = useAuthStore((state) => state.user);
   const canManage = Boolean(
     user?.roles?.some((role) => ["admin", "owner", "staff"].includes(role)),
@@ -93,8 +96,12 @@ export default function BillsPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Bảng kê tiền thuê"
-        description="Theo dõi khoản phải thu của từng kỳ thuê. Đây là bảng kê nội bộ, không thay thế hóa đơn điện tử thuế."
+        title={isAdminWorkspace ? "Bảng kê tiền thuê toàn nền tảng" : "Bảng kê tiền thuê"}
+        description={
+          isAdminWorkspace
+            ? "Lịch sử nghĩa vụ tiền thuê Tenant → Owner để hỗ trợ kiểm tra. Đây không phải doanh thu HeyRoom hay hóa đơn điện tử thuế."
+            : "Theo dõi khoản phải thu của từng kỳ thuê trong phạm vi được cấp quyền. Đây là bảng kê nội bộ, không thay thế hóa đơn điện tử thuế."
+        }
         actions={
           <div className="flex flex-wrap gap-2">
             {canManage && (

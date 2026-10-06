@@ -2,6 +2,7 @@
 import type { ResidentDocumentType } from './residentDocumentType';
 
 export interface ResidentDocumentCreateBody {
+  property_id: string;
   file_id: string;
   document_type: ResidentDocumentType;
   /**

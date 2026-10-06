@@ -140,6 +140,7 @@ import {
   getGetResidentByIdQueryKey,
   getGetResidentStaysQueryKey,
   getGetResidentDocumentsQueryKey,
+  getGetTenantInvitationsQueryKey,
 } from "@/api/endpoints/resident";
 import {
   getGetRolePermissionsQueryKey,
@@ -399,6 +400,7 @@ export const queryKeys = {
     detail: getGetResidentByIdQueryKey,
     stays: getGetResidentStaysQueryKey,
     documents: getGetResidentDocumentsQueryKey,
+    tenantInvitations: getGetTenantInvitationsQueryKey,
   },
   rolePermissions: {
     all: ["/api/v1/role-permissions"] as const,

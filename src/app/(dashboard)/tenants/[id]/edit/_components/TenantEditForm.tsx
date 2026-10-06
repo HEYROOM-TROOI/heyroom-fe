@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select } from "@/components/ui/select";
 import { useResident, useUpdateResident } from "@/lib/api/resident-domain";
 import { toast } from "@/lib/utils/toast";
 import { tenantEditSchema, type TenantEditFormValues } from "@/lib/validations/tenant";
@@ -25,8 +24,6 @@ export function TenantEditForm({ id }: TenantEditFormProps) {
   const {
     register,
     handleSubmit,
-    watch,
-    setValue,
     formState: { errors, isSubmitting },
     reset,
   } = useForm<TenantEditFormValues>({
@@ -42,7 +39,6 @@ export function TenantEditForm({ id }: TenantEditFormProps) {
       }
 
       reset({
-        user_id: resident.user_id || null,
         full_name: resident.full_name,
         email: resident.email || "",
         phone: resident.phone || "",
@@ -52,7 +48,6 @@ export function TenantEditForm({ id }: TenantEditFormProps) {
         emergency_contact_name: resident.emergency_contact_name || null,
         emergency_contact_phone: resident.emergency_contact_phone || null,
         emergency_contact_relation: resident.emergency_contact_relation || null,
-        status: resident.status,
         version: resident.version,
       });
     }
@@ -61,7 +56,6 @@ export function TenantEditForm({ id }: TenantEditFormProps) {
   const onSubmit = async (formData: TenantEditFormValues) => {
     try {
       const payload = {
-        user_id: formData.user_id || undefined,
         full_name: formData.full_name,
         email: formData.email && formData.email.trim() !== "" ? formData.email : undefined,
         phone: formData.phone || null,
@@ -71,7 +65,6 @@ export function TenantEditForm({ id }: TenantEditFormProps) {
         emergency_contact_name: formData.emergency_contact_name || undefined,
         emergency_contact_phone: formData.emergency_contact_phone || undefined,
         emergency_contact_relation: formData.emergency_contact_relation || undefined,
-        status: formData.status,
         version: formData.version,
       };
 
@@ -176,22 +169,10 @@ export function TenantEditForm({ id }: TenantEditFormProps) {
                     error={errors.date_of_birth?.message}
                     disabled={isSubmitting}
                   />
-                  <Select
-                    label="Trạng thái *"
-                    value={watch("status")}
-                    onValueChangeSync={(v) =>
-                      setValue("status", v as TenantEditFormValues["status"])
-                    }
-                    error={errors.status?.message}
-                    disabled={isSubmitting}
-                    options={[
-                      { value: "ACTIVE", label: "Đang ở" },
-                      { value: "INACTIVE", label: "Không hoạt động" },
-                      { value: "PENDING_INVITE", label: "Chờ mời" },
-                      { value: "MOVED_OUT", label: "Đã chuyển đi" },
-                      { value: "ARCHIVED", label: "Lưu trữ" },
-                    ]}
-                  />
+                  <p className="self-end text-sm leading-6 text-gray-600">
+                    Trạng thái: <strong>{data.data.status}</strong>. Quyền thuê được cập nhật
+                    theo lời mời và hợp đồng, không chỉnh tay tại đây.
+                  </p>
                 </div>
               </CardContent>
             </Card>

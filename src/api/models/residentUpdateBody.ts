@@ -1,5 +1,4 @@
 /* eslint-disable */
-import type { ResidentStatus } from './residentStatus';
 
 export interface ResidentUpdateBody {
   /**
@@ -7,7 +6,6 @@ export interface ResidentUpdateBody {
    * @maxLength 200
    */
   full_name?: string;
-  user_id?: string;
   /**
    * @maxLength 255
    * @nullable
@@ -45,7 +43,6 @@ export interface ResidentUpdateBody {
    * @nullable
    */
   emergency_contact_relation?: string | null;
-  status?: ResidentStatus;
   /**
    * @minimum 0
    * @exclusiveMinimum

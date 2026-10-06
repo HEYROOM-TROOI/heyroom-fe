@@ -21,8 +21,13 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ContractTypeCreateDialog } from "./_components/ContractTypeCreateDialog";
 import { ContractTypeEditDialog } from "./_components/ContractTypeEditDialog";
 import { ContractTypeDetailDialog } from "./_components/ContractTypeDetailDialog";
+import { useAuthStore } from "@/lib/stores";
 
 export default function ContractTypesPage() {
+  const user = useAuthStore((state) => state.user);
+  const roles = user?.roles ?? (user?.role ? [user.role] : []);
+  const isAdmin = roles.includes("admin");
+  const canCreate = isAdmin || roles.includes("owner");
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [selectedType, setSelectedType] = useState<string | null>(null);
@@ -94,6 +99,8 @@ export default function ContractTypesPage() {
   };
 
   const contractTypes = data?.data?.rows || [];
+  const canManageType = (ownerId: string | null | undefined) =>
+    isAdmin || (roles.includes("owner") && ownerId === user?.id);
   const total = data?.data?.count || 0;
   const pageSize = data?.data?.pageSize || 20;
   const totalPages = pageSize ? Math.ceil(total / pageSize) : 1;
@@ -105,12 +112,14 @@ export default function ContractTypesPage() {
         description="Danh mục mẫu/loại dùng khi lập hợp đồng mới. Đây không phải danh sách hợp đồng đã ký; sửa danh mục không thay đổi bản hợp đồng và tệp đã lưu."
         icon={<FileText className="h-4 w-4" />}
         actions={
-          <Button
-            leftIcon={<Plus className="h-4 w-4" />}
-            onClick={() => setIsCreateOpen(true)}
-          >
-            Thêm loại hợp đồng
-          </Button>
+          canCreate ? (
+            <Button
+              leftIcon={<Plus className="h-4 w-4" />}
+              onClick={() => setIsCreateOpen(true)}
+            >
+              Thêm loại hợp đồng
+            </Button>
+          ) : undefined
         }
         filters={
           <Input
@@ -150,22 +159,26 @@ export default function ContractTypesPage() {
                 </TableCell>
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-1">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      leftIcon={<Eye className="h-4 w-4" />}
-                      onClick={() => handleViewDetail(type.id)}
-                    >
-                      Xem
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      leftIcon={<Edit className="h-4 w-4" />}
-                      onClick={() => handleEdit(type.id)}
-                    >
-                      Sửa
-                    </Button>
+                    {canManageType(type.owner_id) && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        leftIcon={<Eye className="h-4 w-4" />}
+                        onClick={() => handleViewDetail(type.id)}
+                      >
+                        Xem
+                      </Button>
+                    )}
+                    {canManageType(type.owner_id) && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        leftIcon={<Edit className="h-4 w-4" />}
+                        onClick={() => handleEdit(type.id)}
+                      >
+                        Sửa
+                      </Button>
+                    )}
                     <Button
                       variant="ghost"
                       size="sm"
@@ -187,6 +200,9 @@ export default function ContractTypesPage() {
         <ContractTypeDetailDialog
           contractTypeId={selectedType}
           onClose={handleCloseDialog}
+          canEdit={contractTypes.some(
+            (type) => type.id === selectedType && canManageType(type.owner_id),
+          )}
           onEdit={() => setIsEditMode(true)}
         />
       )}

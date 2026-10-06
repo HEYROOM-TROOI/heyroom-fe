@@ -1,6 +1,4 @@
 /* eslint-disable */
-import type { ResidentStatus } from './residentStatus';
-import type { ResidentInitialStayCreateBody } from './residentInitialStayCreateBody';
 
 export interface ResidentCreateBody {
   property_id: string;
@@ -9,7 +7,6 @@ export interface ResidentCreateBody {
    * @maxLength 200
    */
   full_name: string;
-  user_id?: string;
   /**
    * @maxLength 255
    * @nullable
@@ -47,6 +44,4 @@ export interface ResidentCreateBody {
    * @nullable
    */
   emergency_contact_relation?: string | null;
-  status?: ResidentStatus;
-  initial_stay?: ResidentInitialStayCreateBody;
 }

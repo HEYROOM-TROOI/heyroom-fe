@@ -10,6 +10,7 @@ import { useRegister } from "@/api/endpoints/authentication";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { registerSchema, type RegisterFormValues } from "@/lib/validations";
+import { safeReturnTo } from "@/lib/auth/safe-return-to";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -31,7 +32,10 @@ export default function RegisterPage() {
           phone: values.phone,
         },
       });
-      router.push("/login");
+      const returnTo = safeReturnTo(
+        new URLSearchParams(window.location.search).get("returnTo"),
+      );
+      router.push(returnTo ? `/login?returnTo=${encodeURIComponent(returnTo)}` : "/login");
     } catch {
       setError("root", { message: "Không thể tạo tài khoản lúc này. Vui lòng thử lại." });
     }

@@ -11,6 +11,7 @@ import { useCreateContractType } from "@/api/endpoints/contract-types";
 import { toast } from "@/lib/utils/toast";
 import { cn } from "@/lib/utils";
 import { useInvalidate } from "@/lib/query";
+import { useAuthStore } from "@/lib/stores";
 import {
   contractTypeSchema,
   type ContractTypeFormValues,
@@ -34,6 +35,9 @@ export function ContractTypeCreateDialog({
   onOpenChange,
   onSuccess,
 }: ContractTypeCreateDialogProps) {
+  const isAdmin = useAuthStore(
+    (state) => state.user?.roles?.includes("admin") ?? state.user?.role === "admin",
+  );
   const invalidate = useInvalidate();
   const createContractTypeMutation = useCreateContractType();
 
@@ -81,7 +85,11 @@ export function ContractTypeCreateDialog({
         <div className="flex items-center justify-between border-b px-6 py-4">
           <div>
             <h2 className="text-xl font-semibold text-gray-900">Thêm loại hợp đồng</h2>
-            <p className="text-sm text-gray-500">Tạo mới loại hợp đồng trong hệ thống</p>
+            <p className="text-sm text-gray-500">
+              {isAdmin
+                ? "Tạo mẫu hợp đồng dùng chung trên nền tảng."
+                : "Tạo mẫu riêng để dùng trong các hợp đồng thuộc cơ sở của bạn."}
+            </p>
           </div>
           <button
             onClick={() => onOpenChange(false)}

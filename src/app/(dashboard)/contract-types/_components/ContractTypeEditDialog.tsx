@@ -46,8 +46,8 @@ export function ContractTypeEditDialog({
       reset({
         code: data.data.code,
         nameVi: data.data.name_vi,
-        nameEn: data.data.name_en,
-        description: data.data.description,
+        nameEn: data.data.name_en ?? "",
+        description: data.data.description ?? "",
       });
     }
   }, [data, reset]);

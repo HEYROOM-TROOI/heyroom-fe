@@ -9,6 +9,7 @@ import { useGetContractTypeById } from "@/api/endpoints/contract-types";
 interface ContractTypeDetailDialogProps {
   contractTypeId: string;
   onClose: () => void;
+  canEdit: boolean;
   onEdit: () => void;
 }
 
@@ -35,6 +36,7 @@ function InfoRow({
 export function ContractTypeDetailDialog({
   contractTypeId,
   onClose,
+  canEdit,
   onEdit,
 }: ContractTypeDetailDialogProps) {
   const { data, isLoading } = useGetContractTypeById(contractTypeId);
@@ -75,9 +77,11 @@ export function ContractTypeDetailDialog({
             <p className="text-sm text-gray-500">{contractType.code}</p>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={onEdit}>
-              Chỉnh sửa
-            </Button>
+            {canEdit && (
+              <Button variant="outline" size="sm" onClick={onEdit}>
+                Chỉnh sửa
+              </Button>
+            )}
             <button onClick={onClose} className="rounded-md p-2 hover:bg-gray-100">
               <X className="h-5 w-5" />
             </button>

@@ -4,6 +4,7 @@ import type { ResidentDocumentType } from './residentDocumentType';
 export interface ResidentDocument {
   id: string;
   resident_id: string;
+  property_id: string;
   file_id: string;
   document_type: ResidentDocumentType;
   /** @nullable */

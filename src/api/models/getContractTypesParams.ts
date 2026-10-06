@@ -3,7 +3,7 @@ import type { GetContractTypesSortOrder } from './getContractTypesSortOrder';
 
 export type GetContractTypesParams = {
 /**
- * filter, visit https://www.npmjs.com/package/sequelize-api-paginate for syntax
+ * @maxLength 500
  */
 filters?: string;
 /**
@@ -27,4 +27,5 @@ page?: number;
  * @exclusiveMinimum
  */
 pageSize?: number;
+owner_id?: string;
 };

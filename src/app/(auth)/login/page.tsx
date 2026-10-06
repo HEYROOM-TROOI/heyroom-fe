@@ -1,8 +1,9 @@
 "use client";
 
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, ArrowRight, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -14,6 +15,18 @@ import { loginSchema, type LoginFormValues } from "@/lib/validations";
 import { mapPublicUser } from "@/lib/auth/user-mapper";
 import { getProfile } from "@/api/endpoints/authentication";
 import { safeReturnTo } from "@/lib/auth/safe-return-to";
+
+function RegisterLink() {
+  const returnTo = safeReturnTo(useSearchParams().get("returnTo"));
+  return (
+    <Link
+      href={returnTo ? `/register?returnTo=${encodeURIComponent(returnTo)}` : "/register"}
+      className="font-semibold text-[#b85e15] hover:underline"
+    >
+      Đăng ký
+    </Link>
+  );
+}
 
 export default function LoginPage() {
   const router = useRouter();
@@ -98,9 +111,9 @@ export default function LoginPage() {
             />
             <p className="text-sm text-slate-500">
               Chưa có tài khoản?{" "}
-              <Link href="/register" className="font-semibold text-[#b85e15] hover:underline">
-                Đăng ký
-              </Link>
+              <Suspense fallback={<Link href="/register">Đăng ký</Link>}>
+                <RegisterLink />
+              </Suspense>
             </p>
           </div>
           <h1 className="mt-12 text-4xl font-semibold tracking-[-0.04em] text-slate-900">

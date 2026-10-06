@@ -2,7 +2,7 @@
 
 import { use, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, FileText, Home, UserRound } from "lucide-react";
+import { ArrowLeft, FileText, Home, Mail, UserRound } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,9 @@ import {
 } from "@/components/ui/table";
 import {
   createResidentDocument,
+  issueTenantInvitation,
+  listTenantInvitations,
+  residentDocumentFileUrl,
   residentQueryKeys,
   useResident,
   useResidentDocuments,
@@ -27,6 +30,9 @@ import {
 } from "@/lib/api/resident-domain";
 import { uploadFile } from "@/api/endpoints/files";
 import { useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
+import { useGetRooms } from "@/api/endpoints/room";
+import { useGetProperties } from "@/api/endpoints/property";
 import { toast } from "@/lib/utils/toast";
 import { useAuthStore } from "@/lib/stores/auth.store";
 import { ResidenceRecordPanel } from "./_components/ResidenceRecordDialog";
@@ -51,7 +57,31 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
   const [documentType, setDocumentType] = useState("CCCD");
   const [documentName, setDocumentName] = useState("");
   const [isUploading, setIsUploading] = useState(false);
+  const [selectedPropertyId, setSelectedPropertyId] = useState("");
+  const [selectedRoomId, setSelectedRoomId] = useState("");
+  const [inviting, setInviting] = useState(false);
+  const [developmentLink, setDevelopmentLink] = useState("");
   const profile = resident.data?.data;
+  const propertyId = selectedPropertyId || profile?.property_access?.[0]?.property_id || "";
+  const propertyDirectory = useGetProperties(
+    { page: 1, pageSize: 100, status: "ACTIVE" },
+    { query: { enabled: canManageDocuments } },
+  );
+  const propertyNames = new Map(
+    (propertyDirectory.data?.data?.rows ?? []).map((property) => [
+      property.id,
+      `${property.name}${property.address_line ? ` · ${property.address_line}` : ""}`,
+    ]),
+  );
+  const availableRooms = useGetRooms(
+    { page: 1, pageSize: 100, property_id: propertyId || undefined },
+    { query: { enabled: Boolean(propertyId) && canManageDocuments } },
+  );
+  const invitations = useQuery({
+    queryKey: ["resident-domain", "invitations", id, propertyId],
+    queryFn: () => listTenantInvitations(id, propertyId),
+    enabled: Boolean(propertyId) && canManageDocuments,
+  });
 
   if (resident.isLoading)
     return (
@@ -69,10 +99,47 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
   const activeStay = stays.data?.data?.find((stay) => stay.derived_status === "ACTIVE");
   const allStays = stays.data?.data ?? profile.stays ?? [];
   const allDocuments = documents.data?.data ?? profile.documents ?? [];
+  const selectableRooms = (availableRooms.data?.data?.rows ?? []).filter(
+    (room) => room.status !== "MAINTENANCE",
+  );
+
+  async function handleInvitation(replace = false) {
+    if (!propertyId || !selectedRoomId) return;
+    setInviting(true);
+    try {
+      const result = await issueTenantInvitation(id, propertyId, selectedRoomId, replace);
+      setDevelopmentLink(result.data?.dev_url ?? "");
+      await invitations.refetch();
+      toast.success(
+        result.data?.dev_url
+          ? "Đã tạo lời mời; có thể thử liên kết local bên dưới"
+          : "Đã gửi hoặc xác nhận lời mời hiện có",
+      );
+    } catch (error) {
+      toast.apiError(error, "Không thể gửi lời mời; kiểm tra email, phòng và dịch vụ email");
+    } finally {
+      setInviting(false);
+    }
+  }
 
   async function handleDocumentUpload() {
     if (!selectedFile) {
       toast.error("Chọn một file trước khi tải lên");
+      return;
+    }
+    if (!propertyId) {
+      toast.error("Chọn khu nhà của hồ sơ trước khi tải tài liệu");
+      return;
+    }
+    if (
+      !["application/pdf", "image/jpeg", "image/png"].includes(selectedFile.type) ||
+      selectedFile.size > 15 * 1024 * 1024
+    ) {
+      toast.error("Chỉ nhận PDF, JPG, PNG tối đa 15 MB");
+      return;
+    }
+    if (documentType === "CONTRACT_SCAN" && selectedFile.type !== "application/pdf") {
+      toast.error("Bản hợp đồng ký giấy phải là PDF");
       return;
     }
     setIsUploading(true);
@@ -85,6 +152,7 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
       const fileId = uploaded.data?.id;
       if (!fileId) throw new Error("Upload không trả về file ID");
       await createResidentDocument(id, {
+        property_id: propertyId,
         file_id: fileId,
         document_type: documentType as "CCCD" | "PASSPORT" | "CONTRACT_SCAN" | "OTHER",
         document_name: documentName || selectedFile.name,
@@ -207,6 +275,108 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
           </CardContent>
         </Card>
       </div>
+      {canManageDocuments && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Mail className="text-brand-500 h-5 w-5" />
+              Mời người thuê hoàn tất hồ sơ
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm leading-6 text-gray-600">
+              Lời mời gửi tới {profile.email ?? "email chưa có"}. Người nhận đăng nhập đúng
+              email, xác nhận thông tin; quyền vào phòng chỉ mở sau khi Owner kích hoạt hợp
+              đồng ký giấy có PDF hợp lệ.
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Select
+                label="Khu nhà"
+                value={propertyId}
+                onValueChange={(value) => {
+                  setSelectedPropertyId(value);
+                  setSelectedRoomId("");
+                }}
+                options={(profile.property_access ?? []).map((access) => ({
+                  value: access.property_id,
+                  label:
+                    propertyNames.get(access.property_id) ??
+                    `Khu nhà ${access.property_id.slice(0, 8)}…`,
+                }))}
+              />
+              <Select
+                label="Phòng thuê nguyên phòng"
+                placeholder="Chọn phòng cho lời mời"
+                value={selectedRoomId}
+                onValueChange={setSelectedRoomId}
+                options={selectableRooms.map((room) => ({
+                  value: room.id,
+                  label: `${room.name} · ${room.code}`,
+                }))}
+                disabled={availableRooms.isLoading || selectableRooms.length === 0}
+              />
+            </div>
+            {selectableRooms.length === 0 && (
+              <p className="text-sm text-amber-700">
+                Khu nhà chưa có phòng phù hợp; hãy tạo phòng trước. Lưu trú sẽ được ghi nhận
+                sau khi hợp đồng được kích hoạt.
+              </p>
+            )}
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                type="button"
+                onClick={() => void handleInvitation()}
+                loading={inviting}
+                disabled={
+                  !profile.email ||
+                  !selectedRoomId ||
+                  Boolean(invitations.data?.data?.[0]?.accepted_at)
+                }
+              >
+                Gửi lời mời
+              </Button>
+              {invitations.data?.data?.[0] && !invitations.data.data[0].accepted_at && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => void handleInvitation(true)}
+                  disabled={!selectedRoomId || inviting}
+                >
+                  Cấp lại link
+                </Button>
+              )}
+              <span className="text-sm text-gray-600">
+                {invitations.isLoading
+                  ? "Đang kiểm tra lời mời…"
+                  : invitations.isError
+                    ? "Không tải được lịch sử lời mời."
+                    : invitations.data?.data?.[0]?.accepted_at
+                      ? "Người thuê đã nhận lời mời; chờ hồ sơ và hợp đồng được Owner hoàn tất."
+                      : invitations.data?.data?.[0]
+                        ? `Lời mời ${new Date(invitations.data.data[0].expires_at) <= new Date() ? "đã hết hạn" : invitations.data.data[0].delivery_status.toLowerCase()} · hạn ${new Date(invitations.data.data[0].expires_at).toLocaleString("vi-VN")}`
+                        : "Chưa gửi lời mời"}
+              </span>
+            </div>
+            {developmentLink && (
+              <Input
+                label="Liên kết thử nghiệm local (không dùng khi deploy)"
+                value={developmentLink}
+                readOnly
+                onFocus={(event) => event.currentTarget.select()}
+              />
+            )}
+            <p className="text-xs leading-5 text-gray-500">
+              Sau khi người thuê nhận lời mời, liên kết bản CCCD/hộ chiếu đã kiểm tra ở mục tài
+              liệu và tải PDF hợp đồng ký giấy trong{" "}
+              <Link href="/contracts" className="font-medium underline">
+                Quản lý hợp đồng
+              </Link>
+              . Chỉ kích hoạt khi Owner đã đối chiếu giấy tờ; hệ thống mở quyền và ghi nhận
+              ngày lưu trú cùng giao dịch kích hoạt.
+            </p>
+          </CardContent>
+        </Card>
+      )}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -299,7 +469,7 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
                 <input
                   id="resident-document-file"
                   type="file"
-                  accept="image/*,.pdf"
+                  accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
                   onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)}
                   className="block h-9 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-xs"
                 />
@@ -328,7 +498,16 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
                 {allDocuments.map((document) => (
                   <TableRow key={document.id}>
                     <TableCell>{document.document_type}</TableCell>
-                    <TableCell>{document.document_name ?? document.file_id}</TableCell>
+                    <TableCell>
+                      <a
+                        href={residentDocumentFileUrl(document.file_id)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-brand-700 font-medium underline underline-offset-2"
+                      >
+                        {document.document_name ?? "Tải tài liệu"}
+                      </a>
+                    </TableCell>
                     <TableCell>{document.issued_date ?? "—"}</TableCell>
                     <TableCell>{document.expiry_date ?? "—"}</TableCell>
                     <TableCell>

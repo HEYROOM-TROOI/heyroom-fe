@@ -36,6 +36,7 @@ export interface ResidentStay {
 export interface ResidentDocument {
   id: string;
   resident_id: string;
+  property_id: string | null;
   file_id: string;
   document_type: "CCCD" | "PASSPORT" | "CONTRACT_SCAN" | "OTHER";
   document_name: string | null;
@@ -111,7 +112,6 @@ export interface ResidenceRecordListParams {
 export interface ResidentCreateInput {
   property_id: string;
   full_name: string;
-  user_id?: string | null;
   email?: string | null;
   phone?: string | null;
   id_number?: string | null;
@@ -120,13 +120,6 @@ export interface ResidentCreateInput {
   emergency_contact_name?: string | null;
   emergency_contact_phone?: string | null;
   emergency_contact_relation?: string | null;
-  initial_stay?: {
-    room_id: string;
-    bed_id?: string | null;
-    move_in_at?: string;
-    stay_type?: ResidentStayType;
-  };
-  status?: ResidentStatus;
 }
 
 export interface ResidentUpdateInput extends Partial<
@@ -144,6 +137,7 @@ export interface ResidentStayCreateInput {
 }
 
 export interface ResidentDocumentCreateInput {
+  property_id: string;
   file_id: string;
   document_type: ResidentDocument["document_type"];
   document_name?: string | null;
@@ -225,6 +219,70 @@ export function createResidentDocument(residentId: string, data: ResidentDocumen
     method: "POST",
     data,
   });
+}
+
+export interface TenantInvitation {
+  id: string;
+  resident_id: string;
+  property_id: string;
+  room_id: string;
+  recipient_email: string;
+  expires_at: string;
+  accepted_at: string | null;
+  delivery_status: "PENDING" | "SENT" | "LOCAL" | "FAILED";
+  dev_url?: string;
+}
+
+export function listTenantInvitations(residentId: string, propertyId: string) {
+  return request<ApiEnvelope<TenantInvitation[]>>({
+    url: `/api/v1/residents/${residentId}/invitations`,
+    method: "GET",
+    params: { property_id: propertyId },
+  });
+}
+
+export function issueTenantInvitation(
+  residentId: string,
+  propertyId: string,
+  roomId: string,
+  replace = false,
+) {
+  return request<ApiEnvelope<TenantInvitation>>({
+    url: `/api/v1/residents/${residentId}/invitations`,
+    method: "POST",
+    data: { property_id: propertyId, room_id: roomId, replace },
+  });
+}
+
+export interface TenantInvitationAcceptInput {
+  token: string;
+  consent: true;
+  full_name: string;
+  phone?: string | null;
+  id_number?: string | null;
+  date_of_birth?: string | null;
+  emergency_contact_name?: string | null;
+  emergency_contact_phone?: string | null;
+}
+
+export function acceptTenantInvitation(data: TenantInvitationAcceptInput) {
+  return request<
+    ApiEnvelope<{
+      resident_id: string;
+      property_id: string;
+      room_id: string;
+      status: "PENDING_CONTRACT";
+    }>
+  >({
+    url: "/api/v1/resident-invitations/accept",
+    method: "POST",
+    data,
+  });
+}
+
+export function residentDocumentFileUrl(fileId: string): string {
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") ?? "";
+  return `${baseUrl}/api/v1/files/${encodeURIComponent(fileId)}/content?mode=download`;
 }
 
 export function listResidenceRecords(params?: ResidenceRecordListParams) {

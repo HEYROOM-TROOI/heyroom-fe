@@ -1,30 +1,22 @@
 /* eslint-disable */
+import type { ContractTypeDefaultRules } from './contractTypeDefaultRules';
 
 export interface ContractType {
   id: string;
   /**
-   * @minLength 1
-   * @maxLength 200
+   * @nullable
+   * @pattern ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
    */
+  owner_id: string | null;
   code: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
   name_vi: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  name_en: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  description: string;
+  /** @nullable */
+  name_en: string | null;
+  /** @nullable */
+  description: string | null;
+  /** @nullable */
+  template: string | null;
+  default_rules: ContractTypeDefaultRules;
   created_at: string;
-  /** @nullable */
-  updated_at: string | null;
-  /** @nullable */
-  deleted_at: string | null;
+  updated_at: string;
 }

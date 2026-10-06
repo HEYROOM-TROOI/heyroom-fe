@@ -22,6 +22,7 @@ import type {
   ErrorResponse,
   GetResidentStaysParams,
   GetResidentsParams,
+  GetTenantInvitationsParams,
   ResidentCreateBody,
   ResidentDeleteResponse,
   ResidentDocumentCreateBody,
@@ -32,7 +33,12 @@ import type {
   ResidentStayCreateBody,
   ResidentStayResponse,
   ResidentStaysResponse,
-  ResidentUpdateBody
+  ResidentUpdateBody,
+  TenantInvitationAcceptBody,
+  TenantInvitationAcceptResponse,
+  TenantInvitationIssueBody,
+  TenantInvitationListResponse,
+  TenantInvitationResponse
 } from '../models';
 
 import { mainInstance } from '../mutator/custom-instance';
@@ -798,6 +804,235 @@ export const useCreateResidentDocument = <TError = ErrorResponse,
       > => {
 
       const mutationOptions = getCreateResidentDocumentMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary List invitations for an owned resident/property
+ */
+export const getTenantInvitations = (
+    residentId: string,
+    params: GetTenantInvitationsParams,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mainInstance<TenantInvitationListResponse>(
+      {url: `/api/v1/residents/${residentId}/invitations`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+  
+
+
+
+export const getGetTenantInvitationsQueryKey = (residentId?: string,
+    params?: GetTenantInvitationsParams,) => {
+    return [
+    `/api/v1/residents/${residentId}/invitations`, ...(params ? [params]: [])
+    ] as const;
+    }
+
+    
+export const getGetTenantInvitationsQueryOptions = <TData = Awaited<ReturnType<typeof getTenantInvitations>>, TError = ErrorResponse>(residentId: string,
+    params: GetTenantInvitationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTenantInvitations>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTenantInvitationsQueryKey(residentId,params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTenantInvitations>>> = ({ signal }) => getTenantInvitations(residentId,params, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(residentId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTenantInvitations>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetTenantInvitationsQueryResult = NonNullable<Awaited<ReturnType<typeof getTenantInvitations>>>
+export type GetTenantInvitationsQueryError = ErrorResponse
+
+
+export function useGetTenantInvitations<TData = Awaited<ReturnType<typeof getTenantInvitations>>, TError = ErrorResponse>(
+ residentId: string,
+    params: GetTenantInvitationsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTenantInvitations>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTenantInvitations>>,
+          TError,
+          Awaited<ReturnType<typeof getTenantInvitations>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetTenantInvitations<TData = Awaited<ReturnType<typeof getTenantInvitations>>, TError = ErrorResponse>(
+ residentId: string,
+    params: GetTenantInvitationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTenantInvitations>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTenantInvitations>>,
+          TError,
+          Awaited<ReturnType<typeof getTenantInvitations>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetTenantInvitations<TData = Awaited<ReturnType<typeof getTenantInvitations>>, TError = ErrorResponse>(
+ residentId: string,
+    params: GetTenantInvitationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTenantInvitations>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List invitations for an owned resident/property
+ */
+
+export function useGetTenantInvitations<TData = Awaited<ReturnType<typeof getTenantInvitations>>, TError = ErrorResponse>(
+ residentId: string,
+    params: GetTenantInvitationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTenantInvitations>>, TError, TData>>, }
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetTenantInvitationsQueryOptions(residentId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Invite a tenant to complete a whole-room resident profile
+ */
+export const issueTenantInvitation = (
+    residentId: string,
+    tenantInvitationIssueBody: TenantInvitationIssueBody,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mainInstance<TenantInvitationResponse>(
+      {url: `/api/v1/residents/${residentId}/invitations`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: tenantInvitationIssueBody, signal
+    },
+      );
+    }
+  
+
+
+export const getIssueTenantInvitationMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof issueTenantInvitation>>, TError,{residentId: string;data: TenantInvitationIssueBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof issueTenantInvitation>>, TError,{residentId: string;data: TenantInvitationIssueBody}, TContext> => {
+
+const mutationKey = ['issueTenantInvitation'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof issueTenantInvitation>>, {residentId: string;data: TenantInvitationIssueBody}> = (props) => {
+          const {residentId,data} = props ?? {};
+
+          return  issueTenantInvitation(residentId,data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type IssueTenantInvitationMutationResult = NonNullable<Awaited<ReturnType<typeof issueTenantInvitation>>>
+    export type IssueTenantInvitationMutationBody = TenantInvitationIssueBody
+    export type IssueTenantInvitationMutationError = ErrorResponse
+
+    /**
+ * @summary Invite a tenant to complete a whole-room resident profile
+ */
+export const useIssueTenantInvitation = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof issueTenantInvitation>>, TError,{residentId: string;data: TenantInvitationIssueBody}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof issueTenantInvitation>>,
+        TError,
+        {residentId: string;data: TenantInvitationIssueBody},
+        TContext
+      > => {
+
+      const mutationOptions = getIssueTenantInvitationMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary Accept a one-use invitation with the recipient account
+ */
+export const acceptTenantInvitation = (
+    tenantInvitationAcceptBody: TenantInvitationAcceptBody,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mainInstance<TenantInvitationAcceptResponse>(
+      {url: `/api/v1/resident-invitations/accept`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: tenantInvitationAcceptBody, signal
+    },
+      );
+    }
+  
+
+
+export const getAcceptTenantInvitationMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptTenantInvitation>>, TError,{data: TenantInvitationAcceptBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof acceptTenantInvitation>>, TError,{data: TenantInvitationAcceptBody}, TContext> => {
+
+const mutationKey = ['acceptTenantInvitation'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof acceptTenantInvitation>>, {data: TenantInvitationAcceptBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  acceptTenantInvitation(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AcceptTenantInvitationMutationResult = NonNullable<Awaited<ReturnType<typeof acceptTenantInvitation>>>
+    export type AcceptTenantInvitationMutationBody = TenantInvitationAcceptBody
+    export type AcceptTenantInvitationMutationError = ErrorResponse
+
+    /**
+ * @summary Accept a one-use invitation with the recipient account
+ */
+export const useAcceptTenantInvitation = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptTenantInvitation>>, TError,{data: TenantInvitationAcceptBody}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof acceptTenantInvitation>>,
+        TError,
+        {data: TenantInvitationAcceptBody},
+        TContext
+      > => {
+
+      const mutationOptions = getAcceptTenantInvitationMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
     }

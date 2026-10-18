@@ -47,12 +47,19 @@ export function FormattedNumberInput({
     value === undefined || Number.isNaN(value)
       ? ""
       : new Intl.NumberFormat("vi-VN", { maximumFractionDigits }).format(value);
+  const required = typeof label === "string" && label.endsWith(" *");
 
   return (
     <div className="flex flex-col gap-1.5">
       {label ? (
         <label htmlFor={inputId} className="text-sm font-medium text-[var(--text-secondary)]">
-          {label}
+          {required ? (
+            <>
+              {label.slice(0, -2)} <span className="text-red-500">*</span>
+            </>
+          ) : (
+            label
+          )}
         </label>
       ) : null}
       <div className="relative">
@@ -66,6 +73,7 @@ export function FormattedNumberInput({
             onValueChange(parseLocalizedNumber(event.target.value, maximumFractionDigits))
           }
           aria-invalid={!!error}
+          aria-required={required}
           className={cn(
             "flex h-9 w-full min-w-0 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-sm text-[var(--text-primary)] shadow-xs transition-[color,box-shadow,border-color] outline-none focus-visible:border-[var(--border-active)] focus-visible:ring-2 focus-visible:ring-[var(--primary-muted)] disabled:cursor-not-allowed disabled:opacity-50",
             suffix && "pr-12",

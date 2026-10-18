@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Building2, Check, ChevronLeft, Home, Rows3 } from "lucide-react";
@@ -13,10 +13,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormattedNumberInput } from "@/components/ui/formatted-number-input";
 import { Input } from "@/components/ui/input";
 import { SearchableSelect } from "@/components/ui/searchable-select";
+import { useAddressKitCommunes, useAddressKitProvinces } from "@/lib/hooks/use-address-kit";
 import { useInvalidate } from "@/lib/query";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/utils/toast";
-import { provinceOptions } from "@/lib/vietnam-locations";
 import {
   rentalSetupSchema,
   type RentalSetupFormValues,
@@ -72,7 +72,7 @@ function makeRoomDrafts(values: RentalSetupFormValues) {
   }
 
   return Array.from({ length: values.floorCount ?? 0 }, (_, floorIndex) =>
-    Array.from({ length: values.roomsPerFloor ?? 0 }, (_, roomIndex) => ({
+    Array.from({ length: values.roomCountsByFloor?.[floorIndex] ?? 0 }, (_, roomIndex) => ({
       name: `Phòng ${floorIndex + 1}${String(roomIndex + 1).padStart(2, "0")}`,
       floor: floorIndex + 1,
     })),
@@ -83,6 +83,10 @@ export function RentalSetupForm() {
   const router = useRouter();
   const invalidate = useInvalidate();
   const [selectedModel, setSelectedModel] = useState<RentalSetupType | null>(null);
+  const [provinceCode, setProvinceCode] = useState("");
+  const [communeCode, setCommuneCode] = useState("");
+  const provincesQuery = useAddressKitProvinces();
+  const communesQuery = useAddressKitCommunes(provinceCode);
   const propertyMutation = useCreateProperty();
   const buildingMutation = useCreateBuilding();
   const form = useForm<RentalSetupFormValues>({
@@ -91,11 +95,12 @@ export function RentalSetupForm() {
       rentalModel: "MULTI_FLOOR",
       city: "",
       district: "",
+      ward: "",
       roomAreaM2: 20,
       roomCapacity: 2,
       monthlyRent: 1_000_000,
       floorCount: 2,
-      roomsPerFloor: 4,
+      roomCountsByFloor: [4, 4],
       roomCount: 8,
     },
   });
@@ -103,12 +108,29 @@ export function RentalSetupForm() {
     register,
     handleSubmit,
     setValue,
+    getValues,
     control,
     formState: { errors, isSubmitting },
   } = form;
   const floorCount = useWatch({ control, name: "floorCount" });
-  const roomsPerFloor = useWatch({ control, name: "roomsPerFloor" });
+  const roomCountsByFloor = useWatch({ control, name: "roomCountsByFloor" });
   const roomCount = useWatch({ control, name: "roomCount" });
+  const provinceOptions = useMemo(
+    () =>
+      (provincesQuery.data ?? []).map((province) => ({
+        value: province.code,
+        label: province.name,
+      })),
+    [provincesQuery.data],
+  );
+  const communeOptions = useMemo(
+    () =>
+      (communesQuery.data ?? []).map((commune) => ({
+        value: commune.code,
+        label: commune.name,
+      })),
+    [communesQuery.data],
+  );
 
   const chooseModel = (model: RentalSetupType) => {
     setSelectedModel(model);
@@ -232,7 +254,7 @@ export function RentalSetupForm() {
   const selectedOption = modelOptions.find((option) => option.value === selectedModel)!;
   const estimatedRooms =
     selectedModel === "MULTI_FLOOR"
-      ? (floorCount ?? 0) * (roomsPerFloor ?? 0)
+      ? (roomCountsByFloor ?? []).reduce((total, count) => total + (count ?? 0), 0)
       : selectedModel === "ROW_HOUSE"
         ? (roomCount ?? 0)
         : 1;
@@ -276,33 +298,53 @@ export function RentalSetupForm() {
                 label="Tỉnh / thành phố"
                 required
                 options={provinceOptions}
-                value={field.value}
+                value={provinceCode}
                 onValueChange={(value) => {
-                  field.onChange(value);
+                  const province = provincesQuery.data?.find((item) => item.code === value);
+                  setProvinceCode(value);
+                  setCommuneCode("");
+                  field.onChange(province?.name ?? "");
                   setValue("district", "");
+                  setValue("ward", "", { shouldValidate: true });
                 }}
                 placeholder="Chọn tỉnh / thành phố"
                 searchPlaceholder="Tìm tỉnh / thành phố..."
+                emptyText={
+                  provincesQuery.isError
+                    ? "Không tải được danh sách tỉnh / thành phố"
+                    : "Không có kết quả"
+                }
+                isLoading={provincesQuery.isLoading}
                 error={errors.city?.message}
-                allowCustomValue
                 clearable={false}
               />
             )}
           />
           <Controller
             control={control}
-            name="district"
+            name="ward"
             render={({ field }) => (
               <SearchableSelect
-                label="Quận / huyện"
-                options={[]}
-                value={field.value}
-                onValueChange={field.onChange}
-                placeholder="Chọn hoặc nhập quận / huyện"
-                searchPlaceholder="Nhập tên quận / huyện..."
-                emptyText="Nhập tên quận / huyện để thêm"
-                error={errors.district?.message}
-                allowCustomValue
+                label="Phường / xã"
+                required
+                options={communeOptions}
+                value={communeCode}
+                onValueChange={(value) => {
+                  const commune = communesQuery.data?.find((item) => item.code === value);
+                  setCommuneCode(value);
+                  field.onChange(commune?.name ?? "");
+                }}
+                placeholder={provinceCode ? "Chọn phường / xã" : "Chọn tỉnh / thành phố trước"}
+                searchPlaceholder="Tìm phường / xã..."
+                emptyText={
+                  communesQuery.isError
+                    ? "Không tải được danh sách phường / xã"
+                    : "Không có kết quả"
+                }
+                isLoading={communesQuery.isLoading}
+                error={errors.ward?.message}
+                disabled={!provinceCode}
+                clearable={false}
               />
             )}
           />
@@ -338,23 +380,52 @@ export function RentalSetupForm() {
                   <FormattedNumberInput
                     label="Số tầng *"
                     value={field.value}
-                    onValueChange={field.onChange}
+                    onValueChange={(value) => {
+                      field.onChange(value);
+                      if (!value || !Number.isInteger(value) || value < 1 || value > 30)
+                        return;
+                      const current = getValues("roomCountsByFloor") ?? [];
+                      setValue(
+                        "roomCountsByFloor",
+                        Array.from({ length: value }, (_, index) => current[index] ?? 4),
+                        { shouldValidate: true },
+                      );
+                    }}
                     error={errors.floorCount?.message}
                   />
                 )}
               />
-              <Controller
-                control={control}
-                name="roomsPerFloor"
-                render={({ field }) => (
-                  <FormattedNumberInput
-                    label="Số phòng mỗi tầng *"
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    error={errors.roomsPerFloor?.message}
-                  />
-                )}
-              />
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:col-span-2">
+                <p className="text-sm font-semibold text-slate-900">
+                  Số phòng theo từng tầng <span className="text-red-500">*</span>
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Có thể đặt số lượng khác nhau cho mỗi tầng.
+                </p>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {Array.from({ length: floorCount ?? 0 }, (_, index) => (
+                    <Controller
+                      key={index}
+                      control={control}
+                      name={`roomCountsByFloor.${index}`}
+                      render={({ field }) => (
+                        <FormattedNumberInput
+                          label={`Tầng ${index + 1}`}
+                          value={field.value}
+                          onValueChange={field.onChange}
+                          suffix="phòng"
+                          error={errors.roomCountsByFloor?.[index]?.message}
+                        />
+                      )}
+                    />
+                  ))}
+                </div>
+                {typeof errors.roomCountsByFloor?.message === "string" ? (
+                  <p className="mt-2 text-xs text-red-600">
+                    {errors.roomCountsByFloor.message}
+                  </p>
+                ) : null}
+              </div>
             </>
           ) : null}
           {selectedModel === "ROW_HOUSE" ? (
@@ -377,7 +448,7 @@ export function RentalSetupForm() {
             render={({ field }) => (
               <FormattedNumberInput
                 label={
-                  selectedModel === "WHOLE_HOUSE" ? "Diện tích nhà" : "Diện tích mỗi phòng"
+                  selectedModel === "WHOLE_HOUSE" ? "Diện tích nhà *" : "Diện tích mỗi phòng *"
                 }
                 value={field.value}
                 onValueChange={field.onChange}

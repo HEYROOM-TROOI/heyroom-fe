@@ -11,7 +11,10 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { useInvalidate } from "@/lib/query";
 import { toast } from "@/lib/utils/toast";
-import { roomCreateSchema, type RoomCreateFormValues } from "@/lib/validations/room";
+import {
+  propertyRoomCreateSchema,
+  type PropertyRoomCreateFormValues,
+} from "@/lib/validations/room";
 
 export function PropertyRoomCreateForm({
   propertyId,
@@ -25,8 +28,8 @@ export function PropertyRoomCreateForm({
   const router = useRouter();
   const invalidate = useInvalidate();
   const backToProperty = () => router.push(`/properties/${propertyId}`);
-  const form = useForm<RoomCreateFormValues>({
-    resolver: zodResolver(roomCreateSchema),
+  const form = useForm<PropertyRoomCreateFormValues>({
+    resolver: zodResolver(propertyRoomCreateSchema),
     defaultValues: {
       propertyId,
       buildingId,
@@ -55,7 +58,7 @@ export function PropertyRoomCreateForm({
     formState: { errors, isSubmitting },
   } = form;
 
-  const submit = (values: RoomCreateFormValues) =>
+  const submit = (values: PropertyRoomCreateFormValues) =>
     mutation.mutate({
       data: {
         property_id: propertyId,
@@ -103,7 +106,7 @@ export function PropertyRoomCreateForm({
             name="areaM2"
             render={({ field }) => (
               <FormattedNumberInput
-                label="Diện tích"
+                label="Diện tích *"
                 value={field.value ?? undefined}
                 onValueChange={field.onChange}
                 maximumFractionDigits={2}

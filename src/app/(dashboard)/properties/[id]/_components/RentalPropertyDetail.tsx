@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -9,21 +10,25 @@ import {
   Home,
   MapPin,
   Plus,
+  Trash2,
   Wrench,
 } from "lucide-react";
 import { useGetBuildings } from "@/api/endpoints/building";
 import { useGetPropertyById } from "@/api/endpoints/property";
-import { useGetRooms } from "@/api/endpoints/room";
+import { useDeleteRoom, useGetRooms } from "@/api/endpoints/room";
 import type { BuildingResponseData, PropertyType, RoomResponseData } from "@/api/models";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Spinner } from "@/components/ui";
+import { useInvalidate } from "@/lib/query";
 import {
   propertyTypeLabel,
   rentalExperienceFor,
   rentalExperienceLabel,
 } from "@/lib/rental-property";
+import { toast } from "@/lib/utils/toast";
 
 const currency = new Intl.NumberFormat("vi-VN", {
   style: "currency",
@@ -296,6 +301,18 @@ function RoomRentalSection({
   }
   const floors = [...roomsByFloor.entries()].sort(([left], [right]) => left - right);
   const isMultiFloor = propertyType === "MINI_APARTMENT";
+  const invalidate = useInvalidate();
+  const [roomToDelete, setRoomToDelete] = useState<RoomResponseData | null>(null);
+  const deleteMutation = useDeleteRoom({
+    mutation: {
+      onSuccess: async () => {
+        toast.success("Xóa phòng thành công");
+        await invalidate.resource("rooms", roomToDelete?.id);
+        setRoomToDelete(null);
+      },
+      onError: (error: unknown) => toast.apiError(error, "Không thể xóa phòng"),
+    },
+  });
 
   return (
     <div className="space-y-6">
@@ -363,15 +380,14 @@ function RoomRentalSection({
                   ) : null}
                   <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
                     {floorRooms.map((room) => (
-                      <Link
+                      <div
                         key={room.id}
-                        href={`/rooms/${room.id}?propertyId=${propertyId}`}
                         className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition hover:bg-[#fffaf4]"
                       >
-                        <div>
+                        <Link href={`/rooms/${room.id}?propertyId=${propertyId}`}>
                           <p className="font-medium text-slate-950">{room.name}</p>
                           <p className="font-mono text-xs text-slate-500">{room.code}</p>
-                        </div>
+                        </Link>
                         <div className="flex flex-wrap items-center gap-4 text-sm">
                           <span className="text-slate-500">
                             {room.area_m2
@@ -383,8 +399,17 @@ function RoomRentalSection({
                           <Badge variant={room.status === "VACANT" ? "success" : "secondary"}>
                             {roomStatus[room.status] ?? room.status}
                           </Badge>
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            aria-label={`Xóa ${room.name}`}
+                            onClick={() => setRoomToDelete(room)}
+                          >
+                            <Trash2 className="size-4 text-red-600" />
+                          </Button>
                         </div>
-                      </Link>
+                      </div>
                     ))}
                   </div>
                 </section>
@@ -397,6 +422,19 @@ function RoomRentalSection({
           )}
         </CardContent>
       </Card>
+      <ConfirmDialog
+        open={Boolean(roomToDelete)}
+        onOpenChange={(open) => {
+          if (!open) setRoomToDelete(null);
+        }}
+        variant="delete"
+        title="Xóa phòng"
+        description={`Bạn có chắc muốn xóa “${roomToDelete?.name ?? ""}”? Phòng có dữ liệu đang sử dụng có thể không xóa được.`}
+        isLoading={deleteMutation.isPending}
+        onConfirm={() => {
+          if (roomToDelete) deleteMutation.mutate({ id: roomToDelete.id });
+        }}
+      />
     </div>
   );
 }

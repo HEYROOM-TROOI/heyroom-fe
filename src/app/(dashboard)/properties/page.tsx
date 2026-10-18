@@ -86,10 +86,8 @@ export default function PropertiesPage() {
                   <Badge variant={property.status === "ACTIVE" ? "success" : "secondary"}>
                     {statusLabel[property.status] ?? property.status}
                   </Badge>
+                  <Badge variant="info">{propertyTypeLabel(property.property_type)}</Badge>
                 </div>
-                <p className="mt-1 text-sm text-slate-600">
-                  {propertyTypeLabel(property.property_type)} · {property.code}
-                </p>
                 <p className="mt-1 flex items-center gap-1.5 truncate text-sm text-slate-500">
                   <MapPin className="size-3.5 shrink-0" />
                   {property.address_line}, {property.city}

@@ -8,10 +8,10 @@ export const rentalSetupSchema = z
     name: z.string().trim().min(1, "Vui lòng nhập tên nơi cho thuê").max(200),
     addressLine: z.string().trim().min(1, "Vui lòng nhập địa chỉ").max(500),
     city: z.string().trim().min(1, "Vui lòng nhập tỉnh / thành phố").max(100),
-    district: z.string().trim().min(1, "Vui lòng chọn quận / huyện").max(100),
-    ward: z.string().trim().max(100).optional(),
+    district: z.string().trim().max(100).optional(),
+    ward: z.string().trim().min(1, "Vui lòng chọn phường / xã").max(100),
     floorCount: z.number().int().min(2).max(30).optional(),
-    roomsPerFloor: z.number().int().min(1).max(50).optional(),
+    roomCountsByFloor: z.array(z.number().int().min(1).max(50)).max(30).optional(),
     roomCount: z.number().int().min(1).max(100).optional(),
     roomAreaM2: z.number().positive("Diện tích phải lớn hơn 0").max(1000),
     roomCapacity: z.number().int().min(1).max(100),
@@ -26,17 +26,19 @@ export const rentalSetupSchema = z
           message: "Vui lòng nhập số tầng",
         });
       }
-      if (!values.roomsPerFloor) {
+      if (values.roomCountsByFloor?.length !== values.floorCount) {
         context.addIssue({
           code: "custom",
-          path: ["roomsPerFloor"],
-          message: "Vui lòng nhập số phòng mỗi tầng",
+          path: ["roomCountsByFloor"],
+          message: "Vui lòng nhập số phòng cho từng tầng",
         });
       }
-      if ((values.floorCount ?? 0) * (values.roomsPerFloor ?? 0) > 100) {
+      const totalRooms =
+        values.roomCountsByFloor?.reduce((total, count) => total + count, 0) ?? 0;
+      if (totalRooms > 100) {
         context.addIssue({
           code: "custom",
-          path: ["roomsPerFloor"],
+          path: ["roomCountsByFloor"],
           message: "Mỗi lần thiết lập tối đa 100 phòng",
         });
       }

@@ -105,6 +105,7 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
 
   async function handleInvitation(replace = false) {
     if (!propertyId || !selectedRoomId) return;
+    setDevelopmentLink("");
     setInviting(true);
     try {
       const result = await issueTenantInvitation(id, propertyId, selectedRoomId, replace);
@@ -296,6 +297,7 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
                 onValueChange={(value) => {
                   setSelectedPropertyId(value);
                   setSelectedRoomId("");
+                  setDevelopmentLink("");
                 }}
                 options={(profile.property_access ?? []).map((access) => ({
                   value: access.property_id,
@@ -308,7 +310,10 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
                 label="Phòng thuê nguyên phòng"
                 placeholder="Chọn phòng cho lời mời"
                 value={selectedRoomId}
-                onValueChange={setSelectedRoomId}
+                onValueChange={(value) => {
+                  setSelectedRoomId(value);
+                  setDevelopmentLink("");
+                }}
                 options={selectableRooms.map((room) => ({
                   value: room.id,
                   label: `${room.name} · ${room.code}`,

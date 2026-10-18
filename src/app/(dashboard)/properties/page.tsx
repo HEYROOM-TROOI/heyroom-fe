@@ -20,6 +20,7 @@ import {
 import { useDebounce } from "@/lib/hooks/use-debounce";
 import { useInvalidate } from "@/lib/query";
 import { toast } from "@/lib/utils/toast";
+import { propertyTypeLabel } from "@/lib/rental-property";
 
 const statusLabel: Record<string, string> = {
   ACTIVE: "Hoạt động",
@@ -63,8 +64,8 @@ export default function PropertiesPage() {
   return (
     <>
       <DataTablePage
-        title="Tài sản"
-        description="Quản lý cơ sở cho thuê. Dãy trọ nhà trệt có thể tạo phòng trực tiếp; tòa nhà chỉ cần khi cơ sở có nhiều block hoặc tầng."
+        title="Tài sản cho thuê"
+        description="Quản lý nhà cho thuê nguyên căn, dãy trọ và khu phòng trong cùng một danh mục."
         icon={<Home className="h-4 w-4" />}
         actions={
           <Link href="/properties/create">
@@ -85,7 +86,7 @@ export default function PropertiesPage() {
         isLoading={isLoading}
         isEmpty={!isLoading && !isError && properties.length === 0}
         emptyTitle="Chưa có tài sản"
-        emptyDescription="Tạo cơ sở trước, sau đó khai báo phòng cho thuê nguyên phòng và sức chứa tối đa người ở."
+        emptyDescription="Tạo nhà cho thuê hoặc khu trọ đầu tiên để bắt đầu quản lý phòng, người thuê và hợp đồng."
         pagination={
           totalPages > 1
             ? { page, pageSize, total, totalPages, onPageChange: setPage }
@@ -98,7 +99,7 @@ export default function PropertiesPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Tên</TableHead>
+                <TableHead>Tài sản</TableHead>
                 <TableHead>Mã</TableHead>
                 <TableHead>Loại</TableHead>
                 <TableHead>Địa chỉ</TableHead>
@@ -109,9 +110,16 @@ export default function PropertiesPage() {
             <TableBody>
               {properties.map((property) => (
                 <TableRow key={property.id}>
-                  <TableCell className="font-medium">{property.name}</TableCell>
+                  <TableCell>
+                    <Link
+                      href={`/properties/${property.id}`}
+                      className="font-medium text-slate-950 hover:text-[#b85e15] hover:underline"
+                    >
+                      {property.name}
+                    </Link>
+                  </TableCell>
                   <TableCell className="font-mono text-sm">{property.code}</TableCell>
-                  <TableCell>{property.property_type.replaceAll("_", " ")}</TableCell>
+                  <TableCell>{propertyTypeLabel(property.property_type)}</TableCell>
                   <TableCell className="text-muted-foreground">
                     {property.address_line}, {property.city}
                   </TableCell>

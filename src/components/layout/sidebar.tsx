@@ -50,11 +50,11 @@ const navItems: NavItem[] = [
     ],
   },
   {
-    label: "Cơ sở vật chất",
+    label: "Tài sản cho thuê",
     icon: Building2,
     children: [
-      { label: "Tòa nhà", href: "/buildings", icon: Building2 },
-      { label: "Tài sản", href: "/properties", icon: Home },
+      { label: "Danh sách tài sản", href: "/properties", icon: Home },
+      { label: "Dãy / tòa", href: "/buildings", icon: Building2 },
       { label: "Phòng", href: "/rooms", icon: DoorOpen },
       { label: "Giường", href: "/beds", icon: BedDouble },
     ],

@@ -4,8 +4,8 @@ export type RentalExperience = "WHOLE_HOUSE" | "BY_ROOM";
 
 const PROPERTY_TYPE_LABELS: Record<PropertyType, string> = {
   HOUSE: "Nhà cho thuê",
-  MINI_APARTMENT: "Khu căn hộ mini",
-  DORM: "Dãy / khu phòng trọ",
+  MINI_APARTMENT: "Tòa nhà nhiều tầng",
+  DORM: "Dãy trọ một tầng",
   OTHER: "Tài sản cho thuê khác",
 };
 

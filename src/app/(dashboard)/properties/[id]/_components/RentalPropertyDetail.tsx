@@ -14,7 +14,7 @@ import {
 import { useGetBuildings } from "@/api/endpoints/building";
 import { useGetPropertyById } from "@/api/endpoints/property";
 import { useGetRooms } from "@/api/endpoints/room";
-import type { BuildingResponseData, RoomResponseData } from "@/api/models";
+import type { BuildingResponseData, PropertyType, RoomResponseData } from "@/api/models";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -181,8 +181,14 @@ export function RentalPropertyDetail({ propertyId }: { propertyId: string }) {
             <p className="mt-1 font-mono font-medium text-slate-900">{property.code}</p>
           </div>
           <div>
-            <p className="text-slate-500">Dãy / tòa</p>
-            <p className="mt-1 font-medium text-slate-900">{totalBuildings}</p>
+            <p className="text-slate-500">Cấu trúc cho thuê</p>
+            <p className="mt-1 font-medium text-slate-900">
+              {experience === "WHOLE_HOUSE"
+                ? "Một căn nhà"
+                : property.property_type === "MINI_APARTMENT"
+                  ? `${buildings[0]?.floor_count ?? "Chưa rõ"} tầng`
+                  : "Một dãy tầng trệt"}
+            </p>
           </div>
           <div>
             <p className="text-slate-500">Mô hình quản lý</p>
@@ -196,7 +202,12 @@ export function RentalPropertyDetail({ propertyId }: { propertyId: string }) {
       {experience === "WHOLE_HOUSE" ? (
         <WholeHouseSection propertyId={propertyId} room={rooms[0]} />
       ) : (
-        <RoomRentalSection propertyId={propertyId} buildings={buildings} rooms={rooms} />
+        <RoomRentalSection
+          propertyId={propertyId}
+          propertyType={property.property_type}
+          buildings={buildings}
+          rooms={rooms}
+        />
       )}
     </div>
   );
@@ -264,64 +275,59 @@ function WholeHouseSection({
 
 function RoomRentalSection({
   propertyId,
+  propertyType,
   buildings,
   rooms,
 }: {
   propertyId: string;
+  propertyType: PropertyType;
   buildings: BuildingResponseData[];
   rooms: RoomResponseData[];
 }) {
+  const roomsByFloor = new Map<number, RoomResponseData[]>();
+  for (const room of rooms) {
+    const floor = room.floor ?? 1;
+    const floorRooms = roomsByFloor.get(floor) ?? [];
+    floorRooms.push(room);
+    roomsByFloor.set(floor, floorRooms);
+  }
+  const floors = [...roomsByFloor.entries()].sort(([left], [right]) => left - right);
+  const isMultiFloor = propertyType === "MINI_APARTMENT";
+
   return (
-    <div className="grid gap-6 xl:grid-cols-[0.8fr_1.2fr]">
+    <div className="space-y-6">
       <Card>
         <CardHeader className="sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle>Dãy / tòa</CardTitle>
+            <CardTitle>{isMultiFloor ? "Tòa nhà nhiều tầng" : "Dãy trọ một tầng"}</CardTitle>
             <p className="mt-1 text-sm text-slate-500">
-              Không bắt buộc nếu khu trọ chỉ có một dãy.
+              {isMultiFloor
+                ? "Phòng được sắp xếp theo từng tầng để dễ theo dõi."
+                : "Các phòng nằm trong cùng một dãy ở tầng trệt."}
             </p>
           </div>
-          <Link href={`/buildings/create?property_id=${propertyId}`}>
-            <Button variant="outline" size="sm" leftIcon={<Plus className="size-4" />}>
-              Thêm dãy / tòa
-            </Button>
-          </Link>
         </CardHeader>
-        <CardContent className="space-y-3">
-          {buildings.length ? (
-            buildings.map((building) => (
-              <Link
-                key={building.id}
-                href={`/buildings/${building.id}`}
-                className="flex items-center justify-between rounded-xl border border-slate-200 p-4 transition hover:border-[#b85e15] hover:bg-[#fffaf4]"
-              >
-                <div className="flex items-center gap-3">
-                  <Building2 className="size-5 text-[#b85e15]" />
-                  <div>
-                    <p className="font-medium text-slate-900">{building.name}</p>
-                    <p className="text-xs text-slate-500">
-                      {building.floor_count
-                        ? `${building.floor_count} tầng`
-                        : "Chưa nhập số tầng"}
-                    </p>
-                  </div>
-                </div>
-                <span className="font-mono text-xs text-slate-500">{building.code}</span>
-              </Link>
-            ))
-          ) : (
-            <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm text-slate-600">
-              Chưa chia dãy hoặc tòa. Phòng vẫn có thể được tạo trực tiếp trong tài sản này.
-            </p>
-          )}
+        <CardContent className="flex flex-wrap gap-3 text-sm">
+          <span className="inline-flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-2 text-slate-700">
+            <Building2 className="size-4 text-[#b85e15]" />
+            {buildings[0]?.name ?? (isMultiFloor ? "Tòa chính" : "Dãy trọ")}
+          </span>
+          <span className="rounded-lg bg-slate-100 px-3 py-2 text-slate-700">
+            {isMultiFloor ? `${buildings[0]?.floor_count ?? floors.length} tầng` : "1 tầng"}
+          </span>
+          <span className="rounded-lg bg-slate-100 px-3 py-2 text-slate-700">
+            {rooms.length} phòng
+          </span>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader className="sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle>Danh sách phòng</CardTitle>
-            <p className="mt-1 text-sm text-slate-500">Mỗi phòng là một đơn vị cho thuê.</p>
+            <CardTitle>{isMultiFloor ? "Phòng theo từng tầng" : "Danh sách phòng"}</CardTitle>
+            <p className="mt-1 text-sm text-slate-500">
+              Bấm vào một phòng để xem hoặc chỉnh sửa thông tin cho thuê.
+            </p>
           </div>
           <Link href={`/rooms/create?property_id=${propertyId}`}>
             <Button size="sm" leftIcon={<Plus className="size-4" />}>
@@ -331,45 +337,44 @@ function RoomRentalSection({
         </CardHeader>
         <CardContent>
           {rooms.length ? (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 text-xs text-slate-500 uppercase">
-                  <tr>
-                    <th className="px-3 py-3 font-medium">Phòng</th>
-                    <th className="px-3 py-3 font-medium">Giá thuê</th>
-                    <th className="px-3 py-3 font-medium">Sức chứa</th>
-                    <th className="px-3 py-3 font-medium">Trạng thái</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {rooms.map((room) => (
-                    <tr key={room.id} className="hover:bg-slate-50">
-                      <td className="px-3 py-3">
-                        <Link
-                          href={`/rooms/${room.id}`}
-                          className="font-medium text-slate-950 hover:text-[#b85e15]"
-                        >
-                          {room.name}
-                        </Link>
-                        <p className="font-mono text-xs text-slate-500">{room.code}</p>
-                      </td>
-                      <td className="px-3 py-3">
-                        {currency.format(Number(room.monthly_rent))}
-                      </td>
-                      <td className="px-3 py-3">{room.capacity} người</td>
-                      <td className="px-3 py-3">
-                        <Badge variant={room.status === "VACANT" ? "success" : "secondary"}>
-                          {roomStatus[room.status] ?? room.status}
-                        </Badge>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="space-y-5">
+              {floors.map(([floor, floorRooms]) => (
+                <section key={floor} aria-labelledby={`floor-${floor}`}>
+                  {isMultiFloor ? (
+                    <h3
+                      id={`floor-${floor}`}
+                      className="mb-2 text-sm font-semibold text-slate-900"
+                    >
+                      Tầng {floor} · {floorRooms.length} phòng
+                    </h3>
+                  ) : null}
+                  <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+                    {floorRooms.map((room) => (
+                      <Link
+                        key={room.id}
+                        href={`/rooms/${room.id}`}
+                        className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition hover:bg-[#fffaf4]"
+                      >
+                        <div>
+                          <p className="font-medium text-slate-950">{room.name}</p>
+                          <p className="font-mono text-xs text-slate-500">{room.code}</p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-4 text-sm">
+                          <span>{currency.format(Number(room.monthly_rent))}</span>
+                          <span className="text-slate-500">{room.capacity} người</span>
+                          <Badge variant={room.status === "VACANT" ? "success" : "secondary"}>
+                            {roomStatus[room.status] ?? room.status}
+                          </Badge>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              ))}
             </div>
           ) : (
             <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm text-slate-600">
-              Chưa có phòng. Bạn có thể bắt đầu bằng một phòng hoặc thiết lập dãy/tòa trước.
+              Chưa có phòng. Hãy thêm phòng đầu tiên cho nơi cho thuê này.
             </p>
           )}
         </CardContent>

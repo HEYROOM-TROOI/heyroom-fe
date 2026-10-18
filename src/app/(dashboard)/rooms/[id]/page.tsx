@@ -1,12 +1,33 @@
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
+import { Button } from "@/components/ui/button";
 import { RoomEditForm } from "./edit/_components/RoomEditForm";
 
-export default async function RoomDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+export default async function RoomDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ propertyId?: string }>;
+}) {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Chi tiết phòng" description={`ID: ${id}`} />
+      <PageHeader
+        title="Chi tiết phòng"
+        description={`ID: ${id}`}
+        actions={
+          query.propertyId ? (
+            <Link href={`/properties/${query.propertyId}`}>
+              <Button variant="outline" leftIcon={<ArrowLeft className="size-4" />}>
+                Về tổng quan
+              </Button>
+            </Link>
+          ) : undefined
+        }
+      />
       <RoomEditForm roomId={id} mode="view" />
     </div>
   );

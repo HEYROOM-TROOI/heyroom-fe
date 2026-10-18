@@ -4,16 +4,19 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Building2, Check, ChevronLeft, Home, Rows3 } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { useCreateBuilding } from "@/api/endpoints/building";
 import { useCreateProperty } from "@/api/endpoints/property";
 import { createRoom } from "@/api/endpoints/room";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FormattedNumberInput } from "@/components/ui/formatted-number-input";
 import { Input } from "@/components/ui/input";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useInvalidate } from "@/lib/query";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/utils/toast";
+import { provinceOptions } from "@/lib/vietnam-locations";
 import {
   rentalSetupSchema,
   type RentalSetupFormValues,
@@ -86,8 +89,11 @@ export function RentalSetupForm() {
     resolver: zodResolver(rentalSetupSchema),
     defaultValues: {
       rentalModel: "MULTI_FLOOR",
+      city: "",
+      district: "",
+      roomAreaM2: 20,
       roomCapacity: 2,
-      monthlyRent: 0,
+      monthlyRent: 1_000_000,
       floorCount: 2,
       roomsPerFloor: 4,
       roomCount: 8,
@@ -97,12 +103,19 @@ export function RentalSetupForm() {
     register,
     handleSubmit,
     setValue,
+    control,
     formState: { errors, isSubmitting },
   } = form;
+  const floorCount = useWatch({ control, name: "floorCount" });
+  const roomsPerFloor = useWatch({ control, name: "roomsPerFloor" });
+  const roomCount = useWatch({ control, name: "roomCount" });
 
   const chooseModel = (model: RentalSetupType) => {
     setSelectedModel(model);
     setValue("rentalModel", model, { shouldValidate: true });
+    setValue("roomAreaM2", model === "WHOLE_HOUSE" ? 80 : 20);
+    setValue("roomCapacity", model === "WHOLE_HOUSE" ? 4 : 2);
+    setValue("monthlyRent", model === "WHOLE_HOUSE" ? 5_000_000 : 1_000_000);
   };
 
   const submit = async (values: RentalSetupFormValues) => {
@@ -219,9 +232,9 @@ export function RentalSetupForm() {
   const selectedOption = modelOptions.find((option) => option.value === selectedModel)!;
   const estimatedRooms =
     selectedModel === "MULTI_FLOOR"
-      ? (form.watch("floorCount") ?? 0) * (form.watch("roomsPerFloor") ?? 0)
+      ? (floorCount ?? 0) * (roomsPerFloor ?? 0)
       : selectedModel === "ROW_HOUSE"
-        ? (form.watch("roomCount") ?? 0)
+        ? (roomCount ?? 0)
         : 1;
 
   return (
@@ -250,23 +263,55 @@ export function RentalSetupForm() {
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
           <Input
+            className="sm:col-span-2"
             label="Tên nơi cho thuê *"
             error={errors.name?.message}
             {...register("name")}
           />
+          <Controller
+            control={control}
+            name="city"
+            render={({ field }) => (
+              <SearchableSelect
+                label="Tỉnh / thành phố"
+                required
+                options={provinceOptions}
+                value={field.value}
+                onValueChange={(value) => {
+                  field.onChange(value);
+                  setValue("district", "");
+                }}
+                placeholder="Chọn tỉnh / thành phố"
+                searchPlaceholder="Tìm tỉnh / thành phố..."
+                error={errors.city?.message}
+                allowCustomValue
+                clearable={false}
+              />
+            )}
+          />
+          <Controller
+            control={control}
+            name="district"
+            render={({ field }) => (
+              <SearchableSelect
+                label="Quận / huyện"
+                options={[]}
+                value={field.value}
+                onValueChange={field.onChange}
+                placeholder="Chọn hoặc nhập quận / huyện"
+                searchPlaceholder="Nhập tên quận / huyện..."
+                emptyText="Nhập tên quận / huyện để thêm"
+                error={errors.district?.message}
+                allowCustomValue
+              />
+            )}
+          />
           <Input
             className="sm:col-span-2"
-            label="Địa chỉ *"
+            label="Địa chỉ chi tiết *"
             error={errors.addressLine?.message}
             {...register("addressLine")}
           />
-          <Input
-            label="Tỉnh / thành phố *"
-            error={errors.city?.message}
-            {...register("city")}
-          />
-          <Input label="Quận / huyện" {...register("district")} />
-          <Input label="Phường / xã" {...register("ward")} />
         </CardContent>
       </Card>
 
@@ -286,65 +331,95 @@ export function RentalSetupForm() {
         <CardContent className="grid gap-4 sm:grid-cols-2">
           {selectedModel === "MULTI_FLOOR" ? (
             <>
-              <Input
-                label="Số tầng *"
-                type="number"
-                min={2}
-                max={30}
-                error={errors.floorCount?.message}
-                {...register("floorCount", { valueAsNumber: true })}
+              <Controller
+                control={control}
+                name="floorCount"
+                render={({ field }) => (
+                  <FormattedNumberInput
+                    label="Số tầng *"
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    error={errors.floorCount?.message}
+                  />
+                )}
               />
-              <Input
-                label="Số phòng mỗi tầng *"
-                type="number"
-                min={1}
-                max={50}
-                error={errors.roomsPerFloor?.message}
-                {...register("roomsPerFloor", { valueAsNumber: true })}
+              <Controller
+                control={control}
+                name="roomsPerFloor"
+                render={({ field }) => (
+                  <FormattedNumberInput
+                    label="Số phòng mỗi tầng *"
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    error={errors.roomsPerFloor?.message}
+                  />
+                )}
               />
             </>
           ) : null}
           {selectedModel === "ROW_HOUSE" ? (
-            <Input
-              label="Tổng số phòng *"
-              type="number"
-              min={1}
-              max={100}
-              error={errors.roomCount?.message}
-              {...register("roomCount", { valueAsNumber: true })}
+            <Controller
+              control={control}
+              name="roomCount"
+              render={({ field }) => (
+                <FormattedNumberInput
+                  label="Tổng số phòng *"
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  error={errors.roomCount?.message}
+                />
+              )}
             />
           ) : null}
-          <Input
-            label={
-              selectedModel === "WHOLE_HOUSE"
-                ? "Diện tích nhà (m²)"
-                : "Diện tích mỗi phòng (m²)"
-            }
-            type="number"
-            min={1}
-            step="any"
-            error={errors.roomAreaM2?.message}
-            {...register("roomAreaM2", { valueAsNumber: true })}
+          <Controller
+            control={control}
+            name="roomAreaM2"
+            render={({ field }) => (
+              <FormattedNumberInput
+                label={
+                  selectedModel === "WHOLE_HOUSE" ? "Diện tích nhà" : "Diện tích mỗi phòng"
+                }
+                value={field.value}
+                onValueChange={field.onChange}
+                maximumFractionDigits={2}
+                suffix="m²"
+                error={errors.roomAreaM2?.message}
+              />
+            )}
           />
-          <Input
-            label={
-              selectedModel === "WHOLE_HOUSE" ? "Sức chứa tối đa *" : "Sức chứa mỗi phòng *"
-            }
-            type="number"
-            min={1}
-            error={errors.roomCapacity?.message}
-            {...register("roomCapacity", { valueAsNumber: true })}
+          <Controller
+            control={control}
+            name="roomCapacity"
+            render={({ field }) => (
+              <FormattedNumberInput
+                label={
+                  selectedModel === "WHOLE_HOUSE"
+                    ? "Sức chứa tối đa *"
+                    : "Sức chứa mỗi phòng *"
+                }
+                value={field.value}
+                onValueChange={field.onChange}
+                suffix="người"
+                error={errors.roomCapacity?.message}
+              />
+            )}
           />
-          <Input
-            label={
-              selectedModel === "WHOLE_HOUSE"
-                ? "Giá thuê nguyên căn / tháng *"
-                : "Giá thuê mỗi phòng / tháng *"
-            }
-            type="number"
-            min={0}
-            error={errors.monthlyRent?.message}
-            {...register("monthlyRent", { valueAsNumber: true })}
+          <Controller
+            control={control}
+            name="monthlyRent"
+            render={({ field }) => (
+              <FormattedNumberInput
+                label={
+                  selectedModel === "WHOLE_HOUSE"
+                    ? "Giá thuê nguyên căn / tháng *"
+                    : "Giá thuê mỗi phòng / tháng *"
+                }
+                value={field.value}
+                onValueChange={field.onChange}
+                suffix="₫"
+                error={errors.monthlyRent?.message}
+              />
+            )}
           />
           <div
             className={cn(

@@ -37,6 +37,8 @@ export interface SearchableSelectProps {
   disabled?: boolean;
   required?: boolean;
   clearable?: boolean;
+  allowCustomValue?: boolean;
+  customValueLabel?: (query: string) => string;
   className?: string;
   triggerClassName?: string;
   contentClassName?: string;
@@ -60,6 +62,8 @@ export function SearchableSelect({
   disabled,
   required,
   clearable = true,
+  allowCustomValue = false,
+  customValueLabel = (query) => `Sử dụng “${query}”`,
   className,
   triggerClassName,
   contentClassName,
@@ -92,10 +96,11 @@ export function SearchableSelect({
     }
   };
 
-  const selected = React.useMemo(
-    () => options.find((o) => o.value === value) ?? null,
-    [options, value],
-  );
+  const selected = React.useMemo(() => {
+    const option = options.find((o) => o.value === value);
+    if (option) return option;
+    return allowCustomValue && value ? { value, label: value } : null;
+  }, [allowCustomValue, options, value]);
 
   // Local label filtering only when no external search handler provided
   const visibleOptions = React.useMemo(() => {
@@ -118,6 +123,13 @@ export function SearchableSelect({
     e.stopPropagation();
     onValueChange?.("");
   };
+  const trimmedQuery = query.trim();
+  const showCustomValue =
+    allowCustomValue &&
+    trimmedQuery.length > 0 &&
+    !visibleOptions.some(
+      (option) => option.label.toLowerCase() === trimmedQuery.toLowerCase(),
+    );
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
@@ -210,7 +222,7 @@ export function SearchableSelect({
               <div className="flex items-center justify-center py-6">
                 <Loader2 className="text-muted-foreground size-5 animate-spin" />
               </div>
-            ) : visibleOptions.length === 0 ? (
+            ) : visibleOptions.length === 0 && !showCustomValue ? (
               <div className="text-muted-foreground px-2 py-6 text-center text-sm">
                 {emptyText}
               </div>
@@ -247,6 +259,18 @@ export function SearchableSelect({
                 );
               })
             )}
+            {showCustomValue ? (
+              <button
+                type="button"
+                role="option"
+                aria-selected={false}
+                onClick={() => handleSelect(trimmedQuery)}
+                className="hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none"
+              >
+                <Check className="size-4 shrink-0 opacity-0" />
+                <span className="truncate font-medium">{customValueLabel(trimmedQuery)}</span>
+              </button>
+            ) : null}
             {isLoadingMore && (
               <div className="flex items-center justify-center py-3">
                 <Loader2 className="text-muted-foreground size-4 animate-spin" />

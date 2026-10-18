@@ -30,6 +30,7 @@ const currency = new Intl.NumberFormat("vi-VN", {
   currency: "VND",
   maximumFractionDigits: 0,
 });
+const decimalNumber = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
 
 const propertyStatus: Record<string, string> = {
   ACTIVE: "Đang hoạt động",
@@ -230,7 +231,7 @@ function WholeHouseSection({
           </p>
         </div>
         <Link
-          href={room ? `/rooms/${room.id}/edit` : `/rooms/create?property_id=${propertyId}`}
+          href={room ? `/rooms/${room.id}/edit` : `/properties/${propertyId}/rooms/create`}
         >
           <Button
             variant={room ? "outline" : "primary"}
@@ -246,7 +247,9 @@ function WholeHouseSection({
             <div>
               <p className="text-slate-500">Diện tích</p>
               <p className="mt-1 font-medium">
-                {room.area_m2 ? `${room.area_m2} m²` : "Chưa nhập"}
+                {room.area_m2
+                  ? `${decimalNumber.format(Number(room.area_m2))} m²`
+                  : "Chưa nhập"}
               </p>
             </div>
             <div>
@@ -329,7 +332,9 @@ function RoomRentalSection({
               Bấm vào một phòng để xem hoặc chỉnh sửa thông tin cho thuê.
             </p>
           </div>
-          <Link href={`/rooms/create?property_id=${propertyId}`}>
+          <Link
+            href={`/properties/${propertyId}/rooms/create${buildings[0]?.id ? `?buildingId=${buildings[0].id}` : ""}`}
+          >
             <Button size="sm" leftIcon={<Plus className="size-4" />}>
               Thêm phòng
             </Button>
@@ -341,18 +346,26 @@ function RoomRentalSection({
               {floors.map(([floor, floorRooms]) => (
                 <section key={floor} aria-labelledby={`floor-${floor}`}>
                   {isMultiFloor ? (
-                    <h3
-                      id={`floor-${floor}`}
-                      className="mb-2 text-sm font-semibold text-slate-900"
-                    >
-                      Tầng {floor} · {floorRooms.length} phòng
-                    </h3>
+                    <div className="mb-2 flex items-center justify-between gap-3">
+                      <h3
+                        id={`floor-${floor}`}
+                        className="text-sm font-semibold text-slate-900"
+                      >
+                        Tầng {decimalNumber.format(floor)} · {floorRooms.length} phòng
+                      </h3>
+                      <Link
+                        href={`/properties/${propertyId}/rooms/create?buildingId=${buildings[0]?.id ?? ""}&floor=${floor}`}
+                        className="text-sm font-medium text-[#9a4b11] hover:underline"
+                      >
+                        Thêm phòng tầng này
+                      </Link>
+                    </div>
                   ) : null}
                   <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
                     {floorRooms.map((room) => (
                       <Link
                         key={room.id}
-                        href={`/rooms/${room.id}`}
+                        href={`/rooms/${room.id}?propertyId=${propertyId}`}
                         className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition hover:bg-[#fffaf4]"
                       >
                         <div>
@@ -360,6 +373,11 @@ function RoomRentalSection({
                           <p className="font-mono text-xs text-slate-500">{room.code}</p>
                         </div>
                         <div className="flex flex-wrap items-center gap-4 text-sm">
+                          <span className="text-slate-500">
+                            {room.area_m2
+                              ? `${decimalNumber.format(Number(room.area_m2))} m²`
+                              : "Chưa có diện tích"}
+                          </span>
                           <span>{currency.format(Number(room.monthly_rent))}</span>
                           <span className="text-slate-500">{room.capacity} người</span>
                           <Badge variant={room.status === "VACANT" ? "success" : "secondary"}>

@@ -96,12 +96,12 @@ export function RentalSetupForm() {
       city: "",
       district: "",
       ward: "",
-      roomAreaM2: 20,
+      roomAreaM2: 10,
       roomCapacity: 2,
       monthlyRent: 1_000_000,
       floorCount: 2,
-      roomCountsByFloor: [4, 4],
-      roomCount: 8,
+      roomCountsByFloor: [2, 2],
+      roomCount: 2,
     },
   });
   const {
@@ -135,9 +135,9 @@ export function RentalSetupForm() {
   const chooseModel = (model: RentalSetupType) => {
     setSelectedModel(model);
     setValue("rentalModel", model, { shouldValidate: true });
-    setValue("roomAreaM2", model === "WHOLE_HOUSE" ? 80 : 20);
-    setValue("roomCapacity", model === "WHOLE_HOUSE" ? 4 : 2);
-    setValue("monthlyRent", model === "WHOLE_HOUSE" ? 5_000_000 : 1_000_000);
+    setValue("roomAreaM2", 10);
+    setValue("roomCapacity", 2);
+    setValue("monthlyRent", 1_000_000);
   };
 
   const submit = async (values: RentalSetupFormValues) => {
@@ -293,7 +293,7 @@ export function RentalSetupForm() {
           <Controller
             control={control}
             name="city"
-            render={({ field }) => (
+            render={() => (
               <SearchableSelect
                 label="Tỉnh / thành phố"
                 required
@@ -303,7 +303,11 @@ export function RentalSetupForm() {
                   const province = provincesQuery.data?.find((item) => item.code === value);
                   setProvinceCode(value);
                   setCommuneCode("");
-                  field.onChange(province?.name ?? "");
+                  setValue("city", province?.name ?? "", {
+                    shouldDirty: true,
+                    shouldTouch: true,
+                    shouldValidate: true,
+                  });
                   setValue("district", "");
                   setValue("ward", "", { shouldValidate: true });
                 }}
@@ -323,7 +327,7 @@ export function RentalSetupForm() {
           <Controller
             control={control}
             name="ward"
-            render={({ field }) => (
+            render={() => (
               <SearchableSelect
                 label="Phường / xã"
                 required
@@ -332,7 +336,11 @@ export function RentalSetupForm() {
                 onValueChange={(value) => {
                   const commune = communesQuery.data?.find((item) => item.code === value);
                   setCommuneCode(value);
-                  field.onChange(commune?.name ?? "");
+                  setValue("ward", commune?.name ?? "", {
+                    shouldDirty: true,
+                    shouldTouch: true,
+                    shouldValidate: true,
+                  });
                 }}
                 placeholder={provinceCode ? "Chọn phường / xã" : "Chọn tỉnh / thành phố trước"}
                 searchPlaceholder="Tìm phường / xã..."
@@ -380,6 +388,9 @@ export function RentalSetupForm() {
                   <FormattedNumberInput
                     label="Số tầng *"
                     value={field.value}
+                    min={2}
+                    max={30}
+                    step={1}
                     onValueChange={(value) => {
                       field.onChange(value);
                       if (!value || !Number.isInteger(value) || value < 1 || value > 30)
@@ -387,7 +398,7 @@ export function RentalSetupForm() {
                       const current = getValues("roomCountsByFloor") ?? [];
                       setValue(
                         "roomCountsByFloor",
-                        Array.from({ length: value }, (_, index) => current[index] ?? 4),
+                        Array.from({ length: value }, (_, index) => current[index] ?? 2),
                         { shouldValidate: true },
                       );
                     }}
@@ -413,6 +424,9 @@ export function RentalSetupForm() {
                           label={`Tầng ${index + 1}`}
                           value={field.value}
                           onValueChange={field.onChange}
+                          min={1}
+                          max={50}
+                          step={1}
                           suffix="phòng"
                           error={errors.roomCountsByFloor?.[index]?.message}
                         />
@@ -437,6 +451,9 @@ export function RentalSetupForm() {
                   label="Tổng số phòng *"
                   value={field.value}
                   onValueChange={field.onChange}
+                  min={1}
+                  max={100}
+                  step={1}
                   error={errors.roomCount?.message}
                 />
               )}
@@ -452,6 +469,9 @@ export function RentalSetupForm() {
                 }
                 value={field.value}
                 onValueChange={field.onChange}
+                min={1}
+                max={1000}
+                step={1}
                 maximumFractionDigits={2}
                 suffix="m²"
                 error={errors.roomAreaM2?.message}
@@ -470,6 +490,9 @@ export function RentalSetupForm() {
                 }
                 value={field.value}
                 onValueChange={field.onChange}
+                min={1}
+                max={100}
+                step={1}
                 suffix="người"
                 error={errors.roomCapacity?.message}
               />
@@ -487,6 +510,8 @@ export function RentalSetupForm() {
                 }
                 value={field.value}
                 onValueChange={field.onChange}
+                min={0}
+                step={100_000}
                 suffix="₫"
                 error={errors.monthlyRent?.message}
               />
@@ -498,8 +523,17 @@ export function RentalSetupForm() {
               selectedModel === "WHOLE_HOUSE" && "sm:col-span-2",
             )}
           >
-            Hệ thống sẽ tạo <strong>{estimatedRooms} đơn vị cho thuê</strong>. Tên phòng và mã
-            kỹ thuật được sinh tự động.
+            {selectedModel === "WHOLE_HOUSE" ? (
+              <>
+                Bạn sẽ bắt đầu với <strong>1 căn cho thuê</strong>. Tên và mã sẽ được điền sẵn,
+                bạn có thể chỉnh lại sau.
+              </>
+            ) : (
+              <>
+                Bạn sẽ bắt đầu với <strong>{estimatedRooms} phòng</strong>. Tên và mã phòng sẽ
+                được điền sẵn, bạn có thể chỉnh lại sau.
+              </>
+            )}
           </div>
         </CardContent>
       </Card>

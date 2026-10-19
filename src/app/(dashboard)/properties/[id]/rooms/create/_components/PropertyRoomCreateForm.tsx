@@ -34,7 +34,7 @@ export function PropertyRoomCreateForm({
       propertyId,
       buildingId,
       floor: floor ?? 1,
-      areaM2: 20,
+      areaM2: 10,
       capacity: 2,
       monthlyRent: 1_000_000,
       status: "VACANT",
@@ -97,6 +97,9 @@ export function PropertyRoomCreateForm({
                 label="Tầng *"
                 value={field.value ?? undefined}
                 onValueChange={field.onChange}
+                min={1}
+                max={300}
+                step={1}
                 error={errors.floor?.message}
               />
             )}
@@ -109,6 +112,9 @@ export function PropertyRoomCreateForm({
                 label="Diện tích *"
                 value={field.value ?? undefined}
                 onValueChange={field.onChange}
+                min={1}
+                max={1000}
+                step={1}
                 maximumFractionDigits={2}
                 suffix="m²"
                 error={errors.areaM2?.message}
@@ -123,6 +129,9 @@ export function PropertyRoomCreateForm({
                 label="Sức chứa *"
                 value={field.value}
                 onValueChange={field.onChange}
+                min={1}
+                max={100}
+                step={1}
                 suffix="người"
                 error={errors.capacity?.message}
               />
@@ -136,6 +145,8 @@ export function PropertyRoomCreateForm({
                 label="Giá thuê / tháng *"
                 value={field.value}
                 onValueChange={field.onChange}
+                min={0}
+                step={100_000}
                 suffix="₫"
                 error={errors.monthlyRent?.message}
               />

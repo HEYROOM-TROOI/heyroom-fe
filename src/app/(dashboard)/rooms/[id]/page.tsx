@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
-import { RoomEditForm } from "./edit/_components/RoomEditForm";
+import { RoomDetailContent } from "./_components/RoomDetailContent";
 
 export default async function RoomDetailPage({
   params,
@@ -28,7 +28,7 @@ export default async function RoomDetailPage({
           ) : undefined
         }
       />
-      <RoomEditForm roomId={id} mode="view" />
+      <RoomDetailContent roomId={id} propertyId={query.propertyId} />
     </div>
   );
 }

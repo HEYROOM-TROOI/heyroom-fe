@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Minus, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface FormattedNumberInputProps extends Omit<
@@ -39,6 +40,10 @@ export function FormattedNumberInput({
   suffix,
   className,
   id,
+  min,
+  max,
+  step = 1,
+  disabled,
   ...props
 }: FormattedNumberInputProps) {
   const inputId =
@@ -48,6 +53,18 @@ export function FormattedNumberInput({
       ? ""
       : new Intl.NumberFormat("vi-VN", { maximumFractionDigits }).format(value);
   const required = typeof label === "string" && label.endsWith(" *");
+  const numericMin = min === undefined ? undefined : Number(min);
+  const numericMax = max === undefined ? undefined : Number(max);
+  const numericStep = Number(step) || 1;
+  const updateByStep = (direction: -1 | 1) => {
+    const baseValue = value ?? numericMin ?? 0;
+    const steppedValue = baseValue + direction * numericStep;
+    const nextValue = Math.min(
+      numericMax ?? Number.POSITIVE_INFINITY,
+      Math.max(numericMin ?? Number.NEGATIVE_INFINITY, steppedValue),
+    );
+    onValueChange(nextValue);
+  };
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -68,6 +85,7 @@ export function FormattedNumberInput({
           id={inputId}
           type="text"
           inputMode={maximumFractionDigits ? "decimal" : "numeric"}
+          disabled={disabled}
           value={formattedValue}
           onChange={(event) =>
             onValueChange(parseLocalizedNumber(event.target.value, maximumFractionDigits))
@@ -76,16 +94,38 @@ export function FormattedNumberInput({
           aria-required={required}
           className={cn(
             "flex h-9 w-full min-w-0 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-sm text-[var(--text-primary)] shadow-xs transition-[color,box-shadow,border-color] outline-none focus-visible:border-[var(--border-active)] focus-visible:ring-2 focus-visible:ring-[var(--primary-muted)] disabled:cursor-not-allowed disabled:opacity-50",
-            suffix && "pr-12",
+            "pr-28",
             error && "border-[var(--danger)] focus-visible:ring-[var(--danger-muted)]",
             className,
           )}
         />
-        {suffix ? (
-          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-slate-500">
-            {suffix}
-          </span>
-        ) : null}
+        <div className="absolute inset-y-0 right-1 flex items-center gap-1">
+          {suffix ? (
+            <span className="pointer-events-none px-1 text-xs text-slate-500">{suffix}</span>
+          ) : null}
+          <button
+            type="button"
+            aria-label={`Giảm ${typeof label === "string" ? label.replace(" *", "") : "giá trị"}`}
+            onClick={() => updateByStep(-1)}
+            disabled={
+              disabled || (numericMin !== undefined && (value ?? numericMin) <= numericMin)
+            }
+            className="inline-flex size-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Minus className="size-3.5" />
+          </button>
+          <button
+            type="button"
+            aria-label={`Tăng ${typeof label === "string" ? label.replace(" *", "") : "giá trị"}`}
+            onClick={() => updateByStep(1)}
+            disabled={
+              disabled || (numericMax !== undefined && (value ?? numericMax) >= numericMax)
+            }
+            className="inline-flex size-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Plus className="size-3.5" />
+          </button>
+        </div>
       </div>
       {error ? <p className="text-xs text-[var(--danger)]">{error}</p> : null}
     </div>

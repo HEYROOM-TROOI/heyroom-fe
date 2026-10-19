@@ -19,6 +19,7 @@ import {
   usePublicListing,
   type PublicProperty,
 } from "@/lib/api/public-marketplace";
+import { sortPublicListingRooms } from "@/lib/public-listing-room";
 
 const ListingInquiryForm = dynamic(
   () =>
@@ -52,8 +53,9 @@ export function LiveListingDetail({
 }) {
   const listingQuery = usePublicListing(slug, initialListing);
   const listing = listingQuery.data?.data;
+  const sortedRooms = listing ? sortPublicListingRooms(listing.rooms) : [];
   const startingRent = listing
-    ? (listing.monthly_rent ?? listing.rooms[0]?.monthly_rent ?? null)
+    ? (listing.monthly_rent ?? sortedRooms[0]?.monthly_rent ?? null)
     : null;
 
   return (
@@ -231,7 +233,7 @@ export function LiveListingDetail({
                   ))}
                 </dl>
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                  {listing.rooms.map((room) => (
+                  {sortedRooms.map((room) => (
                     <div key={room.id} className="border border-slate-200 bg-white p-4">
                       <div className="flex items-center justify-between gap-3">
                         <h3 className="font-semibold">{room.name}</h3>

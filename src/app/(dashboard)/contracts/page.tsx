@@ -765,7 +765,7 @@ export default function ContractsPage() {
               >
                 <option value="">Chọn phòng</option>
                 {roomOptions.map((room) => (
-                  <option key={room.id} value={room.id} disabled={room.status !== "VACANT"}>
+                  <option key={room.id} value={room.id} disabled={room.status === "OCCUPIED"}>
                     Tầng {room.floor ?? 1} · {room.name} · {room.code}
                     {room.status !== "VACANT"
                       ? ` — ${roomStatusLabels[room.status] ?? room.status}`

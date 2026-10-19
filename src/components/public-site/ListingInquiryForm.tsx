@@ -13,6 +13,7 @@ import {
   createPublicPropertyInquiry,
   type PublicProperty,
 } from "@/lib/api/public-marketplace";
+import { sortPublicListingRooms } from "@/lib/public-listing-room";
 import { useAuthStore } from "@/lib/stores";
 
 const inquiryDraftSchema = z
@@ -67,6 +68,7 @@ function storeInquiryDraft(slug: string, values: InquiryDraft) {
 }
 
 export function ListingInquiryForm({ listing }: { listing: PublicProperty }) {
+  const sortedRooms = sortPublicListingRooms(listing.rooms);
   const router = useRouter();
   const pathname = usePathname();
   const user = useAuthStore((state) => state.user);
@@ -87,7 +89,7 @@ export function ListingInquiryForm({ listing }: { listing: PublicProperty }) {
     mode: "onBlur",
     defaultValues: {
       requestType: "VIEWING",
-      roomId: listing.rooms[0]?.id ?? "",
+      roomId: sortedRooms[0]?.id ?? "",
       contactName: user?.fullName ?? "",
       contactEmail: user?.email ?? "",
       contactPhone: user?.phone ?? "",
@@ -212,7 +214,7 @@ export function ListingInquiryForm({ listing }: { listing: PublicProperty }) {
           required
           className="mt-2 h-11 w-full border border-slate-300 bg-white px-3 text-sm outline-none focus:border-[#123b70] focus:ring-2 focus:ring-[#123b70]/20"
         >
-          {listing.rooms.map((room) => (
+          {sortedRooms.map((room) => (
             <option key={room.id} value={room.id}>
               {room.name} · {new Intl.NumberFormat("vi-VN").format(room.monthly_rent)} ₫/tháng
               {room.area_m2 ? ` · ${room.area_m2} m²` : ""}

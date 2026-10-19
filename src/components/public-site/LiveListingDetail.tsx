@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import {
   ArrowLeft,
   CalendarDays,
@@ -13,12 +14,22 @@ import {
 } from "lucide-react";
 import { PublicSiteFooter } from "@/components/public-site/PublicSiteFooter";
 import { PublicSiteHeader } from "@/components/public-site/PublicSiteHeader";
-import { ListingInquiryForm } from "@/components/public-site/ListingInquiryForm";
 import {
   publicListingMediaUrl,
   usePublicListing,
   type PublicProperty,
 } from "@/lib/api/public-marketplace";
+
+const ListingInquiryForm = dynamic(
+  () =>
+    import("@/components/public-site/ListingInquiryForm").then(
+      (module) => module.ListingInquiryForm,
+    ),
+  {
+    ssr: false,
+    loading: () => <div className="h-72 animate-pulse rounded-xl bg-slate-100" />,
+  },
+);
 
 function currency(value: number): string {
   return `${new Intl.NumberFormat("vi-VN").format(value)} ₫`;

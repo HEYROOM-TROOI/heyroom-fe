@@ -6,18 +6,22 @@ import { useRouter } from "next/navigation";
 import { MapContainer, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import { PublicListingMarker } from "@/components/public-site/PublicListingMarker";
 import type { PublicProperty } from "@/lib/api/public-marketplace";
+import { propertyTypeLabel } from "@/lib/rental-property";
 import "leaflet/dist/leaflet.css";
 
 const LABEL_ZOOM_THRESHOLD = 13;
 
-function formatRent(value: number | null): string {
-  return value == null ? "Liên hệ" : `${new Intl.NumberFormat("vi-VN").format(value)} ₫/tháng`;
-}
+function formatRentRange(listing: PublicProperty): string {
+  const rents = listing.rooms.map((room) => room.monthly_rent);
+  if (!rents.length && listing.monthly_rent != null) rents.push(listing.monthly_rent);
+  if (!rents.length) return "Liên hệ";
 
-function listingRent(listing: PublicProperty): number | null {
-  if (listing.monthly_rent != null) return listing.monthly_rent;
-  if (!listing.rooms.length) return null;
-  return Math.min(...listing.rooms.map((room) => room.monthly_rent));
+  const minimum = Math.min(...rents);
+  const maximum = Math.max(...rents);
+  const format = (value: number) => new Intl.NumberFormat("vi-VN").format(value);
+  return minimum === maximum
+    ? `${format(minimum)} ₫/tháng`
+    : `${format(minimum)} – ${format(maximum)} ₫/tháng`;
 }
 
 function ZoomLevel({ onChange }: { onChange: (zoom: number) => void }) {
@@ -69,11 +73,13 @@ export default function PublicListingMapCanvas({
   selectedId,
   highlightedId,
   onSelect,
+  onPreview,
 }: {
   listings: PublicProperty[];
   selectedId: string | null;
   highlightedId: string | null;
   onSelect: (listingId: string) => void;
+  onPreview: (listingId: string | null) => void;
 }) {
   const router = useRouter();
   const [hoveredMarkerKey, setHoveredMarkerKey] = useState<string | null>(null);
@@ -116,6 +122,7 @@ export default function PublicListingMapCanvas({
         const markerLabel =
           linkedListing?.title ??
           (group.length > 1 ? `${listing.name} · ${group.length} tin` : listing.title);
+        const previewListing = linkedListing ?? listing;
         return (
           <PublicListingMarker
             key={markerKey}
@@ -124,8 +131,18 @@ export default function PublicListingMapCanvas({
             active={active}
             showLabel={zoom >= LABEL_ZOOM_THRESHOLD}
             eventHandlers={{
-              mouseover: () => setHoveredMarkerKey(markerKey),
-              mouseout: () => setHoveredMarkerKey(null),
+              mouseover: (event) => {
+                setHoveredMarkerKey(markerKey);
+                onPreview(previewListing.listing_id);
+                event.target.openPopup();
+              },
+              mouseout: (event) => {
+                setHoveredMarkerKey(null);
+                onPreview(null);
+                if (!group.some((item) => item.listing_id === selectedId)) {
+                  event.target.closePopup();
+                }
+              },
               click: () => {
                 const targetListing = linkedListing ?? listing;
                 if (selectedId === targetListing.listing_id) {
@@ -138,36 +155,20 @@ export default function PublicListingMapCanvas({
           >
             <Popup>
               <div className="min-w-52">
-                <p className="mt-1 text-xs text-slate-600">
-                  {[listing.address_line, listing.ward, listing.district, listing.city]
-                    .filter(Boolean)
-                    .join(", ")}
+                <p className="text-sm font-semibold text-slate-900">{previewListing.name}</p>
+                <p className="mt-1 text-xs text-slate-500">
+                  {propertyTypeLabel(previewListing.property_type)} ·{" "}
+                  {previewListing.rooms.length} phòng đang nhận yêu cầu
                 </p>
-                {group.length > 1 && (
-                  <p className="mt-2 text-xs font-semibold text-slate-700">
-                    {group.length} tin đang dùng chung vị trí này
-                  </p>
-                )}
-                <div className="mt-2 space-y-1.5">
-                  {group.map((item) => (
-                    <div
-                      key={item.listing_id}
-                      className="border-t border-slate-200 pt-2 first:border-0 first:pt-0"
-                    >
-                      <p className="text-sm font-semibold text-slate-900">{item.title}</p>
-                      <p className="mt-1 text-xs text-slate-600">
-                        {formatRent(listingRent(item))} · {item.rooms[0]?.area_m2 ?? "—"} m² ·{" "}
-                        {item.rooms.length} phòng trống
-                      </p>
-                      <Link
-                        href={`/find-room/listing/${encodeURIComponent(item.slug)}`}
-                        className="mt-1 inline-block text-xs font-semibold text-[#123b70]"
-                      >
-                        Xem chi tiết
-                      </Link>
-                    </div>
-                  ))}
-                </div>
+                <p className="mt-2 text-sm font-semibold text-[#123b70]">
+                  {formatRentRange(previewListing)}
+                </p>
+                <Link
+                  href={`/find-room/listing/${encodeURIComponent(previewListing.slug)}`}
+                  className="mt-2 inline-block text-xs font-semibold text-[#123b70]"
+                >
+                  Xem chi tiết
+                </Link>
               </div>
             </Popup>
           </PublicListingMarker>

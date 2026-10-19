@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ExternalLink, MapPin } from "lucide-react";
 import type { PublicProperty } from "@/lib/api/public-marketplace";
+import { propertyTypeLabel } from "@/lib/rental-property";
 
 const PublicListingMapCanvas = dynamic(() => import("./PublicListingMapCanvas"), {
   ssr: false,
@@ -25,15 +26,17 @@ function hasValidCoordinates(listing: PublicProperty): boolean {
   );
 }
 
-function listingMonthlyRent(listing: PublicProperty): number | null {
-  if (listing.monthly_rent != null) return listing.monthly_rent;
-  if (!listing.rooms.length) return null;
-  return Math.min(...listing.rooms.map((room) => room.monthly_rent));
-}
+function formatRentRange(listing: PublicProperty): string {
+  const rents = listing.rooms.map((room) => room.monthly_rent);
+  if (!rents.length && listing.monthly_rent != null) rents.push(listing.monthly_rent);
+  if (!rents.length) return "Liên hệ";
 
-function formatRent(listing: PublicProperty): string {
-  const rent = listingMonthlyRent(listing);
-  return rent == null ? "Liên hệ" : `${new Intl.NumberFormat("vi-VN").format(rent)} ₫`;
+  const minimum = Math.min(...rents);
+  const maximum = Math.max(...rents);
+  const format = (value: number) => new Intl.NumberFormat("vi-VN").format(value);
+  return minimum === maximum
+    ? `${format(minimum)} ₫/tháng`
+    : `${format(minimum)} – ${format(maximum)} ₫/tháng`;
 }
 
 export function ListingMap({
@@ -46,9 +49,12 @@ export function ListingMap({
   const router = useRouter();
   const locatedListings = useMemo(() => listings.filter(hasValidCoordinates), [listings]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   const selected = locatedListings.find((listing) => listing.listing_id === selectedId);
   const effectiveSelectedId = selected?.listing_id ?? null;
+  const previewId = hoveredId ?? highlightedListingId ?? effectiveSelectedId;
+  const preview = locatedListings.find((listing) => listing.listing_id === previewId);
 
   return (
     <section
@@ -80,42 +86,33 @@ export function ListingMap({
               selectedId={effectiveSelectedId}
               highlightedId={highlightedListingId ?? null}
               onSelect={setSelectedId}
+              onPreview={setHoveredId}
             />
           </div>
         </div>
 
-        <div className="flex max-h-[477px] flex-col border border-slate-200 bg-[#faf9f6] lg:h-[477px]">
-          {selected && (
+        <div
+          className="flex max-h-[477px] flex-col border border-slate-200 bg-[#faf9f6] lg:h-[477px]"
+          onMouseLeave={() => setHoveredId(null)}
+        >
+          {preview && (
             <div className="shrink-0 border-b border-slate-200 bg-white p-4 shadow-sm">
               <p className="line-clamp-2 text-sm font-semibold text-slate-950">
-                {selected.title}
+                {preview.name}
               </p>
-              <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
-                <div>
-                  <dt className="text-slate-500">Giá thuê</dt>
-                  <dd className="mt-0.5 font-semibold text-slate-900">
-                    {formatRent(selected)}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-slate-500">Diện tích</dt>
-                  <dd className="mt-0.5 font-semibold text-slate-900">
-                    {selected.rooms[0]?.area_m2 ?? "—"} m²
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-slate-500">Còn trống</dt>
-                  <dd className="mt-0.5 font-semibold text-slate-900">
-                    {selected.rooms.length} phòng
-                  </dd>
-                </div>
-              </dl>
+              <p className="mt-1 text-xs text-slate-500">
+                {propertyTypeLabel(preview.property_type)} · {preview.rooms.length} phòng đang
+                nhận yêu cầu
+              </p>
+              <p className="mt-2 text-sm font-semibold text-[#123b70]">
+                {formatRentRange(preview)}
+              </p>
               <div className="mt-3 flex flex-wrap gap-3 text-sm font-semibold text-[#123b70]">
-                <Link href={`/find-room/listing/${encodeURIComponent(selected.slug)}`}>
+                <Link href={`/find-room/listing/${encodeURIComponent(preview.slug)}`}>
                   Xem chi tiết
                 </Link>
                 <a
-                  href={`https://www.openstreetmap.org/?mlat=${selected.latitude}&mlon=${selected.longitude}#map=17/${selected.latitude}/${selected.longitude}`}
+                  href={`https://www.openstreetmap.org/?mlat=${preview.latitude}&mlon=${preview.longitude}#map=17/${preview.latitude}/${preview.longitude}`}
                   target="_blank"
                   rel="noreferrer"
                 >
@@ -134,6 +131,9 @@ export function ListingMap({
                     <li key={listing.listing_id}>
                       <button
                         type="button"
+                        onMouseEnter={() => setHoveredId(listing.listing_id)}
+                        onFocus={() => setHoveredId(listing.listing_id)}
+                        onBlur={() => setHoveredId(null)}
                         onClick={() => {
                           if (active) {
                             router.push(

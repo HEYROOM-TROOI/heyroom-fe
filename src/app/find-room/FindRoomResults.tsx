@@ -72,6 +72,7 @@ export function FindRoomResults({
   const [filters, setFilters] = useState(initialFilters);
   const [page, setPage] = useState(initialPage);
   const [mapOpen, setMapOpen] = useState(false);
+  const [highlightedListingId, setHighlightedListingId] = useState<string | null>(null);
   const [selectedProvinceCode, setSelectedProvinceCode] = useState("");
   const provincesQuery = useAddressKitProvinces();
   const apiFilters = useMemo(() => toApiFilters(filters, page), [filters, page]);
@@ -276,7 +277,9 @@ export function FindRoomResults({
         </div>
       </section>
 
-      {mapOpen && <ListingMap listings={listings} />}
+      {mapOpen && (
+        <ListingMap listings={listings} highlightedListingId={highlightedListingId} />
+      )}
 
       <section className="mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:px-10 lg:py-14">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
@@ -341,9 +344,11 @@ export function FindRoomResults({
                 return (
                   <article
                     key={listing.listing_id}
-                    className="overflow-hidden border border-slate-200 bg-white"
+                    onMouseEnter={() => setHighlightedListingId(listing.listing_id)}
+                    onMouseLeave={() => setHighlightedListingId(null)}
+                    className="flex h-full flex-col overflow-hidden border border-slate-200 bg-white"
                   >
-                    <Link href={detailUrl} className="group block">
+                    <Link href={detailUrl} className="group flex flex-1 flex-col">
                       <div className="relative h-56 overflow-hidden bg-[#e9e2d6]">
                         {cover ? (
                           <Image
@@ -363,7 +368,7 @@ export function FindRoomResults({
                           Tin đã xuất bản
                         </span>
                       </div>
-                      <div className="p-5">
+                      <div className="flex flex-1 flex-col p-5">
                         <p className="flex items-center gap-1.5 text-xs text-slate-500">
                           <MapPin className="size-3.5" /> {listing.address_line},{" "}
                           {listing.ward ? `${listing.ward}, ` : ""}
@@ -375,7 +380,7 @@ export function FindRoomResults({
                         <p className="mt-1 text-sm text-slate-600">
                           {listing.name} · {listing.rooms.length} phòng nhận yêu cầu
                         </p>
-                        <div className="mt-5 flex items-end justify-between gap-3">
+                        <div className="mt-auto flex items-end justify-between gap-3 pt-5">
                           <p className="font-semibold text-[#123b70]">
                             {formatMonthlyRent(startingRent)}
                             <span className="ml-1 text-xs font-normal text-slate-500">
@@ -390,7 +395,7 @@ export function FindRoomResults({
                         </div>
                       </div>
                     </Link>
-                    <div className="border-t border-slate-200 px-5 py-3">
+                    <div className="mt-auto border-t border-slate-200 px-5 py-4">
                       <Link
                         href={detailUrl}
                         className="text-sm font-semibold text-[#123b70] hover:text-[#b85e15]"

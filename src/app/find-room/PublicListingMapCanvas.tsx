@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CircleMarker, MapContainer, Popup, TileLayer, Tooltip, useMap } from "react-leaflet";
@@ -21,7 +21,7 @@ function MapViewport({
 
   useEffect(() => {
     if (selected?.latitude != null && selected.longitude != null) {
-      map.flyTo([selected.latitude, selected.longitude], 17, { duration: 0.5 });
+      map.setView([selected.latitude, selected.longitude], 17, { animate: false });
       return;
     }
     const bounds = listings.map(
@@ -38,13 +38,16 @@ function MapViewport({
 export default function PublicListingMapCanvas({
   listings,
   selectedId,
+  highlightedId,
   onSelect,
 }: {
   listings: PublicProperty[];
   selectedId: string | null;
+  highlightedId: string | null;
   onSelect: (listingId: string) => void;
 }) {
   const router = useRouter();
+  const [hoveredMarkerKey, setHoveredMarkerKey] = useState<string | null>(null);
   const selected = listings.find((listing) => listing.listing_id === selectedId);
   const markerGroups = useMemo(() => {
     const groups = new Map<string, PublicProperty[]>();
@@ -62,6 +65,8 @@ export default function PublicListingMapCanvas({
       center={[16.0471, 108.2062]}
       zoom={6}
       scrollWheelZoom
+      zoomAnimation={false}
+      fadeAnimation={false}
       className="h-[420px] w-full bg-[#f1eee7]"
     >
       <TileLayer
@@ -71,12 +76,20 @@ export default function PublicListingMapCanvas({
       <MapViewport listings={listings} selected={selected} />
       {markerGroups.map((group) => {
         const listing = group[0];
-        const active = group.some((item) => item.listing_id === selectedId);
+        const markerKey = `${listing.latitude}:${listing.longitude}`;
+        const linkedListing =
+          group.find((item) => item.listing_id === highlightedId) ??
+          group.find((item) => item.listing_id === selectedId);
+        const hovered = hoveredMarkerKey === markerKey;
+        const active = hovered || Boolean(linkedListing);
+        const markerLabel =
+          linkedListing?.title ??
+          (group.length > 1 ? `${listing.name} · ${group.length} tin` : listing.title);
         return (
           <CircleMarker
-            key={`${listing.latitude}:${listing.longitude}`}
+            key={markerKey}
             center={[listing.latitude as number, listing.longitude as number]}
-            radius={(active ? 11 : 8) + Math.min(group.length - 1, 4)}
+            radius={9 + Math.min(group.length - 1, 3)}
             pathOptions={{
               color: active ? "#123b70" : "#9a4b11",
               fillColor: active ? "#123b70" : "#b85e15",
@@ -84,19 +97,23 @@ export default function PublicListingMapCanvas({
               weight: active ? 4 : 2,
             }}
             eventHandlers={{
+              mouseover: () => setHoveredMarkerKey(markerKey),
+              mouseout: () => setHoveredMarkerKey(null),
               click: () => {
-                onSelect(
-                  group.find((item) => item.listing_id === selectedId)?.listing_id ??
-                    listing.listing_id,
-                );
+                const targetListing = linkedListing ?? listing;
+                onSelect(targetListing.listing_id);
                 if (group.length === 1) {
-                  router.push(`/find-room/listing/${encodeURIComponent(listing.slug)}`);
+                  router.push(`/find-room/listing/${encodeURIComponent(targetListing.slug)}`);
                 }
               },
             }}
           >
             <Tooltip permanent direction="top" offset={[0, -10]} opacity={1}>
-              <span className="font-semibold text-slate-900">{listing.name}</span>
+              <span
+                className={active ? "font-bold text-[#123b70]" : "font-medium text-slate-700"}
+              >
+                {markerLabel}
+              </span>
             </Tooltip>
             <Popup>
               <div className="min-w-52">

@@ -24,7 +24,13 @@ function hasValidCoordinates(listing: PublicProperty): boolean {
   );
 }
 
-export function ListingMap({ listings }: { listings: PublicProperty[] }) {
+export function ListingMap({
+  listings,
+  highlightedListingId,
+}: {
+  listings: PublicProperty[];
+  highlightedListingId?: string | null;
+}) {
   const locatedListings = useMemo(() => listings.filter(hasValidCoordinates), [listings]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -59,6 +65,7 @@ export function ListingMap({ listings }: { listings: PublicProperty[] }) {
             <PublicListingMapCanvas
               listings={locatedListings}
               selectedId={effectiveSelectedId}
+              highlightedId={highlightedListingId ?? null}
               onSelect={setSelectedId}
             />
           </div>

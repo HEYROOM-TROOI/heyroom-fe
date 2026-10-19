@@ -1,29 +1,31 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { ExternalLink, MapPin } from "lucide-react";
 import type { PublicProperty } from "@/lib/api/public-marketplace";
 
-const VIETNAM_MAP =
-  "https://www.openstreetmap.org/export/embed.html?bbox=102.1%2C8.1%2C109.5%2C23.5&layer=mapnik";
+const PublicListingMapCanvas = dynamic(() => import("./PublicListingMapCanvas"), {
+  ssr: false,
+  loading: () => <div className="h-[420px] animate-pulse bg-[#f1eee7]" />,
+});
 
-function mapUrl(listing?: PublicProperty): string {
-  if (listing?.latitude == null || listing.longitude == null) return VIETNAM_MAP;
-  const latitude = listing.latitude;
-  const longitude = listing.longitude;
-  const delta = 0.012;
-  const bbox = [longitude - delta, latitude - delta, longitude + delta, latitude + delta]
-    .map(String)
-    .join(",");
-  return `https://www.openstreetmap.org/export/embed.html?bbox=${encodeURIComponent(bbox)}&layer=mapnik&marker=${latitude}%2C${longitude}`;
+function hasValidCoordinates(listing: PublicProperty): boolean {
+  return (
+    listing.latitude != null &&
+    listing.longitude != null &&
+    Number.isFinite(listing.latitude) &&
+    Number.isFinite(listing.longitude) &&
+    listing.latitude >= -90 &&
+    listing.latitude <= 90 &&
+    listing.longitude >= -180 &&
+    listing.longitude <= 180
+  );
 }
 
 export function ListingMap({ listings }: { listings: PublicProperty[] }) {
-  const locatedListings = useMemo(
-    () => listings.filter((listing) => listing.latitude != null && listing.longitude != null),
-    [listings],
-  );
+  const locatedListings = useMemo(() => listings.filter(hasValidCoordinates), [listings]);
   const [selectedId, setSelectedId] = useState<string | null>(
     locatedListings[0]?.listing_id ?? null,
   );
@@ -56,14 +58,13 @@ export function ListingMap({ listings }: { listings: PublicProperty[] }) {
               © OpenStreetMap contributors
             </a>
           </div>
-          <iframe
-            key={selected?.listing_id ?? "vietnam"}
-            title={selected ? `Bản đồ ${selected.title}` : "Bản đồ Việt Nam"}
-            src={mapUrl(selected)}
-            className="h-[420px] w-full border border-slate-200 bg-[#f1eee7]"
-            loading="lazy"
-            referrerPolicy="strict-origin-when-cross-origin"
-          />
+          <div className="overflow-hidden border border-slate-200">
+            <PublicListingMapCanvas
+              listings={locatedListings}
+              selectedId={effectiveSelectedId}
+              onSelect={setSelectedId}
+            />
+          </div>
         </div>
 
         <div className="max-h-[477px] overflow-y-auto border border-slate-200 bg-[#faf9f6] p-3">

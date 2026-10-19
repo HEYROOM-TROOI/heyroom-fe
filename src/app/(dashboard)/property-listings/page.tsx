@@ -46,8 +46,8 @@ export default function PropertyListingsPage() {
   const total = result?.count ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / (result?.pageSize ?? 20)));
 
-  function openEditor(listing?: ManagedPropertyListing) {
-    setEditing(listing ?? null);
+  function openEditor(listing: ManagedPropertyListing) {
+    setEditing(listing);
     setDialogOpen(true);
   }
 
@@ -76,8 +76,8 @@ export default function PropertyListingsPage() {
           { label: "Quảng bá địa điểm" },
         ]}
         actions={
-          <Button leftIcon={<Plus className="size-4" />} onClick={() => openEditor()}>
-            Tạo quảng bá
+          <Button asChild leftIcon={<Plus className="size-4" />}>
+            <Link href="/property-listings/create">Tạo quảng bá</Link>
           </Button>
         }
         filters={
@@ -202,7 +202,9 @@ export default function PropertyListingsPage() {
           </div>
         )}
       </DataTablePage>
-      {dialogOpen && <ListingFormDialog open listing={editing} onOpenChange={setDialogOpen} />}
+      {dialogOpen && editing && (
+        <ListingFormDialog open listing={editing} onOpenChange={setDialogOpen} />
+      )}
     </>
   );
 }

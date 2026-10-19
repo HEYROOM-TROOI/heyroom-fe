@@ -1,13 +1,11 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useGetProperties } from "@/api/endpoints/property";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  useCreateManagedPropertyListing,
   useUpdateManagedPropertyListing,
   type ManagedPropertyListing,
 } from "@/lib/api/property-listings";
@@ -15,41 +13,24 @@ import { toast } from "@/lib/utils/toast";
 
 interface ListingFormDialogProps {
   open: boolean;
-  listing?: ManagedPropertyListing | null;
+  listing: ManagedPropertyListing;
   onOpenChange: (open: boolean) => void;
 }
 
-const emptyForm = {
-  property_id: "",
-  title: "",
-  description: "",
-  available_from: "",
-  seo_title: "",
-  seo_description: "",
-};
-
 export function ListingFormDialog({ open, listing, onOpenChange }: ListingFormDialogProps) {
-  const [form, setForm] = useState(() =>
-    listing
-      ? {
-          property_id: listing.property_id,
-          title: listing.title,
-          description: listing.description ?? "",
-          available_from: listing.available_from ?? "",
-          seo_title: listing.seo_title ?? "",
-          seo_description: listing.seo_description ?? "",
-        }
-      : emptyForm,
-  );
-  const propertiesQuery = useGetProperties({ page: 1, pageSize: 100, status: "ACTIVE" });
-  const createListing = useCreateManagedPropertyListing();
+  const [form, setForm] = useState(() => ({
+    title: listing.title,
+    description: listing.description ?? "",
+    available_from: listing.available_from ?? "",
+    seo_title: listing.seo_title ?? "",
+    seo_description: listing.seo_description ?? "",
+  }));
   const updateListing = useUpdateManagedPropertyListing();
-  const properties = propertiesQuery.data?.data?.rows ?? [];
-  const pending = createListing.isPending || updateListing.isPending;
+  const pending = updateListing.isPending;
 
   async function save(status: "DRAFT" | "PUBLISHED") {
-    if (!form.property_id || !form.title.trim()) {
-      toast.error("Vui lòng chọn nơi cho thuê và nhập tiêu đề.");
+    if (!form.title.trim()) {
+      toast.error("Vui lòng nhập tiêu đề quảng bá.");
       return;
     }
     const data = {
@@ -61,11 +42,7 @@ export function ListingFormDialog({ open, listing, onOpenChange }: ListingFormDi
       status,
     };
     try {
-      if (listing) {
-        await updateListing.mutateAsync({ id: listing.id, data });
-      } else {
-        await createListing.mutateAsync({ ...data, property_id: form.property_id });
-      }
+      await updateListing.mutateAsync({ id: listing.id, data });
       toast.success(
         status === "PUBLISHED" ? "Địa điểm đã được công khai." : "Đã lưu bản nháp quảng bá.",
       );
@@ -78,7 +55,8 @@ export function ListingFormDialog({ open, listing, onOpenChange }: ListingFormDi
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        title={listing ? "Chỉnh sửa quảng bá" : "Tạo quảng bá địa điểm"}
+        className="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+        title="Chỉnh sửa quảng bá"
         description="Chuẩn bị nội dung khách thuê sẽ thấy trên trang tìm phòng."
       >
         <form
@@ -88,25 +66,12 @@ export function ListingFormDialog({ open, listing, onOpenChange }: ListingFormDi
             void save("DRAFT");
           }}
         >
-          <label className="block text-sm font-medium text-slate-700">
-            Nơi cho thuê <span className="text-rose-600">*</span>
-            <select
-              value={form.property_id}
-              onChange={(event) =>
-                setForm((current) => ({ ...current, property_id: event.target.value }))
-              }
-              disabled={Boolean(listing)}
-              required
-              className="focus:border-primary mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none disabled:bg-slate-100"
-            >
-              <option value="">Chọn nơi cho thuê</option>
-              {properties.map((property) => (
-                <option key={property.id} value={property.id}>
-                  {property.name} — {property.city}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
+            <p className="text-xs font-medium text-slate-500">Nơi cho thuê</p>
+            <p className="mt-1 text-sm font-semibold text-slate-900">
+              {listing.property_name}
+            </p>
+          </div>
           <Input
             label="Tiêu đề quảng bá *"
             placeholder="Ví dụ: Phòng trọ tiện nghi gần Đại học..."

@@ -44,12 +44,16 @@ export interface ManagedListingInput {
 
 const managedListingsKey = ["managed-property-listings"] as const;
 
-export function useManagedPropertyListings(params: {
-  page: number;
-  pageSize: number;
-  q?: string;
-  status?: ManagedListingStatus;
-}) {
+export function useManagedPropertyListings(
+  params: {
+    page: number;
+    pageSize: number;
+    q?: string;
+    status?: ManagedListingStatus;
+    property_ids?: string;
+  },
+  enabled = true,
+) {
   return useQuery({
     queryKey: [...managedListingsKey, params],
     queryFn: () =>
@@ -58,6 +62,7 @@ export function useManagedPropertyListings(params: {
         method: "GET",
         params,
       }),
+    enabled,
   });
 }
 

@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useDebounce } from "@/lib/hooks/use-debounce";
 import { propertyTypeLabel } from "@/lib/rental-property";
+import { useManagedPropertyListings } from "@/lib/api/property-listings";
+import { useAuthStore } from "@/lib/stores";
 
 const statusLabel: Record<string, string> = {
   ACTIVE: "Hoạt động",
@@ -33,6 +35,25 @@ export default function PropertiesPage() {
     sortOrder: "desc",
   });
   const properties = data?.data?.rows ?? [];
+  const user = useAuthStore((state) => state.user);
+  const role = user?.primaryRole ?? user?.role;
+  const canManageListings = role === "owner" || role === "admin";
+  const propertyIds = properties.map((property) => property.id).join(",");
+  const listingsQuery = useManagedPropertyListings(
+    { page: 1, pageSize: 100, ...(propertyIds ? { property_ids: propertyIds } : {}) },
+    canManageListings && Boolean(propertyIds),
+  );
+  const listingStatusByProperty = useMemo(() => {
+    const priority = { PUBLISHED: 3, DRAFT: 2, ARCHIVED: 1 } as const;
+    const result = new Map<string, "DRAFT" | "PUBLISHED" | "ARCHIVED">();
+    for (const listing of listingsQuery.data?.data?.rows ?? []) {
+      const current = result.get(listing.property_id);
+      if (!current || priority[listing.status] > priority[current]) {
+        result.set(listing.property_id, listing.status);
+      }
+    }
+    return result;
+  }, [listingsQuery.data?.data?.rows]);
   const total = data?.data?.count ?? 0;
   const pageSize = data?.data?.pageSize ?? 20;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
@@ -95,6 +116,27 @@ export default function PropertiesPage() {
                     {statusLabel[property.status] ?? property.status}
                   </Badge>
                   <Badge variant="info">{propertyTypeLabel(property.property_type)}</Badge>
+                  {canManageListings && (
+                    <Badge
+                      variant={
+                        listingStatusByProperty.get(property.id) === "PUBLISHED"
+                          ? "success"
+                          : listingStatusByProperty.get(property.id) === "DRAFT"
+                            ? "warning"
+                            : "secondary"
+                      }
+                    >
+                      {listingsQuery.isLoading
+                        ? "Đang kiểm tra quảng bá"
+                        : listingStatusByProperty.get(property.id) === "PUBLISHED"
+                          ? "Đang quảng bá"
+                          : listingStatusByProperty.get(property.id) === "DRAFT"
+                            ? "Quảng bá bản nháp"
+                            : listingStatusByProperty.get(property.id) === "ARCHIVED"
+                              ? "Quảng bá đã lưu trữ"
+                              : "Chưa quảng bá"}
+                    </Badge>
+                  )}
                 </div>
                 <p className="mt-1 flex items-center gap-1.5 truncate text-sm text-slate-500">
                   <MapPin className="size-3.5 shrink-0" />

@@ -6,6 +6,9 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Map, MapPin, Search, SlidersHorizontal } from "lucide-react";
 import { ListingMap } from "@/app/find-room/ListingMap";
+import { PriceRangeFilter } from "@/app/find-room/PriceRangeFilter";
+import { SearchableSelect } from "@/components/ui/searchable-select";
+import { useAddressKitCommunes, useAddressKitProvinces } from "@/lib/hooks/use-address-kit";
 import {
   publicListingMediaUrl,
   usePublicListings,
@@ -18,7 +21,7 @@ type Filters = {
   q: string;
   kind: string;
   city: string;
-  district: string;
+  ward: string;
   minPrice: string;
   maxPrice: string;
 };
@@ -36,7 +39,7 @@ function toApiFilters(filters: Filters, page: number): PublicListingFilters {
     pageSize: PAGE_SIZE,
     ...(filters.q.trim() ? { q: filters.q.trim() } : {}),
     ...(filters.city.trim() ? { city: filters.city.trim() } : {}),
-    ...(filters.district.trim() ? { district: filters.district.trim() } : {}),
+    ...(filters.ward.trim() ? { ward: filters.ward.trim() } : {}),
     ...(propertyType[filters.kind] ? { property_type: propertyType[filters.kind] } : {}),
     ...(filters.minPrice ? { min_rent: Number(filters.minPrice) } : {}),
     ...(filters.maxPrice ? { max_rent: Number(filters.maxPrice) } : {}),
@@ -61,18 +64,47 @@ export function FindRoomResults({
   const [filters, setFilters] = useState(initialFilters);
   const [page, setPage] = useState(initialPage);
   const [mapOpen, setMapOpen] = useState(false);
+  const [selectedProvinceCode, setSelectedProvinceCode] = useState("");
+  const provincesQuery = useAddressKitProvinces();
   const apiFilters = useMemo(() => toApiFilters(filters, page), [filters, page]);
-  const listingsQuery = usePublicListings(apiFilters, initialListings);
+  const useInitialListings = filters === initialFilters && page === initialPage;
+  const listingsQuery = usePublicListings(
+    apiFilters,
+    useInitialListings ? initialListings : undefined,
+  );
   const result = listingsQuery.data?.data;
   const listings = result?.rows ?? [];
   const pageCount = Math.max(1, Math.ceil((result?.count ?? 0) / PAGE_SIZE));
+  const provinceOptions = useMemo(
+    () =>
+      (provincesQuery.data ?? []).map((province) => ({
+        value: province.code,
+        label: province.name,
+      })),
+    [provincesQuery.data],
+  );
+  const provinceCode =
+    selectedProvinceCode ||
+    provincesQuery.data?.find((province) => province.name === draftFilters.city)?.code ||
+    "";
+  const communesQuery = useAddressKitCommunes(provinceCode);
+  const communeOptions = useMemo(
+    () =>
+      (communesQuery.data ?? []).map((commune) => ({
+        value: commune.code,
+        label: commune.name,
+      })),
+    [communesQuery.data],
+  );
+  const communeCode =
+    communesQuery.data?.find((commune) => commune.name === draftFilters.ward)?.code ?? "";
 
   function syncUrl(nextFilters: Filters, nextPage = 1) {
     const params = new URLSearchParams();
     if (nextFilters.q.trim()) params.set("q", nextFilters.q.trim());
     if (nextFilters.kind) params.set("kind", nextFilters.kind);
     if (nextFilters.city.trim()) params.set("city", nextFilters.city.trim());
-    if (nextFilters.district.trim()) params.set("district", nextFilters.district.trim());
+    if (nextFilters.ward.trim()) params.set("ward", nextFilters.ward.trim());
     if (nextFilters.minPrice) params.set("minPrice", nextFilters.minPrice);
     if (nextFilters.maxPrice) params.set("maxPrice", nextFilters.maxPrice);
     if (nextPage > 1) params.set("page", String(nextPage));
@@ -87,7 +119,7 @@ export function FindRoomResults({
       q: String(formData.get("q") ?? ""),
       kind: String(formData.get("kind") ?? ""),
       city: String(formData.get("city") ?? ""),
-      district: String(formData.get("district") ?? ""),
+      ward: String(formData.get("ward") ?? ""),
       minPrice: String(formData.get("minPrice") ?? ""),
       maxPrice: String(formData.get("maxPrice") ?? ""),
     };
@@ -133,7 +165,7 @@ export function FindRoomResults({
             action="/find-room"
             method="get"
             onSubmit={submitSearch}
-            className="mt-7 grid gap-3 border border-[#e8e2d8] bg-white p-4 shadow-[0_16px_35px_-28px_rgba(15,23,42,0.45)] sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_1fr_auto] lg:p-5"
+            className="mt-7 grid gap-3 border border-[#e8e2d8] bg-white p-4 shadow-[0_16px_35px_-28px_rgba(15,23,42,0.45)] sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_2fr_auto] lg:p-5"
           >
             <label className="text-xs font-semibold text-slate-600">
               Từ khoá
@@ -145,7 +177,7 @@ export function FindRoomResults({
                   onChange={(event) =>
                     setDraftFilters((current) => ({ ...current, q: event.target.value }))
                   }
-                  placeholder="Tên trọ, đường, khu vực"
+                  placeholder="Tên tin, nơi cho thuê, địa chỉ"
                   maxLength={120}
                   className="h-11 w-full border border-slate-300 pr-3 pl-9 text-sm font-normal text-slate-900 outline-none focus:border-[#123b70] focus:ring-2 focus:ring-[#123b70]/20"
                 />
@@ -167,64 +199,55 @@ export function FindRoomResults({
                 <option value="house">Nhà nguyên căn</option>
               </select>
             </label>
-            <label className="text-xs font-semibold text-slate-600">
-              Thành phố
-              <input
-                name="city"
-                value={draftFilters.city}
-                onChange={(event) =>
-                  setDraftFilters((current) => ({ ...current, city: event.target.value }))
+            <div>
+              <SearchableSelect
+                label="Tỉnh / thành phố"
+                options={provinceOptions}
+                value={provinceCode}
+                onValueChange={(value) => {
+                  const province = provincesQuery.data?.find((item) => item.code === value);
+                  setSelectedProvinceCode(value);
+                  setDraftFilters((current) => ({
+                    ...current,
+                    city: province?.name ?? "",
+                    ward: "",
+                  }));
+                }}
+                placeholder="Tất cả tỉnh / thành"
+                searchPlaceholder="Tìm tỉnh / thành phố..."
+                emptyText={
+                  provincesQuery.isError ? "Không tải được danh sách" : "Không có kết quả"
                 }
-                placeholder="Ví dụ: Hồ Chí Minh"
-                maxLength={100}
-                className="mt-1.5 h-11 w-full border border-slate-300 px-3 text-sm font-normal text-slate-900 outline-none focus:border-[#123b70] focus:ring-2 focus:ring-[#123b70]/20"
+                isLoading={provincesQuery.isLoading}
+                triggerClassName="mt-1.5 h-11 rounded-none border-slate-300 shadow-none"
               />
-            </label>
-            <label className="text-xs font-semibold text-slate-600">
-              Quận / huyện
-              <input
-                name="district"
-                value={draftFilters.district}
-                onChange={(event) =>
-                  setDraftFilters((current) => ({ ...current, district: event.target.value }))
+              <input type="hidden" name="city" value={draftFilters.city} />
+            </div>
+            <div>
+              <SearchableSelect
+                label="Phường / xã"
+                options={communeOptions}
+                value={communeCode}
+                onValueChange={(value) => {
+                  const commune = communesQuery.data?.find((item) => item.code === value);
+                  setDraftFilters((current) => ({ ...current, ward: commune?.name ?? "" }));
+                }}
+                placeholder={provinceCode ? "Tất cả phường / xã" : "Chọn tỉnh / thành trước"}
+                searchPlaceholder="Tìm phường / xã..."
+                emptyText={
+                  communesQuery.isError ? "Không tải được danh sách" : "Không có kết quả"
                 }
-                placeholder="Ví dụ: Bình Thạnh"
-                maxLength={100}
-                className="mt-1.5 h-11 w-full border border-slate-300 px-3 text-sm font-normal text-slate-900 outline-none focus:border-[#123b70] focus:ring-2 focus:ring-[#123b70]/20"
+                isLoading={communesQuery.isLoading}
+                disabled={!provinceCode}
+                triggerClassName="mt-1.5 h-11 rounded-none border-slate-300 shadow-none"
               />
-            </label>
-            <label className="text-xs font-semibold text-slate-600">
-              Giá từ / tháng
-              <input
-                name="minPrice"
-                type="number"
-                min="0"
-                max="1000000000"
-                step="100000"
-                value={draftFilters.minPrice}
-                onChange={(event) =>
-                  setDraftFilters((current) => ({ ...current, minPrice: event.target.value }))
-                }
-                placeholder="Không giới hạn"
-                className="mt-1.5 h-11 w-full border border-slate-300 px-3 text-sm font-normal text-slate-900 outline-none focus:border-[#123b70] focus:ring-2 focus:ring-[#123b70]/20"
-              />
-            </label>
-            <label className="text-xs font-semibold text-slate-600">
-              Giá đến / tháng
-              <input
-                name="maxPrice"
-                type="number"
-                min="0"
-                max="1000000000"
-                step="100000"
-                value={draftFilters.maxPrice}
-                onChange={(event) =>
-                  setDraftFilters((current) => ({ ...current, maxPrice: event.target.value }))
-                }
-                placeholder="Không giới hạn"
-                className="mt-1.5 h-11 w-full border border-slate-300 px-3 text-sm font-normal text-slate-900 outline-none focus:border-[#123b70] focus:ring-2 focus:ring-[#123b70]/20"
-              />
-            </label>
+              <input type="hidden" name="ward" value={draftFilters.ward} />
+            </div>
+            <PriceRangeFilter
+              minPrice={draftFilters.minPrice}
+              maxPrice={draftFilters.maxPrice}
+              onChange={(range) => setDraftFilters((current) => ({ ...current, ...range }))}
+            />
             <button
               type="submit"
               className="inline-flex min-h-11 items-center justify-center gap-2 self-end rounded-full bg-[#123b70] px-5 text-sm font-semibold text-white transition hover:bg-[#0d2f5b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
@@ -325,7 +348,7 @@ export function FindRoomResults({
                       <div className="p-5">
                         <p className="flex items-center gap-1.5 text-xs text-slate-500">
                           <MapPin className="size-3.5" /> {listing.address_line},{" "}
-                          {listing.district ? `${listing.district}, ` : ""}
+                          {listing.ward ? `${listing.ward}, ` : ""}
                           {listing.city}
                         </p>
                         <h3 className="mt-3 text-lg font-semibold text-slate-950 group-hover:text-[#123b70]">

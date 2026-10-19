@@ -23,7 +23,7 @@ async function fetchInitialListings(
     q: string;
     kind: string;
     city: string;
-    district: string;
+    ward: string;
     minPrice: string;
     maxPrice: string;
   },
@@ -37,7 +37,7 @@ async function fetchInitialListings(
   };
   if (filters.q) params.set("q", filters.q);
   if (filters.city) params.set("city", filters.city);
-  if (filters.district) params.set("district", filters.district);
+  if (filters.ward) params.set("ward", filters.ward);
   if (propertyType[filters.kind]) params.set("property_type", propertyType[filters.kind]);
   if (filters.minPrice) params.set("min_rent", filters.minPrice);
   if (filters.maxPrice) params.set("max_rent", filters.maxPrice);
@@ -65,7 +65,7 @@ export default async function FindRoomPage({
     q: first(params.q),
     kind: first(params.kind),
     city: first(params.city),
-    district: first(params.district),
+    ward: first(params.ward) || first(params.district),
     minPrice: first(params.minPrice),
     maxPrice: first(params.maxPrice),
   };

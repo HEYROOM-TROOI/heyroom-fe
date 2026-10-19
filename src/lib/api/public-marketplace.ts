@@ -87,6 +87,7 @@ export interface PublicListingFilters {
   q?: string;
   city?: string;
   district?: string;
+  ward?: string;
   property_type?: PublicProperty["property_type"];
   min_rent?: number;
   max_rent?: number;
@@ -108,6 +109,7 @@ export async function listPublicListings(filters: PublicListingFilters = {}) {
       ...(filters.q?.trim() ? { q: filters.q.trim() } : {}),
       ...(filters.city?.trim() ? { city: filters.city.trim() } : {}),
       ...(filters.district?.trim() ? { district: filters.district.trim() } : {}),
+      ...(filters.ward?.trim() ? { ward: filters.ward.trim() } : {}),
       ...(filters.property_type ? { property_type: filters.property_type } : {}),
       ...(filters.min_rent !== undefined ? { min_rent: filters.min_rent } : {}),
       ...(filters.max_rent !== undefined ? { max_rent: filters.max_rent } : {}),

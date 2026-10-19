@@ -13,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormattedNumberInput } from "@/components/ui/formatted-number-input";
 import { Input } from "@/components/ui/input";
 import { SearchableSelect } from "@/components/ui/searchable-select";
+import { PropertyLocationPicker } from "@/components/properties/PropertyLocationPicker";
 import { useAddressKitCommunes, useAddressKitProvinces } from "@/lib/hooks/use-address-kit";
 import { useInvalidate } from "@/lib/query";
 import { cn } from "@/lib/utils";
@@ -115,6 +116,8 @@ export function RentalSetupForm() {
   const floorCount = useWatch({ control, name: "floorCount" });
   const roomCountsByFloor = useWatch({ control, name: "roomCountsByFloor" });
   const roomCount = useWatch({ control, name: "roomCount" });
+  const latitude = useWatch({ control, name: "latitude" });
+  const longitude = useWatch({ control, name: "longitude" });
   const provinceOptions = useMemo(
     () =>
       (provincesQuery.data ?? []).map((province) => ({
@@ -151,6 +154,8 @@ export function RentalSetupForm() {
           city: values.city,
           district: values.district || null,
           ward: values.ward || null,
+          latitude: values.latitude ?? null,
+          longitude: values.longitude ?? null,
           status: "ACTIVE",
         },
       });
@@ -363,6 +368,22 @@ export function RentalSetupForm() {
             placeholder="Ví dụ: 123 Nguyễn Văn A"
             error={errors.addressLine?.message}
             {...register("addressLine")}
+          />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Vị trí nơi cho thuê</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <PropertyLocationPicker
+            latitude={latitude}
+            longitude={longitude}
+            onChange={(location) => {
+              setValue("latitude", location.latitude, { shouldDirty: true });
+              setValue("longitude", location.longitude, { shouldDirty: true });
+            }}
           />
         </CardContent>
       </Card>

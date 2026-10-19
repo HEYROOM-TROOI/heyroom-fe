@@ -10,6 +10,8 @@ export const rentalSetupSchema = z
     city: z.string().trim().min(1, "Vui lòng nhập tỉnh / thành phố").max(100),
     district: z.string().trim().max(100).optional(),
     ward: z.string().trim().min(1, "Vui lòng chọn phường / xã").max(100),
+    latitude: z.number().min(-90).max(90).optional(),
+    longitude: z.number().min(-180).max(180).optional(),
     floorCount: z.number().int().min(2).max(30).optional(),
     roomCountsByFloor: z.array(z.number().int().min(1).max(50)).max(30).optional(),
     roomCount: z.number().int().min(1).max(100).optional(),

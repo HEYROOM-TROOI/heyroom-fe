@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CircleMarker, MapContainer, Popup, TileLayer, Tooltip, useMap } from "react-leaflet";
+import { MapContainer, Popup, TileLayer, useMap } from "react-leaflet";
+import { PublicListingMarker } from "@/components/public-site/PublicListingMarker";
 import type { PublicProperty } from "@/lib/api/public-marketplace";
 import "leaflet/dist/leaflet.css";
 
@@ -21,15 +22,22 @@ function MapViewport({
 
   useEffect(() => {
     if (selected?.latitude != null && selected.longitude != null) {
-      map.setView([selected.latitude, selected.longitude], 17, { animate: false });
+      map.setView([selected.latitude, selected.longitude], 17, { animate: true });
       return;
     }
     const bounds = listings.map(
       (listing) =>
         [listing.latitude as number, listing.longitude as number] as [number, number],
     );
-    if (bounds.length === 1) map.setView(bounds[0], 17);
-    else if (bounds.length > 1) map.fitBounds(bounds, { padding: [36, 36], maxZoom: 16 });
+    if (bounds.length === 1) {
+      map.setView(bounds[0], 17, { animate: true });
+    } else if (bounds.length > 1) {
+      map.fitBounds(bounds, {
+        padding: [36, 36],
+        maxZoom: 16,
+        animate: true,
+      });
+    }
   }, [coordinateKey, listings, map, selected]);
 
   return null;
@@ -65,8 +73,8 @@ export default function PublicListingMapCanvas({
       center={[16.0471, 108.2062]}
       zoom={6}
       scrollWheelZoom
-      zoomAnimation={false}
-      fadeAnimation={false}
+      zoomAnimation
+      markerZoomAnimation
       className="h-[420px] w-full bg-[#f1eee7]"
     >
       <TileLayer
@@ -86,16 +94,11 @@ export default function PublicListingMapCanvas({
           linkedListing?.title ??
           (group.length > 1 ? `${listing.name} · ${group.length} tin` : listing.title);
         return (
-          <CircleMarker
+          <PublicListingMarker
             key={markerKey}
-            center={[listing.latitude as number, listing.longitude as number]}
-            radius={9 + Math.min(group.length - 1, 3)}
-            pathOptions={{
-              color: active ? "#123b70" : "#9a4b11",
-              fillColor: active ? "#123b70" : "#b85e15",
-              fillOpacity: 0.9,
-              weight: active ? 4 : 2,
-            }}
+            position={[listing.latitude as number, listing.longitude as number]}
+            label={markerLabel}
+            active={active}
             eventHandlers={{
               mouseover: () => setHoveredMarkerKey(markerKey),
               mouseout: () => setHoveredMarkerKey(null),
@@ -108,13 +111,6 @@ export default function PublicListingMapCanvas({
               },
             }}
           >
-            <Tooltip permanent direction="top" offset={[0, -10]} opacity={1}>
-              <span
-                className={active ? "font-bold text-[#123b70]" : "font-medium text-slate-700"}
-              >
-                {markerLabel}
-              </span>
-            </Tooltip>
             <Popup>
               <div className="min-w-52">
                 <p className="mt-1 text-xs text-slate-600">
@@ -140,7 +136,7 @@ export default function PublicListingMapCanvas({
                 </div>
               </div>
             </Popup>
-          </CircleMarker>
+          </PublicListingMarker>
         );
       })}
     </MapContainer>

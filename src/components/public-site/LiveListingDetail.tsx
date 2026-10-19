@@ -31,41 +31,16 @@ const ListingInquiryForm = dynamic(
   },
 );
 
+const ListingLocationMap = dynamic(
+  () => import("@/components/public-site/ListingLocationMap"),
+  {
+    ssr: false,
+    loading: () => <div className="h-80 animate-pulse bg-[#f1eee7]" />,
+  },
+);
+
 function currency(value: number): string {
   return `${new Intl.NumberFormat("vi-VN").format(value)} ₫`;
-}
-
-function OSMEmbed({
-  latitude,
-  longitude,
-  title,
-}: {
-  latitude: number;
-  longitude: number;
-  title: string;
-}) {
-  const pad = 0.008;
-  const bbox = [longitude - pad, latitude - pad, longitude + pad, latitude + pad].join(",");
-  const marker = `${latitude},${longitude}`;
-  return (
-    <div>
-      <iframe
-        title={`Bản đồ vị trí ${title}`}
-        src={`https://www.openstreetmap.org/export/embed.html?bbox=${encodeURIComponent(bbox)}&layer=mapnik&marker=${encodeURIComponent(marker)}`}
-        className="h-80 w-full border border-slate-200 bg-[#f1eee7]"
-        loading="lazy"
-        referrerPolicy="strict-origin-when-cross-origin"
-      />
-      <a
-        href={`https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=17/${latitude}/${longitude}`}
-        target="_blank"
-        rel="noreferrer"
-        className="mt-2 inline-block text-sm font-semibold text-[#123b70] underline underline-offset-4"
-      >
-        Mở vị trí trong OpenStreetMap
-      </a>
-    </div>
-  );
 }
 
 export function LiveListingDetail({
@@ -292,11 +267,7 @@ export function LiveListingDetail({
                 </p>
                 <div className="mt-4">
                   {listing.latitude !== null && listing.longitude !== null ? (
-                    <OSMEmbed
-                      latitude={listing.latitude}
-                      longitude={listing.longitude}
-                      title={listing.title}
-                    />
+                    <ListingLocationMap listing={listing} />
                   ) : (
                     <div className="flex min-h-52 items-center justify-center border border-dashed border-slate-300 bg-white px-6 py-8 text-center text-sm text-slate-600">
                       Tin đăng chưa có toạ độ bản đồ do chủ trọ cung cấp.

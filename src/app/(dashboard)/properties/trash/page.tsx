@@ -138,7 +138,7 @@ export default function PropertyTrashPage() {
           if (!restoreTarget) return;
           restoreMutation.mutate(restoreTarget.id, {
             onSuccess: () => {
-              toast.success("Đã khôi phục nơi cho thuê");
+              toast.success("Đã khôi phục nơi cho thuê. Danh sách tài sản đã được cập nhật.");
               setRestoreTarget(null);
             },
             onError: (error) => toast.apiError(error, "Không thể khôi phục nơi cho thuê"),
@@ -160,7 +160,7 @@ export default function PropertyTrashPage() {
           if (!deleteTarget) return;
           permanentDeleteMutation.mutate(deleteTarget.id, {
             onSuccess: () => {
-              toast.success("Đã xóa vĩnh viễn nơi cho thuê");
+              toast.success("Đã xóa vĩnh viễn. Mục đã xóa đã được cập nhật.");
               setDeleteTarget(null);
             },
             onError: (error) => toast.apiError(error, "Không thể xóa vĩnh viễn"),

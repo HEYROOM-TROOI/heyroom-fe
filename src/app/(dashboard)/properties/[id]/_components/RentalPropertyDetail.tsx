@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
   Building2,
@@ -25,6 +26,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Spinner } from "@/components/ui";
 import { useInvalidate } from "@/lib/query";
+import { invalidateRentalPropertyData } from "@/lib/api/property-trash";
 import {
   propertyTypeLabel,
   rentalExperienceFor,
@@ -76,7 +78,7 @@ function StatCard({
 
 export function RentalPropertyDetail({ propertyId }: { propertyId: string }) {
   const router = useRouter();
-  const invalidate = useInvalidate();
+  const queryClient = useQueryClient();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const propertyQuery = useGetPropertyById(propertyId);
   const roomsQuery = useGetRooms({
@@ -96,8 +98,12 @@ export function RentalPropertyDetail({ propertyId }: { propertyId: string }) {
   const deletePropertyMutation = useDeleteProperty({
     mutation: {
       onSuccess: async () => {
-        await invalidate.resource(["property", "buildings", "rooms"]);
-        toast.success("Đã chuyển nơi cho thuê vào mục đã xóa");
+        queryClient.removeQueries({
+          queryKey: [`/api/v1/properties/${propertyId}`],
+          exact: true,
+        });
+        await invalidateRentalPropertyData(queryClient);
+        toast.success("Đã chuyển vào mục đã xóa. Danh sách nơi cho thuê đã được cập nhật.");
         router.push("/properties");
       },
       onError: (error: unknown) =>

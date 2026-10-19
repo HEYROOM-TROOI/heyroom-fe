@@ -27,6 +27,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FormattedNumberInput } from "@/components/ui/formatted-number-input";
 import { useAuthStore } from "@/lib/stores";
 import { toast } from "@/lib/utils/toast";
 
@@ -41,6 +42,25 @@ const statusLabels: Record<ContractStatus, string> = {
   ARCHIVED: "Đã lưu trữ",
   CANCELLED: "Đã hủy",
 };
+
+const roomStatusLabels: Record<string, string> = {
+  VACANT: "Trống",
+  RESERVED: "Đã giữ",
+  OCCUPIED: "Đang thuê",
+  MAINTENANCE: "Bảo trì",
+};
+
+function compareRooms(
+  left: { floor?: number | null; name: string; code: string },
+  right: { floor?: number | null; name: string; code: string },
+) {
+  const floorDifference = (left.floor ?? 0) - (right.floor ?? 0);
+  if (floorDifference) return floorDifference;
+  return `${left.name} ${left.code}`.localeCompare(`${right.name} ${right.code}`, "vi", {
+    numeric: true,
+    sensitivity: "base",
+  });
+}
 
 function money(value: number | string) {
   return new Intl.NumberFormat("vi-VN", {
@@ -78,7 +98,7 @@ function ContractActionCard({
   const [terminationReason, setTerminationReason] = useState("");
   const [renewalStart, setRenewalStart] = useState("");
   const [renewalEnd, setRenewalEnd] = useState("");
-  const [renewalRent, setRenewalRent] = useState("");
+  const [renewalRent, setRenewalRent] = useState<number>();
   const [showRenewal, setShowRenewal] = useState(false);
   const today = localDateString();
 
@@ -153,7 +173,7 @@ function ContractActionCard({
         version: contract.version,
         start_date: renewalStart,
         ...(renewalEnd ? { end_date: renewalEnd } : {}),
-        ...(renewalRent ? { monthly_rent: Number(renewalRent) } : {}),
+        ...(renewalRent !== undefined ? { monthly_rent: renewalRent } : {}),
       }),
     onSuccess: async () => {
       toast.success("Đã tạo bản nháp gia hạn");
@@ -490,16 +510,14 @@ function ContractActionCard({
                   className="mt-2 h-10 w-full rounded-lg border border-slate-300 px-3"
                 />
               </label>
-              <label className="text-sm font-medium">
-                Tiền thuê mới (tùy chọn)
-                <input
-                  type="number"
-                  min="1"
-                  value={renewalRent}
-                  onChange={(event) => setRenewalRent(event.target.value)}
-                  className="mt-2 h-10 w-full rounded-lg border border-slate-300 px-3"
-                />
-              </label>
+              <FormattedNumberInput
+                label="Tiền thuê mới (tùy chọn)"
+                value={renewalRent}
+                onValueChange={setRenewalRent}
+                min={1}
+                step={100_000}
+                suffix="₫"
+              />
               <Button
                 type="button"
                 disabled={busy || !renewalStart}
@@ -549,8 +567,8 @@ export default function ContractsPage() {
   const [residentId, setResidentId] = useState("");
   const [startDate, setStartDate] = useState(localDateString());
   const [endDate, setEndDate] = useState("");
-  const [monthlyRent, setMonthlyRent] = useState("");
-  const [depositAmount, setDepositAmount] = useState("0");
+  const [monthlyRent, setMonthlyRent] = useState<number>();
+  const [depositAmount, setDepositAmount] = useState<number | undefined>(0);
   const [paymentDay, setPaymentDay] = useState("5");
 
   const properties = useGetProperties(
@@ -588,8 +606,8 @@ export default function ContractsPage() {
         resident_id: residentId,
         start_date: startDate,
         end_date: endDate || null,
-        monthly_rent: Number(monthlyRent),
-        deposit_amount: Number(depositAmount),
+        monthly_rent: monthlyRent ?? 0,
+        deposit_amount: depositAmount ?? 0,
         payment_day: Number(paymentDay),
       }),
     onSuccess: async () => {
@@ -598,7 +616,7 @@ export default function ContractsPage() {
       setPage(1);
       setResidentId("");
       setRoomId("");
-      setMonthlyRent("");
+      setMonthlyRent(undefined);
     },
     onError: (error: unknown) => toast.apiError(error, "Không thể tạo bản hợp đồng nháp"),
   });
@@ -607,13 +625,16 @@ export default function ContractsPage() {
     () => properties.data?.data?.rows ?? [],
     [properties.data?.data?.rows],
   );
-  const roomOptions = rooms.data?.data?.rows ?? [];
+  const roomOptions = useMemo(
+    () => [...(rooms.data?.data?.rows ?? [])].sort(compareRooms),
+    [rooms.data?.data?.rows],
+  );
   const residentOptions = residents.data?.data?.rows ?? [];
   const canCreate = Boolean(
     propertyId &&
     roomId &&
     residentId &&
-    Number(monthlyRent) > 0 &&
+    (monthlyRent ?? 0) > 0 &&
     startDate &&
     (!endDate || endDate >= startDate),
   );
@@ -744,8 +765,11 @@ export default function ContractsPage() {
               >
                 <option value="">Chọn phòng</option>
                 {roomOptions.map((room) => (
-                  <option key={room.id} value={room.id}>
-                    {room.name} · {room.code}
+                  <option key={room.id} value={room.id} disabled={room.status !== "VACANT"}>
+                    Tầng {room.floor ?? 1} · {room.name} · {room.code}
+                    {room.status !== "VACANT"
+                      ? ` — ${roomStatusLabels[room.status] ?? room.status}`
+                      : ""}
                   </option>
                 ))}
               </select>
@@ -768,21 +792,21 @@ export default function ContractsPage() {
                 ))}
               </select>
             </label>
-            <Input
-              label="Tiền thuê mỗi tháng (VND)"
-              type="number"
-              min="1"
-              required
+            <FormattedNumberInput
+              label="Tiền thuê mỗi tháng *"
+              min={1}
+              step={100_000}
+              suffix="₫"
               value={monthlyRent}
-              onChange={(event) => setMonthlyRent(event.target.value)}
+              onValueChange={setMonthlyRent}
             />
-            <Input
-              label="Tiền đặt cọc (VND)"
-              type="number"
-              min="0"
-              required
+            <FormattedNumberInput
+              label="Tiền đặt cọc *"
+              min={0}
+              step={100_000}
+              suffix="₫"
               value={depositAmount}
-              onChange={(event) => setDepositAmount(event.target.value)}
+              onValueChange={setDepositAmount}
             />
             <Input
               label="Ngày thanh toán hàng tháng"

@@ -54,6 +54,13 @@ const roomStatus: Record<string, string> = {
   MAINTENANCE: "Bảo trì",
 };
 
+function compareRooms(left: RoomResponseData, right: RoomResponseData) {
+  return `${left.name} ${left.code}`.localeCompare(`${right.name} ${right.code}`, "vi", {
+    numeric: true,
+    sensitivity: "base",
+  });
+}
+
 function StatCard({
   label,
   value,
@@ -347,6 +354,7 @@ function RoomRentalSection({
     floorRooms.push(room);
     roomsByFloor.set(floor, floorRooms);
   }
+  for (const floorRooms of roomsByFloor.values()) floorRooms.sort(compareRooms);
   const floors = [...roomsByFloor.entries()].sort(([left], [right]) => left - right);
   const isMultiFloor = propertyType === "MINI_APARTMENT";
   const invalidate = useInvalidate();

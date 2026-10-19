@@ -24,6 +24,7 @@ import {
   type PublicPropertyPage,
   type PublicProperty,
 } from "@/lib/api/public-marketplace";
+import { formatPublicListingRentRange } from "@/lib/public-listing-price";
 
 type Filters = {
   q: string;
@@ -52,10 +53,6 @@ function toApiFilters(filters: Filters, page: number): PublicListingFilters {
     ...(filters.minPrice ? { min_rent: Number(filters.minPrice) } : {}),
     ...(filters.maxPrice ? { max_rent: Number(filters.maxPrice) } : {}),
   };
-}
-
-function formatMonthlyRent(value: number): string {
-  return `${new Intl.NumberFormat("vi-VN").format(value)} ₫`;
 }
 
 export function FindRoomResults({
@@ -337,9 +334,6 @@ export function FindRoomResults({
                   listing.media.find(
                     (media) => media.is_cover && media.mime_type.startsWith("image/"),
                   ) ?? listing.media.find((media) => media.mime_type.startsWith("image/"));
-                const startingRent =
-                  listing.monthly_rent ??
-                  Math.min(...listing.rooms.map((room) => room.monthly_rent));
                 const detailUrl = `/find-room/listing/${encodeURIComponent(listing.slug)}`;
                 return (
                   <article
@@ -382,10 +376,7 @@ export function FindRoomResults({
                         </p>
                         <div className="mt-auto flex items-end justify-between gap-3 pt-5">
                           <p className="font-semibold text-[#123b70]">
-                            {formatMonthlyRent(startingRent)}
-                            <span className="ml-1 text-xs font-normal text-slate-500">
-                              / tháng
-                            </span>
+                            {formatPublicListingRentRange(listing)}
                           </p>
                           <span className="text-xs text-slate-500">
                             {listing.rooms[0]?.area_m2

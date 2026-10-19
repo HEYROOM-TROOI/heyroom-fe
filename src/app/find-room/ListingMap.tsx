@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import { ExternalLink, MapPin } from "lucide-react";
 import type { PublicProperty } from "@/lib/api/public-marketplace";
 import { propertyTypeLabel } from "@/lib/rental-property";
+import { formatPublicListingRentRange } from "@/lib/public-listing-price";
 
 const PublicListingMapCanvas = dynamic(() => import("./PublicListingMapCanvas"), {
   ssr: false,
@@ -24,19 +25,6 @@ function hasValidCoordinates(listing: PublicProperty): boolean {
     listing.longitude >= -180 &&
     listing.longitude <= 180
   );
-}
-
-function formatRentRange(listing: PublicProperty): string {
-  const rents = listing.rooms.map((room) => room.monthly_rent);
-  if (!rents.length && listing.monthly_rent != null) rents.push(listing.monthly_rent);
-  if (!rents.length) return "Liên hệ";
-
-  const minimum = Math.min(...rents);
-  const maximum = Math.max(...rents);
-  const format = (value: number) => new Intl.NumberFormat("vi-VN").format(value);
-  return minimum === maximum
-    ? `${format(minimum)} ₫/tháng`
-    : `${format(minimum)} – ${format(maximum)} ₫/tháng`;
 }
 
 export function ListingMap({
@@ -109,7 +97,7 @@ export function ListingMap({
                   đang nhận yêu cầu
                 </p>
                 <p className="mt-2 text-sm font-semibold text-[#123b70]">
-                  {formatRentRange(preview)}
+                  {formatPublicListingRentRange(preview)}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-3 text-sm font-semibold text-[#123b70]">
                   <Link href={`/find-room/listing/${encodeURIComponent(preview.slug)}`}>

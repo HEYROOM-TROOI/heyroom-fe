@@ -95,32 +95,41 @@ export function ListingMap({
           className="flex max-h-[477px] flex-col border border-slate-200 bg-[#faf9f6] lg:h-[477px]"
           onMouseLeave={() => setHoveredId(null)}
         >
-          {preview && (
-            <div className="shrink-0 border-b border-slate-200 bg-white p-4 shadow-sm">
-              <p className="line-clamp-2 text-sm font-semibold text-slate-950">
-                {preview.name}
-              </p>
-              <p className="mt-1 text-xs text-slate-500">
-                {propertyTypeLabel(preview.property_type)} · {preview.rooms.length} phòng đang
-                nhận yêu cầu
-              </p>
-              <p className="mt-2 text-sm font-semibold text-[#123b70]">
-                {formatRentRange(preview)}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-3 text-sm font-semibold text-[#123b70]">
-                <Link href={`/find-room/listing/${encodeURIComponent(preview.slug)}`}>
-                  Xem chi tiết
-                </Link>
-                <a
-                  href={`https://www.openstreetmap.org/?mlat=${preview.latitude}&mlon=${preview.longitude}#map=17/${preview.latitude}/${preview.longitude}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Mở bản đồ <ExternalLink className="inline size-3.5" />
-                </a>
+          <div
+            className="h-36 shrink-0 border-b border-slate-200 bg-white p-4"
+            aria-live="polite"
+          >
+            {preview ? (
+              <>
+                <p className="line-clamp-1 text-sm font-semibold text-slate-950">
+                  {preview.name}
+                </p>
+                <p className="mt-1 line-clamp-1 text-xs text-slate-500">
+                  {propertyTypeLabel(preview.property_type)} · {preview.rooms.length} phòng
+                  đang nhận yêu cầu
+                </p>
+                <p className="mt-2 text-sm font-semibold text-[#123b70]">
+                  {formatRentRange(preview)}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-3 text-sm font-semibold text-[#123b70]">
+                  <Link href={`/find-room/listing/${encodeURIComponent(preview.slug)}`}>
+                    Xem chi tiết
+                  </Link>
+                  <a
+                    href={`https://www.openstreetmap.org/?mlat=${preview.latitude}&mlon=${preview.longitude}#map=17/${preview.latitude}/${preview.longitude}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Mở bản đồ <ExternalLink className="inline size-3.5" />
+                  </a>
+                </div>
+              </>
+            ) : (
+              <div className="flex h-full items-center justify-center text-center text-sm text-slate-500">
+                Di chuột hoặc chọn một địa điểm để xem thông tin nhanh.
               </div>
-            </div>
-          )}
+            )}
+          </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto p-3">
             {locatedListings.length ? (

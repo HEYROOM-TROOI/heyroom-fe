@@ -87,11 +87,6 @@ export default function PublicListingMapCanvas({
   const [zoom, setZoom] = useState(6);
   const popupCloseTimerRef = useRef<number | null>(null);
   const activeMarkerRef = useRef<LeafletMarker | null>(null);
-  const selectedIdRef = useRef(selectedId);
-
-  useEffect(() => {
-    selectedIdRef.current = selectedId;
-  }, [selectedId]);
 
   const cancelPendingPopupClose = () => {
     if (popupCloseTimerRef.current == null) return;
@@ -99,18 +94,12 @@ export default function PublicListingMapCanvas({
     popupCloseTimerRef.current = null;
   };
 
-  const schedulePopupClose = (
-    marker: LeafletMarker,
-    markerKey: string,
-    groupIds: string[],
-  ) => {
+  const schedulePopupClose = (marker: LeafletMarker, markerKey: string) => {
     cancelPendingPopupClose();
     popupCloseTimerRef.current = window.setTimeout(() => {
       setHoveredMarkerKey((current) => (current === markerKey ? null : current));
       onPreview(null);
-      if (!selectedIdRef.current || !groupIds.includes(selectedIdRef.current)) {
-        marker.closePopup();
-      }
+      marker.closePopup();
       popupCloseTimerRef.current = null;
     }, 350);
   };
@@ -163,7 +152,6 @@ export default function PublicListingMapCanvas({
           linkedListing?.title ??
           (group.length > 1 ? `${listing.name} · ${group.length} tin` : listing.title);
         const previewListing = linkedListing ?? listing;
-        const groupIds = group.map((item) => item.listing_id);
         return (
           <PublicListingMarker
             key={markerKey}
@@ -180,7 +168,7 @@ export default function PublicListingMapCanvas({
                 event.target.openPopup();
               },
               mouseout: (event) => {
-                schedulePopupClose(event.target, markerKey, groupIds);
+                schedulePopupClose(event.target, markerKey);
               },
               click: () => {
                 const targetListing = linkedListing ?? listing;
@@ -202,7 +190,7 @@ export default function PublicListingMapCanvas({
                 }}
                 onMouseLeave={() => {
                   if (activeMarkerRef.current) {
-                    schedulePopupClose(activeMarkerRef.current, markerKey, groupIds);
+                    schedulePopupClose(activeMarkerRef.current, markerKey);
                   }
                 }}
               >

@@ -283,10 +283,11 @@ export function RentalSetupForm() {
         <CardHeader>
           <CardTitle>Thông tin nơi cho thuê</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Input
-            className="sm:col-span-2"
+            containerClassName="sm:col-span-2"
             label="Tên nơi cho thuê *"
+            placeholder="Ví dụ: Nhà trọ An Nhiên"
             error={errors.name?.message}
             {...register("name")}
           />
@@ -357,8 +358,9 @@ export function RentalSetupForm() {
             )}
           />
           <Input
-            className="sm:col-span-2"
+            containerClassName="sm:col-span-2"
             label="Địa chỉ chi tiết *"
+            placeholder="Ví dụ: 123 Nguyễn Văn A"
             error={errors.addressLine?.message}
             {...register("addressLine")}
           />

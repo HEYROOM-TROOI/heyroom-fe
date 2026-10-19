@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { SearchX, ChevronLeft, ChevronRight, Box } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -225,12 +226,12 @@ export function DataTablePage({
             return (
               <React.Fragment key={i}>
                 {crumb.href && !isLast ? (
-                  <a
+                  <Link
                     href={crumb.href}
                     className="text-gray-500 transition-colors hover:text-gray-700"
                   >
                     {crumb.label}
-                  </a>
+                  </Link>
                 ) : (
                   <span
                     className={cn("font-medium", isLast ? "text-gray-800" : "text-gray-500")}

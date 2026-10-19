@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Home, MapPin, Plus } from "lucide-react";
+import { ChevronRight, Home, MapPin, Plus, Trash2 } from "lucide-react";
 import { useGetProperties } from "@/api/endpoints/property";
 import { DataTablePage } from "@/components/layout/data-table-page";
 import { Badge } from "@/components/ui/badge";
@@ -42,14 +42,22 @@ export default function PropertiesPage() {
       title="Tài sản cho thuê"
       description="Quản lý nhà cho thuê nguyên căn, dãy trọ và khu phòng trong cùng một danh mục."
       icon={<Home className="h-4 w-4" />}
+      breadcrumbs={[{ label: "Tài sản cho thuê" }]}
       actions={
-        <Link href="/properties/create">
-          <Button leftIcon={<Plus className="h-4 w-4" />}>Thêm nơi cho thuê</Button>
-        </Link>
+        <>
+          <Link href="/properties/trash">
+            <Button variant="outline" leftIcon={<Trash2 className="size-4" />}>
+              Mục đã xóa
+            </Button>
+          </Link>
+          <Link href="/properties/create">
+            <Button leftIcon={<Plus className="h-4 w-4" />}>Thêm nơi cho thuê</Button>
+          </Link>
+        </>
       }
       filters={
         <Input
-          className="w-72"
+          containerClassName="w-full sm:w-72"
           placeholder="Tìm theo tên hoặc mã..."
           value={search}
           onChange={(event) => {

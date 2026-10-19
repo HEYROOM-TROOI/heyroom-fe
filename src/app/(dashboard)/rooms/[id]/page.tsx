@@ -18,6 +18,13 @@ export default async function RoomDetailPage({
       <PageHeader
         title="Chi tiết phòng"
         description={`ID: ${id}`}
+        breadcrumbs={[
+          { label: "Tài sản cho thuê", href: "/properties" },
+          ...(query.propertyId
+            ? [{ label: "Tổng quan", href: `/properties/${query.propertyId}` }]
+            : []),
+          { label: "Chi tiết phòng" },
+        ]}
         actions={
           query.propertyId ? (
             <Link href={`/properties/${query.propertyId}`}>

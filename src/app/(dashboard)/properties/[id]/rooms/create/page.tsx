@@ -18,6 +18,11 @@ export default async function PropertyRoomCreatePage({
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Thêm phòng"
+        breadcrumbs={[
+          { label: "Tài sản cho thuê", href: "/properties" },
+          { label: "Tổng quan", href: `/properties/${id}` },
+          { label: "Thêm phòng" },
+        ]}
         description={
           Number.isFinite(parsedFloor) ? `Thêm phòng vào tầng ${parsedFloor}` : undefined
         }

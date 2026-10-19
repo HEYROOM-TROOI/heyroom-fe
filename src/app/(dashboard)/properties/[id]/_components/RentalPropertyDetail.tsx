@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Building2,
@@ -14,11 +15,12 @@ import {
   Wrench,
 } from "lucide-react";
 import { useGetBuildings } from "@/api/endpoints/building";
-import { useGetPropertyById } from "@/api/endpoints/property";
+import { useDeleteProperty, useGetPropertyById } from "@/api/endpoints/property";
 import { useDeleteRoom, useGetRooms } from "@/api/endpoints/room";
 import type { BuildingResponseData, PropertyType, RoomResponseData } from "@/api/models";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Spinner } from "@/components/ui";
@@ -73,6 +75,9 @@ function StatCard({
 }
 
 export function RentalPropertyDetail({ propertyId }: { propertyId: string }) {
+  const router = useRouter();
+  const invalidate = useInvalidate();
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const propertyQuery = useGetPropertyById(propertyId);
   const roomsQuery = useGetRooms({
     page: 1,
@@ -87,6 +92,17 @@ export function RentalPropertyDetail({ propertyId }: { propertyId: string }) {
     property_id: propertyId,
     sortField: "name",
     sortOrder: "asc",
+  });
+  const deletePropertyMutation = useDeleteProperty({
+    mutation: {
+      onSuccess: async () => {
+        await invalidate.resource(["property", "buildings", "rooms"]);
+        toast.success("Đã chuyển nơi cho thuê vào mục đã xóa");
+        router.push("/properties");
+      },
+      onError: (error: unknown) =>
+        toast.apiError(error, "Không thể chuyển nơi cho thuê vào mục đã xóa"),
+    },
   });
 
   if (propertyQuery.isLoading || roomsQuery.isLoading || buildingsQuery.isLoading) {
@@ -122,6 +138,9 @@ export function RentalPropertyDetail({ propertyId }: { propertyId: string }) {
 
   return (
     <div className="space-y-6">
+      <Breadcrumbs
+        items={[{ label: "Tài sản cho thuê", href: "/properties" }, { label: property.name }]}
+      />
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <Link
@@ -145,11 +164,20 @@ export function RentalPropertyDetail({ propertyId }: { propertyId: string }) {
             {address}
           </p>
         </div>
-        <Link href={`/properties/${propertyId}/edit`}>
-          <Button variant="outline" leftIcon={<Edit className="size-4" />}>
-            Chỉnh sửa tài sản
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="danger"
+            leftIcon={<Trash2 className="size-4" />}
+            onClick={() => setDeleteOpen(true)}
+          >
+            Xóa nơi cho thuê
           </Button>
-        </Link>
+          <Link href={`/properties/${propertyId}/edit`}>
+            <Button variant="outline" leftIcon={<Edit className="size-4" />}>
+              Chỉnh sửa tài sản
+            </Button>
+          </Link>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -215,6 +243,16 @@ export function RentalPropertyDetail({ propertyId }: { propertyId: string }) {
           rooms={rooms}
         />
       )}
+      <ConfirmDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        variant="delete"
+        title="Xóa nơi cho thuê"
+        description={`“${property.name}” sẽ được chuyển vào Mục đã xóa. Bạn có thể khôi phục lại sau.`}
+        confirmLabel="Chuyển vào mục đã xóa"
+        isLoading={deletePropertyMutation.isPending}
+        onConfirm={() => deletePropertyMutation.mutate({ id: propertyId })}
+      />
     </div>
   );
 }
@@ -236,7 +274,11 @@ function WholeHouseSection({
           </p>
         </div>
         <Link
-          href={room ? `/rooms/${room.id}/edit` : `/properties/${propertyId}/rooms/create`}
+          href={
+            room
+              ? `/rooms/${room.id}/edit?propertyId=${propertyId}`
+              : `/properties/${propertyId}/rooms/create`
+          }
         >
           <Button
             variant={room ? "outline" : "primary"}

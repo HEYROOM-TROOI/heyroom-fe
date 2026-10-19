@@ -1,0 +1,106 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { mainInstance } from "@/api/mutator/custom-instance";
+import type { ApiEnvelope } from "@/lib/api/public-marketplace";
+
+export type ManagedListingStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
+
+export interface ManagedPropertyListing {
+  id: string;
+  property_id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  available_from: string | null;
+  status: ManagedListingStatus;
+  published_at: string | null;
+  seo_title: string | null;
+  seo_description: string | null;
+  created_at: string;
+  updated_at: string;
+  property_name: string;
+  address: string;
+  latitude: number | null;
+  longitude: number | null;
+  vacant_room_count: number;
+  public_room_count: number;
+}
+
+export interface ManagedPropertyListingPage {
+  count: number;
+  rows: ManagedPropertyListing[];
+  page: number;
+  pageSize: number;
+}
+
+export interface ManagedListingInput {
+  property_id: string;
+  title: string;
+  description?: string | null;
+  available_from?: string | null;
+  seo_title?: string | null;
+  seo_description?: string | null;
+  status: "DRAFT" | "PUBLISHED";
+}
+
+const managedListingsKey = ["managed-property-listings"] as const;
+
+export function useManagedPropertyListings(params: {
+  page: number;
+  pageSize: number;
+  q?: string;
+  status?: ManagedListingStatus;
+}) {
+  return useQuery({
+    queryKey: [...managedListingsKey, params],
+    queryFn: () =>
+      mainInstance<ApiEnvelope<ManagedPropertyListingPage>>({
+        url: "/api/v1/property-listings",
+        method: "GET",
+        params,
+      }),
+  });
+}
+
+function useInvalidateListings() {
+  const queryClient = useQueryClient();
+  return async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: managedListingsKey }),
+      queryClient.invalidateQueries({ queryKey: ["public-properties"] }),
+    ]);
+  };
+}
+
+export function useCreateManagedPropertyListing() {
+  const invalidate = useInvalidateListings();
+  return useMutation({
+    mutationFn: (data: ManagedListingInput) =>
+      mainInstance<ApiEnvelope<ManagedPropertyListing>>({
+        url: "/api/v1/property-listings",
+        method: "POST",
+        data,
+      }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useUpdateManagedPropertyListing() {
+  const invalidate = useInvalidateListings();
+  return useMutation({
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: Partial<Omit<ManagedListingInput, "property_id">> & {
+        status?: ManagedListingStatus;
+      };
+    }) =>
+      mainInstance<ApiEnvelope<ManagedPropertyListing>>({
+        url: `/api/v1/property-listings/${encodeURIComponent(id)}`,
+        method: "PATCH",
+        data,
+      }),
+    onSuccess: invalidate,
+  });
+}

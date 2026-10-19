@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Map, MapPin, Search, SlidersHorizontal } from "lucide-react";
+import { ListingMap } from "@/app/find-room/ListingMap";
 import {
   publicListingMediaUrl,
   usePublicListings,
@@ -234,63 +235,7 @@ export function FindRoomResults({
         </div>
       </section>
 
-      {mapOpen && (
-        <section
-          id="find-room-map"
-          aria-label="Bản đồ khu vực Việt Nam"
-          className="border-b border-[#e8e2d8] bg-white"
-        >
-          <div className="mx-auto max-w-7xl px-5 py-6 sm:px-8 lg:px-10">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="font-semibold text-slate-900">Bản đồ Việt Nam</h2>
-                <p className="mt-1 text-sm text-slate-600">
-                  Chọn một địa điểm trong kết quả để mở vị trí trên bản đồ.
-                </p>
-              </div>
-              <a
-                href="https://www.openstreetmap.org/copyright"
-                target="_blank"
-                rel="noreferrer"
-                className="text-xs font-medium text-[#123b70] underline underline-offset-4"
-              >
-                © OpenStreetMap contributors
-              </a>
-            </div>
-            <iframe
-              title="Bản đồ nền Việt Nam"
-              src="https://www.openstreetmap.org/export/embed.html?bbox=102.1%2C8.1%2C109.5%2C23.5&layer=mapnik"
-              className="h-[360px] w-full border border-slate-200 bg-[#f1eee7]"
-              loading="lazy"
-              referrerPolicy="strict-origin-when-cross-origin"
-            />
-            <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {listings
-                .filter((listing) => listing.latitude !== null && listing.longitude !== null)
-                .map((listing) => (
-                  <li key={listing.listing_id}>
-                    <a
-                      className="text-sm font-medium text-[#123b70] underline underline-offset-4"
-                      href={`https://www.openstreetmap.org/?mlat=${listing.latitude}&mlon=${listing.longitude}#map=17/${listing.latitude}/${listing.longitude}`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <MapPin className="mr-1 inline size-3.5" />
-                      {listing.title} · {listing.district ?? listing.city}
-                    </a>
-                  </li>
-                ))}
-            </ul>
-            {!listings.some(
-              (listing) => listing.latitude !== null && listing.longitude !== null,
-            ) && (
-              <p className="mt-3 text-sm text-slate-500">
-                Các tin trong trang này chưa có tọa độ công khai.
-              </p>
-            )}
-          </div>
-        </section>
-      )}
+      {mapOpen && <ListingMap listings={listings} />}
 
       <section className="mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:px-10 lg:py-14">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">

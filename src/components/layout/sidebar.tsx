@@ -53,8 +53,10 @@ const navItems: NavItem[] = [
   {
     label: "Tài sản cho thuê",
     icon: Building2,
+    activePrefixes: ["/properties", "/buildings", "/rooms", "/property-listings"],
     children: [
       { label: "Danh sách nơi cho thuê", href: "/properties", icon: Home },
+      { label: "Quảng bá địa điểm", href: "/property-listings", icon: Megaphone },
       { label: "Mục đã xóa", href: "/properties/trash", icon: Trash2 },
     ],
   },
@@ -166,6 +168,7 @@ const ROLE_HIDDEN_PATHS: Record<UserRole, readonly string[]> = {
     "/property-inquiries",
     "/posts",
     "/properties/trash",
+    "/property-listings",
     "/settings",
     "/audit-logs",
   ],
@@ -175,6 +178,7 @@ const ROLE_HIDDEN_PATHS: Record<UserRole, readonly string[]> = {
     "/contract-types",
     "/buildings",
     "/properties",
+    "/property-listings",
     "/rooms",
     "/beds",
     "/incident-types",
@@ -235,7 +239,13 @@ function NavItemRow({
     const activeChildHref = item.children
       .filter((child) => pathname === child.href || pathname.startsWith(child.href + "/"))
       .sort((left, right) => right.href.length - left.href.length)[0]?.href;
-    const isGroupActive = Boolean(activeChildHref);
+    const isGroupActive =
+      Boolean(activeChildHref) ||
+      Boolean(
+        item.activePrefixes?.some(
+          (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+        ),
+      );
     const isOpen = openSubmenu === submenuKey;
 
     if (collapsed) {
@@ -447,12 +457,20 @@ export function Sidebar() {
   const pendingInquiriesQuery = usePropertyInquiries("PENDING", canLoadPendingInquiries);
   const pendingInquiryCount = pendingInquiriesQuery.data?.data?.count ?? 0;
   const visibleNavItems = (role === "admin" ? adminNavItems : navItems)
-    .map((item) => {
+    .map<NavItem | null>((item) => {
       if ("children" in item) {
         const children = item.children
           .filter((child) => canSeePath(role, child.href))
           .map((child) => ({ ...child, href: workspaceHref(role ?? "tenant", child.href) }));
-        return children.length ? { ...item, children } : null;
+        return children.length
+          ? {
+              ...item,
+              children,
+              activePrefixes: item.activePrefixes?.map((prefix) =>
+                workspaceHref(role ?? "tenant", prefix),
+              ),
+            }
+          : null;
       }
       if ("href" in item) {
         if (!canSeePath(role, item.href)) return null;

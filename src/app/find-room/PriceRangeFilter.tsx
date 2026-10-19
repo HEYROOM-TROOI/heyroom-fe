@@ -31,15 +31,15 @@ export function PriceRangeFilter({
   const range: [number, number] = [minimum, Math.min(RENT_RANGE_MAX, maximum)];
 
   return (
-    <div className="sm:col-span-2 lg:col-span-1">
-      <div className="flex items-center justify-between gap-3 text-xs font-semibold text-slate-600">
+    <div className="md:col-span-2 xl:col-span-2">
+      <div className="flex items-center justify-between gap-3 text-sm font-semibold text-slate-700">
         <span>Khoảng giá / tháng</span>
-        <span className="font-medium text-[#123b70]">
+        <span className="text-sm font-semibold whitespace-nowrap text-[#123b70]">
           {formatRent(range[0])} – {formatRent(range[1], true)}
         </span>
       </div>
       <Slider.Root
-        className="relative mt-5 flex h-6 w-full touch-none items-center select-none"
+        className="relative mt-2 flex h-8 w-full touch-none items-center select-none"
         min={0}
         max={RENT_RANGE_MAX}
         step={RENT_STEP}

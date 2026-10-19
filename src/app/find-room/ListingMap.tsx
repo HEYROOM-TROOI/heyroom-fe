@@ -26,12 +26,9 @@ function hasValidCoordinates(listing: PublicProperty): boolean {
 
 export function ListingMap({ listings }: { listings: PublicProperty[] }) {
   const locatedListings = useMemo(() => listings.filter(hasValidCoordinates), [listings]);
-  const [selectedId, setSelectedId] = useState<string | null>(
-    locatedListings[0]?.listing_id ?? null,
-  );
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const selected =
-    locatedListings.find((listing) => listing.listing_id === selectedId) ?? locatedListings[0];
+  const selected = locatedListings.find((listing) => listing.listing_id === selectedId);
   const effectiveSelectedId = selected?.listing_id ?? null;
 
   return (

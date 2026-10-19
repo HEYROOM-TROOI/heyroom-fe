@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo } from "react";
 import Link from "next/link";
-import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from "react-leaflet";
+import { useRouter } from "next/navigation";
+import { CircleMarker, MapContainer, Popup, TileLayer, Tooltip, useMap } from "react-leaflet";
 import type { PublicProperty } from "@/lib/api/public-marketplace";
 import "leaflet/dist/leaflet.css";
 
@@ -43,6 +44,7 @@ export default function PublicListingMapCanvas({
   selectedId: string | null;
   onSelect: (listingId: string) => void;
 }) {
+  const router = useRouter();
   const selected = listings.find((listing) => listing.listing_id === selectedId);
   const markerGroups = useMemo(() => {
     const groups = new Map<string, PublicProperty[]>();
@@ -82,13 +84,20 @@ export default function PublicListingMapCanvas({
               weight: active ? 4 : 2,
             }}
             eventHandlers={{
-              click: () =>
+              click: () => {
                 onSelect(
                   group.find((item) => item.listing_id === selectedId)?.listing_id ??
                     listing.listing_id,
-                ),
+                );
+                if (group.length === 1) {
+                  router.push(`/find-room/listing/${encodeURIComponent(listing.slug)}`);
+                }
+              },
             }}
           >
+            <Tooltip permanent direction="top" offset={[0, -10]} opacity={1}>
+              <span className="font-semibold text-slate-900">{listing.name}</span>
+            </Tooltip>
             <Popup>
               <div className="min-w-52">
                 <p className="mt-1 text-xs text-slate-600">

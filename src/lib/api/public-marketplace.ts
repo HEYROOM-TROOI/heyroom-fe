@@ -159,7 +159,8 @@ export function usePublicListings(
     ...(initialPage
       ? {
           initialData: { success: true, data: initialPage } as ApiEnvelope<PublicPropertyPage>,
-          staleTime: 30_000,
+          initialDataUpdatedAt: 0,
+          refetchOnMount: "always" as const,
         }
       : {}),
   });

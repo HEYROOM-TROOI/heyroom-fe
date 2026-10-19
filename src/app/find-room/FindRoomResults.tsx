@@ -4,7 +4,15 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, Map, MapPin, Search, SlidersHorizontal } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Loader2,
+  Map,
+  MapPin,
+  Search,
+  SlidersHorizontal,
+} from "lucide-react";
 import { ListingMap } from "@/app/find-room/ListingMap";
 import { PriceRangeFilter } from "@/app/find-room/PriceRangeFilter";
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -127,6 +135,10 @@ export function FindRoomResults({
     setFilters(nextFilters);
     setPage(1);
     syncUrl(nextFilters);
+    const nextApiFilters = toApiFilters(nextFilters, 1);
+    if (JSON.stringify(nextApiFilters) === JSON.stringify(apiFilters)) {
+      void listingsQuery.refetch();
+    }
   }
 
   function changePage(nextPage: number) {
@@ -165,9 +177,9 @@ export function FindRoomResults({
             action="/find-room"
             method="get"
             onSubmit={submitSearch}
-            className="mt-7 grid gap-3 border border-[#e8e2d8] bg-white p-4 shadow-[0_16px_35px_-28px_rgba(15,23,42,0.45)] sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_2fr_auto] lg:p-5"
+            className="mt-7 grid gap-4 border border-[#e8e2d8] bg-white p-4 shadow-[0_16px_35px_-28px_rgba(15,23,42,0.45)] md:grid-cols-2 lg:p-5 xl:grid-cols-12 xl:items-end"
           >
-            <label className="text-xs font-semibold text-slate-600">
+            <label className="text-sm font-semibold text-slate-700 xl:col-span-3">
               Từ khoá
               <span className="relative mt-1.5 block">
                 <Search className="pointer-events-none absolute top-3 left-3 size-4 text-slate-400" />
@@ -183,7 +195,7 @@ export function FindRoomResults({
                 />
               </span>
             </label>
-            <label className="text-xs font-semibold text-slate-600">
+            <label className="text-sm font-semibold text-slate-700 xl:col-span-2">
               Loại hình
               <select
                 name="kind"
@@ -199,9 +211,9 @@ export function FindRoomResults({
                 <option value="house">Nhà nguyên căn</option>
               </select>
             </label>
-            <div>
+            <div className="xl:col-span-2">
               <SearchableSelect
-                label="Tỉnh / thành phố"
+                label={<span className="font-semibold text-slate-700">Tỉnh / thành phố</span>}
                 options={provinceOptions}
                 value={provinceCode}
                 onValueChange={(value) => {
@@ -223,9 +235,9 @@ export function FindRoomResults({
               />
               <input type="hidden" name="city" value={draftFilters.city} />
             </div>
-            <div>
+            <div className="xl:col-span-2">
               <SearchableSelect
-                label="Phường / xã"
+                label={<span className="font-semibold text-slate-700">Phường / xã</span>}
                 options={communeOptions}
                 value={communeCode}
                 onValueChange={(value) => {
@@ -250,9 +262,15 @@ export function FindRoomResults({
             />
             <button
               type="submit"
-              className="inline-flex min-h-11 items-center justify-center gap-2 self-end rounded-full bg-[#123b70] px-5 text-sm font-semibold text-white transition hover:bg-[#0d2f5b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
+              disabled={listingsQuery.isFetching}
+              className="inline-flex min-h-11 items-center justify-center gap-2 self-end rounded-full bg-[#123b70] px-4 text-sm font-semibold whitespace-nowrap text-white transition hover:bg-[#0d2f5b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] disabled:cursor-wait disabled:opacity-70 md:col-span-2 xl:col-span-1"
             >
-              <SlidersHorizontal className="size-4" /> Lọc
+              {listingsQuery.isFetching ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <SlidersHorizontal className="size-4" />
+              )}
+              {listingsQuery.isFetching ? "Đang lọc" : "Lọc"}
             </button>
           </form>
         </div>

@@ -3,10 +3,31 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MapContainer, Popup, TileLayer, useMap } from "react-leaflet";
+import { MapContainer, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import { PublicListingMarker } from "@/components/public-site/PublicListingMarker";
 import type { PublicProperty } from "@/lib/api/public-marketplace";
 import "leaflet/dist/leaflet.css";
+
+const LABEL_ZOOM_THRESHOLD = 13;
+
+function formatRent(value: number | null): string {
+  return value == null ? "Liên hệ" : `${new Intl.NumberFormat("vi-VN").format(value)} ₫/tháng`;
+}
+
+function listingRent(listing: PublicProperty): number | null {
+  if (listing.monthly_rent != null) return listing.monthly_rent;
+  if (!listing.rooms.length) return null;
+  return Math.min(...listing.rooms.map((room) => room.monthly_rent));
+}
+
+function ZoomLevel({ onChange }: { onChange: (zoom: number) => void }) {
+  const map = useMapEvents({
+    zoomend: () => onChange(map.getZoom()),
+  });
+
+  useEffect(() => onChange(map.getZoom()), [map, onChange]);
+  return null;
+}
 
 function MapViewport({
   listings,
@@ -56,6 +77,7 @@ export default function PublicListingMapCanvas({
 }) {
   const router = useRouter();
   const [hoveredMarkerKey, setHoveredMarkerKey] = useState<string | null>(null);
+  const [zoom, setZoom] = useState(6);
   const selected = listings.find((listing) => listing.listing_id === selectedId);
   const markerGroups = useMemo(() => {
     const groups = new Map<string, PublicProperty[]>();
@@ -81,6 +103,7 @@ export default function PublicListingMapCanvas({
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
+      <ZoomLevel onChange={setZoom} />
       <MapViewport listings={listings} selected={selected} />
       {markerGroups.map((group) => {
         const listing = group[0];
@@ -99,15 +122,17 @@ export default function PublicListingMapCanvas({
             position={[listing.latitude as number, listing.longitude as number]}
             label={markerLabel}
             active={active}
+            showLabel={zoom >= LABEL_ZOOM_THRESHOLD}
             eventHandlers={{
               mouseover: () => setHoveredMarkerKey(markerKey),
               mouseout: () => setHoveredMarkerKey(null),
               click: () => {
                 const targetListing = linkedListing ?? listing;
-                onSelect(targetListing.listing_id);
-                if (group.length === 1) {
+                if (selectedId === targetListing.listing_id) {
                   router.push(`/find-room/listing/${encodeURIComponent(targetListing.slug)}`);
+                  return;
                 }
+                onSelect(targetListing.listing_id);
               },
             }}
           >
@@ -125,13 +150,22 @@ export default function PublicListingMapCanvas({
                 )}
                 <div className="mt-2 space-y-1.5">
                   {group.map((item) => (
-                    <Link
+                    <div
                       key={item.listing_id}
-                      href={`/find-room/listing/${encodeURIComponent(item.slug)}`}
-                      className="block text-sm font-semibold text-[#123b70]"
+                      className="border-t border-slate-200 pt-2 first:border-0 first:pt-0"
                     >
-                      {item.title}
-                    </Link>
+                      <p className="text-sm font-semibold text-slate-900">{item.title}</p>
+                      <p className="mt-1 text-xs text-slate-600">
+                        {formatRent(listingRent(item))} · {item.rooms[0]?.area_m2 ?? "—"} m² ·{" "}
+                        {item.rooms.length} phòng trống
+                      </p>
+                      <Link
+                        href={`/find-room/listing/${encodeURIComponent(item.slug)}`}
+                        className="mt-1 inline-block text-xs font-semibold text-[#123b70]"
+                      >
+                        Xem chi tiết
+                      </Link>
+                    </div>
                   ))}
                 </div>
               </div>

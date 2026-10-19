@@ -1,12 +1,24 @@
 "use client";
 
+import { useState } from "react";
 import { ExternalLink } from "lucide-react";
-import { MapContainer, Popup, TileLayer } from "react-leaflet";
+import { MapContainer, Popup, TileLayer, useMapEvents } from "react-leaflet";
 import { PublicListingMarker } from "@/components/public-site/PublicListingMarker";
 import type { PublicProperty } from "@/lib/api/public-marketplace";
 import "leaflet/dist/leaflet.css";
 
+const LABEL_ZOOM_THRESHOLD = 13;
+
+function ZoomLevel({ onChange }: { onChange: (zoom: number) => void }) {
+  useMapEvents({
+    zoomend: (event) => onChange(event.target.getZoom()),
+  });
+  return null;
+}
+
 export default function ListingLocationMap({ listing }: { listing: PublicProperty }) {
+  const [zoom, setZoom] = useState(17);
+
   if (listing.latitude == null || listing.longitude == null) return null;
 
   const position: [number, number] = [listing.latitude, listing.longitude];
@@ -29,7 +41,13 @@ export default function ListingLocationMap({ listing }: { listing: PublicPropert
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
-          <PublicListingMarker position={position} label={listing.title} active>
+          <ZoomLevel onChange={setZoom} />
+          <PublicListingMarker
+            position={position}
+            label={listing.title}
+            active
+            showLabel={zoom >= LABEL_ZOOM_THRESHOLD}
+          >
             <Popup>
               <div className="min-w-52">
                 <p className="font-semibold text-slate-900">{listing.title}</p>

@@ -23,12 +23,14 @@ export function PublicListingMarker({
   position,
   label,
   active = false,
+  showLabel = true,
   eventHandlers,
   children,
 }: {
   position: LatLngExpression;
   label: string;
   active?: boolean;
+  showLabel?: boolean;
   eventHandlers?: LeafletEventHandlerFnMap;
   children?: ReactNode;
 }) {
@@ -55,7 +57,7 @@ export function PublicListingMarker({
       ? "0 8px 20px rgba(18,59,112,.2)"
       : "0 1px 4px rgba(15,23,42,.12)";
     tooltipElement.style.transition = "box-shadow .2s ease";
-  }, [active]);
+  }, [active, showLabel]);
 
   return (
     <Marker
@@ -66,15 +68,17 @@ export function PublicListingMarker({
       zIndexOffset={active ? 1000 : 0}
       keyboard
     >
-      <Tooltip ref={tooltipRef} permanent direction="top" offset={[0, -8]} opacity={1}>
-        <span
-          className={`transition-colors duration-200 ${
-            active ? "font-bold text-[#123b70]" : "font-medium text-slate-700"
-          }`}
-        >
-          {label}
-        </span>
-      </Tooltip>
+      {showLabel && (
+        <Tooltip ref={tooltipRef} permanent direction="top" offset={[0, -8]} opacity={1}>
+          <span
+            className={`transition-colors duration-200 ${
+              active ? "font-bold text-[#123b70]" : "font-medium text-slate-700"
+            }`}
+          >
+            {label}
+          </span>
+        </Tooltip>
+      )}
       {children}
     </Marker>
   );

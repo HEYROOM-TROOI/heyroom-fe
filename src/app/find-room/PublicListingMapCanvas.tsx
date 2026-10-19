@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import type { Marker as LeafletMarker } from "leaflet";
 import { MapContainer, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import { PublicListingMarker } from "@/components/public-site/PublicListingMarker";
 import type { PublicProperty } from "@/lib/api/public-marketplace";
@@ -84,6 +85,45 @@ export default function PublicListingMapCanvas({
   const router = useRouter();
   const [hoveredMarkerKey, setHoveredMarkerKey] = useState<string | null>(null);
   const [zoom, setZoom] = useState(6);
+  const popupCloseTimerRef = useRef<number | null>(null);
+  const activeMarkerRef = useRef<LeafletMarker | null>(null);
+  const selectedIdRef = useRef(selectedId);
+
+  useEffect(() => {
+    selectedIdRef.current = selectedId;
+  }, [selectedId]);
+
+  const cancelPendingPopupClose = () => {
+    if (popupCloseTimerRef.current == null) return;
+    window.clearTimeout(popupCloseTimerRef.current);
+    popupCloseTimerRef.current = null;
+  };
+
+  const schedulePopupClose = (
+    marker: LeafletMarker,
+    markerKey: string,
+    groupIds: string[],
+  ) => {
+    cancelPendingPopupClose();
+    popupCloseTimerRef.current = window.setTimeout(() => {
+      setHoveredMarkerKey((current) => (current === markerKey ? null : current));
+      onPreview(null);
+      if (!selectedIdRef.current || !groupIds.includes(selectedIdRef.current)) {
+        marker.closePopup();
+      }
+      popupCloseTimerRef.current = null;
+    }, 350);
+  };
+
+  useEffect(
+    () => () => {
+      if (popupCloseTimerRef.current != null) {
+        window.clearTimeout(popupCloseTimerRef.current);
+      }
+    },
+    [],
+  );
+
   const selected = listings.find((listing) => listing.listing_id === selectedId);
   const markerGroups = useMemo(() => {
     const groups = new Map<string, PublicProperty[]>();
@@ -123,6 +163,7 @@ export default function PublicListingMapCanvas({
           linkedListing?.title ??
           (group.length > 1 ? `${listing.name} · ${group.length} tin` : listing.title);
         const previewListing = linkedListing ?? listing;
+        const groupIds = group.map((item) => item.listing_id);
         return (
           <PublicListingMarker
             key={markerKey}
@@ -132,16 +173,14 @@ export default function PublicListingMapCanvas({
             showLabel={zoom >= LABEL_ZOOM_THRESHOLD}
             eventHandlers={{
               mouseover: (event) => {
+                cancelPendingPopupClose();
+                activeMarkerRef.current = event.target;
                 setHoveredMarkerKey(markerKey);
                 onPreview(previewListing.listing_id);
                 event.target.openPopup();
               },
               mouseout: (event) => {
-                setHoveredMarkerKey(null);
-                onPreview(null);
-                if (!group.some((item) => item.listing_id === selectedId)) {
-                  event.target.closePopup();
-                }
+                schedulePopupClose(event.target, markerKey, groupIds);
               },
               click: () => {
                 const targetListing = linkedListing ?? listing;
@@ -154,7 +193,19 @@ export default function PublicListingMapCanvas({
             }}
           >
             <Popup>
-              <div className="min-w-52">
+              <div
+                className="min-w-52"
+                onMouseEnter={() => {
+                  cancelPendingPopupClose();
+                  setHoveredMarkerKey(markerKey);
+                  onPreview(previewListing.listing_id);
+                }}
+                onMouseLeave={() => {
+                  if (activeMarkerRef.current) {
+                    schedulePopupClose(activeMarkerRef.current, markerKey, groupIds);
+                  }
+                }}
+              >
                 <p className="text-sm font-semibold text-slate-900">{previewListing.name}</p>
                 <p className="mt-1 text-xs text-slate-500">
                   {propertyTypeLabel(previewListing.property_type)} ·{" "}

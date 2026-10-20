@@ -58,6 +58,7 @@ export function LiveListingDetail({
   const listing = listingQuery.data?.data;
   const [selectedRoomId, setSelectedRoomId] = useState<string>();
   const sortedRooms = listing ? sortPublicListingRooms(listing.rooms) : [];
+  const activeRoomId = selectedRoomId ?? sortedRooms[0]?.id;
   const startingRent = listing
     ? (listing.monthly_rent ?? sortedRooms[0]?.monthly_rent ?? null)
     : null;
@@ -234,6 +235,7 @@ export function LiveListingDetail({
                             "Có thể nhận phòng từ",
                             new Date(`${listing.available_from}T00:00:00`).toLocaleDateString(
                               "vi-VN",
+                              { day: "2-digit", month: "2-digit", year: "numeric" },
                             ),
                           ],
                         ]
@@ -251,7 +253,7 @@ export function LiveListingDetail({
                       key={room.id}
                       type="button"
                       onClick={() => selectRoom(room.id)}
-                      className={`border bg-white p-4 text-left transition hover:-translate-y-0.5 hover:border-[#123b70] hover:shadow-md ${selectedRoomId === room.id ? "border-[#123b70] ring-2 ring-[#123b70]/15" : "border-slate-200"}`}
+                      className={`border bg-white p-4 text-left transition hover:-translate-y-0.5 hover:border-[#123b70] hover:shadow-md ${activeRoomId === room.id ? "border-[#123b70] ring-2 ring-[#123b70]/15" : "border-slate-200"}`}
                     >
                       <div className="flex items-center justify-between gap-3">
                         <h3 className="font-semibold">{room.name}</h3>
@@ -423,11 +425,15 @@ export function LiveListingDetail({
                   Gửi yêu cầu thuê phòng
                 </h2>
                 <p className="mt-3 text-sm leading-6 text-slate-600">
-                  Chọn phòng, ngày dự kiến chuyển vào và số người ở. Bạn cần đăng nhập để gửi
-                  và theo dõi yêu cầu; không cần tải giấy tờ tùy thân ở bước này.
+                  Chọn phòng, ngày dự kiến chuyển vào và số người ở để chủ nhà tiếp nhận. Bạn
+                  chưa cần tải giấy tờ tùy thân ở bước này.
                 </p>
               </div>
-              <ListingInquiryForm listing={listing} selectedRoomId={selectedRoomId} />
+              <ListingInquiryForm
+                listing={listing}
+                selectedRoomId={activeRoomId}
+                onRoomChange={setSelectedRoomId}
+              />
             </div>
           </section>
         </div>

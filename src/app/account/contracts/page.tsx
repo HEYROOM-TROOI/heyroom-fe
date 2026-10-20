@@ -37,6 +37,19 @@ function formatMoney(value: number | string) {
   }).format(Number(value));
 }
 
+function formatContractDate(value: string | null | undefined) {
+  if (!value) return "—";
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(value)
+    ? new Date(`${value}T00:00:00`)
+    : new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(date);
+}
+
 function ContractCard({
   contract,
   onReview,
@@ -47,7 +60,10 @@ function ContractCard({
   reviewing: boolean;
 }) {
   return (
-    <article className="rounded-2xl border border-[#e8e2d8] bg-white p-5 sm:p-7">
+    <article
+      id={`contract-${contract.id}`}
+      className="scroll-mt-6 rounded-2xl border border-[#e8e2d8] bg-white p-5 target:border-[#123b70] target:ring-2 target:ring-[#123b70]/15 sm:p-7"
+    >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-xs font-semibold tracking-wide text-[#b85e15]">
@@ -68,7 +84,7 @@ function ContractCard({
           <dt className="text-slate-500">Bắt đầu</dt>
           <dd className="mt-1 inline-flex items-center gap-1.5 font-medium">
             <CalendarDays className="size-4 text-slate-400" />
-            {contract.start_date}
+            {formatContractDate(contract.start_date)}
           </dd>
         </div>
         <div>
@@ -107,7 +123,9 @@ function ContractCard({
             <p>
               <span className="text-slate-500">Ngày bắt đầu:</span>{" "}
               <strong>
-                {String(contract.terms_snapshot.start_date ?? contract.start_date)}
+                {formatContractDate(
+                  String(contract.terms_snapshot.start_date ?? contract.start_date),
+                )}
               </strong>
             </p>
             <p>
@@ -209,6 +227,14 @@ export default function MyContractsPage() {
   }, [isAuthenticated, isHydrated, router]);
 
   const rows = contracts.data?.data?.rows ?? [];
+
+  useEffect(() => {
+    if (!rows.length || !window.location.hash) return;
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    requestAnimationFrame(() =>
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "center" }),
+    );
+  }, [rows.length]);
 
   return (
     <main className="min-h-screen bg-[#fbfaf7] text-slate-900">

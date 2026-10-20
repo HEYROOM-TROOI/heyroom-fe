@@ -58,9 +58,11 @@ function storeDraft(slug: string, values: RentalRequest) {
 export function ListingInquiryForm({
   listing,
   selectedRoomId,
+  onRoomChange,
 }: {
   listing: PublicProperty;
   selectedRoomId?: string;
+  onRoomChange?: (roomId: string) => void;
 }) {
   const sortedRooms = useMemo(() => sortPublicListingRooms(listing.rooms), [listing.rooms]);
   const router = useRouter();
@@ -84,9 +86,9 @@ export function ListingInquiryForm({
     mode: "onBlur",
     defaultValues: {
       roomId: sortedRooms[0]?.id ?? "",
-      contactName: user?.fullName ?? "",
-      contactEmail: user?.email ?? "",
-      contactPhone: user?.phone ?? "",
+      contactName: "",
+      contactEmail: "",
+      contactPhone: "",
       moveInDate: "",
       occupantCount: 1,
       message: "",
@@ -111,11 +113,11 @@ export function ListingInquiryForm({
   }, [isHydrated, listing.slug, reset]);
 
   useEffect(() => {
-    if (!user) return;
+    if (!isHydrated || !isAuthenticated || !user) return;
     if (!getValues("contactName")) setValue("contactName", user.fullName || "");
     if (!getValues("contactEmail")) setValue("contactEmail", user.email || "");
     if (!getValues("contactPhone")) setValue("contactPhone", user.phone || "");
-  }, [getValues, setValue, user]);
+  }, [getValues, isAuthenticated, isHydrated, setValue, user]);
 
   useEffect(() => {
     if (selectedRoomId && sortedRooms.some((room) => room.id === selectedRoomId)) {
@@ -124,11 +126,13 @@ export function ListingInquiryForm({
   }, [selectedRoomId, setValue, sortedRooms]);
 
   function fillFromAccount() {
-    if (!user) return;
+    if (!isAuthenticated || !user) return;
     setValue("contactName", user.fullName || "", { shouldValidate: true });
     setValue("contactEmail", user.email || "", { shouldValidate: true });
     setValue("contactPhone", user.phone || "", { shouldValidate: true });
   }
+
+  const roomField = register("roomId");
 
   const onSubmit = handleSubmit(async (values) => {
     setRequestError("");
@@ -194,7 +198,11 @@ export function ListingInquiryForm({
       <label className="block text-sm font-medium text-slate-700">
         Phòng muốn thuê <span className="text-rose-600">*</span>
         <select
-          {...register("roomId")}
+          {...roomField}
+          onChange={(event) => {
+            roomField.onChange(event);
+            onRoomChange?.(event.target.value);
+          }}
           required
           className="mt-2 h-11 w-full border border-slate-300 bg-white px-3 text-sm outline-none focus:border-[#123b70] focus:ring-2 focus:ring-[#123b70]/20"
         >
@@ -212,7 +220,7 @@ export function ListingInquiryForm({
         )}
       </label>
       <div className="grid gap-4 sm:grid-cols-2">
-        {user && (
+        {isHydrated && isAuthenticated && user ? (
           <div className="flex items-center justify-between gap-3 border border-slate-200 bg-slate-50 px-4 py-3 sm:col-span-2">
             <p className="text-xs leading-5 text-slate-600">
               Dùng thông tin đã lưu trong tài khoản để điền nhanh form.
@@ -225,7 +233,7 @@ export function ListingInquiryForm({
               Điền từ tài khoản
             </button>
           </div>
-        )}
+        ) : null}
         <label className="text-sm font-medium text-slate-700">
           Họ và tên <span className="text-rose-600">*</span>
           <input
@@ -272,6 +280,7 @@ export function ListingInquiryForm({
           <input
             {...register("moveInDate")}
             type="date"
+            lang="vi-VN"
             min={today()}
             className="mt-2 h-11 w-full border border-slate-300 bg-white px-3 outline-none focus:border-[#123b70]"
           />
@@ -337,13 +346,15 @@ export function ListingInquiryForm({
           {requestError}
         </p>
       )}
-      <div className="flex items-start gap-3 bg-slate-50 p-4 text-sm leading-6 text-slate-600">
-        <ShieldCheck className="mt-0.5 size-5 shrink-0 text-[#123b70]" />
-        <p>
-          Cần đăng nhập để gửi và theo dõi yêu cầu. Bạn chưa cần cung cấp giấy tờ tùy thân ở
-          bước này.
-        </p>
-      </div>
+      {isHydrated && !isAuthenticated ? (
+        <div className="flex items-start gap-3 bg-slate-50 p-4 text-sm leading-6 text-slate-600">
+          <ShieldCheck className="mt-0.5 size-5 shrink-0 text-[#123b70]" />
+          <p>
+            Cần đăng nhập để gửi và theo dõi yêu cầu. Bạn chưa cần cung cấp giấy tờ tùy thân ở
+            bước này.
+          </p>
+        </div>
+      ) : null}
       <Button
         type="submit"
         disabled={isSubmitting || !listing.rooms.length || !isHydrated}

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { mainInstance } from "@/api/mutator/custom-instance";
 import baseConfig from "@configs/base";
+import type { ContractStatus } from "@/lib/api/contracts";
 
 export interface ApiEnvelope<T> {
   success: boolean;
@@ -75,6 +76,8 @@ export interface PropertyInquiry {
   updated_at: string;
   property_name?: string;
   room_name?: string | null;
+  contract_id?: string | null;
+  contract_status?: Exclude<ContractStatus, "DRAFT"> | null;
 }
 export interface PropertyInquiryPage {
   count: number;
@@ -187,6 +190,7 @@ export function useMyPropertyInquiries(page = 1, pageSize = 20, enabled = true) 
         params: { page, pageSize },
       }),
     enabled,
+    refetchInterval: enabled ? 30_000 : false,
     refetchOnWindowFocus: true,
   });
 }

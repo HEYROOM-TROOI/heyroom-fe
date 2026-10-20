@@ -17,6 +17,9 @@ const initialForm = {
   available_from: "",
   seo_title: "",
   seo_description: "",
+  contact_phone: "",
+  contact_email: "",
+  contact_zalo: "",
 };
 
 export function ListingCreateForm() {
@@ -46,6 +49,9 @@ export function ListingCreateForm() {
         available_from: form.available_from || null,
         seo_title: form.seo_title.trim() || null,
         seo_description: form.seo_description.trim() || null,
+        contact_phone: form.contact_phone.trim() || null,
+        contact_email: form.contact_email.trim() || null,
+        contact_zalo: form.contact_zalo.trim() || null,
         status,
       });
       toast.success(
@@ -118,6 +124,44 @@ export function ListingCreateForm() {
             value={form.available_from}
             onChange={(event) =>
               setForm((current) => ({ ...current, available_from: event.target.value }))
+            }
+          />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Liên hệ công khai</CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <p className="text-sm text-slate-600 sm:col-span-2">
+            Chỉ những thông tin bạn nhập tại đây mới xuất hiện trên tin. Có thể để trống nếu
+            chỉ muốn nhận yêu cầu thuê qua HeyRoom.
+          </p>
+          <Input
+            label="Số điện thoại"
+            type="tel"
+            maxLength={25}
+            value={form.contact_phone}
+            onChange={(event) =>
+              setForm((current) => ({ ...current, contact_phone: event.target.value }))
+            }
+          />
+          <Input
+            label="Email"
+            type="email"
+            maxLength={255}
+            value={form.contact_email}
+            onChange={(event) =>
+              setForm((current) => ({ ...current, contact_email: event.target.value }))
+            }
+          />
+          <Input
+            label="Số điện thoại / liên kết Zalo"
+            maxLength={100}
+            value={form.contact_zalo}
+            onChange={(event) =>
+              setForm((current) => ({ ...current, contact_zalo: event.target.value }))
             }
           />
         </CardContent>

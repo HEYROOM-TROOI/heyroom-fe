@@ -26,6 +26,9 @@ export interface PublicProperty {
   title: string;
   description: string | null;
   available_from: string | null;
+  contact_phone: string | null;
+  contact_email: string | null;
+  contact_zalo: string | null;
   id: string;
   name: string;
   property_type: "HOUSE" | "MINI_APARTMENT" | "DORM" | "OTHER";
@@ -57,6 +60,10 @@ export interface PropertyInquiry {
   contact_phone: string;
   request_type: InquiryType;
   preferred_at: string | null;
+  move_in_date: string | null;
+  occupant_count: number | null;
+  handoff_consented_at: string | null;
+  resident_id: string | null;
   message: string | null;
   status: InquiryStatus;
   owner_note: string | null;
@@ -132,6 +139,9 @@ export async function createPublicPropertyInquiry(data: {
   contact_email: string;
   contact_phone: string;
   preferred_at?: string;
+  move_in_date?: string;
+  occupant_count?: number;
+  handoff_consent?: boolean;
   message?: string | null;
 }) {
   return mainInstance<

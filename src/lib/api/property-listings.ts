@@ -15,6 +15,9 @@ export interface ManagedPropertyListing {
   published_at: string | null;
   seo_title: string | null;
   seo_description: string | null;
+  contact_phone: string | null;
+  contact_email: string | null;
+  contact_zalo: string | null;
   created_at: string;
   updated_at: string;
   property_name: string;
@@ -39,6 +42,9 @@ export interface ManagedListingInput {
   available_from?: string | null;
   seo_title?: string | null;
   seo_description?: string | null;
+  contact_phone?: string | null;
+  contact_email?: string | null;
+  contact_zalo?: string | null;
   status: "DRAFT" | "PUBLISHED";
 }
 

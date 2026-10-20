@@ -24,6 +24,9 @@ export function ListingFormDialog({ open, listing, onOpenChange }: ListingFormDi
     available_from: listing.available_from ?? "",
     seo_title: listing.seo_title ?? "",
     seo_description: listing.seo_description ?? "",
+    contact_phone: listing.contact_phone ?? "",
+    contact_email: listing.contact_email ?? "",
+    contact_zalo: listing.contact_zalo ?? "",
   }));
   const updateListing = useUpdateManagedPropertyListing();
   const pending = updateListing.isPending;
@@ -39,6 +42,9 @@ export function ListingFormDialog({ open, listing, onOpenChange }: ListingFormDi
       available_from: form.available_from || null,
       seo_title: form.seo_title.trim() || null,
       seo_description: form.seo_description.trim() || null,
+      contact_phone: form.contact_phone.trim() || null,
+      contact_email: form.contact_email.trim() || null,
+      contact_zalo: form.contact_zalo.trim() || null,
       status,
     };
     try {
@@ -100,6 +106,40 @@ export function ListingFormDialog({ open, listing, onOpenChange }: ListingFormDi
               setForm((current) => ({ ...current, available_from: event.target.value }))
             }
           />
+          <fieldset className="space-y-4 rounded-lg border border-slate-200 p-4">
+            <legend className="px-1 text-sm font-semibold text-slate-800">
+              Liên hệ công khai
+            </legend>
+            <p className="text-xs leading-5 text-slate-500">
+              Để trống các kênh bạn không muốn hiển thị trên tin.
+            </p>
+            <Input
+              label="Số điện thoại"
+              type="tel"
+              maxLength={25}
+              value={form.contact_phone}
+              onChange={(event) =>
+                setForm((current) => ({ ...current, contact_phone: event.target.value }))
+              }
+            />
+            <Input
+              label="Email"
+              type="email"
+              maxLength={255}
+              value={form.contact_email}
+              onChange={(event) =>
+                setForm((current) => ({ ...current, contact_email: event.target.value }))
+              }
+            />
+            <Input
+              label="Số điện thoại / liên kết Zalo"
+              maxLength={100}
+              value={form.contact_zalo}
+              onChange={(event) =>
+                setForm((current) => ({ ...current, contact_zalo: event.target.value }))
+              }
+            />
+          </fieldset>
           <details className="rounded-lg border border-slate-200 p-3">
             <summary className="cursor-pointer text-sm font-medium text-slate-700">
               Thông tin tìm kiếm nâng cao

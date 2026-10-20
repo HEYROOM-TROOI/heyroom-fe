@@ -63,8 +63,8 @@ export default function AccountRequestsPage() {
               Lịch xem và yêu cầu thuê
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-              Theo dõi phản hồi của chủ trọ. Yêu cầu được chấp nhận chỉ xác nhận bước trao đổi
-              tiếp theo; chưa giữ phòng, tạo hợp đồng hoặc cấp quyền cư dân.
+              Theo dõi phản hồi của chủ trọ. Khi yêu cầu thuê được tiếp nhận, HeyRoom tạo hồ sơ
+              chờ từ tài khoản của bạn; phòng chỉ ghi nhận đang thuê sau khi hoàn tất hợp đồng.
             </p>
           </div>
           <MessageCircle className="hidden size-8 text-[#123b70] sm:block" />
@@ -105,7 +105,7 @@ export default function AccountRequestsPage() {
                     <p className="text-xs font-semibold tracking-wide text-[#b85e15] uppercase">
                       {inquiry.request_type === "VIEWING"
                         ? "Đặt lịch xem trọ"
-                        : "Trao đổi về việc thuê"}
+                        : "Yêu cầu thuê phòng"}
                     </p>
                     <h2 className="mt-1 text-lg font-semibold">
                       {inquiry.property_name ?? "Tin đăng HeyRoom"}
@@ -115,16 +115,25 @@ export default function AccountRequestsPage() {
                   <span
                     className={`inline-flex w-fit rounded-full px-3 py-1.5 text-xs font-semibold ${inquiry.status === "PENDING" ? "bg-amber-50 text-amber-800" : inquiry.status === "DECLINED" ? "bg-rose-50 text-rose-800" : "bg-emerald-50 text-emerald-800"}`}
                   >
-                    {statusLabels[inquiry.status]}
+                    {inquiry.request_type === "RENTAL" && inquiry.status === "ACCEPTED"
+                      ? "Đã tiếp nhận · chờ hoàn tất hồ sơ"
+                      : statusLabels[inquiry.status]}
                   </span>
                 </div>
                 <dl className="mt-5 grid gap-4 border-t border-slate-100 pt-4 sm:grid-cols-2">
                   <div>
                     <dt className="text-xs text-slate-500">
-                      <CalendarDays className="mr-1 inline size-3.5" /> Thời gian mong muốn
+                      <CalendarDays className="mr-1 inline size-3.5" />{" "}
+                      {inquiry.request_type === "RENTAL"
+                        ? "Ngày muốn chuyển vào"
+                        : "Thời gian mong muốn"}
                     </dt>
                     <dd className="mt-1 text-sm font-medium">
-                      {formatDate(inquiry.preferred_at)}
+                      {inquiry.request_type === "RENTAL" && inquiry.move_in_date
+                        ? new Intl.DateTimeFormat("vi-VN").format(
+                            new Date(`${inquiry.move_in_date}T00:00:00`),
+                          )
+                        : formatDate(inquiry.preferred_at)}
                     </dd>
                   </div>
                   <div>
@@ -136,6 +145,14 @@ export default function AccountRequestsPage() {
                     </dd>
                   </div>
                 </dl>
+                {inquiry.request_type === "RENTAL" && (
+                  <p className="mt-3 text-sm text-slate-600">
+                    Số người dự kiến ở:{" "}
+                    <span className="font-semibold text-slate-900">
+                      {inquiry.occupant_count ?? "—"}
+                    </span>
+                  </p>
+                )}
                 {inquiry.message && (
                   <p className="mt-4 text-sm leading-6 whitespace-pre-line text-slate-600">
                     {inquiry.message}
@@ -181,8 +198,8 @@ export default function AccountRequestsPage() {
             <MessageCircle className="mx-auto size-7 text-slate-400" />
             <h2 className="mt-4 text-lg font-semibold">Bạn chưa gửi yêu cầu nào</h2>
             <p className="mt-2 text-sm text-slate-600">
-              Khi tìm được phòng phù hợp, bạn có thể đặt lịch xem hoặc nhắn chủ trọ từ trang
-              chi tiết.
+              Khi tìm được phòng phù hợp, bạn có thể liên hệ trực tiếp hoặc gửi yêu cầu thuê từ
+              trang chi tiết.
             </p>
             <Link
               href="/find-room"

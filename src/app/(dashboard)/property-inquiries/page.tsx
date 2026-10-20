@@ -15,6 +15,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   usePropertyInquiries,
   useReviewPropertyInquiry,
@@ -56,6 +57,7 @@ export default function PropertyInquiriesPage() {
     isOwnerWorkspace ? "PENDING" : "",
   );
   const [notes, setNotes] = useState<Record<string, string>>({});
+  const [pendingApproval, setPendingApproval] = useState<PropertyInquiry | null>(null);
   const inquiriesQuery = usePropertyInquiries(status || undefined);
   const reviewMutation = useReviewPropertyInquiry();
   const rows = inquiriesQuery.data?.data?.rows ?? [];
@@ -78,7 +80,9 @@ export default function PropertyInquiriesPage() {
       });
       toast.success(
         nextStatus === "ACCEPTED"
-          ? "Đã xác nhận yêu cầu."
+          ? row.request_type === "RENTAL"
+            ? "Đã tiếp nhận và tạo hồ sơ người thuê chờ."
+            : "Đã xác nhận yêu cầu."
           : nextStatus === "DECLINED"
             ? "Đã từ chối yêu cầu."
             : "Đã đánh dấu hoàn tất.",
@@ -103,7 +107,7 @@ export default function PropertyInquiriesPage() {
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
             {isOwnerWorkspace
-              ? "Xem và phản hồi yêu cầu từ các tin của cơ sở bạn quản lý. Chấp nhận yêu cầu không tự giữ phòng hoặc tạo hợp đồng."
+              ? "Xem và phản hồi yêu cầu từ các tin của cơ sở bạn quản lý. Tiếp nhận yêu cầu thuê sẽ tạo hồ sơ người thuê ở trạng thái chờ; chưa giữ phòng hoặc tạo hợp đồng."
               : "Admin theo dõi lịch sử và tình hình xử lý toàn nền tảng. Việc xác nhận lịch hoặc từ chối yêu cầu thuộc chủ trọ của cơ sở."}
           </p>
         </div>
@@ -165,7 +169,7 @@ export default function PropertyInquiriesPage() {
                   <p className="text-xs font-semibold tracking-wide text-[#b85e15] uppercase">
                     {row.request_type === "VIEWING"
                       ? "Đặt lịch xem phòng"
-                      : "Yêu cầu trao đổi việc thuê"}
+                      : "Yêu cầu thuê phòng"}
                   </p>
                   <h2 className="mt-1 text-lg font-semibold text-slate-950">
                     {row.property_name || "Cơ sở"}
@@ -207,8 +211,15 @@ export default function PropertyInquiriesPage() {
                 </a>
                 <p className="flex items-center gap-2 text-sm text-slate-700">
                   <CalendarClock className="size-4 text-slate-400" />
-                  {localDate(row.preferred_at)}
+                  {row.request_type === "RENTAL"
+                    ? `Dự kiến vào ${row.move_in_date ? new Intl.DateTimeFormat("vi-VN").format(new Date(`${row.move_in_date}T00:00:00`)) : "chưa chọn"}`
+                    : localDate(row.preferred_at)}
                 </p>
+                {row.request_type === "RENTAL" && (
+                  <p className="text-sm text-slate-700">
+                    {row.occupant_count ?? "—"} người dự kiến ở
+                  </p>
+                )}
                 <p className="flex items-center gap-2 text-sm text-slate-700">
                   <MapPin className="size-4 text-slate-400" />
                   {row.contact_name}
@@ -246,11 +257,15 @@ export default function PropertyInquiriesPage() {
                   </label>
                   <div className="flex flex-wrap gap-2 sm:justify-end">
                     <Button
-                      onClick={() => void review(row, "ACCEPTED")}
+                      onClick={() =>
+                        row.request_type === "RENTAL"
+                          ? setPendingApproval(row)
+                          : void review(row, "ACCEPTED")
+                      }
                       disabled={reviewMutation.isPending}
                     >
                       <Check className="mr-2 size-4" />
-                      Xác nhận
+                      {row.request_type === "RENTAL" ? "Tiếp nhận hồ sơ" : "Xác nhận"}
                     </Button>
                     <Button
                       variant="outline"
@@ -290,6 +305,20 @@ export default function PropertyInquiriesPage() {
           </p>
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(pendingApproval)}
+        onOpenChange={(open) => {
+          if (!open) setPendingApproval(null);
+        }}
+        title="Tiếp nhận yêu cầu thuê?"
+        description="HeyRoom sẽ liên kết tài khoản người gửi với một hồ sơ người thuê chờ tại nơi này. Phòng vẫn trống cho đến khi hợp đồng được ký và kích hoạt."
+        confirmLabel="Tiếp nhận"
+        isLoading={reviewMutation.isPending}
+        onConfirm={() => {
+          if (!pendingApproval) return;
+          void review(pendingApproval, "ACCEPTED").then(() => setPendingApproval(null));
+        }}
+      />
     </div>
   );
 }

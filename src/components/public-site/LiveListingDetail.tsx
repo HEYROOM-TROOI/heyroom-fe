@@ -9,6 +9,8 @@ import {
   Clock3,
   MapPin,
   MessageCircle,
+  Mail,
+  Phone,
   ShieldCheck,
   Star,
 } from "lucide-react";
@@ -320,31 +322,69 @@ export function LiveListingDetail({
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-xs font-semibold text-[#b85e15]">KẾT NỐI CHỦ TRỌ</p>
-                  <h2 className="mt-2 text-lg font-semibold">Hẹn xem hoặc hỏi thuê</h2>
+                  <h2 className="mt-2 text-lg font-semibold">Liên hệ hoặc thuê phòng</h2>
                 </div>
                 <Clock3 className="size-5 text-[#123b70]" />
               </div>
               <p className="mt-3 text-sm leading-6 text-slate-600">
-                Yêu cầu được lưu trong hộp thư của chủ trọ. Chủ trọ có thể phản hồi qua thông
-                tin bạn cung cấp.
+                Liên hệ trực tiếp qua kênh chủ nhà công khai, hoặc gửi yêu cầu thuê một phòng
+                cụ thể ngay trên HeyRoom.
               </p>
               <div className="mt-5 border-y border-slate-200 py-4 text-sm text-slate-500">
-                <p>
-                  Tin hiện chưa hiển thị số điện thoại hoặc email trực tiếp. Bạn có thể gửi yêu
-                  cầu để chủ trọ liên hệ lại.
-                </p>
-                <p className="mt-2">Chat trực tuyến chưa được kết nối.</p>
+                {listing.contact_phone || listing.contact_email || listing.contact_zalo ? (
+                  <div className="space-y-2">
+                    {listing.contact_phone && (
+                      <a
+                        className="flex items-center gap-2 font-semibold text-[#123b70] hover:underline"
+                        href={`tel:${listing.contact_phone}`}
+                      >
+                        <Phone className="size-4" />
+                        {listing.contact_phone}
+                      </a>
+                    )}
+                    {listing.contact_email && (
+                      <a
+                        className="flex items-center gap-2 font-semibold text-[#123b70] hover:underline"
+                        href={`mailto:${listing.contact_email}`}
+                      >
+                        <Mail className="size-4" />
+                        {listing.contact_email}
+                      </a>
+                    )}
+                    {listing.contact_zalo && (
+                      <a
+                        className="flex items-center gap-2 font-semibold text-[#123b70] hover:underline"
+                        href={
+                          listing.contact_zalo.startsWith("http")
+                            ? listing.contact_zalo
+                            : `https://zalo.me/${listing.contact_zalo.replace(/\D/g, "")}`
+                        }
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <MessageCircle className="size-4" />
+                        Liên hệ qua Zalo
+                      </a>
+                    )}
+                  </div>
+                ) : (
+                  <p>
+                    Chủ nhà chưa công khai kênh liên hệ. Bạn có thể gửi yêu cầu thuê ngay bên
+                    dưới.
+                  </p>
+                )}
               </div>
               <a
                 href="#gui-yeu-cau"
                 className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#123b70] px-4 py-3 text-sm font-semibold text-white hover:bg-[#0d2f5b]"
               >
                 <CalendarDays className="size-4" />
-                Gửi yêu cầu xem / thuê
+                Chọn phòng và gửi yêu cầu thuê
               </a>
               <p className="mt-3 flex items-start gap-2 text-xs leading-5 text-slate-500">
                 <ShieldCheck className="mt-0.5 size-4 shrink-0" />
-                Lịch hẹn là đề nghị trao đổi, chưa giữ chỗ hoặc cam kết thuê.
+                Chủ nhà tiếp nhận sẽ tạo hồ sơ chờ; phòng chỉ ghi nhận đang thuê sau khi hoàn
+                tất hợp đồng.
               </p>
             </aside>
           </div>
@@ -357,11 +397,11 @@ export function LiveListingDetail({
               <div>
                 <p className="text-xs font-bold tracking-[.16em] text-[#b85e15]">LIÊN HỆ</p>
                 <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em]">
-                  Gửi yêu cầu cho chủ trọ
+                  Gửi yêu cầu thuê phòng
                 </h2>
                 <p className="mt-3 text-sm leading-6 text-slate-600">
-                  Chọn thời gian đến xem, hoặc gửi lời nhắn về việc thuê. Bạn cần đăng nhập để
-                  gửi và theo dõi yêu cầu; không cần tải giấy tờ tùy thân ở bước này.
+                  Chọn phòng, ngày dự kiến chuyển vào và số người ở. Bạn cần đăng nhập để gửi
+                  và theo dõi yêu cầu; không cần tải giấy tờ tùy thân ở bước này.
                 </p>
               </div>
               <ListingInquiryForm listing={listing} />

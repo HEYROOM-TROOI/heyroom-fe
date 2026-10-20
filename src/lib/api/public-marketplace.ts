@@ -26,6 +26,7 @@ export interface PublicProperty {
   title: string;
   description: string | null;
   available_from: string | null;
+  owner_name: string;
   contact_phone: string | null;
   contact_email: string | null;
   contact_zalo: string | null;

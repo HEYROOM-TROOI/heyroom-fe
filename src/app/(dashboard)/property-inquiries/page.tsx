@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   CalendarClock,
   Check,
@@ -11,6 +12,7 @@ import {
   Phone,
   RefreshCw,
   X,
+  FileSignature,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -278,7 +280,17 @@ export default function PropertyInquiriesPage() {
                   </div>
                 </div>
               ) : isOwnerWorkspace && row.status === "ACCEPTED" ? (
-                <div className="mt-5 flex justify-end border-t border-slate-200 pt-4">
+                <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-slate-200 pt-4">
+                  {row.request_type === "RENTAL" && row.room_id && row.resident_id && (
+                    <Button asChild>
+                      <Link
+                        href={`/contracts?property_id=${encodeURIComponent(row.property_id)}&room_id=${encodeURIComponent(row.room_id)}&resident_id=${encodeURIComponent(row.resident_id)}${row.move_in_date ? `&start_date=${encodeURIComponent(row.move_in_date)}` : ""}`}
+                      >
+                        <FileSignature className="mr-2 size-4" />
+                        Soạn hợp đồng
+                      </Link>
+                    </Button>
+                  )}
                   <Button
                     variant="outline"
                     onClick={() => void review(row, "COMPLETED")}

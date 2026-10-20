@@ -83,8 +83,9 @@ function ContractCard({
         <section className="mt-6 rounded-xl border border-[#eee5d5] bg-[#fcfaf5] p-4 sm:p-5">
           <h3 className="font-semibold">Bản điều khoản đang chờ xem xét</h3>
           <p className="mt-2 text-sm leading-6 text-slate-600">
-            Xác nhận dưới đây chỉ ghi nhận bạn đã xem và đồng ý tiếp tục quy trình ký. Đây chưa
-            phải thao tác ký hợp đồng điện tử.
+            Hãy kiểm tra kỹ điều khoản trước khi chấp nhận. Chấp nhận là điều kiện để chủ nhà
+            tiếp tục bước ký và kích hoạt; phòng chỉ chính thức được ghi nhận đang thuê sau khi
+            có bản ký hoàn tất.
           </p>
           <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
             <p>
@@ -142,7 +143,7 @@ function ContractCard({
               onClick={() => onReview("ACKNOWLEDGE", contract.version)}
               className="min-h-10 rounded-full bg-[#123b70] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0d2f5b] disabled:opacity-60"
             >
-              Đã xem, tiếp tục bước ký
+              Chấp nhận điều khoản hợp đồng
             </button>
             <button
               type="button"
@@ -193,7 +194,7 @@ export default function MyContractsPage() {
     onSuccess: async (_response, variables) => {
       toast.success(
         variables.decision === "ACKNOWLEDGE"
-          ? "Đã ghi nhận xác nhận xem điều khoản"
+          ? "Đã chấp nhận điều khoản hợp đồng"
           : "Đã ghi nhận lựa chọn từ chối; nếu dùng nhà cung cấp ngoài, chủ trọ cần đóng quy trình ký bên đó",
       );
       await queryClient.invalidateQueries({ queryKey: ["/api/v1/contracts"] });

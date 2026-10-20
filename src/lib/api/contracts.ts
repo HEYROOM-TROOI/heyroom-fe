@@ -41,6 +41,7 @@ export interface ContractRecord {
   terms_snapshot: Record<string, unknown> | null;
   signed_file_id: string | null;
   draft_file_id?: string | null;
+  tenant_accepted?: boolean;
   signature_method: ContractSignatureMethod | null;
   signing_provider: string | null;
   signing_reference: string | null;

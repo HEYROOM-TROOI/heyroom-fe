@@ -10,6 +10,7 @@ import {
   type ManagedPropertyListing,
 } from "@/lib/api/property-listings";
 import { toast } from "@/lib/utils/toast";
+import { useAuthStore } from "@/lib/stores";
 
 interface ListingFormDialogProps {
   open: boolean;
@@ -18,14 +19,15 @@ interface ListingFormDialogProps {
 }
 
 export function ListingFormDialog({ open, listing, onOpenChange }: ListingFormDialogProps) {
+  const user = useAuthStore((state) => state.user);
   const [form, setForm] = useState(() => ({
     title: listing.title,
     description: listing.description ?? "",
     available_from: listing.available_from ?? "",
     seo_title: listing.seo_title ?? "",
     seo_description: listing.seo_description ?? "",
-    contact_phone: listing.contact_phone ?? "",
-    contact_email: listing.contact_email ?? "",
+    contact_phone: listing.contact_phone ?? user?.phone ?? "",
+    contact_email: listing.contact_email ?? user?.email ?? "",
     contact_zalo: listing.contact_zalo ?? "",
   }));
   const updateListing = useUpdateManagedPropertyListing();
@@ -110,6 +112,29 @@ export function ListingFormDialog({ open, listing, onOpenChange }: ListingFormDi
             <legend className="px-1 text-sm font-semibold text-slate-800">
               Liên hệ công khai
             </legend>
+            <div className="rounded-lg bg-slate-50 px-4 py-3">
+              <p className="text-xs font-medium text-slate-500">
+                Tên chủ nhà hiển thị trên tin
+              </p>
+              <p className="mt-1 text-sm font-semibold text-slate-900">
+                {listing.owner_name || user?.fullName || "Chưa cập nhật tên tài khoản"}
+              </p>
+              {user && (
+                <button
+                  type="button"
+                  className="mt-2 text-xs font-semibold text-[#123b70] hover:underline"
+                  onClick={() =>
+                    setForm((current) => ({
+                      ...current,
+                      contact_phone: user.phone || "",
+                      contact_email: user.email || "",
+                    }))
+                  }
+                >
+                  Điền liên hệ từ tài khoản
+                </button>
+              )}
+            </div>
             <p className="text-xs leading-5 text-slate-500">
               Để trống các kênh bạn không muốn hiển thị trên tin.
             </p>

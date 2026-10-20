@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import dynamic from "next/dynamic";
+import { useState } from "react";
 import {
   ArrowLeft,
   CalendarDays,
@@ -55,10 +56,20 @@ export function LiveListingDetail({
 }) {
   const listingQuery = usePublicListing(slug, initialListing);
   const listing = listingQuery.data?.data;
+  const [selectedRoomId, setSelectedRoomId] = useState<string>();
   const sortedRooms = listing ? sortPublicListingRooms(listing.rooms) : [];
   const startingRent = listing
     ? (listing.monthly_rent ?? sortedRooms[0]?.monthly_rent ?? null)
     : null;
+
+  function selectRoom(roomId: string) {
+    setSelectedRoomId(roomId);
+    requestAnimationFrame(() =>
+      document
+        .getElementById("gui-yeu-cau")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+  }
 
   return (
     <main className="min-h-screen bg-[#fbfaf7] text-slate-900">
@@ -236,7 +247,12 @@ export function LiveListingDetail({
                 </dl>
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
                   {sortedRooms.map((room) => (
-                    <div key={room.id} className="border border-slate-200 bg-white p-4">
+                    <button
+                      key={room.id}
+                      type="button"
+                      onClick={() => selectRoom(room.id)}
+                      className={`border bg-white p-4 text-left transition hover:-translate-y-0.5 hover:border-[#123b70] hover:shadow-md ${selectedRoomId === room.id ? "border-[#123b70] ring-2 ring-[#123b70]/15" : "border-slate-200"}`}
+                    >
                       <div className="flex items-center justify-between gap-3">
                         <h3 className="font-semibold">{room.name}</h3>
                         <span className="text-sm font-semibold text-[#123b70]">
@@ -247,7 +263,10 @@ export function LiveListingDetail({
                         {room.area_m2 ? `${room.area_m2} m² · ` : ""}Tối đa {room.capacity}{" "}
                         người
                       </p>
-                    </div>
+                      <span className="mt-3 block text-xs font-semibold text-[#123b70]">
+                        Chọn phòng này
+                      </span>
+                    </button>
                   ))}
                 </div>
               </section>
@@ -323,6 +342,10 @@ export function LiveListingDetail({
                 <div>
                   <p className="text-xs font-semibold text-[#b85e15]">KẾT NỐI CHỦ TRỌ</p>
                   <h2 className="mt-2 text-lg font-semibold">Liên hệ hoặc thuê phòng</h2>
+                  <p className="mt-1 text-sm text-slate-600">
+                    Chủ nhà:{" "}
+                    <span className="font-semibold text-slate-900">{listing.owner_name}</span>
+                  </p>
                 </div>
                 <Clock3 className="size-5 text-[#123b70]" />
               </div>
@@ -404,7 +427,7 @@ export function LiveListingDetail({
                   và theo dõi yêu cầu; không cần tải giấy tờ tùy thân ở bước này.
                 </p>
               </div>
-              <ListingInquiryForm listing={listing} />
+              <ListingInquiryForm listing={listing} selectedRoomId={selectedRoomId} />
             </div>
           </section>
         </div>

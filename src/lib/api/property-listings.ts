@@ -21,6 +21,7 @@ export interface ManagedPropertyListing {
   created_at: string;
   updated_at: string;
   property_name: string;
+  owner_name: string;
   address: string;
   latitude: number | null;
   longitude: number | null;

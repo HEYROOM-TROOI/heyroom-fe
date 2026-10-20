@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CalendarDays, FileSignature, Plus, RefreshCw, Upload } from "lucide-react";
 import { useGetProperties } from "@/api/endpoints/property";
@@ -363,13 +364,16 @@ function ContractActionCard({
         <div className="mt-5 rounded-xl border border-[#dbe6f5] bg-[#f5f8fc] p-4">
           <h3 className="font-semibold">Ghi nhận bản đã ký hoàn tất</h3>
           <p className="mt-1 text-sm leading-6 text-slate-600">
-            Khi hai bên đã ký cùng phiên bản, tải file PDF cuối cùng để đóng bước ký.
+            {contract.tenant_accepted
+              ? "Người thuê đã chấp nhận điều khoản. Khi hai bên ký xong, tải PDF cuối cùng để đóng bước ký."
+              : "Đang chờ người thuê đọc và chấp nhận điều khoản. Chỉ sau đó mới có thể ghi nhận bản đã ký."}
           </p>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <label className="block text-sm font-medium">
               PDF hoàn tất ký
               <input
                 type="file"
+                disabled={busy || !contract.tenant_accepted}
                 accept="application/pdf,.pdf"
                 onChange={(event) => setExecutedFile(event.target.files?.[0] ?? null)}
                 className="mt-2 block w-full text-sm text-slate-600 file:mr-3 file:rounded-full file:border-0 file:bg-white file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#123b70]"
@@ -389,7 +393,7 @@ function ContractActionCard({
           </div>
           <Button
             type="button"
-            disabled={busy}
+            disabled={busy || !contract.tenant_accepted}
             onClick={() => void handleRecordExecution()}
             className="mt-4 rounded-full"
             leftIcon={<Upload className="size-4" />}
@@ -556,16 +560,19 @@ function ContractActionCard({
 }
 
 export default function ContractsPage() {
+  const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const roles = useAuthStore((state) => state.user?.roles ?? []);
   const isAdmin = roles.includes("admin");
   const canManage = roles.includes("admin") || roles.includes("owner");
   const canDownload = canManage || roles.includes("tenant");
   const [page, setPage] = useState(1);
-  const [propertyId, setPropertyId] = useState("");
-  const [roomId, setRoomId] = useState("");
-  const [residentId, setResidentId] = useState("");
-  const [startDate, setStartDate] = useState(localDateString());
+  const [propertyId, setPropertyId] = useState(() => searchParams.get("property_id") ?? "");
+  const [roomId, setRoomId] = useState(() => searchParams.get("room_id") ?? "");
+  const [residentId, setResidentId] = useState(() => searchParams.get("resident_id") ?? "");
+  const [startDate, setStartDate] = useState(
+    () => searchParams.get("start_date") ?? localDateString(),
+  );
   const [endDate, setEndDate] = useState("");
   const [monthlyRent, setMonthlyRent] = useState<number>();
   const [depositAmount, setDepositAmount] = useState<number | undefined>(0);
@@ -591,13 +598,15 @@ export default function ContractsPage() {
     page: 1,
     pageSize: 100,
     property_id: propertyId || undefined,
-    status: "ACTIVE",
   });
   const contracts = useContracts({
     page,
     pageSize: 20,
     ...(propertyId ? { property_id: propertyId } : {}),
   });
+  const selectedRoom = (rooms.data?.data?.rows ?? []).find((room) => room.id === roomId);
+  const resolvedMonthlyRent =
+    monthlyRent ?? (selectedRoom ? Number(selectedRoom.monthly_rent) : undefined);
   const createMutation = useMutation({
     mutationFn: () =>
       createContractDraft({
@@ -606,7 +615,7 @@ export default function ContractsPage() {
         resident_id: residentId,
         start_date: startDate,
         end_date: endDate || null,
-        monthly_rent: monthlyRent ?? 0,
+        monthly_rent: resolvedMonthlyRent ?? 0,
         deposit_amount: depositAmount ?? 0,
         payment_day: Number(paymentDay),
       }),
@@ -630,11 +639,12 @@ export default function ContractsPage() {
     [rooms.data?.data?.rows],
   );
   const residentOptions = residents.data?.data?.rows ?? [];
+
   const canCreate = Boolean(
     propertyId &&
     roomId &&
     residentId &&
-    (monthlyRent ?? 0) > 0 &&
+    (resolvedMonthlyRent ?? 0) > 0 &&
     startDate &&
     (!endDate || endDate >= startDate),
   );
@@ -760,7 +770,12 @@ export default function ContractsPage() {
                 required
                 disabled={!propertyId}
                 value={roomId}
-                onChange={(event) => setRoomId(event.target.value)}
+                onChange={(event) => {
+                  const nextRoomId = event.target.value;
+                  setRoomId(nextRoomId);
+                  const room = roomOptions.find((item) => item.id === nextRoomId);
+                  setMonthlyRent(room ? Number(room.monthly_rent) : undefined);
+                }}
                 className="mt-2 h-11 w-full rounded-lg border border-slate-300 bg-white px-3"
               >
                 <option value="">Chọn phòng</option>
@@ -797,7 +812,7 @@ export default function ContractsPage() {
               min={1}
               step={100_000}
               suffix="₫"
-              value={monthlyRent}
+              value={resolvedMonthlyRent}
               onValueChange={setMonthlyRent}
             />
             <FormattedNumberInput

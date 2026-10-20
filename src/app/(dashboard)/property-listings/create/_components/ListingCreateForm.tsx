@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useCreateManagedPropertyListing } from "@/lib/api/property-listings";
 import { toast } from "@/lib/utils/toast";
+import { useAuthStore } from "@/lib/stores";
 
 const initialForm = {
   property_id: "",
@@ -24,7 +25,12 @@ const initialForm = {
 
 export function ListingCreateForm() {
   const router = useRouter();
-  const [form, setForm] = useState(initialForm);
+  const user = useAuthStore((state) => state.user);
+  const [form, setForm] = useState(() => ({
+    ...initialForm,
+    contact_phone: user?.phone ?? "",
+    contact_email: user?.email ?? "",
+  }));
   const propertiesQuery = useGetProperties({
     page: 1,
     pageSize: 100,
@@ -134,6 +140,27 @@ export function ListingCreateForm() {
           <CardTitle>Liên hệ công khai</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 sm:col-span-2">
+            <p className="text-xs font-medium text-slate-500">Tên chủ nhà hiển thị trên tin</p>
+            <p className="mt-1 font-semibold text-slate-900">
+              {user?.fullName || "Chưa cập nhật tên tài khoản"}
+            </p>
+            {user && (
+              <button
+                type="button"
+                className="mt-2 text-xs font-semibold text-[#123b70] hover:underline"
+                onClick={() =>
+                  setForm((current) => ({
+                    ...current,
+                    contact_phone: user.phone || "",
+                    contact_email: user.email || "",
+                  }))
+                }
+              >
+                Điền liên hệ từ tài khoản
+              </button>
+            )}
+          </div>
           <p className="text-sm text-slate-600 sm:col-span-2">
             Chỉ những thông tin bạn nhập tại đây mới xuất hiện trên tin. Có thể để trống nếu
             chỉ muốn nhận yêu cầu thuê qua HeyRoom.

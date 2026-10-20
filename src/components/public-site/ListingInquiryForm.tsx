@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -55,8 +55,14 @@ function storeDraft(slug: string, values: RentalRequest) {
   );
 }
 
-export function ListingInquiryForm({ listing }: { listing: PublicProperty }) {
-  const sortedRooms = sortPublicListingRooms(listing.rooms);
+export function ListingInquiryForm({
+  listing,
+  selectedRoomId,
+}: {
+  listing: PublicProperty;
+  selectedRoomId?: string;
+}) {
+  const sortedRooms = useMemo(() => sortPublicListingRooms(listing.rooms), [listing.rooms]);
   const router = useRouter();
   const pathname = usePathname();
   const user = useAuthStore((state) => state.user);
@@ -110,6 +116,19 @@ export function ListingInquiryForm({ listing }: { listing: PublicProperty }) {
     if (!getValues("contactEmail")) setValue("contactEmail", user.email || "");
     if (!getValues("contactPhone")) setValue("contactPhone", user.phone || "");
   }, [getValues, setValue, user]);
+
+  useEffect(() => {
+    if (selectedRoomId && sortedRooms.some((room) => room.id === selectedRoomId)) {
+      setValue("roomId", selectedRoomId, { shouldValidate: true });
+    }
+  }, [selectedRoomId, setValue, sortedRooms]);
+
+  function fillFromAccount() {
+    if (!user) return;
+    setValue("contactName", user.fullName || "", { shouldValidate: true });
+    setValue("contactEmail", user.email || "", { shouldValidate: true });
+    setValue("contactPhone", user.phone || "", { shouldValidate: true });
+  }
 
   const onSubmit = handleSubmit(async (values) => {
     setRequestError("");
@@ -193,6 +212,20 @@ export function ListingInquiryForm({ listing }: { listing: PublicProperty }) {
         )}
       </label>
       <div className="grid gap-4 sm:grid-cols-2">
+        {user && (
+          <div className="flex items-center justify-between gap-3 border border-slate-200 bg-slate-50 px-4 py-3 sm:col-span-2">
+            <p className="text-xs leading-5 text-slate-600">
+              Dùng thông tin đã lưu trong tài khoản để điền nhanh form.
+            </p>
+            <button
+              type="button"
+              onClick={fillFromAccount}
+              className="shrink-0 text-xs font-semibold text-[#123b70] hover:underline"
+            >
+              Điền từ tài khoản
+            </button>
+          </div>
+        )}
         <label className="text-sm font-medium text-slate-700">
           Họ và tên <span className="text-rose-600">*</span>
           <input

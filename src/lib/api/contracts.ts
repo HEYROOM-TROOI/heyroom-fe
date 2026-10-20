@@ -13,7 +13,7 @@ export type ContractStatus =
   | "ARCHIVED"
   | "CANCELLED";
 
-export type ContractSignatureMethod = "PAPER_SCAN" | "EXTERNAL_ESIGN";
+export type ContractSignatureMethod = "IN_APP_ACCEPTANCE" | "PAPER_SCAN" | "EXTERNAL_ESIGN";
 
 export function contractFileUrl(id: string): string {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
@@ -42,6 +42,26 @@ export interface ContractRecord {
   signed_file_id: string | null;
   draft_file_id?: string | null;
   tenant_accepted?: boolean;
+  tenant_declined?: boolean;
+  tenant_decline_comment?: string | null;
+  room_summary?: {
+    id: string;
+    name: string;
+    floor: number | null;
+    area_m2: number | string | null;
+    capacity: number;
+    monthly_rent: number | string;
+    status: string;
+  } | null;
+  property_summary?: {
+    id: string;
+    name: string;
+    property_type: string;
+    address_line: string;
+    city: string;
+    district: string | null;
+    ward: string | null;
+  } | null;
   signature_method: ContractSignatureMethod | null;
   signing_provider: string | null;
   signing_reference: string | null;
@@ -150,7 +170,7 @@ export function submitContract(
   id: string,
   data: {
     version: number;
-    draft_file_id: string;
+    draft_file_id?: string;
     signature_method: ContractSignatureMethod;
     signing_provider?: string;
   },
@@ -159,6 +179,14 @@ export function submitContract(
     url: `/api/v1/contracts/${id}/submit`,
     method: "POST",
     data,
+  });
+}
+
+export function removeContractDraft(id: string, version: number) {
+  return request<ApiEnvelope<ContractRecord>>({
+    url: `/api/v1/contracts/${id}`,
+    method: "DELETE",
+    data: { version },
   });
 }
 

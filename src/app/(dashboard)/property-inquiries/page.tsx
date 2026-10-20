@@ -25,6 +25,7 @@ import {
   type PropertyInquiry,
 } from "@/lib/api/public-marketplace";
 import { toast } from "@/lib/utils/toast";
+import { formatErrorForToast, parseApiError } from "@/lib/utils/api-error";
 import { usePathname } from "next/navigation";
 import { workspaceFromPath } from "@/lib/auth/workspace-routes";
 
@@ -59,6 +60,7 @@ export default function PropertyInquiriesPage() {
     isOwnerWorkspace ? "PENDING" : "",
   );
   const [notes, setNotes] = useState<Record<string, string>>({});
+  const [actionErrors, setActionErrors] = useState<Record<string, string>>({});
   const [pendingApproval, setPendingApproval] = useState<PropertyInquiry | null>(null);
   const inquiriesQuery = usePropertyInquiries(status || undefined);
   const reviewMutation = useReviewPropertyInquiry();
@@ -67,11 +69,12 @@ export default function PropertyInquiriesPage() {
   async function review(
     row: PropertyInquiry,
     nextStatus: "ACCEPTED" | "DECLINED" | "COMPLETED",
-  ) {
+  ): Promise<boolean> {
     const ownerNote = notes[row.id]?.trim() ?? "";
+    setActionErrors((current) => ({ ...current, [row.id]: "" }));
     if (nextStatus === "DECLINED" && !ownerNote) {
       toast.error("Nhập lý do trước khi từ chối yêu cầu.");
-      return;
+      return false;
     }
     try {
       await reviewMutation.mutateAsync({
@@ -89,11 +92,17 @@ export default function PropertyInquiriesPage() {
             ? "Đã từ chối yêu cầu."
             : "Đã đánh dấu hoàn tất.",
       );
+      return true;
     } catch (error) {
-      toast.apiError(
-        error,
-        "Yêu cầu đã thay đổi hoặc bạn không có quyền xử lý. Tải lại danh sách rồi thử lại.",
-      );
+      const parsedMessage = formatErrorForToast(parseApiError(error));
+      const message =
+        parsedMessage && parsedMessage !== "Conflict"
+          ? parsedMessage
+          : "Yêu cầu đã thay đổi hoặc bạn không có quyền xử lý. Tải lại danh sách rồi thử lại.";
+      setActionErrors((current) => ({ ...current, [row.id]: message }));
+      toast.error(message);
+      await inquiriesQuery.refetch();
+      return false;
     }
   }
 
@@ -236,6 +245,15 @@ export default function PropertyInquiriesPage() {
               {row.owner_note && (
                 <p className="mt-3 text-sm text-slate-600">Ghi chú xử lý: {row.owner_note}</p>
               )}
+              {actionErrors[row.id] ? (
+                <div
+                  role="alert"
+                  className="mt-4 border border-rose-200 bg-rose-50 p-3 text-sm leading-6 text-rose-900"
+                >
+                  <p className="font-semibold">Chưa thể xử lý yêu cầu</p>
+                  <p className="mt-1">{actionErrors[row.id]}</p>
+                </div>
+              ) : null}
 
               {isOwnerWorkspace && row.status === "PENDING" ? (
                 <div className="mt-5 flex flex-col gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:items-end sm:justify-between">
@@ -328,7 +346,9 @@ export default function PropertyInquiriesPage() {
         isLoading={reviewMutation.isPending}
         onConfirm={() => {
           if (!pendingApproval) return;
-          void review(pendingApproval, "ACCEPTED").then(() => setPendingApproval(null));
+          void review(pendingApproval, "ACCEPTED").then((succeeded) => {
+            if (succeeded) setPendingApproval(null);
+          });
         }}
       />
     </div>

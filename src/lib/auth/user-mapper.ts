@@ -48,6 +48,7 @@ export function mapPublicUser(source: UserPublic): User {
   return {
     id: source.id,
     email: source.email,
+    phone: source.phone?.trim() || undefined,
     fullName:
       [source.first_name, source.last_name].filter(Boolean).join(" ") ||
       source.username ||

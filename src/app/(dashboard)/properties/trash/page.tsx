@@ -153,7 +153,7 @@ export default function PropertyTrashPage() {
         }}
         variant="delete"
         title="Xóa vĩnh viễn"
-        description={`“${deleteTarget?.name ?? ""}” cùng cấu trúc phòng bên trong sẽ bị xóa và không thể khôi phục. Nếu còn hợp đồng, người thuê hoặc hóa đơn liên quan, hệ thống sẽ từ chối thao tác này.`}
+        description={`“${deleteTarget?.name ?? ""}” cùng cấu trúc phòng bên trong sẽ bị xóa và không thể khôi phục. Bạn chỉ có thể thực hiện khi không còn người thuê và mọi hợp đồng đã kết thúc hoặc được hủy. Hóa đơn hay dữ liệu liên quan khác vẫn có thể khiến hệ thống từ chối xóa.`}
         confirmLabel="Xóa vĩnh viễn"
         isLoading={permanentDeleteMutation.isPending}
         onConfirm={() => {

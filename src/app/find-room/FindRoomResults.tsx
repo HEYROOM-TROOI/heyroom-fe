@@ -175,7 +175,7 @@ export function FindRoomResults({
             action="/find-room"
             method="get"
             onSubmit={submitSearch}
-            className="mt-7 grid gap-4 border border-[#e8e2d8] bg-white p-4 shadow-[0_16px_35px_-28px_rgba(15,23,42,0.45)] md:grid-cols-2 lg:p-5 xl:grid-cols-12 xl:items-end"
+            className="mt-7 grid gap-4 border border-[#e8e2d8] bg-white p-4 shadow-[0_16px_35px_-28px_rgba(15,23,42,0.45)] md:grid-cols-2 lg:p-5 xl:grid-cols-14 xl:items-end"
           >
             <label className="text-sm font-semibold text-slate-700 xl:col-span-3">
               Từ khoá

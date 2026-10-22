@@ -5,6 +5,8 @@ import { Slider } from "radix-ui";
 export const RENT_STEP = 500_000;
 export const RENT_RANGE_MAX = 50_000_000;
 
+const priceFormatter = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 });
+
 function toSliderValue(value: string, fallback: number): number {
   const parsed = Number(value);
   if (!value || !Number.isFinite(parsed)) return fallback;
@@ -17,6 +19,18 @@ function formatRent(value: number, upperLimit = false): string {
   return `${new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 }).format(value / 1_000_000)} triệu`;
 }
 
+function formatPriceInput(value: string): string {
+  if (!value) return "";
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? priceFormatter.format(parsed) : "";
+}
+
+function parsePriceInput(value: string): number | null {
+  const digits = value.replace(/\D/g, "");
+  if (!digits) return null;
+  return Math.min(RENT_RANGE_MAX, Number(digits));
+}
+
 export function PriceRangeFilter({
   minPrice,
   maxPrice,
@@ -26,24 +40,93 @@ export function PriceRangeFilter({
   maxPrice: string;
   onChange: (range: { minPrice: string; maxPrice: string }) => void;
 }) {
-  const minimum = Math.min(RENT_RANGE_MAX - RENT_STEP, toSliderValue(minPrice, 0));
-  const maximum = Math.max(minimum + RENT_STEP, toSliderValue(maxPrice, RENT_RANGE_MAX));
-  const range: [number, number] = [minimum, Math.min(RENT_RANGE_MAX, maximum)];
+  const minimum = toSliderValue(minPrice, 0);
+  const maximum = Math.max(minimum, toSliderValue(maxPrice, RENT_RANGE_MAX));
+  const range: [number, number] = [minimum, maximum];
+
+  function changeMinimum(rawValue: string) {
+    const nextMinimum = parsePriceInput(rawValue);
+    if (nextMinimum === null || nextMinimum === 0) {
+      onChange({ minPrice: "", maxPrice });
+      return;
+    }
+    const currentMaximum = maxPrice ? toSliderValue(maxPrice, RENT_RANGE_MAX) : null;
+    onChange({
+      minPrice: String(nextMinimum),
+      maxPrice:
+        currentMaximum !== null && currentMaximum < nextMinimum
+          ? String(nextMinimum)
+          : maxPrice,
+    });
+  }
+
+  function changeMaximum(rawValue: string) {
+    const nextMaximum = parsePriceInput(rawValue);
+    if (nextMaximum === null || nextMaximum === RENT_RANGE_MAX) {
+      onChange({ minPrice, maxPrice: "" });
+      return;
+    }
+    const currentMinimum = minPrice ? toSliderValue(minPrice, 0) : 0;
+    onChange({
+      minPrice: nextMaximum < currentMinimum ? String(nextMaximum) : minPrice,
+      maxPrice: String(nextMaximum),
+    });
+  }
 
   return (
-    <div className="md:col-span-2 xl:col-span-2">
+    <div className="md:col-span-2 xl:col-span-4">
       <div className="flex items-center justify-between gap-3 text-sm font-semibold text-slate-700">
         <span>Khoảng giá / tháng</span>
         <span className="text-sm font-semibold whitespace-nowrap text-[#123b70]">
           {formatRent(range[0])} – {formatRent(range[1], true)}
         </span>
       </div>
+      <div className="mt-1.5 grid grid-cols-2 gap-2">
+        <label className="relative block">
+          <span className="sr-only">Giá thấp nhất</span>
+          <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-xs font-semibold text-slate-500">
+            Từ
+          </span>
+          <input
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            value={formatPriceInput(minPrice)}
+            onChange={(event) => changeMinimum(event.target.value)}
+            placeholder="0"
+            aria-label="Giá thấp nhất"
+            className="h-11 w-full min-w-0 border border-slate-300 pr-7 pl-10 text-sm font-normal text-slate-900 tabular-nums outline-none placeholder:text-slate-400 focus:border-[#123b70] focus:ring-2 focus:ring-[#123b70]/20"
+          />
+          <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs font-semibold text-slate-500">
+            ₫
+          </span>
+        </label>
+        <label className="relative block">
+          <span className="sr-only">Giá cao nhất</span>
+          <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-xs font-semibold text-slate-500">
+            Đến
+          </span>
+          <input
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            value={formatPriceInput(maxPrice)}
+            onChange={(event) => changeMaximum(event.target.value)}
+            placeholder="50.000.000+"
+            aria-label="Giá cao nhất"
+            className="h-11 w-full min-w-0 border border-slate-300 pr-7 pl-12 text-sm font-normal text-slate-900 tabular-nums outline-none placeholder:text-slate-400 focus:border-[#123b70] focus:ring-2 focus:ring-[#123b70]/20"
+          />
+          <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs font-semibold text-slate-500">
+            ₫
+          </span>
+        </label>
+      </div>
       <Slider.Root
-        className="relative mt-2 flex h-8 w-full touch-none items-center select-none"
+        className="relative mt-1 flex h-5 w-full touch-none items-center select-none"
         min={0}
         max={RENT_RANGE_MAX}
         step={RENT_STEP}
-        minStepsBetweenThumbs={1}
+        minStepsBetweenThumbs={0}
         value={range}
         onValueChange={([nextMinimum = 0, nextMaximum = RENT_RANGE_MAX]) =>
           onChange({

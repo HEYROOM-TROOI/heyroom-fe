@@ -46,6 +46,19 @@ const statusLabels: Record<ContractStatus, string> = {
   CANCELLED: "Đã hủy",
 };
 
+const contractFilters: { value: ContractStatus | ""; label: string }[] = [
+  { value: "", label: "Tất cả" },
+  { value: "DRAFT", label: "Bản nháp" },
+  { value: "PENDING_SIGNATURE", label: "Chờ xác nhận" },
+  { value: "SIGNED", label: "Đã ghi nhận bản ký" },
+  { value: "ACTIVE", label: "Đang hiệu lực" },
+  { value: "ENDING_SOON", label: "Sắp kết thúc" },
+  { value: "ENDED", label: "Đã hết hạn" },
+  { value: "TERMINATED", label: "Đã chấm dứt" },
+  { value: "CANCELLED", label: "Đã hủy" },
+  { value: "ARCHIVED", label: "Đã lưu trữ" },
+];
+
 const roomStatusLabels: Record<string, string> = {
   VACANT: "Trống",
   RESERVED: "Đã giữ",
@@ -880,6 +893,7 @@ export default function ContractsPage() {
   const canManage = roles.includes("admin") || roles.includes("owner");
   const canDownload = canManage || roles.includes("tenant");
   const [page, setPage] = useState(1);
+  const [status, setStatus] = useState<ContractStatus | "">("");
   const [propertyId, setPropertyId] = useState(() => searchParams.get("property_id") ?? "");
   const [roomId, setRoomId] = useState(() => searchParams.get("room_id") ?? "");
   const [residentId, setResidentId] = useState(() => searchParams.get("resident_id") ?? "");
@@ -922,6 +936,7 @@ export default function ContractsPage() {
     page,
     pageSize: 20,
     ...(propertyId ? { property_id: propertyId } : {}),
+    ...(status ? { status } : {}),
   });
   const selectedRoom = (rooms.data?.data?.rows ?? []).find((room) => room.id === roomId);
   const resolvedMonthlyRent =
@@ -1247,69 +1262,106 @@ export default function ContractsPage() {
             </select>
           </label>
         </div>
-        {contracts.isLoading ? (
-          <div className="h-32 animate-pulse rounded-2xl bg-slate-100" />
-        ) : contracts.isError ? (
-          <p
-            role="alert"
-            className="rounded-xl border border-red-200 bg-white p-5 text-sm text-red-700"
-          >
-            Không thể tải hợp đồng. Kiểm tra quyền hoặc kết nối API rồi thử lại.
+        <div
+          className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4"
+          role="group"
+          aria-label="Lọc theo trạng thái"
+        >
+          <p className="mb-3 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+            Trạng thái hợp đồng
           </p>
-        ) : rows.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">
-            Chưa có hợp đồng trong phạm vi này.
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+            {contractFilters.map((item) => (
+              <button
+                key={item.value || "ALL"}
+                type="button"
+                aria-pressed={status === item.value}
+                onClick={() => {
+                  setStatus(item.value);
+                  setPage(1);
+                }}
+                className={`min-h-10 rounded-lg border px-3 py-2 text-sm font-medium transition ${status === item.value ? "border-[#123b70] bg-[#123b70] text-white shadow-sm" : "border-slate-200 bg-slate-50 text-slate-700 hover:border-[#123b70] hover:bg-white"}`}
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
-        ) : (
-          ownerGroups.map(([ownerId, ownerGroup]) => (
-            <section
-              key={ownerId}
-              className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5"
+        </div>
+        <div className="min-h-[24rem]">
+          {contracts.isLoading ? (
+            <div
+              className="min-h-[24rem] animate-pulse rounded-2xl border border-slate-200 bg-slate-100"
+              aria-label="Đang tải danh sách hợp đồng"
+            />
+          ) : contracts.isError ? (
+            <p
+              role="alert"
+              className="min-h-[24rem] rounded-xl border border-red-200 bg-white p-5 text-sm text-red-700"
             >
-              <header className="flex flex-wrap items-baseline justify-between gap-2">
-                <div>
-                  <h3 className="font-semibold text-slate-900">
-                    {isAdmin ? ownerGroup.ownerName : "Hợp đồng của bạn"}
-                  </h3>
-                  {isAdmin && ownerGroup.ownerEmail ? (
-                    <p className="text-sm text-slate-500">{ownerGroup.ownerEmail}</p>
-                  ) : null}
-                </div>
-                <span className="text-xs text-slate-500">
-                  {Array.from(ownerGroup.properties.values()).reduce(
-                    (count, property) => count + property.contracts.length,
-                    0,
-                  )}{" "}
-                  hợp đồng
-                </span>
-              </header>
-              {[...ownerGroup.properties.entries()].map(([groupPropertyId, propertyGroup]) => (
-                <div
-                  key={groupPropertyId}
-                  className="space-y-3 rounded-xl bg-white p-3 sm:p-4"
+              Không thể tải hợp đồng. Kiểm tra quyền hoặc kết nối API rồi thử lại.
+            </p>
+          ) : rows.length === 0 ? (
+            <div className="flex min-h-[24rem] items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">
+              Chưa có hợp đồng trong phạm vi này.
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {ownerGroups.map(([ownerId, ownerGroup]) => (
+                <section
+                  key={ownerId}
+                  className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5"
                 >
-                  <h4 className="border-b border-slate-100 pb-2 text-sm font-medium text-slate-700">
-                    {propertyGroup.name}
-                  </h4>
-                  {propertyGroup.contracts.map((contract) => (
-                    <ContractActionCard
-                      key={contract.id}
-                      contract={contract}
-                      canManage={canManage}
-                      canDownload={canDownload}
-                      highlighted={createdContractId === contract.id}
-                      roomLabel={roomLabels.get(contract.room_id)}
-                      residentLabel={residentLabels.get(contract.resident_id)}
-                    />
-                  ))}
-                </div>
+                  <header className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                      <h3 className="font-semibold text-slate-900">
+                        {isAdmin ? ownerGroup.ownerName : "Hợp đồng của bạn"}
+                      </h3>
+                      {isAdmin && ownerGroup.ownerEmail ? (
+                        <p className="text-sm text-slate-500">{ownerGroup.ownerEmail}</p>
+                      ) : null}
+                    </div>
+                    <span className="text-xs text-slate-500">
+                      {Array.from(ownerGroup.properties.values()).reduce(
+                        (count, property) => count + property.contracts.length,
+                        0,
+                      )}{" "}
+                      hợp đồng
+                    </span>
+                  </header>
+                  {[...ownerGroup.properties.entries()].map(
+                    ([groupPropertyId, propertyGroup]) => (
+                      <div
+                        key={groupPropertyId}
+                        className="space-y-3 rounded-xl bg-white p-3 sm:p-4"
+                      >
+                        <h4 className="border-b border-slate-100 pb-2 text-sm font-medium text-slate-700">
+                          {propertyGroup.name}
+                        </h4>
+                        {propertyGroup.contracts.map((contract) => (
+                          <ContractActionCard
+                            key={contract.id}
+                            contract={contract}
+                            canManage={canManage}
+                            canDownload={canDownload}
+                            highlighted={createdContractId === contract.id}
+                            roomLabel={roomLabels.get(contract.room_id)}
+                            residentLabel={residentLabels.get(contract.resident_id)}
+                          />
+                        ))}
+                      </div>
+                    ),
+                  )}
+                </section>
               ))}
-            </section>
-          ))
-        )}
-        {!contracts.isLoading && !contracts.isError && totalPages > 1 ? (
-          <Pagination meta={{ page, pageSize, total, totalPages }} onPageChange={setPage} />
-        ) : null}
+              {totalPages > 1 ? (
+                <Pagination
+                  meta={{ page, pageSize, total, totalPages }}
+                  onPageChange={setPage}
+                />
+              ) : null}
+            </div>
+          )}
+        </div>
       </section>
     </div>
   );

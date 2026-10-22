@@ -438,13 +438,22 @@ function RoomRentalSection({
                     {floorRooms.map((room) => (
                       <div
                         key={room.id}
-                        className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition hover:bg-[#fffaf4]"
+                        className="group relative flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition focus-within:bg-[#fffaf4] hover:bg-[#fffaf4]"
                       >
-                        <Link href={`/rooms/${room.id}?propertyId=${propertyId}`}>
-                          <p className="font-medium text-slate-950">{room.name}</p>
-                          <p className="font-mono text-xs text-slate-500">{room.code}</p>
+                        <Link
+                          href={`/rooms/${room.id}?propertyId=${propertyId}`}
+                          aria-label={`Xem toàn bộ thông tin ${room.name}`}
+                          className="absolute inset-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#123b70]"
+                        >
+                          <span className="sr-only">Xem toàn bộ thông tin {room.name}</span>
                         </Link>
-                        <div className="flex flex-wrap items-center gap-4 text-sm">
+                        <div className="pointer-events-none min-w-0">
+                          <p className="font-medium text-slate-950 group-hover:text-[#9a4b11]">
+                            {room.name}
+                          </p>
+                          <p className="font-mono text-xs text-slate-500">{room.code}</p>
+                        </div>
+                        <div className="pointer-events-none flex flex-wrap items-center gap-4 text-sm">
                           <span className="text-slate-500">
                             {room.area_m2
                               ? `${decimalNumber.format(Number(room.area_m2))} m²`
@@ -460,6 +469,7 @@ function RoomRentalSection({
                             size="icon"
                             variant="ghost"
                             aria-label={`Xóa ${room.name}`}
+                            className="pointer-events-auto relative z-10"
                             onClick={() => setRoomToDelete(room)}
                           >
                             <Trash2 className="size-4 text-red-600" />

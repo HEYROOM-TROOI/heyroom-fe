@@ -98,54 +98,103 @@ export default function PropertiesPage() {
       }
     >
       {isError ? (
-        <div className="text-destructive p-6 text-sm">Không tải được danh sách tài sản.</div>
+        <div className="text-destructive min-h-[24rem] p-6 text-sm">
+          Không tải được danh sách tài sản.
+        </div>
       ) : (
-        <div className="divide-y divide-slate-100">
-          {properties.map((property) => (
-            <Link
-              key={property.id}
-              href={`/properties/${property.id}`}
-              className="group flex items-center justify-between gap-4 px-5 py-4 transition hover:bg-[#fffaf4] sm:px-6"
-            >
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="truncate font-semibold text-slate-950 group-hover:text-[#9a4b11]">
-                    {property.name}
-                  </p>
-                  <Badge variant={property.status === "ACTIVE" ? "success" : "secondary"}>
-                    {statusLabel[property.status] ?? property.status}
-                  </Badge>
-                  <Badge variant="info">{propertyTypeLabel(property.property_type)}</Badge>
-                  {canManageListings && (
-                    <Badge
-                      variant={
-                        listingStatusByProperty.get(property.id) === "PUBLISHED"
-                          ? "success"
-                          : listingStatusByProperty.get(property.id) === "DRAFT"
-                            ? "warning"
-                            : "secondary"
-                      }
-                    >
-                      {listingsQuery.isLoading
-                        ? "Đang kiểm tra quảng bá"
-                        : listingStatusByProperty.get(property.id) === "PUBLISHED"
-                          ? "Đang quảng bá"
-                          : listingStatusByProperty.get(property.id) === "DRAFT"
-                            ? "Quảng bá bản nháp"
-                            : listingStatusByProperty.get(property.id) === "ARCHIVED"
-                              ? "Quảng bá đã lưu trữ"
-                              : "Chưa quảng bá"}
-                    </Badge>
-                  )}
-                </div>
-                <p className="mt-1 flex items-center gap-1.5 truncate text-sm text-slate-500">
-                  <MapPin className="size-3.5 shrink-0" />
-                  {property.address_line}, {property.city}
-                </p>
-              </div>
-              <ChevronRight className="size-5 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-[#b85e15]" />
-            </Link>
-          ))}
+        <div className="min-h-[24rem] overflow-x-auto">
+          <table className="w-full min-w-[60rem] table-fixed text-left text-sm">
+            <thead className="border-b border-slate-200 bg-slate-50 text-xs tracking-wide text-slate-500 uppercase">
+              <tr>
+                <th scope="col" className="w-[24%] px-6 py-3 font-semibold">
+                  Nơi cho thuê
+                </th>
+                <th scope="col" className="w-[28%] px-4 py-3 font-semibold">
+                  Địa chỉ
+                </th>
+                <th scope="col" className="w-[17%] px-4 py-3 font-semibold">
+                  Loại hình
+                </th>
+                <th scope="col" className="w-[13%] px-4 py-3 font-semibold">
+                  Vận hành
+                </th>
+                {canManageListings ? (
+                  <th scope="col" className="w-[13%] px-4 py-3 font-semibold">
+                    Quảng bá
+                  </th>
+                ) : null}
+                <th scope="col" className="w-[5%] px-4 py-3 text-right font-semibold">
+                  <span className="sr-only">Thao tác</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {properties.map((property) => {
+                const listingStatus = listingStatusByProperty.get(property.id);
+
+                return (
+                  <tr key={property.id} className="group transition-colors hover:bg-[#fffaf4]">
+                    <th scope="row" className="px-6 py-4 align-middle">
+                      <Link
+                        href={`/properties/${property.id}`}
+                        className="block truncate font-semibold text-slate-950 underline-offset-4 group-hover:text-[#9a4b11] hover:underline"
+                      >
+                        {property.name}
+                      </Link>
+                    </th>
+                    <td className="px-4 py-4 align-middle text-slate-600">
+                      <span className="flex items-start gap-1.5">
+                        <MapPin className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
+                        <span className="line-clamp-2">
+                          {property.address_line}, {property.city}
+                        </span>
+                      </span>
+                    </td>
+                    <td className="px-4 py-4 align-middle">
+                      <Badge variant="info">{propertyTypeLabel(property.property_type)}</Badge>
+                    </td>
+                    <td className="px-4 py-4 align-middle">
+                      <Badge variant={property.status === "ACTIVE" ? "success" : "secondary"}>
+                        {statusLabel[property.status] ?? property.status}
+                      </Badge>
+                    </td>
+                    {canManageListings ? (
+                      <td className="px-4 py-4 align-middle">
+                        <Badge
+                          variant={
+                            listingStatus === "PUBLISHED"
+                              ? "success"
+                              : listingStatus === "DRAFT"
+                                ? "warning"
+                                : "secondary"
+                          }
+                        >
+                          {listingsQuery.isLoading
+                            ? "Đang kiểm tra"
+                            : listingStatus === "PUBLISHED"
+                              ? "Đang quảng bá"
+                              : listingStatus === "DRAFT"
+                                ? "Bản nháp"
+                                : listingStatus === "ARCHIVED"
+                                  ? "Đã lưu trữ"
+                                  : "Chưa quảng bá"}
+                        </Badge>
+                      </td>
+                    ) : null}
+                    <td className="px-4 py-4 text-right align-middle">
+                      <Link
+                        href={`/properties/${property.id}`}
+                        aria-label={`Xem chi tiết ${property.name}`}
+                        className="inline-flex size-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white hover:text-[#b85e15] hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
+                      >
+                        <ChevronRight className="size-5" />
+                      </Link>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       )}
     </DataTablePage>

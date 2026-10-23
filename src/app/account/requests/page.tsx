@@ -3,7 +3,15 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, CalendarDays, Clock3, MessageCircle } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CalendarDays,
+  Clock3,
+  FileSignature,
+  MessageCircle,
+} from "lucide-react";
+import type { ContractStatus } from "@/lib/api/contracts";
 import { PublicSiteFooter } from "@/components/public-site/PublicSiteFooter";
 import { PublicSiteHeader } from "@/components/public-site/PublicSiteHeader";
 import { useMyPropertyInquiries, type InquiryStatus } from "@/lib/api/public-marketplace";
@@ -18,11 +26,35 @@ const statusLabels: Record<InquiryStatus, string> = {
   COMPLETED: "Đã hoàn tất trao đổi",
 };
 
-function formatDate(value: string | null) {
+const contractStatusLabels: Record<Exclude<ContractStatus, "DRAFT">, string> = {
+  PENDING_SIGNATURE: "Hợp đồng đang chờ bạn xem và chấp nhận",
+  SIGNED: "Hợp đồng đã hoàn tất ký",
+  ACTIVE: "Hợp đồng đang hiệu lực",
+  ENDING_SOON: "Hợp đồng sắp kết thúc",
+  ENDED: "Hợp đồng đã kết thúc",
+  TERMINATED: "Hợp đồng đã chấm dứt",
+  ARCHIVED: "Hợp đồng đã được lưu trữ",
+  CANCELLED: "Hợp đồng đã hủy",
+};
+
+function formatDate(value: string | null, includeTime = false) {
   if (!value) return "Chưa chọn";
-  return new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short" }).format(
-    new Date(value),
-  );
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(value)
+    ? new Date(`${value}T00:00:00`)
+    : new Date(value);
+  if (Number.isNaN(date.getTime())) return "Chưa chọn";
+  const day = new Intl.DateTimeFormat("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(date);
+  if (!includeTime) return day;
+  const time = new Intl.DateTimeFormat("vi-VN", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(date);
+  return `${day} ${time}`;
 }
 
 export default function AccountRequestsPage() {
@@ -63,8 +95,8 @@ export default function AccountRequestsPage() {
               Lịch xem và yêu cầu thuê
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-              Theo dõi phản hồi của chủ trọ. Yêu cầu được chấp nhận chỉ xác nhận bước trao đổi
-              tiếp theo; chưa giữ phòng, tạo hợp đồng hoặc cấp quyền cư dân.
+              Theo dõi phản hồi của chủ trọ. Khi yêu cầu thuê được tiếp nhận, HeyRoom tạo hồ sơ
+              chờ từ tài khoản của bạn; phòng chỉ ghi nhận đang thuê sau khi hoàn tất hợp đồng.
             </p>
           </div>
           <MessageCircle className="hidden size-8 text-[#123b70] sm:block" />
@@ -105,7 +137,7 @@ export default function AccountRequestsPage() {
                     <p className="text-xs font-semibold tracking-wide text-[#b85e15] uppercase">
                       {inquiry.request_type === "VIEWING"
                         ? "Đặt lịch xem trọ"
-                        : "Trao đổi về việc thuê"}
+                        : "Yêu cầu thuê phòng"}
                     </p>
                     <h2 className="mt-1 text-lg font-semibold">
                       {inquiry.property_name ?? "Tin đăng HeyRoom"}
@@ -115,16 +147,23 @@ export default function AccountRequestsPage() {
                   <span
                     className={`inline-flex w-fit rounded-full px-3 py-1.5 text-xs font-semibold ${inquiry.status === "PENDING" ? "bg-amber-50 text-amber-800" : inquiry.status === "DECLINED" ? "bg-rose-50 text-rose-800" : "bg-emerald-50 text-emerald-800"}`}
                   >
-                    {statusLabels[inquiry.status]}
+                    {inquiry.request_type === "RENTAL" && inquiry.status === "ACCEPTED"
+                      ? "Đã tiếp nhận · chờ hoàn tất hồ sơ"
+                      : statusLabels[inquiry.status]}
                   </span>
                 </div>
                 <dl className="mt-5 grid gap-4 border-t border-slate-100 pt-4 sm:grid-cols-2">
                   <div>
                     <dt className="text-xs text-slate-500">
-                      <CalendarDays className="mr-1 inline size-3.5" /> Thời gian mong muốn
+                      <CalendarDays className="mr-1 inline size-3.5" />{" "}
+                      {inquiry.request_type === "RENTAL"
+                        ? "Ngày muốn chuyển vào"
+                        : "Thời gian mong muốn"}
                     </dt>
                     <dd className="mt-1 text-sm font-medium">
-                      {formatDate(inquiry.preferred_at)}
+                      {inquiry.request_type === "RENTAL" && inquiry.move_in_date
+                        ? formatDate(inquiry.move_in_date)
+                        : formatDate(inquiry.preferred_at, true)}
                     </dd>
                   </div>
                   <div>
@@ -132,10 +171,18 @@ export default function AccountRequestsPage() {
                       <Clock3 className="mr-1 inline size-3.5" /> Đã gửi lúc
                     </dt>
                     <dd className="mt-1 text-sm font-medium">
-                      {formatDate(inquiry.created_at)}
+                      {formatDate(inquiry.created_at, true)}
                     </dd>
                   </div>
                 </dl>
+                {inquiry.request_type === "RENTAL" && (
+                  <p className="mt-3 text-sm text-slate-600">
+                    Số người dự kiến ở:{" "}
+                    <span className="font-semibold text-slate-900">
+                      {inquiry.occupant_count ?? "—"}
+                    </span>
+                  </p>
+                )}
                 {inquiry.message && (
                   <p className="mt-4 text-sm leading-6 whitespace-pre-line text-slate-600">
                     {inquiry.message}
@@ -147,6 +194,29 @@ export default function AccountRequestsPage() {
                     <p className="mt-1 text-sm leading-6 whitespace-pre-line text-slate-700">
                       {inquiry.owner_note}
                     </p>
+                  </div>
+                )}
+                {inquiry.contract_id && inquiry.contract_status && (
+                  <div className="mt-4 flex flex-col gap-3 border border-[#dbe6f5] bg-[#f5f8fc] p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex items-start gap-3">
+                      <FileSignature className="mt-0.5 size-5 shrink-0 text-[#123b70]" />
+                      <div>
+                        <p className="text-sm font-semibold text-slate-900">
+                          Chủ nhà đã gửi hợp đồng
+                        </p>
+                        <p className="mt-1 text-xs leading-5 text-slate-600">
+                          {contractStatusLabels[inquiry.contract_status]}
+                        </p>
+                      </div>
+                    </div>
+                    <Link
+                      href={`/account/contracts#contract-${encodeURIComponent(inquiry.contract_id)}`}
+                      className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-[#123b70] px-4 text-sm font-semibold text-white hover:bg-[#0d2f5b]"
+                    >
+                      {inquiry.contract_status === "PENDING_SIGNATURE"
+                        ? "Xem và xử lý hợp đồng"
+                        : "Xem hợp đồng"}
+                    </Link>
                   </div>
                 )}
               </article>
@@ -181,8 +251,8 @@ export default function AccountRequestsPage() {
             <MessageCircle className="mx-auto size-7 text-slate-400" />
             <h2 className="mt-4 text-lg font-semibold">Bạn chưa gửi yêu cầu nào</h2>
             <p className="mt-2 text-sm text-slate-600">
-              Khi tìm được phòng phù hợp, bạn có thể đặt lịch xem hoặc nhắn chủ trọ từ trang
-              chi tiết.
+              Khi tìm được phòng phù hợp, bạn có thể liên hệ trực tiếp hoặc gửi yêu cầu thuê từ
+              trang chi tiết.
             </p>
             <Link
               href="/find-room"

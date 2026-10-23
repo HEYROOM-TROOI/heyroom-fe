@@ -4,7 +4,19 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, Map, MapPin, Search, SlidersHorizontal } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Loader2,
+  Map,
+  MapPin,
+  Search,
+  SlidersHorizontal,
+} from "lucide-react";
+import { ListingMap } from "@/app/find-room/ListingMap";
+import { PriceRangeFilter } from "@/app/find-room/PriceRangeFilter";
+import { SearchableSelect } from "@/components/ui/searchable-select";
+import { useAddressKitCommunes, useAddressKitProvinces } from "@/lib/hooks/use-address-kit";
 import {
   publicListingMediaUrl,
   usePublicListings,
@@ -12,12 +24,13 @@ import {
   type PublicPropertyPage,
   type PublicProperty,
 } from "@/lib/api/public-marketplace";
+import { formatPublicListingRentRange } from "@/lib/public-listing-price";
 
 type Filters = {
   q: string;
   kind: string;
   city: string;
-  district: string;
+  ward: string;
   minPrice: string;
   maxPrice: string;
 };
@@ -35,15 +48,11 @@ function toApiFilters(filters: Filters, page: number): PublicListingFilters {
     pageSize: PAGE_SIZE,
     ...(filters.q.trim() ? { q: filters.q.trim() } : {}),
     ...(filters.city.trim() ? { city: filters.city.trim() } : {}),
-    ...(filters.district.trim() ? { district: filters.district.trim() } : {}),
+    ...(filters.ward.trim() ? { ward: filters.ward.trim() } : {}),
     ...(propertyType[filters.kind] ? { property_type: propertyType[filters.kind] } : {}),
     ...(filters.minPrice ? { min_rent: Number(filters.minPrice) } : {}),
     ...(filters.maxPrice ? { max_rent: Number(filters.maxPrice) } : {}),
   };
-}
-
-function formatMonthlyRent(value: number): string {
-  return `${new Intl.NumberFormat("vi-VN").format(value)} ₫`;
 }
 
 export function FindRoomResults({
@@ -60,18 +69,48 @@ export function FindRoomResults({
   const [filters, setFilters] = useState(initialFilters);
   const [page, setPage] = useState(initialPage);
   const [mapOpen, setMapOpen] = useState(false);
+  const [highlightedListingId, setHighlightedListingId] = useState<string | null>(null);
+  const [selectedProvinceCode, setSelectedProvinceCode] = useState("");
+  const provincesQuery = useAddressKitProvinces();
   const apiFilters = useMemo(() => toApiFilters(filters, page), [filters, page]);
-  const listingsQuery = usePublicListings(apiFilters, initialListings);
+  const useInitialListings = filters === initialFilters && page === initialPage;
+  const listingsQuery = usePublicListings(
+    apiFilters,
+    useInitialListings ? initialListings : undefined,
+  );
   const result = listingsQuery.data?.data;
   const listings = result?.rows ?? [];
   const pageCount = Math.max(1, Math.ceil((result?.count ?? 0) / PAGE_SIZE));
+  const provinceOptions = useMemo(
+    () =>
+      (provincesQuery.data ?? []).map((province) => ({
+        value: province.code,
+        label: province.name,
+      })),
+    [provincesQuery.data],
+  );
+  const provinceCode =
+    selectedProvinceCode ||
+    provincesQuery.data?.find((province) => province.name === draftFilters.city)?.code ||
+    "";
+  const communesQuery = useAddressKitCommunes(provinceCode);
+  const communeOptions = useMemo(
+    () =>
+      (communesQuery.data ?? []).map((commune) => ({
+        value: commune.code,
+        label: commune.name,
+      })),
+    [communesQuery.data],
+  );
+  const communeCode =
+    communesQuery.data?.find((commune) => commune.name === draftFilters.ward)?.code ?? "";
 
   function syncUrl(nextFilters: Filters, nextPage = 1) {
     const params = new URLSearchParams();
     if (nextFilters.q.trim()) params.set("q", nextFilters.q.trim());
     if (nextFilters.kind) params.set("kind", nextFilters.kind);
     if (nextFilters.city.trim()) params.set("city", nextFilters.city.trim());
-    if (nextFilters.district.trim()) params.set("district", nextFilters.district.trim());
+    if (nextFilters.ward.trim()) params.set("ward", nextFilters.ward.trim());
     if (nextFilters.minPrice) params.set("minPrice", nextFilters.minPrice);
     if (nextFilters.maxPrice) params.set("maxPrice", nextFilters.maxPrice);
     if (nextPage > 1) params.set("page", String(nextPage));
@@ -86,7 +125,7 @@ export function FindRoomResults({
       q: String(formData.get("q") ?? ""),
       kind: String(formData.get("kind") ?? ""),
       city: String(formData.get("city") ?? ""),
-      district: String(formData.get("district") ?? ""),
+      ward: String(formData.get("ward") ?? ""),
       minPrice: String(formData.get("minPrice") ?? ""),
       maxPrice: String(formData.get("maxPrice") ?? ""),
     };
@@ -94,6 +133,10 @@ export function FindRoomResults({
     setFilters(nextFilters);
     setPage(1);
     syncUrl(nextFilters);
+    const nextApiFilters = toApiFilters(nextFilters, 1);
+    if (JSON.stringify(nextApiFilters) === JSON.stringify(apiFilters)) {
+      void listingsQuery.refetch();
+    }
   }
 
   function changePage(nextPage: number) {
@@ -132,9 +175,9 @@ export function FindRoomResults({
             action="/find-room"
             method="get"
             onSubmit={submitSearch}
-            className="mt-7 grid gap-3 border border-[#e8e2d8] bg-white p-4 shadow-[0_16px_35px_-28px_rgba(15,23,42,0.45)] sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_1fr_auto] lg:p-5"
+            className="mt-7 grid gap-4 border border-[#e8e2d8] bg-white p-4 shadow-[0_16px_35px_-28px_rgba(15,23,42,0.45)] md:grid-cols-2 lg:p-5 xl:grid-cols-14 xl:items-end"
           >
-            <label className="text-xs font-semibold text-slate-600">
+            <label className="text-sm font-semibold text-slate-700 xl:col-span-3">
               Từ khoá
               <span className="relative mt-1.5 block">
                 <Search className="pointer-events-none absolute top-3 left-3 size-4 text-slate-400" />
@@ -144,13 +187,13 @@ export function FindRoomResults({
                   onChange={(event) =>
                     setDraftFilters((current) => ({ ...current, q: event.target.value }))
                   }
-                  placeholder="Tên trọ, đường, khu vực"
+                  placeholder="Tên tin, nơi cho thuê, địa chỉ"
                   maxLength={120}
                   className="h-11 w-full border border-slate-300 pr-3 pl-9 text-sm font-normal text-slate-900 outline-none focus:border-[#123b70] focus:ring-2 focus:ring-[#123b70]/20"
                 />
               </span>
             </label>
-            <label className="text-xs font-semibold text-slate-600">
+            <label className="text-sm font-semibold text-slate-700 xl:col-span-2">
               Loại hình
               <select
                 name="kind"
@@ -166,130 +209,73 @@ export function FindRoomResults({
                 <option value="house">Nhà nguyên căn</option>
               </select>
             </label>
-            <label className="text-xs font-semibold text-slate-600">
-              Thành phố
-              <input
-                name="city"
-                value={draftFilters.city}
-                onChange={(event) =>
-                  setDraftFilters((current) => ({ ...current, city: event.target.value }))
+            <div className="xl:col-span-2">
+              <SearchableSelect
+                label={<span className="font-semibold text-slate-700">Tỉnh / thành phố</span>}
+                options={provinceOptions}
+                value={provinceCode}
+                onValueChange={(value) => {
+                  const province = provincesQuery.data?.find((item) => item.code === value);
+                  setSelectedProvinceCode(value);
+                  setDraftFilters((current) => ({
+                    ...current,
+                    city: province?.name ?? "",
+                    ward: "",
+                  }));
+                }}
+                placeholder="Tất cả tỉnh / thành"
+                searchPlaceholder="Tìm tỉnh / thành phố..."
+                emptyText={
+                  provincesQuery.isError ? "Không tải được danh sách" : "Không có kết quả"
                 }
-                placeholder="Ví dụ: Hồ Chí Minh"
-                maxLength={100}
-                className="mt-1.5 h-11 w-full border border-slate-300 px-3 text-sm font-normal text-slate-900 outline-none focus:border-[#123b70] focus:ring-2 focus:ring-[#123b70]/20"
+                isLoading={provincesQuery.isLoading}
+                triggerClassName="mt-1.5 h-11 rounded-none border-slate-300 shadow-none"
               />
-            </label>
-            <label className="text-xs font-semibold text-slate-600">
-              Quận / huyện
-              <input
-                name="district"
-                value={draftFilters.district}
-                onChange={(event) =>
-                  setDraftFilters((current) => ({ ...current, district: event.target.value }))
+              <input type="hidden" name="city" value={draftFilters.city} />
+            </div>
+            <div className="xl:col-span-2">
+              <SearchableSelect
+                label={<span className="font-semibold text-slate-700">Phường / xã</span>}
+                options={communeOptions}
+                value={communeCode}
+                onValueChange={(value) => {
+                  const commune = communesQuery.data?.find((item) => item.code === value);
+                  setDraftFilters((current) => ({ ...current, ward: commune?.name ?? "" }));
+                }}
+                placeholder={provinceCode ? "Tất cả phường / xã" : "Chọn tỉnh / thành trước"}
+                searchPlaceholder="Tìm phường / xã..."
+                emptyText={
+                  communesQuery.isError ? "Không tải được danh sách" : "Không có kết quả"
                 }
-                placeholder="Ví dụ: Bình Thạnh"
-                maxLength={100}
-                className="mt-1.5 h-11 w-full border border-slate-300 px-3 text-sm font-normal text-slate-900 outline-none focus:border-[#123b70] focus:ring-2 focus:ring-[#123b70]/20"
+                isLoading={communesQuery.isLoading}
+                disabled={!provinceCode}
+                triggerClassName="mt-1.5 h-11 rounded-none border-slate-300 shadow-none"
               />
-            </label>
-            <label className="text-xs font-semibold text-slate-600">
-              Giá từ / tháng
-              <input
-                name="minPrice"
-                type="number"
-                min="0"
-                max="1000000000"
-                step="100000"
-                value={draftFilters.minPrice}
-                onChange={(event) =>
-                  setDraftFilters((current) => ({ ...current, minPrice: event.target.value }))
-                }
-                placeholder="Không giới hạn"
-                className="mt-1.5 h-11 w-full border border-slate-300 px-3 text-sm font-normal text-slate-900 outline-none focus:border-[#123b70] focus:ring-2 focus:ring-[#123b70]/20"
-              />
-            </label>
-            <label className="text-xs font-semibold text-slate-600">
-              Giá đến / tháng
-              <input
-                name="maxPrice"
-                type="number"
-                min="0"
-                max="1000000000"
-                step="100000"
-                value={draftFilters.maxPrice}
-                onChange={(event) =>
-                  setDraftFilters((current) => ({ ...current, maxPrice: event.target.value }))
-                }
-                placeholder="Không giới hạn"
-                className="mt-1.5 h-11 w-full border border-slate-300 px-3 text-sm font-normal text-slate-900 outline-none focus:border-[#123b70] focus:ring-2 focus:ring-[#123b70]/20"
-              />
-            </label>
+              <input type="hidden" name="ward" value={draftFilters.ward} />
+            </div>
+            <PriceRangeFilter
+              minPrice={draftFilters.minPrice}
+              maxPrice={draftFilters.maxPrice}
+              onChange={(range) => setDraftFilters((current) => ({ ...current, ...range }))}
+            />
             <button
               type="submit"
-              className="inline-flex min-h-11 items-center justify-center gap-2 self-end rounded-full bg-[#123b70] px-5 text-sm font-semibold text-white transition hover:bg-[#0d2f5b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
+              disabled={listingsQuery.isFetching}
+              className="inline-flex min-h-11 items-center justify-center gap-2 self-end rounded-full bg-[#123b70] px-4 text-sm font-semibold whitespace-nowrap text-white transition hover:bg-[#0d2f5b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] disabled:cursor-wait disabled:opacity-70 md:col-span-2 xl:col-span-1"
             >
-              <SlidersHorizontal className="size-4" /> Lọc
+              {listingsQuery.isFetching ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <SlidersHorizontal className="size-4" />
+              )}
+              {listingsQuery.isFetching ? "Đang lọc" : "Lọc"}
             </button>
           </form>
         </div>
       </section>
 
       {mapOpen && (
-        <section
-          id="find-room-map"
-          aria-label="Bản đồ khu vực Việt Nam"
-          className="border-b border-[#e8e2d8] bg-white"
-        >
-          <div className="mx-auto max-w-7xl px-5 py-6 sm:px-8 lg:px-10">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="font-semibold text-slate-900">Bản đồ Việt Nam</h2>
-                <p className="mt-1 text-sm text-slate-600">
-                  Chọn một địa điểm trong kết quả để mở vị trí trên bản đồ.
-                </p>
-              </div>
-              <a
-                href="https://www.openstreetmap.org/copyright"
-                target="_blank"
-                rel="noreferrer"
-                className="text-xs font-medium text-[#123b70] underline underline-offset-4"
-              >
-                © OpenStreetMap contributors
-              </a>
-            </div>
-            <iframe
-              title="Bản đồ nền Việt Nam"
-              src="https://www.openstreetmap.org/export/embed.html?bbox=102.1%2C8.1%2C109.5%2C23.5&layer=mapnik"
-              className="h-[360px] w-full border border-slate-200 bg-[#f1eee7]"
-              loading="lazy"
-              referrerPolicy="strict-origin-when-cross-origin"
-            />
-            <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {listings
-                .filter((listing) => listing.latitude !== null && listing.longitude !== null)
-                .map((listing) => (
-                  <li key={listing.listing_id}>
-                    <a
-                      className="text-sm font-medium text-[#123b70] underline underline-offset-4"
-                      href={`https://www.openstreetmap.org/?mlat=${listing.latitude}&mlon=${listing.longitude}#map=17/${listing.latitude}/${listing.longitude}`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <MapPin className="mr-1 inline size-3.5" />
-                      {listing.title} · {listing.district ?? listing.city}
-                    </a>
-                  </li>
-                ))}
-            </ul>
-            {!listings.some(
-              (listing) => listing.latitude !== null && listing.longitude !== null,
-            ) && (
-              <p className="mt-3 text-sm text-slate-500">
-                Các tin trong trang này chưa có tọa độ công khai.
-              </p>
-            )}
-          </div>
-        </section>
+        <ListingMap listings={listings} highlightedListingId={highlightedListingId} />
       )}
 
       <section className="mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:px-10 lg:py-14">
@@ -348,16 +334,15 @@ export function FindRoomResults({
                   listing.media.find(
                     (media) => media.is_cover && media.mime_type.startsWith("image/"),
                   ) ?? listing.media.find((media) => media.mime_type.startsWith("image/"));
-                const startingRent =
-                  listing.monthly_rent ??
-                  Math.min(...listing.rooms.map((room) => room.monthly_rent));
                 const detailUrl = `/find-room/listing/${encodeURIComponent(listing.slug)}`;
                 return (
                   <article
                     key={listing.listing_id}
-                    className="overflow-hidden border border-slate-200 bg-white"
+                    onMouseEnter={() => setHighlightedListingId(listing.listing_id)}
+                    onMouseLeave={() => setHighlightedListingId(null)}
+                    className="flex h-full flex-col overflow-hidden border border-slate-200 bg-white"
                   >
-                    <Link href={detailUrl} className="group block">
+                    <Link href={detailUrl} className="group flex flex-1 flex-col">
                       <div className="relative h-56 overflow-hidden bg-[#e9e2d6]">
                         {cover ? (
                           <Image
@@ -377,10 +362,10 @@ export function FindRoomResults({
                           Tin đã xuất bản
                         </span>
                       </div>
-                      <div className="p-5">
+                      <div className="flex flex-1 flex-col p-5">
                         <p className="flex items-center gap-1.5 text-xs text-slate-500">
                           <MapPin className="size-3.5" /> {listing.address_line},{" "}
-                          {listing.district ? `${listing.district}, ` : ""}
+                          {listing.ward ? `${listing.ward}, ` : ""}
                           {listing.city}
                         </p>
                         <h3 className="mt-3 text-lg font-semibold text-slate-950 group-hover:text-[#123b70]">
@@ -389,12 +374,9 @@ export function FindRoomResults({
                         <p className="mt-1 text-sm text-slate-600">
                           {listing.name} · {listing.rooms.length} phòng nhận yêu cầu
                         </p>
-                        <div className="mt-5 flex items-end justify-between gap-3">
+                        <div className="mt-auto flex items-end justify-between gap-3 pt-5">
                           <p className="font-semibold text-[#123b70]">
-                            {formatMonthlyRent(startingRent)}
-                            <span className="ml-1 text-xs font-normal text-slate-500">
-                              / tháng
-                            </span>
+                            {formatPublicListingRentRange(listing)}
                           </p>
                           <span className="text-xs text-slate-500">
                             {listing.rooms[0]?.area_m2
@@ -404,7 +386,7 @@ export function FindRoomResults({
                         </div>
                       </div>
                     </Link>
-                    <div className="border-t border-slate-200 px-5 py-3">
+                    <div className="mt-auto border-t border-slate-200 px-5 py-4">
                       <Link
                         href={detailUrl}
                         className="text-sm font-semibold text-[#123b70] hover:text-[#b85e15]"

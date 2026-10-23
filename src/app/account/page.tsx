@@ -32,6 +32,15 @@ import {
 } from "@/lib/api/profile";
 import { useAuthStore } from "@/lib/stores";
 import { toast } from "@/lib/utils/toast";
+import { parseApiError } from "@/lib/utils/api-error";
+
+function validateProfilePhone(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  return /^(0\d{9}|\+84\d{9}|\+?[1-9]\d{9,14})$/.test(trimmed)
+    ? null
+    : "Số điện thoại không đúng định dạng, ví dụ 0901234567 hoặc +84901234567.";
+}
 
 export default function AccountPage() {
   const router = useRouter();
@@ -49,6 +58,7 @@ export default function AccountPage() {
   const [lastName, setLastName] = useState("");
   const [username, setUsername] = useState("");
   const [phone, setPhone] = useState("");
+  const [phoneError, setPhoneError] = useState<string | null>(null);
   const [address, setAddress] = useState("");
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -100,6 +110,12 @@ export default function AccountPage() {
 
   const saveProfile = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const localPhoneError = validateProfilePhone(phone);
+    if (localPhoneError) {
+      setPhoneError(localPhoneError);
+      return;
+    }
+    setPhoneError(null);
     setSavingProfile(true);
     try {
       let avatarId = profile?.avatar_id ?? null;
@@ -124,6 +140,10 @@ export default function AccountPage() {
       if (avatarInput.current) avatarInput.current.value = "";
       toast.success("Đã lưu hồ sơ của bạn.");
     } catch (error) {
+      const profileError = parseApiError(error);
+      if (profileError.fieldErrors.phone) {
+        setPhoneError(profileError.fieldErrors.phone.replace(/^phone:\s*/i, ""));
+      }
       toast.apiError(error, "Không thể lưu hồ sơ.");
     } finally {
       setSavingProfile(false);
@@ -291,8 +311,16 @@ export default function AccountPage() {
                       label="Số điện thoại"
                       type="tel"
                       value={phone}
-                      onChange={(event) => setPhone(event.target.value)}
+                      onChange={(event) => {
+                        setPhone(event.target.value);
+                        if (phoneError) setPhoneError(null);
+                      }}
+                      onBlur={() => setPhoneError(validateProfilePhone(phone))}
+                      inputMode="tel"
+                      autoComplete="tel"
                       maxLength={20}
+                      error={phoneError ?? undefined}
+                      aria-invalid={Boolean(phoneError)}
                     />
                   </div>
                   <Input

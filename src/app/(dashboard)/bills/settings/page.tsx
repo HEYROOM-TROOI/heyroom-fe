@@ -7,6 +7,7 @@ import { ArrowLeft, Save } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FormattedNumberInput } from "@/components/ui/formatted-number-input";
 import { Select } from "@/components/ui/select";
 import { toast } from "@/lib/utils/toast";
 import {
@@ -157,31 +158,34 @@ export default function BillingSettingsPage() {
             value={form.dueDay}
             onChange={(event) => set("dueDay", event.target.value)}
           />
-          <Input
-            label="Đơn giá điện (đ/kWh)"
-            type="number"
+          <FormattedNumberInput
+            label="Đơn giá điện"
             min={0}
+            step={100}
+            suffix="₫/kWh"
             disabled={!propertyId || settings.isLoading}
-            value={form.electricity}
-            onChange={(event) => set("electricity", event.target.value)}
+            value={form.electricity === "" ? undefined : Number(form.electricity)}
+            onValueChange={(value) => set("electricity", value?.toString() ?? "")}
             placeholder="Để trống nếu chưa cấu hình"
           />
-          <Input
-            label="Đơn giá nước (đ/m³)"
-            type="number"
+          <FormattedNumberInput
+            label="Đơn giá nước"
             min={0}
+            step={1_000}
+            suffix="₫/m³"
             disabled={!propertyId || settings.isLoading}
-            value={form.water}
-            onChange={(event) => set("water", event.target.value)}
+            value={form.water === "" ? undefined : Number(form.water)}
+            onValueChange={(value) => set("water", value?.toString() ?? "")}
             placeholder="Để trống nếu chưa cấu hình"
           />
-          <Input
-            label="Phí dịch vụ mỗi kỳ (đ)"
-            type="number"
+          <FormattedNumberInput
+            label="Phí dịch vụ mỗi kỳ"
             min={0}
+            step={10_000}
+            suffix="₫"
             disabled={!propertyId || settings.isLoading}
-            value={form.service}
-            onChange={(event) => set("service", event.target.value)}
+            value={form.service === "" ? undefined : Number(form.service)}
+            onValueChange={(value) => set("service", value?.toString() ?? "")}
           />
         </div>
 

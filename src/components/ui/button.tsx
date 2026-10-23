@@ -53,14 +53,8 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref,
   ) => {
-    const Comp = asChild ? Slot : "button";
-    return (
-      <Comp
-        ref={ref}
-        className={cn(buttonVariants({ variant, size, className }))}
-        disabled={disabled || loading}
-        {...props}
-      >
+    const content = (
+      <>
         {loading ? (
           <svg className="size-4 animate-spin" viewBox="0 0 24 24" fill="none">
             <circle
@@ -80,9 +74,40 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ) : (
           leftIcon
         )}
-        {children}
+        {asChild && React.isValidElement<{ children?: React.ReactNode }>(children)
+          ? children.props.children
+          : children}
         {!loading && rightIcon}
-      </Comp>
+      </>
+    );
+
+    if (asChild) {
+      const child = React.Children.only(children);
+      if (!React.isValidElement<{ children?: React.ReactNode }>(child)) return null;
+      return (
+        <Slot
+          ref={ref}
+          className={cn(
+            buttonVariants({ variant, size, className }),
+            (disabled || loading) && "pointer-events-none opacity-50",
+          )}
+          aria-disabled={disabled || loading || undefined}
+          {...props}
+        >
+          {React.cloneElement(child, undefined, content)}
+        </Slot>
+      );
+    }
+
+    return (
+      <button
+        ref={ref}
+        className={cn(buttonVariants({ variant, size, className }))}
+        disabled={disabled || loading}
+        {...props}
+      >
+        {content}
+      </button>
     );
   },
 );

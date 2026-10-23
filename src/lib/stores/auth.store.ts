@@ -51,7 +51,10 @@ export const useAuthStore = create<AuthState>()(
           user: { ...state.user, roles, role: primaryRole, primaryRole },
         };
       },
-      onRehydrateStorage: () => (state) => state?.setHydrated(),
+      onRehydrateStorage: () => (state) => {
+        if (state?.user) state.setAuth(state.user);
+        state?.setHydrated();
+      },
     },
   ),
 );

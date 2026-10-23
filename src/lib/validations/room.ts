@@ -14,5 +14,10 @@ export const roomCreateSchema = z.object({
 export const roomEditSchema = roomCreateSchema
   .omit({ propertyId: true })
   .extend({ code: z.string().min(1) });
+export const propertyRoomCreateSchema = roomCreateSchema.extend({
+  floor: z.number().int().min(-10).max(300),
+  areaM2: z.number().positive("Diện tích phải lớn hơn 0"),
+});
 export type RoomCreateFormValues = z.infer<typeof roomCreateSchema>;
+export type PropertyRoomCreateFormValues = z.infer<typeof propertyRoomCreateSchema>;
 export type RoomEditFormValues = z.infer<typeof roomEditSchema>;

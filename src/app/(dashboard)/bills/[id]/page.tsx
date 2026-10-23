@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select } from "@/components/ui/select";
+import { FormattedNumberInput } from "@/components/ui/formatted-number-input";
 import type { BadgeVariant } from "@/components/ui/badge";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { toast } from "@/lib/utils/toast";
@@ -384,17 +385,19 @@ export default function BillDetailPage({ params }: { params: Promise<{ id: strin
                           )
                         }
                       />
-                      <input
-                        aria-label="Đơn giá đồng"
-                        className="rounded-md border px-2 py-2 text-right text-sm"
-                        type="number"
-                        min="0"
-                        step="1"
-                        value={item.unit_price}
-                        onChange={(event) =>
+                      <FormattedNumberInput
+                        aria-label="Đơn giá"
+                        min={0}
+                        step={1_000}
+                        suffix="₫"
+                        className="text-right"
+                        value={item.unit_price === "" ? undefined : Number(item.unit_price)}
+                        onValueChange={(value) =>
                           updateDraftItems((items) =>
                             items.map((line, i) =>
-                              i === index ? { ...line, unit_price: event.target.value } : line,
+                              i === index
+                                ? { ...line, unit_price: value?.toString() ?? "" }
+                                : line,
                             ),
                           )
                         }
@@ -659,20 +662,20 @@ export default function BillDetailPage({ params }: { params: Promise<{ id: strin
                         }
                       />
                     )}
-                    <label className="flex flex-col gap-1.5 text-sm font-medium">
-                      Số tiền (đ)
-                      <input
-                        className="h-10 rounded-md border px-3"
-                        type="number"
-                        min={1}
-                        max={remaining}
-                        step={1}
-                        value={paymentAmount}
-                        onChange={(event) =>
-                          setPaymentAmountOverride({ billId: id, value: event.target.value })
-                        }
-                      />
-                    </label>
+                    <FormattedNumberInput
+                      label="Số tiền"
+                      min={1}
+                      max={remaining}
+                      step={1_000}
+                      suffix="₫"
+                      value={paymentAmount === "" ? undefined : Number(paymentAmount)}
+                      onValueChange={(value) =>
+                        setPaymentAmountOverride({
+                          billId: id,
+                          value: value?.toString() ?? "",
+                        })
+                      }
+                    />
                     <label className="flex flex-col gap-1.5 text-sm font-medium">
                       Ghi chú
                       <input

@@ -33,7 +33,7 @@ export function RoomEditForm({ roomId, mode = "edit" }: RoomEditFormProps) {
       onSuccess: async () => {
         toast.success("Cập nhật phòng thành công");
         await invalidate.resource("rooms", roomId);
-        router.push(`/rooms/${roomId}`);
+        router.push(`/rooms/${roomId}?propertyId=${propertyId}`);
       },
       onError: (error: unknown) => toast.apiError(error, "Không thể cập nhật phòng"),
     },
@@ -174,7 +174,10 @@ export function RoomEditForm({ roomId, mode = "edit" }: RoomEditFormProps) {
       </Card>
       <div className="flex justify-end gap-2">
         {readOnly ? (
-          <Button type="button" onClick={() => router.push(`/rooms/${roomId}/edit`)}>
+          <Button
+            type="button"
+            onClick={() => router.push(`/rooms/${roomId}/edit?propertyId=${propertyId}`)}
+          >
             Chỉnh sửa
           </Button>
         ) : (
@@ -182,7 +185,7 @@ export function RoomEditForm({ roomId, mode = "edit" }: RoomEditFormProps) {
             <Button
               type="button"
               variant="outline"
-              onClick={() => router.push(`/rooms/${roomId}`)}
+              onClick={() => router.push(`/rooms/${roomId}?propertyId=${propertyId}`)}
             >
               Hủy
             </Button>

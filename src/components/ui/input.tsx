@@ -6,10 +6,24 @@ interface InputProps extends React.ComponentProps<"input"> {
   error?: string;
   leftElement?: React.ReactNode;
   rightElement?: React.ReactNode;
+  containerClassName?: string;
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type, label, error, leftElement, rightElement, id, ...props }, ref) => {
+  (
+    {
+      className,
+      containerClassName,
+      type,
+      label,
+      error,
+      leftElement,
+      rightElement,
+      id,
+      ...props
+    },
+    ref,
+  ) => {
     const inputId =
       id ?? (typeof label === "string" ? label.toLowerCase().replace(/\s+/g, "-") : undefined);
 
@@ -25,7 +39,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     };
 
     return (
-      <div className="flex flex-col gap-1.5">
+      <div className={cn("flex flex-col gap-1.5", containerClassName)}>
         {label && (
           <label
             htmlFor={inputId}

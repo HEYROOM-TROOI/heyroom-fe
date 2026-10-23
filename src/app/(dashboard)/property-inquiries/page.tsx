@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   CalendarClock,
   Check,
@@ -11,10 +12,12 @@ import {
   Phone,
   RefreshCw,
   X,
+  FileSignature,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   usePropertyInquiries,
   useReviewPropertyInquiry,
@@ -22,6 +25,7 @@ import {
   type PropertyInquiry,
 } from "@/lib/api/public-marketplace";
 import { toast } from "@/lib/utils/toast";
+import { formatErrorForToast, parseApiError } from "@/lib/utils/api-error";
 import { usePathname } from "next/navigation";
 import { workspaceFromPath } from "@/lib/auth/workspace-routes";
 
@@ -56,6 +60,8 @@ export default function PropertyInquiriesPage() {
     isOwnerWorkspace ? "PENDING" : "",
   );
   const [notes, setNotes] = useState<Record<string, string>>({});
+  const [actionErrors, setActionErrors] = useState<Record<string, string>>({});
+  const [pendingApproval, setPendingApproval] = useState<PropertyInquiry | null>(null);
   const inquiriesQuery = usePropertyInquiries(status || undefined);
   const reviewMutation = useReviewPropertyInquiry();
   const rows = inquiriesQuery.data?.data?.rows ?? [];
@@ -63,11 +69,12 @@ export default function PropertyInquiriesPage() {
   async function review(
     row: PropertyInquiry,
     nextStatus: "ACCEPTED" | "DECLINED" | "COMPLETED",
-  ) {
+  ): Promise<boolean> {
     const ownerNote = notes[row.id]?.trim() ?? "";
+    setActionErrors((current) => ({ ...current, [row.id]: "" }));
     if (nextStatus === "DECLINED" && !ownerNote) {
       toast.error("Nhập lý do trước khi từ chối yêu cầu.");
-      return;
+      return false;
     }
     try {
       await reviewMutation.mutateAsync({
@@ -78,16 +85,24 @@ export default function PropertyInquiriesPage() {
       });
       toast.success(
         nextStatus === "ACCEPTED"
-          ? "Đã xác nhận yêu cầu."
+          ? row.request_type === "RENTAL"
+            ? "Đã tiếp nhận và tạo hồ sơ người thuê chờ."
+            : "Đã xác nhận yêu cầu."
           : nextStatus === "DECLINED"
             ? "Đã từ chối yêu cầu."
             : "Đã đánh dấu hoàn tất.",
       );
+      return true;
     } catch (error) {
-      toast.apiError(
-        error,
-        "Yêu cầu đã thay đổi hoặc bạn không có quyền xử lý. Tải lại danh sách rồi thử lại.",
-      );
+      const parsedMessage = formatErrorForToast(parseApiError(error));
+      const message =
+        parsedMessage && parsedMessage !== "Conflict"
+          ? parsedMessage
+          : "Yêu cầu đã thay đổi hoặc bạn không có quyền xử lý. Tải lại danh sách rồi thử lại.";
+      setActionErrors((current) => ({ ...current, [row.id]: message }));
+      toast.error(message);
+      await inquiriesQuery.refetch();
+      return false;
     }
   }
 
@@ -103,7 +118,7 @@ export default function PropertyInquiriesPage() {
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
             {isOwnerWorkspace
-              ? "Xem và phản hồi yêu cầu từ các tin của cơ sở bạn quản lý. Chấp nhận yêu cầu không tự giữ phòng hoặc tạo hợp đồng."
+              ? "Xem và phản hồi yêu cầu từ các tin của cơ sở bạn quản lý. Tiếp nhận yêu cầu thuê sẽ tạo hồ sơ người thuê ở trạng thái chờ; chưa giữ phòng hoặc tạo hợp đồng."
               : "Admin theo dõi lịch sử và tình hình xử lý toàn nền tảng. Việc xác nhận lịch hoặc từ chối yêu cầu thuộc chủ trọ của cơ sở."}
           </p>
         </div>
@@ -165,7 +180,7 @@ export default function PropertyInquiriesPage() {
                   <p className="text-xs font-semibold tracking-wide text-[#b85e15] uppercase">
                     {row.request_type === "VIEWING"
                       ? "Đặt lịch xem phòng"
-                      : "Yêu cầu trao đổi việc thuê"}
+                      : "Yêu cầu thuê phòng"}
                   </p>
                   <h2 className="mt-1 text-lg font-semibold text-slate-950">
                     {row.property_name || "Cơ sở"}
@@ -207,8 +222,15 @@ export default function PropertyInquiriesPage() {
                 </a>
                 <p className="flex items-center gap-2 text-sm text-slate-700">
                   <CalendarClock className="size-4 text-slate-400" />
-                  {localDate(row.preferred_at)}
+                  {row.request_type === "RENTAL"
+                    ? `Dự kiến vào ${row.move_in_date ? new Intl.DateTimeFormat("vi-VN").format(new Date(`${row.move_in_date}T00:00:00`)) : "chưa chọn"}`
+                    : localDate(row.preferred_at)}
                 </p>
+                {row.request_type === "RENTAL" && (
+                  <p className="text-sm text-slate-700">
+                    {row.occupant_count ?? "—"} người dự kiến ở
+                  </p>
+                )}
                 <p className="flex items-center gap-2 text-sm text-slate-700">
                   <MapPin className="size-4 text-slate-400" />
                   {row.contact_name}
@@ -223,6 +245,15 @@ export default function PropertyInquiriesPage() {
               {row.owner_note && (
                 <p className="mt-3 text-sm text-slate-600">Ghi chú xử lý: {row.owner_note}</p>
               )}
+              {actionErrors[row.id] ? (
+                <div
+                  role="alert"
+                  className="mt-4 border border-rose-200 bg-rose-50 p-3 text-sm leading-6 text-rose-900"
+                >
+                  <p className="font-semibold">Chưa thể xử lý yêu cầu</p>
+                  <p className="mt-1">{actionErrors[row.id]}</p>
+                </div>
+              ) : null}
 
               {isOwnerWorkspace && row.status === "PENDING" ? (
                 <div className="mt-5 flex flex-col gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:items-end sm:justify-between">
@@ -246,11 +277,15 @@ export default function PropertyInquiriesPage() {
                   </label>
                   <div className="flex flex-wrap gap-2 sm:justify-end">
                     <Button
-                      onClick={() => void review(row, "ACCEPTED")}
+                      onClick={() =>
+                        row.request_type === "RENTAL"
+                          ? setPendingApproval(row)
+                          : void review(row, "ACCEPTED")
+                      }
                       disabled={reviewMutation.isPending}
                     >
                       <Check className="mr-2 size-4" />
-                      Xác nhận
+                      {row.request_type === "RENTAL" ? "Tiếp nhận hồ sơ" : "Xác nhận"}
                     </Button>
                     <Button
                       variant="outline"
@@ -263,7 +298,17 @@ export default function PropertyInquiriesPage() {
                   </div>
                 </div>
               ) : isOwnerWorkspace && row.status === "ACCEPTED" ? (
-                <div className="mt-5 flex justify-end border-t border-slate-200 pt-4">
+                <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-slate-200 pt-4">
+                  {row.request_type === "RENTAL" && row.room_id && row.resident_id && (
+                    <Button asChild>
+                      <Link
+                        href={`/contracts?property_id=${encodeURIComponent(row.property_id)}&room_id=${encodeURIComponent(row.room_id)}&resident_id=${encodeURIComponent(row.resident_id)}${row.move_in_date ? `&start_date=${encodeURIComponent(row.move_in_date)}` : ""}`}
+                      >
+                        <FileSignature className="mr-2 size-4" />
+                        Soạn hợp đồng
+                      </Link>
+                    </Button>
+                  )}
                   <Button
                     variant="outline"
                     onClick={() => void review(row, "COMPLETED")}
@@ -290,6 +335,22 @@ export default function PropertyInquiriesPage() {
           </p>
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(pendingApproval)}
+        onOpenChange={(open) => {
+          if (!open) setPendingApproval(null);
+        }}
+        title="Tiếp nhận yêu cầu thuê?"
+        description="HeyRoom sẽ liên kết tài khoản người gửi với một hồ sơ người thuê chờ tại nơi này. Phòng vẫn trống cho đến khi hợp đồng được ký và kích hoạt."
+        confirmLabel="Tiếp nhận"
+        isLoading={reviewMutation.isPending}
+        onConfirm={() => {
+          if (!pendingApproval) return;
+          void review(pendingApproval, "ACCEPTED").then((succeeded) => {
+            if (succeeded) setPendingApproval(null);
+          });
+        }}
+      />
     </div>
   );
 }

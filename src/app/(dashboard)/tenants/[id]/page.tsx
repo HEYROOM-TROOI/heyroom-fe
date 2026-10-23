@@ -105,6 +105,7 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
 
   async function handleInvitation(replace = false) {
     if (!propertyId || !selectedRoomId) return;
+    setDevelopmentLink("");
     setInviting(true);
     try {
       const result = await issueTenantInvitation(id, propertyId, selectedRoomId, replace);
@@ -275,7 +276,7 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
           </CardContent>
         </Card>
       </div>
-      {canManageDocuments && (
+      {canManageDocuments && !profile.user_id && (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -285,9 +286,9 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm leading-6 text-gray-600">
-              Lời mời gửi tới {profile.email ?? "email chưa có"}. Người nhận đăng nhập đúng
-              email, xác nhận thông tin; quyền vào phòng chỉ mở sau khi Owner kích hoạt hợp
-              đồng ký giấy có PDF hợp lệ.
+              Luồng này chỉ dùng khi chủ trọ tự nhập một người thuê chưa có tài khoản HeyRoom.
+              Lời mời được gửi tới {profile.email ?? "email chưa có"} để liên kết tài khoản;
+              sau đó chủ trọ vẫn phải tạo và gửi hợp đồng để người thuê xác nhận.
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
               <Select
@@ -296,6 +297,7 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
                 onValueChange={(value) => {
                   setSelectedPropertyId(value);
                   setSelectedRoomId("");
+                  setDevelopmentLink("");
                 }}
                 options={(profile.property_access ?? []).map((access) => ({
                   value: access.property_id,
@@ -308,7 +310,10 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
                 label="Phòng thuê nguyên phòng"
                 placeholder="Chọn phòng cho lời mời"
                 value={selectedRoomId}
-                onValueChange={setSelectedRoomId}
+                onValueChange={(value) => {
+                  setSelectedRoomId(value);
+                  setDevelopmentLink("");
+                }}
                 options={selectableRooms.map((room) => ({
                   value: room.id,
                   label: `${room.name} · ${room.code}`,

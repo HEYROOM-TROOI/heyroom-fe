@@ -1,18 +1,21 @@
 "use client";
 
-import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useGetPropertyById, useUpdateProperty } from "@/api/endpoints/property";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { Select } from "@/components/ui/select";
 import { Spinner } from "@/components/ui";
+import { PropertyLocationPicker } from "@/components/properties/PropertyLocationPicker";
+import { useAddressKitCommunes, useAddressKitProvinces } from "@/lib/hooks/use-address-kit";
 import { useInvalidate } from "@/lib/query";
 import { toast } from "@/lib/utils/toast";
 import { propertyEditSchema, type PropertyEditFormValues } from "@/lib/validations/property";
+import type { PropertyResponseData } from "@/api/models";
 
 export function PropertyEditForm({
   propertyId,
@@ -21,11 +24,69 @@ export function PropertyEditForm({
   propertyId: string;
   mode?: "view" | "edit";
 }) {
+  const { data, isLoading } = useGetPropertyById(propertyId);
+  const property = data?.data;
+  if (isLoading || !property)
+    return (
+      <div className="py-12">
+        <Spinner />
+      </div>
+    );
+  return (
+    <PropertyEditFormContent
+      key={property.id}
+      propertyId={propertyId}
+      mode={mode}
+      property={property}
+    />
+  );
+}
+
+function PropertyEditFormContent({
+  propertyId,
+  mode,
+  property,
+}: {
+  propertyId: string;
+  mode: "view" | "edit";
+  property: PropertyResponseData;
+}) {
   const router = useRouter();
   const invalidate = useInvalidate();
   const readOnly = mode === "view";
-  const { data, isLoading } = useGetPropertyById(propertyId);
-  const form = useForm<PropertyEditFormValues>({ resolver: zodResolver(propertyEditSchema) });
+  const form = useForm<PropertyEditFormValues>({
+    resolver: zodResolver(propertyEditSchema),
+    defaultValues: {
+      name: property.name,
+      code: property.code,
+      propertyType: property.property_type,
+      addressLine: property.address_line,
+      city: property.city,
+      district: property.district,
+      ward: property.ward,
+      latitude: property.latitude,
+      longitude: property.longitude,
+      status: property.status,
+    },
+  });
+  const { control, setValue } = form;
+  const city = useWatch({ control, name: "city" });
+  const ward = useWatch({ control, name: "ward" });
+  const latitude = useWatch({ control, name: "latitude" });
+  const longitude = useWatch({ control, name: "longitude" });
+  const provincesQuery = useAddressKitProvinces();
+  const provinceCode =
+    provincesQuery.data?.find((province) => province.name === city)?.code ?? "";
+  const communesQuery = useAddressKitCommunes(provinceCode);
+  const communeCode = communesQuery.data?.find((commune) => commune.name === ward)?.code ?? "";
+  const provinceOptions = (provincesQuery.data ?? []).map((province) => ({
+    value: province.code,
+    label: province.name,
+  }));
+  const communeOptions = (communesQuery.data ?? []).map((commune) => ({
+    value: commune.code,
+    label: commune.name,
+  }));
   const mutation = useUpdateProperty({
     mutation: {
       onSuccess: async () => {
@@ -36,33 +97,9 @@ export function PropertyEditForm({
       onError: (error: unknown) => toast.apiError(error, "Không thể cập nhật tài sản"),
     },
   });
-  useEffect(() => {
-    const property = data?.data;
-    if (property)
-      form.reset({
-        name: property.name,
-        code: property.code,
-        propertyType: property.property_type,
-        addressLine: property.address_line,
-        city: property.city,
-        district: property.district,
-        ward: property.ward,
-        latitude: property.latitude,
-        longitude: property.longitude,
-        status: property.status,
-      });
-  }, [data, form]);
-  if (isLoading)
-    return (
-      <div className="py-12">
-        <Spinner />
-      </div>
-    );
   const {
     register,
     handleSubmit,
-    watch,
-    setValue,
     formState: { errors, isSubmitting },
   } = form;
   const submit = (values: PropertyEditFormValues) =>
@@ -88,10 +125,75 @@ export function PropertyEditForm({
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Input
-            label="Tên tài sản *"
+            containerClassName="sm:col-span-2"
+            label="Tên nơi cho thuê *"
+            placeholder="Ví dụ: Nhà trọ An Nhiên"
             error={errors.name?.message}
             disabled={readOnly}
             {...register("name")}
+          />
+          <Controller
+            control={control}
+            name="city"
+            render={() => (
+              <SearchableSelect
+                label="Tỉnh / thành phố"
+                required
+                options={provinceOptions}
+                value={provinceCode}
+                onValueChange={(value) => {
+                  const province = provincesQuery.data?.find((item) => item.code === value);
+                  setValue("city", province?.name ?? "", {
+                    shouldDirty: true,
+                    shouldTouch: true,
+                    shouldValidate: true,
+                  });
+                  setValue("district", "", { shouldDirty: true });
+                  setValue("ward", "", { shouldDirty: true });
+                }}
+                placeholder="Chọn tỉnh / thành phố"
+                searchPlaceholder="Tìm tỉnh / thành phố..."
+                emptyText="Không có kết quả"
+                isLoading={provincesQuery.isLoading}
+                error={errors.city?.message}
+                disabled={readOnly}
+                clearable={false}
+              />
+            )}
+          />
+          <Controller
+            control={control}
+            name="ward"
+            render={() => (
+              <SearchableSelect
+                label="Phường / xã"
+                options={communeOptions}
+                value={communeCode}
+                onValueChange={(value) => {
+                  const commune = communesQuery.data?.find((item) => item.code === value);
+                  setValue("ward", commune?.name ?? "", {
+                    shouldDirty: true,
+                    shouldTouch: true,
+                    shouldValidate: true,
+                  });
+                }}
+                placeholder={provinceCode ? "Chọn phường / xã" : "Chọn tỉnh / thành phố trước"}
+                searchPlaceholder="Tìm phường / xã..."
+                emptyText="Không có kết quả"
+                isLoading={communesQuery.isLoading}
+                error={errors.ward?.message}
+                disabled={readOnly || !provinceCode}
+                clearable={false}
+              />
+            )}
+          />
+          <Input
+            containerClassName="sm:col-span-2"
+            label="Địa chỉ chi tiết *"
+            placeholder="Ví dụ: 123 Nguyễn Văn A"
+            error={errors.addressLine?.message}
+            disabled={readOnly}
+            {...register("addressLine")}
           />
           <Input
             label="Mã tài sản do hệ thống cấp"
@@ -99,62 +201,52 @@ export function PropertyEditForm({
             readOnly
             {...register("code")}
           />
-          <Select
-            label="Loại tài sản"
-            options={[
-              { value: "HOUSE", label: "Nhà trọ" },
-              { value: "MINI_APARTMENT", label: "Căn hộ mini" },
-              { value: "DORM", label: "Ký túc xá" },
-              { value: "OTHER", label: "Khác" },
-            ]}
-            value={watch("propertyType")}
-            onValueChangeSync={(value) =>
-              setValue("propertyType", value as PropertyEditFormValues["propertyType"])
-            }
-            disabled={readOnly}
+          <Controller
+            control={control}
+            name="propertyType"
+            render={({ field }) => (
+              <Select
+                label="Loại tài sản"
+                options={[
+                  { value: "HOUSE", label: "Nhà trọ" },
+                  { value: "MINI_APARTMENT", label: "Căn hộ mini" },
+                  { value: "DORM", label: "Ký túc xá" },
+                  { value: "OTHER", label: "Khác" },
+                ]}
+                value={field.value}
+                onValueChangeSync={field.onChange}
+                disabled={readOnly}
+              />
+            )}
           />
-          <Select
-            label="Trạng thái"
-            options={[
-              { value: "ACTIVE", label: "Hoạt động" },
-              { value: "INACTIVE", label: "Tạm dừng" },
-              { value: "ARCHIVED", label: "Lưu trữ" },
-            ]}
-            value={watch("status")}
-            onValueChangeSync={(value) =>
-              setValue("status", value as PropertyEditFormValues["status"])
-            }
-            disabled={readOnly}
+          <Controller
+            control={control}
+            name="status"
+            render={({ field }) => (
+              <Select
+                label="Trạng thái"
+                options={[
+                  { value: "ACTIVE", label: "Hoạt động" },
+                  { value: "INACTIVE", label: "Tạm dừng" },
+                  { value: "ARCHIVED", label: "Lưu trữ" },
+                ]}
+                value={field.value}
+                onValueChangeSync={field.onChange}
+                disabled={readOnly}
+              />
+            )}
           />
-          <Input
-            className="sm:col-span-2"
-            label="Địa chỉ *"
-            error={errors.addressLine?.message}
-            disabled={readOnly}
-            {...register("addressLine")}
-          />
-          <Input
-            label="Thành phố *"
-            error={errors.city?.message}
-            disabled={readOnly}
-            {...register("city")}
-          />
-          <Input label="Quận / huyện" disabled={readOnly} {...register("district")} />
-          <Input label="Phường / xã" disabled={readOnly} {...register("ward")} />
-          <Input
-            label="Vĩ độ"
-            type="number"
-            step="any"
-            disabled={readOnly}
-            {...register("latitude", { valueAsNumber: true })}
-          />
-          <Input
-            label="Kinh độ"
-            type="number"
-            step="any"
-            disabled={readOnly}
-            {...register("longitude", { valueAsNumber: true })}
-          />
+          <div className="sm:col-span-2">
+            <PropertyLocationPicker
+              latitude={latitude}
+              longitude={longitude}
+              disabled={readOnly}
+              onChange={(location) => {
+                setValue("latitude", location.latitude, { shouldDirty: true });
+                setValue("longitude", location.longitude, { shouldDirty: true });
+              }}
+            />
+          </div>
         </CardContent>
       </Card>
       <div className="flex justify-end gap-2">

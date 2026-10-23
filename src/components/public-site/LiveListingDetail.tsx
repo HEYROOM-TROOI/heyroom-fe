@@ -2,59 +2,49 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import dynamic from "next/dynamic";
+import { useState } from "react";
 import {
   ArrowLeft,
   CalendarDays,
   Clock3,
   MapPin,
   MessageCircle,
+  Mail,
+  Phone,
   ShieldCheck,
   Star,
 } from "lucide-react";
 import { PublicSiteFooter } from "@/components/public-site/PublicSiteFooter";
 import { PublicSiteHeader } from "@/components/public-site/PublicSiteHeader";
-import { ListingInquiryForm } from "@/components/public-site/ListingInquiryForm";
 import {
   publicListingMediaUrl,
   usePublicListing,
   type PublicProperty,
 } from "@/lib/api/public-marketplace";
+import { sortPublicListingRooms } from "@/lib/public-listing-room";
+
+const ListingInquiryForm = dynamic(
+  () =>
+    import("@/components/public-site/ListingInquiryForm").then(
+      (module) => module.ListingInquiryForm,
+    ),
+  {
+    ssr: false,
+    loading: () => <div className="h-72 animate-pulse rounded-xl bg-slate-100" />,
+  },
+);
+
+const ListingLocationMap = dynamic(
+  () => import("@/components/public-site/ListingLocationMap"),
+  {
+    ssr: false,
+    loading: () => <div className="h-80 animate-pulse bg-[#f1eee7]" />,
+  },
+);
 
 function currency(value: number): string {
   return `${new Intl.NumberFormat("vi-VN").format(value)} ₫`;
-}
-
-function OSMEmbed({
-  latitude,
-  longitude,
-  title,
-}: {
-  latitude: number;
-  longitude: number;
-  title: string;
-}) {
-  const pad = 0.008;
-  const bbox = [longitude - pad, latitude - pad, longitude + pad, latitude + pad].join(",");
-  const marker = `${latitude},${longitude}`;
-  return (
-    <div>
-      <iframe
-        title={`Bản đồ vị trí ${title}`}
-        src={`https://www.openstreetmap.org/export/embed.html?bbox=${encodeURIComponent(bbox)}&layer=mapnik&marker=${encodeURIComponent(marker)}`}
-        className="h-80 w-full border border-slate-200 bg-[#f1eee7]"
-        loading="lazy"
-        referrerPolicy="strict-origin-when-cross-origin"
-      />
-      <a
-        href={`https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=17/${latitude}/${longitude}`}
-        target="_blank"
-        rel="noreferrer"
-        className="mt-2 inline-block text-sm font-semibold text-[#123b70] underline underline-offset-4"
-      >
-        Mở vị trí trong OpenStreetMap
-      </a>
-    </div>
-  );
 }
 
 export function LiveListingDetail({
@@ -66,9 +56,21 @@ export function LiveListingDetail({
 }) {
   const listingQuery = usePublicListing(slug, initialListing);
   const listing = listingQuery.data?.data;
+  const [selectedRoomId, setSelectedRoomId] = useState<string>();
+  const sortedRooms = listing ? sortPublicListingRooms(listing.rooms) : [];
+  const activeRoomId = selectedRoomId ?? sortedRooms[0]?.id;
   const startingRent = listing
-    ? (listing.monthly_rent ?? listing.rooms[0]?.monthly_rent ?? null)
+    ? (listing.monthly_rent ?? sortedRooms[0]?.monthly_rent ?? null)
     : null;
+
+  function selectRoom(roomId: string) {
+    setSelectedRoomId(roomId);
+    requestAnimationFrame(() =>
+      document
+        .getElementById("gui-yeu-cau")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+  }
 
   return (
     <main className="min-h-screen bg-[#fbfaf7] text-slate-900">
@@ -233,6 +235,7 @@ export function LiveListingDetail({
                             "Có thể nhận phòng từ",
                             new Date(`${listing.available_from}T00:00:00`).toLocaleDateString(
                               "vi-VN",
+                              { day: "2-digit", month: "2-digit", year: "numeric" },
                             ),
                           ],
                         ]
@@ -245,8 +248,13 @@ export function LiveListingDetail({
                   ))}
                 </dl>
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                  {listing.rooms.map((room) => (
-                    <div key={room.id} className="border border-slate-200 bg-white p-4">
+                  {sortedRooms.map((room) => (
+                    <button
+                      key={room.id}
+                      type="button"
+                      onClick={() => selectRoom(room.id)}
+                      className={`border bg-white p-4 text-left transition hover:-translate-y-0.5 hover:border-[#123b70] hover:shadow-md ${activeRoomId === room.id ? "border-[#123b70] ring-2 ring-[#123b70]/15" : "border-slate-200"}`}
+                    >
                       <div className="flex items-center justify-between gap-3">
                         <h3 className="font-semibold">{room.name}</h3>
                         <span className="text-sm font-semibold text-[#123b70]">
@@ -257,7 +265,10 @@ export function LiveListingDetail({
                         {room.area_m2 ? `${room.area_m2} m² · ` : ""}Tối đa {room.capacity}{" "}
                         người
                       </p>
-                    </div>
+                      <span className="mt-3 block text-xs font-semibold text-[#123b70]">
+                        Chọn phòng này
+                      </span>
+                    </button>
                   ))}
                 </div>
               </section>
@@ -281,11 +292,7 @@ export function LiveListingDetail({
                 </p>
                 <div className="mt-4">
                   {listing.latitude !== null && listing.longitude !== null ? (
-                    <OSMEmbed
-                      latitude={listing.latitude}
-                      longitude={listing.longitude}
-                      title={listing.title}
-                    />
+                    <ListingLocationMap listing={listing} />
                   ) : (
                     <div className="flex min-h-52 items-center justify-center border border-dashed border-slate-300 bg-white px-6 py-8 text-center text-sm text-slate-600">
                       Tin đăng chưa có toạ độ bản đồ do chủ trọ cung cấp.
@@ -336,31 +343,73 @@ export function LiveListingDetail({
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-xs font-semibold text-[#b85e15]">KẾT NỐI CHỦ TRỌ</p>
-                  <h2 className="mt-2 text-lg font-semibold">Hẹn xem hoặc hỏi thuê</h2>
+                  <h2 className="mt-2 text-lg font-semibold">Liên hệ hoặc thuê phòng</h2>
+                  <p className="mt-1 text-sm text-slate-600">
+                    Chủ nhà:{" "}
+                    <span className="font-semibold text-slate-900">{listing.owner_name}</span>
+                  </p>
                 </div>
                 <Clock3 className="size-5 text-[#123b70]" />
               </div>
               <p className="mt-3 text-sm leading-6 text-slate-600">
-                Yêu cầu được lưu trong hộp thư của chủ trọ. Chủ trọ có thể phản hồi qua thông
-                tin bạn cung cấp.
+                Liên hệ trực tiếp qua kênh chủ nhà công khai, hoặc gửi yêu cầu thuê một phòng
+                cụ thể ngay trên HeyRoom.
               </p>
               <div className="mt-5 border-y border-slate-200 py-4 text-sm text-slate-500">
-                <p>
-                  Tin hiện chưa hiển thị số điện thoại hoặc email trực tiếp. Bạn có thể gửi yêu
-                  cầu để chủ trọ liên hệ lại.
-                </p>
-                <p className="mt-2">Chat trực tuyến chưa được kết nối.</p>
+                {listing.contact_phone || listing.contact_email || listing.contact_zalo ? (
+                  <div className="space-y-2">
+                    {listing.contact_phone && (
+                      <a
+                        className="flex items-center gap-2 font-semibold text-[#123b70] hover:underline"
+                        href={`tel:${listing.contact_phone}`}
+                      >
+                        <Phone className="size-4" />
+                        {listing.contact_phone}
+                      </a>
+                    )}
+                    {listing.contact_email && (
+                      <a
+                        className="flex items-center gap-2 font-semibold text-[#123b70] hover:underline"
+                        href={`mailto:${listing.contact_email}`}
+                      >
+                        <Mail className="size-4" />
+                        {listing.contact_email}
+                      </a>
+                    )}
+                    {listing.contact_zalo && (
+                      <a
+                        className="flex items-center gap-2 font-semibold text-[#123b70] hover:underline"
+                        href={
+                          listing.contact_zalo.startsWith("http")
+                            ? listing.contact_zalo
+                            : `https://zalo.me/${listing.contact_zalo.replace(/\D/g, "")}`
+                        }
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <MessageCircle className="size-4" />
+                        Liên hệ qua Zalo
+                      </a>
+                    )}
+                  </div>
+                ) : (
+                  <p>
+                    Chủ nhà chưa công khai kênh liên hệ. Bạn có thể gửi yêu cầu thuê ngay bên
+                    dưới.
+                  </p>
+                )}
               </div>
               <a
                 href="#gui-yeu-cau"
                 className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#123b70] px-4 py-3 text-sm font-semibold text-white hover:bg-[#0d2f5b]"
               >
                 <CalendarDays className="size-4" />
-                Gửi yêu cầu xem / thuê
+                Chọn phòng và gửi yêu cầu thuê
               </a>
               <p className="mt-3 flex items-start gap-2 text-xs leading-5 text-slate-500">
                 <ShieldCheck className="mt-0.5 size-4 shrink-0" />
-                Lịch hẹn là đề nghị trao đổi, chưa giữ chỗ hoặc cam kết thuê.
+                Chủ nhà tiếp nhận sẽ tạo hồ sơ chờ; phòng chỉ ghi nhận đang thuê sau khi hoàn
+                tất hợp đồng.
               </p>
             </aside>
           </div>
@@ -373,14 +422,18 @@ export function LiveListingDetail({
               <div>
                 <p className="text-xs font-bold tracking-[.16em] text-[#b85e15]">LIÊN HỆ</p>
                 <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em]">
-                  Gửi yêu cầu cho chủ trọ
+                  Gửi yêu cầu thuê phòng
                 </h2>
                 <p className="mt-3 text-sm leading-6 text-slate-600">
-                  Chọn thời gian đến xem, hoặc gửi lời nhắn về việc thuê. Bạn cần đăng nhập để
-                  gửi và theo dõi yêu cầu; không cần tải giấy tờ tùy thân ở bước này.
+                  Chọn phòng, ngày dự kiến chuyển vào và số người ở để chủ nhà tiếp nhận. Bạn
+                  chưa cần tải giấy tờ tùy thân ở bước này.
                 </p>
               </div>
-              <ListingInquiryForm listing={listing} />
+              <ListingInquiryForm
+                listing={listing}
+                selectedRoomId={activeRoomId}
+                onRoomChange={setSelectedRoomId}
+              />
             </div>
           </section>
         </div>

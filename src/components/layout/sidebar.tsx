@@ -28,6 +28,7 @@ import {
   PanelLeftClose,
   MoreHorizontal,
   MessageCircle,
+  Trash2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { NavItem, NavGroup } from "./types";
@@ -50,13 +51,13 @@ const navItems: NavItem[] = [
     ],
   },
   {
-    label: "Cơ sở vật chất",
+    label: "Tài sản cho thuê",
     icon: Building2,
+    activePrefixes: ["/properties", "/buildings", "/rooms", "/property-listings"],
     children: [
-      { label: "Tòa nhà", href: "/buildings", icon: Building2 },
-      { label: "Tài sản", href: "/properties", icon: Home },
-      { label: "Phòng", href: "/rooms", icon: DoorOpen },
-      { label: "Giường", href: "/beds", icon: BedDouble },
+      { label: "Danh sách nơi cho thuê", href: "/properties", icon: Home },
+      { label: "Quảng bá địa điểm", href: "/property-listings", icon: Megaphone },
+      { label: "Mục đã xóa", href: "/properties/trash", icon: Trash2 },
     ],
   },
   {
@@ -106,6 +107,7 @@ const adminNavItems: NavItem[] = [
       { label: "Cư dân / người thuê", href: "/tenants", icon: Users },
       { label: "Tài khoản nội bộ", href: "/accounts", icon: ShieldCheck },
       { label: "Yêu cầu cấp quyền Owner", href: "/owner-applications", icon: ClipboardCheck },
+      { label: "Mục đã xóa", href: "/properties/trash", icon: Trash2 },
     ],
   },
   {
@@ -165,6 +167,8 @@ const ROLE_HIDDEN_PATHS: Record<UserRole, readonly string[]> = {
     "/owner-applications",
     "/property-inquiries",
     "/posts",
+    "/properties/trash",
+    "/property-listings",
     "/settings",
     "/audit-logs",
   ],
@@ -174,6 +178,7 @@ const ROLE_HIDDEN_PATHS: Record<UserRole, readonly string[]> = {
     "/contract-types",
     "/buildings",
     "/properties",
+    "/property-listings",
     "/rooms",
     "/beds",
     "/incident-types",
@@ -231,9 +236,16 @@ function NavItemRow({
   }
 
   if (isGroup(item)) {
-    const isGroupActive = item.children.some(
-      (c) => pathname === c.href || pathname.startsWith(c.href + "/"),
-    );
+    const activeChildHref = item.children
+      .filter((child) => pathname === child.href || pathname.startsWith(child.href + "/"))
+      .sort((left, right) => right.href.length - left.href.length)[0]?.href;
+    const isGroupActive =
+      Boolean(activeChildHref) ||
+      Boolean(
+        item.activePrefixes?.some(
+          (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+        ),
+      );
     const isOpen = openSubmenu === submenuKey;
 
     if (collapsed) {
@@ -299,8 +311,7 @@ function NavItemRow({
         {isOpen && (
           <div className="mt-1 ml-9 flex flex-col gap-1">
             {item.children.map((child) => {
-              const childActive =
-                pathname === child.href || pathname.startsWith(child.href + "/");
+              const childActive = activeChildHref === child.href;
               return (
                 <Link
                   key={child.href}
@@ -446,12 +457,20 @@ export function Sidebar() {
   const pendingInquiriesQuery = usePropertyInquiries("PENDING", canLoadPendingInquiries);
   const pendingInquiryCount = pendingInquiriesQuery.data?.data?.count ?? 0;
   const visibleNavItems = (role === "admin" ? adminNavItems : navItems)
-    .map((item) => {
+    .map<NavItem | null>((item) => {
       if ("children" in item) {
         const children = item.children
           .filter((child) => canSeePath(role, child.href))
           .map((child) => ({ ...child, href: workspaceHref(role ?? "tenant", child.href) }));
-        return children.length ? { ...item, children } : null;
+        return children.length
+          ? {
+              ...item,
+              children,
+              activePrefixes: item.activePrefixes?.map((prefix) =>
+                workspaceHref(role ?? "tenant", prefix),
+              ),
+            }
+          : null;
       }
       if ("href" in item) {
         if (!canSeePath(role, item.href)) return null;

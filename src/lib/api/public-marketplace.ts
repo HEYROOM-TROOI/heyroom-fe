@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { mainInstance } from "@/api/mutator/custom-instance";
 import baseConfig from "@configs/base";
+import type { ContractStatus } from "@/lib/api/contracts";
 
 export interface ApiEnvelope<T> {
   success: boolean;
@@ -26,6 +27,10 @@ export interface PublicProperty {
   title: string;
   description: string | null;
   available_from: string | null;
+  owner_name: string;
+  contact_phone: string | null;
+  contact_email: string | null;
+  contact_zalo: string | null;
   id: string;
   name: string;
   property_type: "HOUSE" | "MINI_APARTMENT" | "DORM" | "OTHER";
@@ -57,6 +62,10 @@ export interface PropertyInquiry {
   contact_phone: string;
   request_type: InquiryType;
   preferred_at: string | null;
+  move_in_date: string | null;
+  occupant_count: number | null;
+  handoff_consented_at: string | null;
+  resident_id: string | null;
   message: string | null;
   status: InquiryStatus;
   owner_note: string | null;
@@ -67,6 +76,8 @@ export interface PropertyInquiry {
   updated_at: string;
   property_name?: string;
   room_name?: string | null;
+  contract_id?: string | null;
+  contract_status?: Exclude<ContractStatus, "DRAFT"> | null;
 }
 export interface PropertyInquiryPage {
   count: number;
@@ -87,6 +98,7 @@ export interface PublicListingFilters {
   q?: string;
   city?: string;
   district?: string;
+  ward?: string;
   property_type?: PublicProperty["property_type"];
   min_rent?: number;
   max_rent?: number;
@@ -108,6 +120,7 @@ export async function listPublicListings(filters: PublicListingFilters = {}) {
       ...(filters.q?.trim() ? { q: filters.q.trim() } : {}),
       ...(filters.city?.trim() ? { city: filters.city.trim() } : {}),
       ...(filters.district?.trim() ? { district: filters.district.trim() } : {}),
+      ...(filters.ward?.trim() ? { ward: filters.ward.trim() } : {}),
       ...(filters.property_type ? { property_type: filters.property_type } : {}),
       ...(filters.min_rent !== undefined ? { min_rent: filters.min_rent } : {}),
       ...(filters.max_rent !== undefined ? { max_rent: filters.max_rent } : {}),
@@ -130,6 +143,9 @@ export async function createPublicPropertyInquiry(data: {
   contact_email: string;
   contact_phone: string;
   preferred_at?: string;
+  move_in_date?: string;
+  occupant_count?: number;
+  handoff_consent?: boolean;
   message?: string | null;
 }) {
   return mainInstance<
@@ -157,7 +173,8 @@ export function usePublicListings(
     ...(initialPage
       ? {
           initialData: { success: true, data: initialPage } as ApiEnvelope<PublicPropertyPage>,
-          staleTime: 30_000,
+          initialDataUpdatedAt: 0,
+          refetchOnMount: "always" as const,
         }
       : {}),
   });
@@ -173,6 +190,7 @@ export function useMyPropertyInquiries(page = 1, pageSize = 20, enabled = true) 
         params: { page, pageSize },
       }),
     enabled,
+    refetchInterval: enabled ? 30_000 : false,
     refetchOnWindowFocus: true,
   });
 }

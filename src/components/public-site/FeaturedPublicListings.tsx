@@ -4,10 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, MapPin } from "lucide-react";
 import { publicListingMediaUrl, usePublicListings } from "@/lib/api/public-marketplace";
-
-function monthlyRent(value: number) {
-  return `${new Intl.NumberFormat("vi-VN").format(value)} ₫`;
-}
+import { formatPublicListingRentRange } from "@/lib/public-listing-price";
 
 export function FeaturedPublicListings() {
   const query = usePublicListings({ page: 1, pageSize: 3 });
@@ -63,8 +60,6 @@ export function FeaturedPublicListings() {
           listing.media.find(
             (media) => media.is_cover && media.mime_type.startsWith("image/"),
           ) ?? listing.media.find((media) => media.mime_type.startsWith("image/"));
-        const rent =
-          listing.monthly_rent ?? Math.min(...listing.rooms.map((room) => room.monthly_rent));
         const href = `/find-room/listing/${encodeURIComponent(listing.slug)}`;
         return (
           <article
@@ -99,8 +94,7 @@ export function FeaturedPublicListings() {
                   {listing.rooms.length} phòng đang nhận yêu cầu
                 </p>
                 <p className="mt-5 text-base font-semibold text-[#123b70]">
-                  Từ {monthlyRent(rent)}
-                  <span className="ml-1 text-xs font-normal text-slate-500">/ tháng</span>
+                  {formatPublicListingRentRange(listing)}
                 </p>
               </div>
             </Link>

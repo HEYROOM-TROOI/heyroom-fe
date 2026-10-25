@@ -23,10 +23,13 @@ import type {
   ErrorResponse,
   GetPropertiesParams,
   GetPropertyBuildingsParams,
+  GetPropertyTrashParams,
   PropertyCreateBody,
   PropertyDeleteResponse,
   PropertyListResponse,
+  PropertyPermanentDeleteResponse,
   PropertyResponse,
+  PropertyRestoreResponse,
   PropertyUpdateBody
 } from '../models';
 
@@ -574,3 +577,220 @@ export function useGetPropertyBuildings<TData = Awaited<ReturnType<typeof getPro
 
 
 
+/**
+ * @summary List soft-deleted properties
+ */
+export const getPropertyTrash = (
+    params?: GetPropertyTrashParams,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mainInstance<PropertyListResponse>(
+      {url: `/api/v1/property-trash`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+  
+
+
+
+export const getGetPropertyTrashQueryKey = (params?: GetPropertyTrashParams,) => {
+    return [
+    `/api/v1/property-trash`, ...(params ? [params]: [])
+    ] as const;
+    }
+
+    
+export const getGetPropertyTrashQueryOptions = <TData = Awaited<ReturnType<typeof getPropertyTrash>>, TError = ErrorResponse>(params?: GetPropertyTrashParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPropertyTrash>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPropertyTrashQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPropertyTrash>>> = ({ signal }) => getPropertyTrash(params, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPropertyTrash>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPropertyTrashQueryResult = NonNullable<Awaited<ReturnType<typeof getPropertyTrash>>>
+export type GetPropertyTrashQueryError = ErrorResponse
+
+
+export function useGetPropertyTrash<TData = Awaited<ReturnType<typeof getPropertyTrash>>, TError = ErrorResponse>(
+ params: undefined |  GetPropertyTrashParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPropertyTrash>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPropertyTrash>>,
+          TError,
+          Awaited<ReturnType<typeof getPropertyTrash>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPropertyTrash<TData = Awaited<ReturnType<typeof getPropertyTrash>>, TError = ErrorResponse>(
+ params?: GetPropertyTrashParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPropertyTrash>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPropertyTrash>>,
+          TError,
+          Awaited<ReturnType<typeof getPropertyTrash>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPropertyTrash<TData = Awaited<ReturnType<typeof getPropertyTrash>>, TError = ErrorResponse>(
+ params?: GetPropertyTrashParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPropertyTrash>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List soft-deleted properties
+ */
+
+export function useGetPropertyTrash<TData = Awaited<ReturnType<typeof getPropertyTrash>>, TError = ErrorResponse>(
+ params?: GetPropertyTrashParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPropertyTrash>>, TError, TData>>, }
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPropertyTrashQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Restore a soft-deleted property
+ */
+export const restoreProperty = (
+    id: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mainInstance<PropertyRestoreResponse>(
+      {url: `/api/v1/property-trash/${id}/restore`, method: 'POST', signal
+    },
+      );
+    }
+  
+
+
+export const getRestorePropertyMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restoreProperty>>, TError,{id: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof restoreProperty>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['restoreProperty'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof restoreProperty>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  restoreProperty(id,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RestorePropertyMutationResult = NonNullable<Awaited<ReturnType<typeof restoreProperty>>>
+    
+    export type RestorePropertyMutationError = ErrorResponse
+
+    /**
+ * @summary Restore a soft-deleted property
+ */
+export const useRestoreProperty = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restoreProperty>>, TError,{id: string}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof restoreProperty>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+
+      const mutationOptions = getRestorePropertyMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary Permanently delete a property and its physical structure
+ */
+export const permanentlyDeleteProperty = (
+    id: string,
+ ) => {
+      
+      
+      return mainInstance<PropertyPermanentDeleteResponse>(
+      {url: `/api/v1/property-trash/${id}`, method: 'DELETE'
+    },
+      );
+    }
+  
+
+
+export const getPermanentlyDeletePropertyMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof permanentlyDeleteProperty>>, TError,{id: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof permanentlyDeleteProperty>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['permanentlyDeleteProperty'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof permanentlyDeleteProperty>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  permanentlyDeleteProperty(id,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PermanentlyDeletePropertyMutationResult = NonNullable<Awaited<ReturnType<typeof permanentlyDeleteProperty>>>
+    
+    export type PermanentlyDeletePropertyMutationError = ErrorResponse
+
+    /**
+ * @summary Permanently delete a property and its physical structure
+ */
+export const usePermanentlyDeleteProperty = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof permanentlyDeleteProperty>>, TError,{id: string}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof permanentlyDeleteProperty>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+
+      const mutationOptions = getPermanentlyDeletePropertyMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    

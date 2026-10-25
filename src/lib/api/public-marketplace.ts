@@ -1,5 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { mainInstance } from "@/api/mutator/custom-instance";
+import type { PublicListingMedia } from "@/api/models/publicListingMedia";
+import type { PublicPropertyListing } from "@/api/models/publicPropertyListing";
+import type { PublicPropertyRoom } from "@/api/models/publicPropertyRoom";
 import baseConfig from "@configs/base";
 import type { ContractStatus } from "@/lib/api/contracts";
 
@@ -8,42 +11,8 @@ export interface ApiEnvelope<T> {
   data?: T | null;
   errors?: unknown[] | null;
 }
-export interface PublicPropertyRoom {
-  id: string;
-  name: string;
-  capacity: number;
-  monthly_rent: number;
-  area_m2: number | null;
-}
-export interface PublicListingMedia {
-  id: string;
-  mime_type: string;
-  url: string;
-  is_cover: boolean;
-}
-export interface PublicProperty {
-  listing_id: string;
-  slug: string;
-  title: string;
-  description: string | null;
-  available_from: string | null;
-  owner_name: string;
-  contact_phone: string | null;
-  contact_email: string | null;
-  contact_zalo: string | null;
-  id: string;
-  name: string;
-  property_type: "HOUSE" | "MINI_APARTMENT" | "DORM" | "OTHER";
-  address_line: string;
-  city: string;
-  district: string | null;
-  ward: string | null;
-  latitude: number | null;
-  longitude: number | null;
-  monthly_rent: number | null;
-  rooms: PublicPropertyRoom[];
-  media: PublicListingMedia[];
-}
+export type { PublicListingMedia, PublicPropertyRoom };
+export type PublicProperty = PublicPropertyListing;
 export interface PublicPropertyPage {
   count: number;
   rows: PublicProperty[];

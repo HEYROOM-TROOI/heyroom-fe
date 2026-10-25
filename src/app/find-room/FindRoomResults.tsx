@@ -89,10 +89,16 @@ export function FindRoomResults({
       })),
     [provincesQuery.data],
   );
-  const provinceCode =
-    selectedProvinceCode ||
-    provincesQuery.data?.find((province) => province.name === draftFilters.city)?.code ||
-    "";
+  const matchingProvince = provincesQuery.data?.find((province) => {
+    const city = draftFilters.city.trim().toLocaleLowerCase("vi-VN");
+    const name = province.name
+      .replace(/^(tỉnh|thành phố)\s+/i, "")
+      .trim()
+      .toLocaleLowerCase("vi-VN");
+    return Boolean(city) && (city === name || name.includes(city) || city.includes(name));
+  });
+  const provinceCode = selectedProvinceCode || matchingProvince?.code || "";
+  const selectedCityValue = provinceCode || draftFilters.city;
   const communesQuery = useAddressKitCommunes(provinceCode);
   const communeOptions = useMemo(
     () =>
@@ -213,13 +219,14 @@ export function FindRoomResults({
               <SearchableSelect
                 label={<span className="font-semibold text-slate-700">Tỉnh / thành phố</span>}
                 options={provinceOptions}
-                value={provinceCode}
+                value={selectedCityValue}
+                allowCustomValue
                 onValueChange={(value) => {
                   const province = provincesQuery.data?.find((item) => item.code === value);
-                  setSelectedProvinceCode(value);
+                  setSelectedProvinceCode(province?.code ?? "");
                   setDraftFilters((current) => ({
                     ...current,
-                    city: province?.name ?? "",
+                    city: province?.name ?? value,
                     ward: "",
                   }));
                 }}

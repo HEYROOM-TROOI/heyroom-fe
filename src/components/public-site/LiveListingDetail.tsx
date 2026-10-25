@@ -10,8 +10,6 @@ import {
   Clock3,
   MapPin,
   MessageCircle,
-  Mail,
-  Phone,
   ShieldCheck,
   Star,
 } from "lucide-react";
@@ -342,62 +340,20 @@ export function LiveListingDetail({
             <aside className="h-fit border border-[#e8e2d8] bg-white p-5 lg:sticky lg:top-6">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-semibold text-[#b85e15]">KẾT NỐI CHỦ TRỌ</p>
-                  <h2 className="mt-2 text-lg font-semibold">Liên hệ hoặc thuê phòng</h2>
-                  <p className="mt-1 text-sm text-slate-600">
-                    Chủ nhà:{" "}
-                    <span className="font-semibold text-slate-900">{listing.owner_name}</span>
+                  <p className="text-xs font-semibold text-[#b85e15]">
+                    GỬI YÊU CẦU QUA HEYROOM
                   </p>
+                  <h2 className="mt-2 text-lg font-semibold">Liên hệ chủ nhà</h2>
                 </div>
                 <Clock3 className="size-5 text-[#123b70]" />
               </div>
               <p className="mt-3 text-sm leading-6 text-slate-600">
-                Liên hệ trực tiếp qua kênh chủ nhà công khai, hoặc gửi yêu cầu thuê một phòng
-                cụ thể ngay trên HeyRoom.
+                Chọn phòng và gửi yêu cầu xem hoặc thuê qua biểu mẫu. Chủ nhà sẽ tiếp nhận yêu
+                cầu trong HeyRoom.
               </p>
               <div className="mt-5 border-y border-slate-200 py-4 text-sm text-slate-500">
-                {listing.contact_phone || listing.contact_email || listing.contact_zalo ? (
-                  <div className="space-y-2">
-                    {listing.contact_phone && (
-                      <a
-                        className="flex items-center gap-2 font-semibold text-[#123b70] hover:underline"
-                        href={`tel:${listing.contact_phone}`}
-                      >
-                        <Phone className="size-4" />
-                        {listing.contact_phone}
-                      </a>
-                    )}
-                    {listing.contact_email && (
-                      <a
-                        className="flex items-center gap-2 font-semibold text-[#123b70] hover:underline"
-                        href={`mailto:${listing.contact_email}`}
-                      >
-                        <Mail className="size-4" />
-                        {listing.contact_email}
-                      </a>
-                    )}
-                    {listing.contact_zalo && (
-                      <a
-                        className="flex items-center gap-2 font-semibold text-[#123b70] hover:underline"
-                        href={
-                          listing.contact_zalo.startsWith("http")
-                            ? listing.contact_zalo
-                            : `https://zalo.me/${listing.contact_zalo.replace(/\D/g, "")}`
-                        }
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        <MessageCircle className="size-4" />
-                        Liên hệ qua Zalo
-                      </a>
-                    )}
-                  </div>
-                ) : (
-                  <p>
-                    Chủ nhà chưa công khai kênh liên hệ. Bạn có thể gửi yêu cầu thuê ngay bên
-                    dưới.
-                  </p>
-                )}
+                Thông tin liên hệ riêng của chủ nhà không hiển thị công khai. Bạn có thể gửi
+                yêu cầu qua biểu mẫu bên dưới.
               </div>
               <a
                 href="#gui-yeu-cau"

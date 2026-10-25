@@ -157,10 +157,10 @@ export function PublicSiteHeader() {
   };
 
   return (
-    <header className="relative z-30 border-b border-[#e8e2d8] bg-[#fbfaf7]/95 backdrop-blur-sm">
+    <header className="relative z-30 border-b border-slate-100 bg-white/95 backdrop-blur-sm">
       <nav
         aria-label="Điều hướng chính"
-        className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8 lg:px-10"
+        className="mx-auto flex max-w-[1300px] items-center justify-between px-5 py-1.5 sm:px-8 lg:pr-8 lg:pl-0"
       >
         <Link href="/" aria-label="HeyRoom - Trang chủ" className="shrink-0">
           <Image
@@ -169,11 +169,11 @@ export function PublicSiteHeader() {
             width={728}
             height={355}
             priority
-            className="h-auto w-32 sm:w-36"
+            className="h-auto w-32"
           />
         </Link>
 
-        <div className="hidden items-center gap-8 text-sm font-medium text-slate-700 md:flex">
+        <div className="hidden items-center gap-8 text-sm font-medium text-slate-700 lg:flex">
           {links.map((link) => (
             <Link key={link.href} href={link.href} className="transition hover:text-[#b85e15]">
               {link.label}
@@ -181,7 +181,7 @@ export function PublicSiteHeader() {
           ))}
         </div>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-3 lg:flex">
           {isHydrated && isAuthenticated ? (
             <AccountMenu />
           ) : (
@@ -195,7 +195,7 @@ export function PublicSiteHeader() {
           )}
           <Link
             href={hasOwnerAccess ? ROLE_DASHBOARD_ROUTES.owner : "/owner-application"}
-            className="rounded-full bg-[#123b70] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0d2f5b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
+            className="rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
           >
             {hasOwnerAccess ? "Quản lý nhà trọ" : "Dành cho chủ trọ"}
           </Link>
@@ -207,7 +207,7 @@ export function PublicSiteHeader() {
           aria-expanded={menuOpen}
           aria-controls="public-mobile-menu"
           onClick={() => setMenuOpen((open) => !open)}
-          className="inline-flex size-11 items-center justify-center rounded-full border border-slate-300 text-slate-800 md:hidden"
+          className="inline-flex size-11 items-center justify-center rounded-full border border-slate-300 text-slate-800 lg:hidden"
         >
           {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
         </button>
@@ -216,7 +216,7 @@ export function PublicSiteHeader() {
       {menuOpen && (
         <div
           id="public-mobile-menu"
-          className="absolute inset-x-0 top-full border-b border-[#e8e2d8] bg-[#fbfaf7] px-5 py-4 shadow-lg md:hidden"
+          className="absolute inset-x-0 top-full border-b border-[#e8e2d8] bg-[#fbfaf7] px-5 py-4 shadow-lg lg:hidden"
         >
           <div className="mx-auto flex max-w-7xl flex-col gap-1">
             {links.map((link) => (

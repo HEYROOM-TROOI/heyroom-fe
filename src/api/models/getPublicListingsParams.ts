@@ -39,6 +39,10 @@ city?: string;
  * @maxLength 100
  */
 district?: string;
+/**
+ * @maxLength 100
+ */
+ward?: string;
 property_type?: GetPublicListingsPropertyType;
 /**
  * @minimum 0

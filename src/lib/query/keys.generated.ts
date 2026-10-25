@@ -113,9 +113,14 @@ import {
   getGetPropertyInquiriesQueryKey,
 } from "@/api/endpoints/property-inquiry";
 import {
+  getGetManagedPropertyListingsQueryKey,
+  getGetManagedPropertyListingByIdQueryKey,
+} from "@/api/endpoints/property-listing";
+import {
   getGetPropertiesQueryKey,
   getGetPropertyByIdQueryKey,
   getGetPropertyBuildingsQueryKey,
+  getGetPropertyTrashQueryKey,
 } from "@/api/endpoints/property";
 import {
   getGetPublicListingsQueryKey,
@@ -360,12 +365,19 @@ export const queryKeys = {
     mine: getGetMyPropertyInquiriesQueryKey,
     list: getGetPropertyInquiriesQueryKey,
   },
+  propertyListing: {
+    all: ["/api/v1/property-listings"] as const,
+    lists: () => ["/api/v1/property-listings"] as const,
+    list: getGetManagedPropertyListingsQueryKey,
+    detail: getGetManagedPropertyListingByIdQueryKey,
+  },
   property: {
     all: ["/api/v1/properties"] as const,
     lists: () => ["/api/v1/properties"] as const,
     list: getGetPropertiesQueryKey,
     detail: getGetPropertyByIdQueryKey,
     buildings: getGetPropertyBuildingsQueryKey,
+    trash: getGetPropertyTrashQueryKey,
   },
   publicListing: {
     all: ["/api/v1/public/listings"] as const,

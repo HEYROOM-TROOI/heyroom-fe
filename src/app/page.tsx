@@ -6,13 +6,11 @@ import {
   ArrowRight,
   Building2,
   Check,
-  Compass,
   CreditCard,
   FileSignature,
   Home,
   KeyRound,
   LayoutDashboard,
-  MapPin,
   MessageCircle,
   ReceiptText,
   Search,
@@ -23,6 +21,7 @@ import {
 import { PublicSiteFooter } from "@/components/public-site/PublicSiteFooter";
 import { PublicSiteHeader } from "@/components/public-site/PublicSiteHeader";
 import { FeaturedPublicListings } from "@/components/public-site/FeaturedPublicListings";
+import { HomeSearchForm } from "@/components/public-site/HomeSearchForm";
 
 const categories = [
   {
@@ -110,94 +109,73 @@ const features = [
 
 export default function RootPage() {
   return (
-    <main className="relative min-h-screen overflow-x-clip bg-[#fbfaf7] text-slate-900">
+    <main className="relative min-h-dvh overflow-x-clip bg-white text-slate-900">
       <PublicSiteHeader />
 
-      <section className="relative isolate overflow-hidden border-b border-[#e8e2d8] bg-[#f1eee7] pt-28 sm:pt-32">
+      <section
+        aria-labelledby="home-hero-heading"
+        className="relative isolate overflow-hidden border-b border-slate-100 bg-white"
+      >
         <div
-          className="absolute inset-0 bg-[url('/thumnail.png')] bg-cover bg-[center]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_13%_78%,rgba(244,114,182,0.12),transparent_32%),radial-gradient(ellipse_at_59%_100%,rgba(45,212,191,0.13),transparent_38%)]"
           aria-hidden="true"
         />
-        <div
-          className="absolute inset-0 bg-[linear-gradient(90deg,#f1eee7_0%,#f1eee7_34%,rgba(241,238,231,0.88)_49%,rgba(241,238,231,0.22)_68%,rgba(18,59,112,0.08)_100%)]"
-          aria-hidden="true"
-        />
-        <div className="relative mx-auto grid min-h-[650px] max-w-7xl items-end px-5 pb-14 sm:px-8 sm:pb-20 lg:grid-cols-[1.08fr_0.92fr] lg:px-10 lg:pb-24">
-          <div className="max-w-xl">
-            <p className="mb-5 flex items-center gap-2 text-sm font-semibold text-[#b85e15]">
-              <span className="h-px w-8 bg-[#e88022]" /> TÌM TRỌ VÀ QUẢN LÝ NƠI Ở
-            </p>
-            <h1 className="text-5xl leading-[0.98] font-semibold tracking-[-0.045em] text-slate-950 sm:text-6xl lg:text-7xl">
-              Tìm nơi ở phù hợp. Thuê trọ an tâm hơn.
+        <div className="relative mx-auto grid max-w-[1300px] gap-x-12 px-5 pt-10 pb-14 sm:px-8 sm:pt-14 sm:pb-20 lg:grid-cols-[0.96fr_1.04fr] lg:px-0 lg:pt-[46px] lg:pb-24">
+          <div className="relative z-10 flex flex-col lg:pt-12">
+            <h1
+              id="home-hero-heading"
+              className="max-w-[620px] text-5xl leading-[1.08] font-semibold tracking-[-0.045em] text-slate-950 sm:text-6xl lg:text-[3.25rem] lg:leading-[1.1] lg:tracking-[-0.055em] xl:text-[4.25rem] xl:tracking-[-0.06em]"
+            >
+              <span className="block">Tìm nơi ở phù hợp.</span>
+              <span className="block">Thuê trọ an tâm hơn.</span>
             </h1>
-            <p className="mt-7 max-w-lg text-base leading-7 text-slate-600 sm:text-lg">
-              Xem thông tin khu nhà, phòng và khu vực trước khi liên hệ. Khi đã thuê, người
-              thuê và chủ trọ tiếp tục làm việc trong cùng một hệ thống.
+            <p className="mt-11 max-w-[620px] text-base leading-7 text-slate-600 sm:text-lg">
+              Xem phòng rõ ràng, kết nối chủ trọ và quản lý việc thuê cùng HeyRoom.
             </p>
-            <div className="mt-9 flex flex-wrap items-center gap-3">
+            <div className="mt-10">
               <Link
                 href="/find-room"
-                className="inline-flex items-center gap-2 rounded-full bg-[#123b70] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_12px_24px_-12px_rgba(18,59,112,0.55)] transition hover:bg-[#0d2f5b]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#123b70] px-6 py-2 text-sm font-semibold text-white shadow-[0_12px_24px_-12px_rgba(18,59,112,0.45)] transition hover:bg-[#0d2f5b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
               >
-                Tìm nhà trọ <ArrowRight className="size-4" />
-              </Link>
-              <Link
-                href="/register"
-                className="rounded-full px-4 py-3 text-sm font-semibold text-slate-700 hover:text-[#c96a13]"
-              >
-                Dành cho chủ trọ
+                Bắt đầu tìm trọ <ArrowRight className="size-4" />
               </Link>
             </div>
-            <form
-              action="/find-room"
-              method="get"
-              className="mt-7 grid gap-3 border border-white/80 bg-white p-3 shadow-[0_20px_45px_-30px_rgba(15,23,42,0.5)] sm:grid-cols-[1fr_auto]"
-            >
-              <label className="sr-only" htmlFor="home-search-location">
-                Khu vực muốn tìm
-              </label>
-              <span className="relative">
-                <MapPin className="pointer-events-none absolute top-3.5 left-3 size-4 text-slate-400" />
-                <input
-                  id="home-search-location"
-                  name="q"
-                  placeholder="Bạn muốn tìm ở khu vực nào?"
-                  className="h-11 w-full border border-slate-200 pr-3 pl-10 text-sm outline-none focus:border-[#123b70] focus:ring-2 focus:ring-[#123b70]/20"
+          </div>
+
+          <div className="relative mt-8 h-[300px] sm:h-[440px] lg:mt-0 lg:h-[440px] xl:h-[636px] xl:max-w-[620px]">
+            <div className="grid h-full grid-cols-[0.95fr_1.05fr] grid-rows-2 gap-3 sm:gap-5 xl:block">
+              <div className="relative min-h-0 overflow-hidden rounded-2xl bg-slate-100 sm:rounded-[1.5rem] xl:absolute xl:top-0 xl:left-0 xl:h-[222px] xl:w-[48%]">
+                <Image
+                  src="/landing/property-apartment.jpg"
+                  alt="Căn hộ cho thuê minh hoạ"
+                  fill
+                  sizes="(min-width: 1024px) 24vw, 48vw"
+                  className="object-cover"
                 />
-              </span>
-              <button
-                type="submit"
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#e88022] px-5 text-sm font-semibold text-slate-950 transition hover:bg-[#f19a45] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b85e15]"
-              >
-                <Search className="size-4" /> Tìm kiếm
-              </button>
-            </form>
-            <p className="mt-3 text-xs leading-5 text-slate-500">
-              Khách có thể xem trang công khai mà không cần đăng nhập.
-            </p>
-          </div>
-          <div className="relative mt-12 hidden max-w-sm justify-self-end lg:block">
-            <div className="border border-white/80 bg-white p-6 shadow-[0_20px_45px_-25px_rgba(15,23,42,0.4)]">
-              <Compass className="size-6 text-[#e88022]" />
-              <h2 className="mt-5 text-xl font-semibold text-slate-950">
-                Từ tìm phòng đến nhận nhà
-              </h2>
-              <ol className="mt-5 space-y-4 text-sm text-slate-600">
-                {[
-                  "Xem thông tin và khu vực",
-                  "Liên hệ hoặc hẹn chủ trọ",
-                  "Gặp trực tiếp, thống nhất việc thuê",
-                ].map((step, index) => (
-                  <li key={step} className="flex items-start gap-3">
-                    <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-[#f1eee7] text-xs font-semibold text-[#123b70]">
-                      {index + 1}
-                    </span>
-                    {step}
-                  </li>
-                ))}
-              </ol>
+              </div>
+              <div className="relative row-span-2 min-h-0 overflow-hidden rounded-2xl bg-slate-100 sm:rounded-[1.5rem] xl:absolute xl:top-[134px] xl:right-0 xl:h-[502px] xl:w-[48.4%]">
+                <Image
+                  src="/landing/community.jpg"
+                  alt="Khu nhà ở minh hoạ"
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 30vw, 52vw"
+                  className="object-cover"
+                />
+              </div>
+              <div className="relative min-h-0 overflow-hidden rounded-2xl bg-slate-100 sm:rounded-[1.5rem] xl:absolute xl:top-[247px] xl:left-0 xl:h-[276px] xl:w-[48%]">
+                <Image
+                  src="/landing/property-house.jpg"
+                  alt="Nhà cho thuê minh hoạ"
+                  fill
+                  sizes="(min-width: 1024px) 24vw, 48vw"
+                  className="object-cover"
+                />
+              </div>
             </div>
           </div>
+
+          <HomeSearchForm />
         </div>
       </section>
 

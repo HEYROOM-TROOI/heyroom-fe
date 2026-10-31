@@ -27,7 +27,9 @@ RUN pnpm install --frozen-lockfile --prod
 # Next.js standalone build
 FROM base AS build
 COPY . .
-RUN pnpm gen:api || true
+# The committed Orval client in src/api is the source of truth for image
+# builds: regenerating here would need the BE openapi.json, which is not in
+# this build context, and the old '|| true' silently shipped a stale client.
 RUN pnpm build
 
 # ── Stage 5: production ──────────────────────────────────────
@@ -53,4 +55,6 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
     CMD curl -f http://localhost:3000/api/health || exit 1
 ENTRYPOINT ["dumb-init", "--"]
-CMD ["pnpm", "start"]
+# The production stage starts from the plain node image (not `base`), so the
+# global pnpm from the build stages is absent here — run via npm.
+CMD ["npm", "run", "start"]

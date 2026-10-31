@@ -1,0 +1,19 @@
+{
+  "api": {
+    "generic": "Something went wrong. Please try again later.",
+    "network": "Cannot reach the server. Check your connection and try again.",
+    "unauthorized": "Your session has expired. Please log in again.",
+    "forbidden": "You do not have permission to perform this action.",
+    "notFound": "The requested data was not found.",
+    "server": "The server is having trouble. Please try again later."
+  },
+  "page": {
+    "title": "Something went wrong",
+    "description": "We could not load this page. Please try again.",
+    "action": "Retry"
+  },
+  "toast": {
+    "actionFailed": "The action did not complete. Please try again.",
+    "actionSucceeded": "Action completed successfully."
+  }
+}

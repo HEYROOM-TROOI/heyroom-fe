@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2, KeyRound, ShieldCheck } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -15,34 +14,50 @@ import {
 } from "@/lib/api/public-marketplace";
 import { sortPublicListingRooms } from "@/lib/public-listing-room";
 import { useAuthStore } from "@/lib/stores";
+import { useFormat } from "@/lib/i18n/use-format";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import type { AppLocale } from "@/i18n/routing";
 
-const rentalRequestSchema = z.object({
-  roomId: z.string().uuid("Vui lòng chọn phòng muốn thuê."),
-  contactName: z.string().trim().min(1, "Vui lòng nhập họ tên.").max(200),
-  contactEmail: z.email("Email chưa đúng định dạng.").max(255),
-  contactPhone: z
-    .string()
-    .trim()
-    .min(8, "Số điện thoại cần ít nhất 8 ký tự.")
-    .max(25)
-    .regex(/^[+()\d\s.-]+$/, "Số điện thoại có ký tự không hợp lệ."),
-  moveInDate: z.string().min(1, "Vui lòng chọn ngày muốn chuyển vào."),
-  occupantCount: z.number().int().min(1, "Cần ít nhất 1 người ở.").max(50),
-  message: z.string().max(3000, "Lời nhắn tối đa 3.000 ký tự."),
-  handoffConsent: z
-    .boolean()
-    .refine((value) => value, "Bạn cần đồng ý để chủ nhà tiếp nhận hồ sơ thuê."),
-});
+/** Validation message maps keyed by locale (vi is the source of truth). */
+const RENTAL_REQUEST_MESSAGES = {
+  vi: {
+    roomRequired: "Vui lòng chọn phòng muốn thuê.",
+    nameRequired: "Vui lòng nhập họ tên.",
+    emailInvalid: "Email chưa đúng định dạng.",
+    phoneMin: "Số điện thoại cần ít nhất 8 ký tự.",
+    phoneInvalid: "Số điện thoại có ký tự không hợp lệ.",
+    messageMax: "Lời nhắn tối đa 3.000 ký tự.",
+  },
+  en: {
+    roomRequired: "Please choose the room you want to rent.",
+    nameRequired: "Please enter your full name.",
+    emailInvalid: "Email address is not valid.",
+    phoneMin: "Phone number needs at least 8 characters.",
+    phoneInvalid: "Phone number contains invalid characters.",
+    messageMax: "Message can be at most 3,000 characters.",
+  },
+} as const;
 
-type RentalRequest = z.infer<typeof rentalRequestSchema>;
+type RentalRequestMessageKey = keyof (typeof RENTAL_REQUEST_MESSAGES)["vi"];
+
+function createRentalRequestSchema(messages: Record<RentalRequestMessageKey, string>) {
+  return z.object({
+    roomId: z.string().uuid(messages.roomRequired),
+    contactName: z.string().trim().min(1, messages.nameRequired).max(200),
+    contactEmail: z.email(messages.emailInvalid).max(255),
+    contactPhone: z
+      .string()
+      .trim()
+      .min(8, messages.phoneMin)
+      .max(25)
+      .regex(/^[+()\d\s.-]+$/, messages.phoneInvalid),
+    message: z.string().max(3000, messages.messageMax),
+  });
+}
+
+type RentalRequest = z.infer<ReturnType<typeof createRentalRequestSchema>>;
 type StoredDraft = { expiresAt: number; values: RentalRequest };
 const DRAFT_TTL_MS = 30 * 60 * 1000;
-
-function today(): string {
-  const value = new Date();
-  value.setMinutes(value.getMinutes() - value.getTimezoneOffset());
-  return value.toISOString().slice(0, 10);
-}
 
 function draftKey(slug: string) {
   return `heyroom:rental-request:${slug}`;
@@ -67,19 +82,26 @@ export function ListingInquiryForm({
   const sortedRooms = useMemo(() => sortPublicListingRooms(listing.rooms), [listing.rooms]);
   const router = useRouter();
   const pathname = usePathname();
+  const t = useTranslations("public.inquiryForm");
+  const locale = useLocale() as AppLocale;
+  const fmt = useFormat();
   const user = useAuthStore((state) => state.user);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isHydrated = useAuthStore((state) => state.isHydrated);
   const [receiptId, setReceiptId] = useState<string | null>(null);
   const [requestError, setRequestError] = useState("");
   const restored = useRef(false);
+  const rentalRequestSchema = useMemo(
+    () =>
+      createRentalRequestSchema(RENTAL_REQUEST_MESSAGES[locale] ?? RENTAL_REQUEST_MESSAGES.vi),
+    [locale],
+  );
   const {
     register,
     handleSubmit,
     getValues,
     reset,
     setValue,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm<RentalRequest>({
     resolver: zodResolver(rentalRequestSchema),
@@ -89,14 +111,9 @@ export function ListingInquiryForm({
       contactName: "",
       contactEmail: "",
       contactPhone: "",
-      moveInDate: "",
-      occupantCount: 1,
       message: "",
-      handoffConsent: false,
     },
   });
-  const selectedRoom = sortedRooms.find((room) => room.id === watch("roomId"));
-
   useEffect(() => {
     if (restored.current || !isHydrated) return;
     restored.current = true;
@@ -110,7 +127,7 @@ export function ListingInquiryForm({
     } catch {
       sessionStorage.removeItem(draftKey(listing.slug));
     }
-  }, [isHydrated, listing.slug, reset]);
+  }, [isHydrated, listing.slug, rentalRequestSchema, reset]);
 
   useEffect(() => {
     if (!isHydrated || !isAuthenticated || !user) return;
@@ -136,14 +153,6 @@ export function ListingInquiryForm({
 
   const onSubmit = handleSubmit(async (values) => {
     setRequestError("");
-    if (values.moveInDate < today()) {
-      setRequestError("Ngày chuyển vào không thể nằm trong quá khứ.");
-      return;
-    }
-    if (selectedRoom && values.occupantCount > selectedRoom.capacity) {
-      setRequestError(`Phòng này phù hợp tối đa ${selectedRoom.capacity} người.`);
-      return;
-    }
     if (!isHydrated) return;
     if (!isAuthenticated || !user) {
       storeDraft(listing.slug, values);
@@ -158,19 +167,13 @@ export function ListingInquiryForm({
         contact_name: values.contactName.trim(),
         contact_email: values.contactEmail.trim(),
         contact_phone: values.contactPhone.trim(),
-        move_in_date: values.moveInDate,
-        occupant_count: values.occupantCount,
-        handoff_consent: true,
         message: values.message.trim() || null,
       });
-      if (!response.data?.id) throw new Error("Yêu cầu chưa nhận được mã xác nhận.");
+      if (!response.data?.id) throw new Error(t("missingReceiptId"));
       sessionStorage.removeItem(draftKey(listing.slug));
       setReceiptId(response.data.id);
     } catch (error) {
-      setRequestError(
-        (error as { message?: string }).message ||
-          "Không gửi được yêu cầu. Vui lòng thử lại sau.",
-      );
+      setRequestError((error as { message?: string }).message || t("submitFailed"));
     }
   });
 
@@ -178,17 +181,18 @@ export function ListingInquiryForm({
     return (
       <div role="status" className="border border-emerald-200 bg-emerald-50 p-5">
         <CheckCircle2 className="size-6 text-emerald-700" />
-        <h3 className="mt-3 font-semibold text-emerald-950">Đã gửi yêu cầu thuê phòng</h3>
+        <h3 className="mt-3 font-semibold text-emerald-950">{t("successTitle")}</h3>
         <p className="mt-1 text-sm leading-6 text-emerald-900">
-          Mã yêu cầu: <span className="font-mono">{receiptId}</span>. Khi chủ nhà tiếp nhận, hồ
-          sơ thuê chờ sẽ được tạo từ tài khoản của bạn. Phòng chỉ được ghi nhận đang thuê sau
-          khi hoàn tất hợp đồng.
+          {t.rich("successBody", {
+            id: receiptId,
+            mono: (chunks) => <span className="font-mono">{chunks}</span>,
+          })}
         </p>
         <Link
           href="/account/requests"
           className="mt-4 inline-block text-sm font-semibold text-emerald-950 underline underline-offset-4"
         >
-          Theo dõi yêu cầu của tôi
+          {t("trackRequest")}
         </Link>
       </div>
     );
@@ -196,7 +200,7 @@ export function ListingInquiryForm({
   return (
     <form onSubmit={(event) => void onSubmit(event)} className="space-y-5" noValidate>
       <label className="block text-sm font-medium text-slate-700">
-        Phòng muốn thuê <span className="text-rose-600">*</span>
+        {t("roomLabel")} <span className="text-rose-600">*</span>
         <select
           {...roomField}
           onChange={(event) => {
@@ -208,7 +212,7 @@ export function ListingInquiryForm({
         >
           {sortedRooms.map((room) => (
             <option key={room.id} value={room.id}>
-              {room.name} · {new Intl.NumberFormat("vi-VN").format(room.monthly_rent)} ₫/tháng
+              {room.name} · {fmt.number(room.monthly_rent)} {t("perMonth")}
               {room.area_m2 ? ` · ${room.area_m2} m²` : ""}
             </option>
           ))}
@@ -222,20 +226,18 @@ export function ListingInquiryForm({
       <div className="grid gap-4 sm:grid-cols-2">
         {isHydrated && isAuthenticated && user ? (
           <div className="flex items-center justify-between gap-3 border border-slate-200 bg-slate-50 px-4 py-3 sm:col-span-2">
-            <p className="text-xs leading-5 text-slate-600">
-              Dùng thông tin đã lưu trong tài khoản để điền nhanh form.
-            </p>
+            <p className="text-xs leading-5 text-slate-600">{t("autofillHint")}</p>
             <button
               type="button"
               onClick={fillFromAccount}
               className="shrink-0 text-xs font-semibold text-[#123b70] hover:underline"
             >
-              Điền từ tài khoản
+              {t("autofillButton")}
             </button>
           </div>
         ) : null}
         <label className="text-sm font-medium text-slate-700">
-          Họ và tên <span className="text-rose-600">*</span>
+          {t("nameLabel")} <span className="text-rose-600">*</span>
           <input
             {...register("contactName")}
             autoComplete="name"
@@ -248,7 +250,7 @@ export function ListingInquiryForm({
           )}
         </label>
         <label className="text-sm font-medium text-slate-700">
-          Số điện thoại <span className="text-rose-600">*</span>
+          {t("phoneLabel")} <span className="text-rose-600">*</span>
           <input
             {...register("contactPhone")}
             type="tel"
@@ -262,7 +264,7 @@ export function ListingInquiryForm({
           )}
         </label>
         <label className="text-sm font-medium text-slate-700 sm:col-span-2">
-          Email <span className="text-rose-600">*</span>
+          {t("emailLabel")} <span className="text-rose-600">*</span>
           <input
             {...register("contactEmail")}
             type="email"
@@ -275,45 +277,14 @@ export function ListingInquiryForm({
             </span>
           )}
         </label>
-        <label className="text-sm font-medium text-slate-700">
-          Ngày muốn chuyển vào <span className="text-rose-600">*</span>
-          <input
-            {...register("moveInDate")}
-            type="date"
-            lang="vi-VN"
-            min={today()}
-            className="mt-2 h-11 w-full border border-slate-300 bg-white px-3 outline-none focus:border-[#123b70]"
-          />
-          {errors.moveInDate && (
-            <span role="alert" className="mt-1 block text-xs text-rose-700">
-              {errors.moveInDate.message}
-            </span>
-          )}
-        </label>
-        <label className="text-sm font-medium text-slate-700">
-          Số người ở <span className="text-rose-600">*</span>
-          <input
-            {...register("occupantCount", { valueAsNumber: true })}
-            type="number"
-            min={1}
-            max={selectedRoom?.capacity ?? 50}
-            step={1}
-            className="mt-2 h-11 w-full border border-slate-300 bg-white px-3 outline-none focus:border-[#123b70]"
-          />
-          {errors.occupantCount && (
-            <span role="alert" className="mt-1 block text-xs text-rose-700">
-              {errors.occupantCount.message}
-            </span>
-          )}
-        </label>
       </div>
       <label className="block text-sm font-medium text-slate-700">
-        Lời nhắn (không bắt buộc)
+        {t("messageLabel")}
         <Textarea
           {...register("message")}
           rows={4}
           maxLength={3000}
-          placeholder="Điều bạn muốn chủ nhà biết trước khi tiếp nhận yêu cầu…"
+          placeholder={t("messagePlaceholder")}
         />
         {errors.message && (
           <span role="alert" className="mt-1 block text-xs text-rose-700">
@@ -321,23 +292,6 @@ export function ListingInquiryForm({
           </span>
         )}
       </label>
-      <label className="flex cursor-pointer items-start gap-3 border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-700">
-        <input
-          {...register("handoffConsent")}
-          type="checkbox"
-          className="mt-1 size-4 accent-[#123b70]"
-        />
-        <span>
-          Tôi đồng ý để chủ nhà dùng thông tin tài khoản này tạo hồ sơ người thuê ở trạng thái
-          chờ nếu yêu cầu được tiếp nhận. Việc này chưa giữ phòng và chưa tạo quan hệ thuê cho
-          đến khi hợp đồng hoàn tất.
-        </span>
-      </label>
-      {errors.handoffConsent && (
-        <p role="alert" className="text-xs text-rose-700">
-          {errors.handoffConsent.message}
-        </p>
-      )}
       {requestError && (
         <p
           role="alert"
@@ -349,10 +303,7 @@ export function ListingInquiryForm({
       {isHydrated && !isAuthenticated ? (
         <div className="flex items-start gap-3 bg-slate-50 p-4 text-sm leading-6 text-slate-600">
           <ShieldCheck className="mt-0.5 size-5 shrink-0 text-[#123b70]" />
-          <p>
-            Cần đăng nhập để gửi và theo dõi yêu cầu. Bạn chưa cần cung cấp giấy tờ tùy thân ở
-            bước này.
-          </p>
+          <p>{t("loginNote")}</p>
         </div>
       ) : null}
       <Button
@@ -361,11 +312,7 @@ export function ListingInquiryForm({
         className="min-h-11"
       >
         <KeyRound className="mr-2 size-4" />
-        {isSubmitting
-          ? "Đang gửi…"
-          : !isAuthenticated
-            ? "Đăng nhập và gửi yêu cầu thuê"
-            : "Gửi yêu cầu thuê phòng"}
+        {isSubmitting ? t("submitting") : !isAuthenticated ? t("submitLogin") : t("submit")}
       </Button>
     </form>
   );

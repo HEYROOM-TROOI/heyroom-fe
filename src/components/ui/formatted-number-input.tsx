@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Minus, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 interface FormattedNumberInputProps extends Omit<
@@ -46,6 +47,7 @@ export function FormattedNumberInput({
   disabled,
   ...props
 }: FormattedNumberInputProps) {
+  const t = useTranslations("common");
   const inputId =
     id ?? (typeof label === "string" ? label.toLowerCase().replace(/\s+/g, "-") : undefined);
   const formattedValue =
@@ -105,7 +107,12 @@ export function FormattedNumberInput({
           ) : null}
           <button
             type="button"
-            aria-label={`Giảm ${typeof label === "string" ? label.replace(" *", "") : "giá trị"}`}
+            aria-label={t("components.formattedNumberInput.decrease", {
+              label:
+                typeof label === "string"
+                  ? label.replace(" *", "")
+                  : t("components.formattedNumberInput.value"),
+            })}
             onClick={() => updateByStep(-1)}
             disabled={
               disabled || (numericMin !== undefined && (value ?? numericMin) <= numericMin)
@@ -116,7 +123,12 @@ export function FormattedNumberInput({
           </button>
           <button
             type="button"
-            aria-label={`Tăng ${typeof label === "string" ? label.replace(" *", "") : "giá trị"}`}
+            aria-label={t("components.formattedNumberInput.increase", {
+              label:
+                typeof label === "string"
+                  ? label.replace(" *", "")
+                  : t("components.formattedNumberInput.value"),
+            })}
             onClick={() => updateByStep(1)}
             disabled={
               disabled || (numericMax !== undefined && (value ?? numericMax) >= numericMax)

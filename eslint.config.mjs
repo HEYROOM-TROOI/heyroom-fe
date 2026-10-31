@@ -9,6 +9,8 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    // Isolated acceptance runtime copies contain generated Next bundles.
+    ".b06-runtime/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

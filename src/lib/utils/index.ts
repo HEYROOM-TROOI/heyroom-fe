@@ -1,13 +1,20 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { format, parseISO } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enUS, vi } from "date-fns/locale";
+import { LOCALE_TAGS, type AppLocale } from "@/i18n/routing";
+
+const DATE_FNS_LOCALES = { vi, en: enUS } as const;
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatDate(date: string | Date | null | undefined, pattern = "dd/MM/yyyy") {
+export function formatDate(
+  date: string | Date | null | undefined,
+  pattern = "dd/MM/yyyy",
+  locale: AppLocale = "vi",
+) {
   if (!date) return "-";
 
   try {
@@ -18,26 +25,29 @@ export function formatDate(date: string | Date | null | undefined, pattern = "dd
       return "-";
     }
 
-    return format(d, pattern, { locale: vi });
+    return format(d, pattern, { locale: DATE_FNS_LOCALES[locale] });
   } catch (error) {
     console.error("Error formatting date:", error);
     return "-";
   }
 }
 
-export function formatDateTime(date: string | Date | null | undefined) {
-  return formatDate(date, "dd/MM/yyyy HH:mm");
+export function formatDateTime(
+  date: string | Date | null | undefined,
+  locale: AppLocale = "vi",
+) {
+  return formatDate(date, "dd/MM/yyyy HH:mm", locale);
 }
 
-export function formatCurrency(amount: number) {
-  return new Intl.NumberFormat("vi-VN", {
+export function formatCurrency(amount: number, locale: AppLocale = "vi") {
+  return new Intl.NumberFormat(LOCALE_TAGS[locale], {
     style: "currency",
     currency: "VND",
   }).format(amount);
 }
 
-export function formatNumber(value: number) {
-  return new Intl.NumberFormat("vi-VN").format(value);
+export function formatNumber(value: number, locale: AppLocale = "vi") {
+  return new Intl.NumberFormat(LOCALE_TAGS[locale]).format(value);
 }
 
 export function getInitials(name: string) {

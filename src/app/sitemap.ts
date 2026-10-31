@@ -1,34 +1,25 @@
 import type { MetadataRoute } from "next";
+import { routing } from "@/i18n/routing";
 
 const SITE_URL = "https://heyroom-dev.meucorp.com";
+
+/** Public, indexable routes — each emitted once per locale (FE-I18N-01 §5.4). */
+const PUBLIC_PATHS = ["", "/find-room", "/blog", "/privacy-policy", "/owner-application"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
 
-  return [
-    {
-      url: SITE_URL,
+  return routing.locales.flatMap((locale) =>
+    PUBLIC_PATHS.map((path) => ({
+      url: `${SITE_URL}/${locale}${path}`,
       lastModified,
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    {
-      url: `${SITE_URL}/login`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${SITE_URL}/privacy-policy`,
-      lastModified,
-      changeFrequency: "yearly",
-      priority: 0.5,
-    },
-    {
-      url: `${SITE_URL}/delete-account`,
-      lastModified,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-  ];
+      changeFrequency: "weekly" as const,
+      priority: path === "" ? 1 : 0.7,
+      alternates: {
+        languages: Object.fromEntries(
+          routing.locales.map((l) => [l, `${SITE_URL}/${l}${path}`]),
+        ),
+      },
+    })),
+  );
 }

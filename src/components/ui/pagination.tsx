@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { PaginationMeta } from "@/lib/types";
 
@@ -57,6 +58,7 @@ function PaginationLink({ className, isActive, ...props }: PaginationLinkProps) 
 }
 
 function PaginationPrevious({ className, ...props }: React.ComponentProps<"button">) {
+  const t = useTranslations("common");
   return (
     <button
       data-slot="pagination-previous"
@@ -70,12 +72,13 @@ function PaginationPrevious({ className, ...props }: React.ComponentProps<"butto
       {...props}
     >
       <ChevronLeft className="h-4 w-4" />
-      <span className="sr-only">Previous page</span>
+      <span className="sr-only">{t("pagination.previous")}</span>
     </button>
   );
 }
 
 function PaginationNext({ className, ...props }: React.ComponentProps<"button">) {
+  const t = useTranslations("common");
   return (
     <button
       data-slot="pagination-next"
@@ -89,12 +92,13 @@ function PaginationNext({ className, ...props }: React.ComponentProps<"button">)
       {...props}
     >
       <ChevronRight className="h-4 w-4" />
-      <span className="sr-only">Next page</span>
+      <span className="sr-only">{t("pagination.next")}</span>
     </button>
   );
 }
 
 function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span">) {
+  const t = useTranslations("common");
   return (
     <span
       data-slot="pagination-ellipsis"
@@ -103,7 +107,7 @@ function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span"
       {...props}
     >
       <MoreHorizontal className="h-4 w-4 text-[var(--text-muted)]" />
-      <span className="sr-only">More pages</span>
+      <span className="sr-only">{t("components.pagination.morePages")}</span>
     </span>
   );
 }
@@ -117,6 +121,7 @@ interface PaginationProps {
 }
 
 function Pagination({ meta, onPageChange, className }: PaginationProps) {
+  const t = useTranslations("common");
   const { page, totalPages, total, pageSize } = meta;
   const from = (page - 1) * pageSize + 1;
   const to = Math.min(page * pageSize, total);
@@ -131,7 +136,7 @@ function Pagination({ meta, onPageChange, className }: PaginationProps) {
         <span className="font-medium text-[var(--text-secondary)]">
           {from}–{to}
         </span>{" "}
-        / {total} kết quả
+        {t("components.pagination.results", { total })}
       </p>
 
       <div className="flex items-center gap-0.5">

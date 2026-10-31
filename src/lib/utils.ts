@@ -5,9 +5,9 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-/** Format số tiền VND */
-export function formatCurrency(amount: number, currency = "VND"): string {
-  return new Intl.NumberFormat("vi-VN", {
+/** Format số tiền VND — locale-aware tag, currency luôn là VND (FE-I18N-01 §4.7). */
+export function formatCurrency(amount: number, currency = "VND", localeTag = "vi-VN"): string {
+  return new Intl.NumberFormat(localeTag, {
     style: "currency",
     currency,
     maximumFractionDigits: 0,
@@ -15,18 +15,21 @@ export function formatCurrency(amount: number, currency = "VND"): string {
 }
 
 /** Format số ngắn gọn (1.2k, 3.4M) */
-export function formatNumber(value: number): string {
+export function formatNumber(value: number, localeTag = "vi-VN"): string {
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
   if (value >= 1_000) return `${(value / 1_000).toFixed(1)}k`;
-  return value.toLocaleString("vi-VN");
+  return value.toLocaleString(localeTag);
 }
 
 /** Format ngày dd/MM/yyyy */
-export function formatDate(value: string | Date | null | undefined): string {
+export function formatDate(
+  value: string | Date | null | undefined,
+  localeTag = "vi-VN",
+): string {
   if (!value) return "-";
   const date = typeof value === "string" ? new Date(value) : value;
   if (isNaN(date.getTime())) return "-";
-  return date.toLocaleDateString("vi-VN", {
+  return date.toLocaleDateString(localeTag, {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -34,11 +37,14 @@ export function formatDate(value: string | Date | null | undefined): string {
 }
 
 /** Format ngày + giờ dd/MM/yyyy HH:mm */
-export function formatDateTime(value: string | Date | null | undefined): string {
+export function formatDateTime(
+  value: string | Date | null | undefined,
+  localeTag = "vi-VN",
+): string {
   if (!value) return "-";
   const date = typeof value === "string" ? new Date(value) : value;
   if (isNaN(date.getTime())) return "-";
-  return date.toLocaleString("vi-VN", {
+  return date.toLocaleString(localeTag, {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",

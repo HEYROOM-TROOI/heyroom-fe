@@ -1,4 +1,16 @@
+import type { AppLocale } from "@/i18n/routing";
+import { localeTag } from "@/lib/i18n/format";
 import type { PublicProperty } from "@/lib/api/public-marketplace";
+
+/**
+ * Locale-aware label lookups (FE-I18N-01). The `vi` wording is the source of
+ * truth; callers pass the current locale (default `vi` keeps the historical
+ * one-argument callsites rendering Vietnamese).
+ */
+const LABELS: Record<AppLocale, { contact: string; perMonth: string }> = {
+  vi: { contact: "Liên hệ", perMonth: "₫/tháng" },
+  en: { contact: "Contact", perMonth: "₫/month" },
+};
 
 export function publicListingRentRange(listing: PublicProperty) {
   const rents = listing.rooms.map((room) => room.monthly_rent);
@@ -11,12 +23,16 @@ export function publicListingRentRange(listing: PublicProperty) {
   };
 }
 
-export function formatPublicListingRentRange(listing: PublicProperty): string {
+export function formatPublicListingRentRange(
+  listing: PublicProperty,
+  locale: AppLocale = "vi",
+): string {
   const range = publicListingRentRange(listing);
-  if (!range) return "Liên hệ";
+  if (!range) return LABELS[locale].contact;
 
-  const format = (value: number) => new Intl.NumberFormat("vi-VN").format(value);
+  const format = (value: number) => new Intl.NumberFormat(localeTag(locale)).format(value);
+  const perMonth = LABELS[locale].perMonth;
   return range.minimum === range.maximum
-    ? `${format(range.minimum)} ₫/tháng`
-    : `${format(range.minimum)} – ${format(range.maximum)} ₫/tháng`;
+    ? `${format(range.minimum)} ${perMonth}`
+    : `${format(range.minimum)} – ${format(range.maximum)} ${perMonth}`;
 }

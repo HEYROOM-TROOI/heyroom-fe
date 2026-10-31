@@ -326,10 +326,11 @@ export const residentQueryKeys = {
     ["resident-domain", "records", params] as const,
 };
 
-export function useResidents(params?: ResidentListParams) {
+export function useResidents(params?: ResidentListParams, enabled = true) {
   return useQuery({
     queryKey: residentQueryKeys.list(params),
     queryFn: () => listResidents(params),
+    enabled,
   });
 }
 

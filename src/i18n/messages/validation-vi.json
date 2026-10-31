@@ -1,0 +1,87 @@
+{
+  "common": {
+    "required": "Vui lòng nhập {field}",
+    "selectRequired": "Vui lòng chọn {field}",
+    "invalid": "{field} không hợp lệ"
+  },
+  "auth": {
+    "emailInvalid": "Email không hợp lệ",
+    "passwordMin": "Mật khẩu tối thiểu 6 ký tự",
+    "passwordMin8": "Mật khẩu cần ít nhất 8 ký tự",
+    "confirmPasswordMismatch": "Mật khẩu xác nhận chưa khớp",
+    "nameRequired": "Vui lòng nhập tên của bạn",
+    "phoneInvalid": "Số điện thoại không hợp lệ",
+    "otpInvalid": "Mã xác thực gồm 6 chữ số"
+  },
+  "property": {
+    "nameRequired": "Vui lòng nhập tên nơi cho thuê",
+    "addressRequired": "Vui lòng nhập địa chỉ",
+    "cityRequired": "Vui lòng nhập thành phố",
+    "provinceRequired": "Vui lòng nhập tỉnh / thành phố"
+  },
+  "building": {
+    "nameRequired": "Vui lòng nhập tên tòa nhà",
+    "codeMin": "Mã tối thiểu 3 ký tự",
+    "floorsRequired": "Vui lòng nhập số tầng",
+    "roomsPerFloorRequired": "Vui lòng nhập số phòng cho từng tầng",
+    "roomsInRowRequired": "Vui lòng nhập số phòng trong dãy",
+    "wardRequired": "Vui lòng chọn phường / xã",
+    "invalid": "Tòa nhà không hợp lệ"
+  },
+  "apartment": {
+    "nameRequired": "Vui lòng nhập tên căn hộ",
+    "codeRequired": "Vui lòng nhập mã căn hộ"
+  },
+  "room": {
+    "nameRequired": "Vui lòng nhập tên phòng"
+  },
+  "bed": {
+    "nameRequired": "Vui lòng nhập tên giường",
+    "selectAtLeastOne": "Vui lòng chọn ít nhất một giường"
+  },
+  "tenant": {
+    "nameRequired": "Vui lòng nhập họ tên",
+    "idNumberRequired": "Vui lòng nhập CCCD/CMND",
+    "phoneRequired": "Vui lòng nhập số điện thoại",
+    "residentIdRequired": "Resident ID là bắt buộc"
+  },
+  "contract": {
+    "codeRequired": "Vui lòng nhập mã hợp đồng",
+    "typeInvalid": "Loại hợp đồng không hợp lệ",
+    "propertyRequired": "Vui lòng chọn tài sản",
+    "buildingRequired": "Vui lòng chọn tòa nhà",
+    "roomRequired": "Vui lòng chọn phòng",
+    "residentRequired": "Vui lòng chọn cư dân",
+    "signedDateRequired": "Vui lòng chọn ngày ký",
+    "expiryDateRequired": "Vui lòng chọn ngày hết hạn",
+    "rentRequired": "Vui lòng nhập tiền thuê",
+    "depositRequired": "Vui lòng nhập tiền cọc",
+    "paymentDateRequired": "Vui lòng nhập ngày thanh toán",
+    "descriptionRequired": "Vui lòng nhập mô tả",
+    "maxRoomsPerSetup": "Mỗi lần thiết lập tối đa 100 phòng"
+  },
+  "contractType": {
+    "codeRequired": "Vui lòng nhập mã loại hợp đồng",
+    "nameViRequired": "Vui lòng nhập tên tiếng Việt",
+    "nameEnRequired": "Vui lòng nhập tên tiếng Anh"
+  },
+  "bill": {
+    "feeNameRequired": "Vui lòng nhập tên khoản",
+    "feeNameMax": "Tên khoản tối đa 255 ký tự",
+    "quantityNumber": "Số lượng phải là số",
+    "quantityMin": "Số lượng phải >= 1",
+    "unitPriceNumber": "Đơn giá phải là số",
+    "unitPriceMin": "Đơn giá không được âm",
+    "roomRequired": "Vui lòng chọn phòng",
+    "residentRequired": "Vui lòng chọn cư dân",
+    "periodFormat": "Kỳ thanh toán phải là yyyy-mm",
+    "dueDateRequired": "Vui lòng chọn hạn thanh toán",
+    "paymentMethodMax": "Phương thức tối đa 50 ký tự",
+    "atLeastOneFee": "Phải có ít nhất 1 khoản phí",
+    "totalMin": "Tổng tiền không được âm"
+  },
+  "notificationTemplate": {
+    "nameRequired": "Vui lòng nhập tên mẫu",
+    "contentRequired": "Vui lòng nhập nội dung"
+  }
+}

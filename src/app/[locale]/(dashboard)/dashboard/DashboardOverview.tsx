@@ -1,0 +1,132 @@
+"use client";
+
+import { Link, usePathname } from "@/i18n/navigation";
+import {
+  Bell,
+  Building2,
+  ClipboardList,
+  CreditCard,
+  FileText,
+  MessageCircle,
+  Settings,
+  ShieldCheck,
+  Users,
+  Wrench,
+} from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useAuthStore } from "@/lib/stores";
+import type { UserRole } from "@/lib/types/user";
+import { workspaceFromPath, workspaceHref } from "@/lib/auth/workspace-routes";
+import { OwnerDashboardPanel } from "./_components/OwnerDashboardPanel";
+import { AdminDashboardPanel } from "./_components/AdminDashboardPanel";
+import { TenantDashboardPanel } from "./_components/TenantDashboardPanel";
+
+type WorkspaceAction = {
+  key: string;
+  href: string;
+  icon: typeof Building2;
+};
+
+const workspaceContent: Record<UserRole, { actions: WorkspaceAction[] }> = {
+  admin: {
+    actions: [
+      { key: "accounts", href: "/accounts", icon: Users },
+      { key: "ownerApplications", href: "/owner-applications", icon: Building2 },
+      { key: "settings", href: "/settings", icon: Settings },
+      { key: "auditLogs", href: "/audit-logs", icon: ShieldCheck },
+    ],
+  },
+  owner: {
+    actions: [
+      { key: "properties", href: "/properties", icon: Building2 },
+      { key: "inquiries", href: "/property-inquiries", icon: MessageCircle },
+      { key: "tenants", href: "/tenants", icon: Users },
+      { key: "contracts", href: "/contracts", icon: FileText },
+      { key: "bills", href: "/bills", icon: CreditCard },
+      { key: "incidents", href: "/incidents", icon: Wrench },
+    ],
+  },
+  staff: {
+    actions: [
+      { key: "incidentBoard", href: "/incidents", icon: Wrench },
+      { key: "technicianBoard", href: "/technician-board", icon: ClipboardList },
+      { key: "rooms", href: "/rooms", icon: Building2 },
+      { key: "notifications", href: "/notifications", icon: Bell },
+    ],
+  },
+  tenant: {
+    actions: [
+      { key: "contracts", href: "/contracts", icon: FileText },
+      { key: "bills", href: "/bills", icon: CreditCard },
+      { key: "support", href: "/incidents", icon: Wrench },
+      { key: "notifications", href: "/notifications", icon: Bell },
+    ],
+  },
+};
+
+export default function DashboardOverview() {
+  const t = useTranslations("dashboard");
+  const pathname = usePathname();
+  const user = useAuthStore((state) => state.user);
+  const role = workspaceFromPath(pathname) ?? user?.primaryRole ?? user?.role;
+
+  if (!role) return null;
+
+  const actions = workspaceContent[role].actions;
+
+  return (
+    <section className="mx-auto max-w-6xl py-6 md:py-10" aria-labelledby="workspace-title">
+      <p className="text-xs font-semibold tracking-[0.16em] text-[#b85e15]">
+        {t(`overview.workspace.${role}.eyebrow`)}
+      </p>
+      <h1
+        id="workspace-title"
+        className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 md:text-4xl"
+      >
+        {t(`overview.workspace.${role}.title`)}
+      </h1>
+      <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 md:text-base">
+        {t(`overview.workspace.${role}.description`)}
+      </p>
+
+      {role === "owner" ? (
+        <div className="mt-8">
+          <OwnerDashboardPanel />
+        </div>
+      ) : null}
+      {role === "admin" ? (
+        <div className="mt-8">
+          <AdminDashboardPanel />
+        </div>
+      ) : null}
+      {role === "tenant" ? (
+        <div className="mt-8">
+          <TenantDashboardPanel />
+        </div>
+      ) : null}
+
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {actions.map((action) => {
+          const Icon = action.icon;
+          return (
+            <Link
+              key={action.href}
+              href={workspaceHref(role, action.href)}
+              className="group rounded-2xl border border-slate-200 bg-white p-5 transition duration-200 hover:-translate-y-0.5 hover:border-[#b7c8df] hover:shadow-[0_16px_35px_-26px_rgba(18,59,112,0.5)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
+            >
+              <span className="flex size-11 items-center justify-center rounded-xl bg-[#edf3fb] text-[#123b70] transition group-hover:bg-[#123b70] group-hover:text-white">
+                <Icon className="size-5" aria-hidden="true" />
+              </span>
+              <h2 className="mt-4 text-base font-semibold text-slate-900">
+                {t(`overview.workspace.${role}.actions.${action.key}.title`)}
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                {t(`overview.workspace.${role}.actions.${action.key}.description`)}
+              </p>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

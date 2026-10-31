@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { ExternalLink } from "lucide-react";
 import { MapContainer, Popup, TileLayer, useMapEvents } from "react-leaflet";
 import { PublicListingMarker } from "@/components/public-site/PublicListingMarker";
@@ -17,6 +18,7 @@ function ZoomLevel({ onChange }: { onChange: (zoom: number) => void }) {
 }
 
 export default function ListingLocationMap({ listing }: { listing: PublicProperty }) {
+  const t = useTranslations("public.locationMap");
   const [zoom, setZoom] = useState(17);
 
   if (listing.latitude == null || listing.longitude == null) return null;
@@ -63,7 +65,7 @@ export default function ListingLocationMap({ listing }: { listing: PublicPropert
         rel="noreferrer"
         className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-[#123b70] underline underline-offset-4"
       >
-        Mở vị trí trong OpenStreetMap <ExternalLink className="size-3.5" />
+        {t("openInOsm")} <ExternalLink className="size-3.5" />
       </a>
     </div>
   );

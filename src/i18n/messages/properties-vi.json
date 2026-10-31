@@ -1,0 +1,362 @@
+{
+  "properties": {
+    "common": {
+      "cancel": "Hủy",
+      "back": "Quay lại",
+      "backToList": "Quay lại danh sách",
+      "searchPlaceholder": "Tìm theo tên hoặc mã...",
+      "statusLabel": "Trạng thái",
+      "typeLabel": "Loại tài sản",
+      "backToProperty": "Về {name}"
+    },
+    "labels": {
+      "propertyType": {
+        "HOUSE": "Nhà cho thuê",
+        "MINI_APARTMENT": "Tòa nhà nhiều tầng",
+        "DORM": "Dãy trọ một tầng",
+        "OTHER": "Tài sản cho thuê khác"
+      },
+      "typeOption": {
+        "HOUSE": "Nhà trọ",
+        "MINI_APARTMENT": "Căn hộ mini",
+        "DORM": "Ký túc xá",
+        "OTHER": "Khác"
+      },
+      "status": {
+        "ACTIVE": "Hoạt động",
+        "INACTIVE": "Tạm dừng",
+        "ARCHIVED": "Lưu trữ"
+      },
+      "roomStatus": {
+        "VACANT": "Còn trống",
+        "RESERVED": "Đã giữ",
+        "OCCUPIED": "Đang thuê",
+        "MAINTENANCE": "Bảo trì"
+      },
+      "visibility": {
+        "PRIVATE": "Riêng tư",
+        "PUBLIC": "Công khai"
+      },
+      "experience": {
+        "WHOLE_HOUSE": "Cho thuê nguyên căn",
+        "BY_ROOM": "Cho thuê theo phòng"
+      },
+      "peopleSuffix": "người",
+      "roomsSuffix": "phòng"
+    },
+    "list": {
+      "title": "Tài sản cho thuê",
+      "description": "Quản lý nhà cho thuê nguyên căn, dãy trọ và khu phòng trong cùng một danh mục.",
+      "propertyFallback": "Nơi cho thuê",
+      "trashLink": "Mục đã xóa",
+      "createLink": "Thêm nơi cho thuê",
+      "emptyTitle": "Chưa có tài sản",
+      "emptyDescription": "Tạo nhà cho thuê hoặc khu trọ đầu tiên để bắt đầu quản lý phòng, người thuê và hợp đồng.",
+      "loadError": "Không tải được danh sách tài sản.",
+      "columnProperty": "Nơi cho thuê",
+      "columnAddress": "Địa chỉ",
+      "columnType": "Loại hình",
+      "columnOperation": "Vận hành",
+      "columnPromotion": "Quảng bá",
+      "srActions": "Thao tác",
+      "listingChecking": "Đang kiểm tra",
+      "listingPublished": "Đang quảng bá",
+      "listingDraft": "Bản nháp",
+      "listingArchived": "Đã lưu trữ",
+      "listingNone": "Chưa quảng bá",
+      "viewDetailsAria": "Xem chi tiết {name}"
+    },
+    "trash": {
+      "title": "Mục đã xóa",
+      "description": "Nơi cho thuê đã xóa được giữ ở đây để bạn có thể khôi phục khi cần.",
+      "emptyTitle": "Chưa có nơi cho thuê đã xóa",
+      "emptyDescription": "Khi bạn xóa một nhà cho thuê, dãy trọ hoặc tòa nhà, mục đó sẽ xuất hiện tại đây.",
+      "loadError": "Không tải được danh sách đã xóa.",
+      "deletedAt": "Đã xóa: {date}",
+      "restore": "Khôi phục",
+      "deleteForever": "Xóa vĩnh viễn",
+      "restoreTitle": "Khôi phục nơi cho thuê",
+      "restoreDescription": "Khôi phục “{name}” về danh sách đang quản lý?",
+      "restoreSuccess": "Đã khôi phục nơi cho thuê. Danh sách tài sản đã được cập nhật.",
+      "deleteTitle": "Xóa vĩnh viễn",
+      "deleteDescription": "“{name}” cùng cấu trúc phòng bên trong sẽ bị xóa và không thể khôi phục. Bạn chỉ có thể thực hiện khi không còn người thuê và mọi hợp đồng đã kết thúc hoặc được hủy. Hóa đơn hay dữ liệu liên quan khác vẫn có thể khiến hệ thống từ chối xóa.",
+      "deleteSuccess": "Đã xóa vĩnh viễn. Mục đã xóa đã được cập nhật."
+    },
+    "create": {
+      "title": "Thêm nơi cho thuê",
+      "description": "Chọn mô hình phù hợp, hệ thống sẽ tự thiết lập tầng và phòng",
+      "modelPickerTitle": "Bạn đang muốn quản lý loại nào?",
+      "modelPickerSubtitle": "Chọn theo cách bạn cho thuê. Hệ thống sẽ tự chuẩn bị cấu trúc phù hợp.",
+      "model": {
+        "MULTI_FLOOR": {
+          "title": "Tòa nhà nhiều tầng",
+          "description": "Ký túc xá, trọ hiện đại hoặc nhà lớn được chia thành nhiều phòng.",
+          "example": "Quản lý phòng theo từng tầng"
+        },
+        "ROW_HOUSE": {
+          "title": "Dãy trọ một tầng",
+          "description": "Một dãy nằm chủ yếu ở tầng trệt, gồm nhiều phòng liền nhau.",
+          "example": "Quản lý danh sách phòng trong dãy"
+        },
+        "WHOLE_HOUSE": {
+          "title": "Nhà cho thuê nguyên căn",
+          "description": "Toàn bộ căn nhà được cho một hộ hoặc một nhóm người thuê.",
+          "example": "Quản lý như một đơn vị cho thuê"
+        }
+      },
+      "rechooseModel": "Chọn lại loại hình",
+      "infoTitle": "Thông tin nơi cho thuê",
+      "locationTitle": "Vị trí nơi cho thuê",
+      "setupTitle": {
+        "MULTI_FLOOR": "Thiết lập tầng và phòng",
+        "ROW_HOUSE": "Thiết lập phòng trong dãy",
+        "WHOLE_HOUSE": "Thông tin cho thuê nguyên căn"
+      },
+      "setupNote": "Các phòng được tạo ở trạng thái trống và riêng tư. Bạn có thể chỉnh từng phòng sau.",
+      "floorCountLabel": "Số tầng *",
+      "roomsPerFloorTitle": "Số phòng theo từng tầng *",
+      "roomsPerFloorNote": "Có thể đặt số lượng khác nhau cho mỗi tầng.",
+      "floorLabel": "Tầng {floor}",
+      "roomCountLabel": "Tổng số phòng *",
+      "areaHouseLabel": "Diện tích nhà *",
+      "areaRoomLabel": "Diện tích mỗi phòng *",
+      "capacityHouseLabel": "Sức chứa tối đa *",
+      "capacityRoomLabel": "Sức chứa mỗi phòng *",
+      "rentHouseLabel": "Giá thuê nguyên căn / tháng *",
+      "rentRoomLabel": "Giá thuê mỗi phòng / tháng *",
+      "estimateWholeHouse": "Bạn sẽ bắt đầu với <strong>1 căn cho thuê</strong>. Tên và mã sẽ được điền sẵn, bạn có thể chỉnh lại sau.",
+      "estimateRooms": "Bạn sẽ bắt đầu với <strong>{count} phòng</strong>. Tên và mã phòng sẽ được điền sẵn, bạn có thể chỉnh lại sau.",
+      "createdToast": "Đã tạo {name} và {count} phòng",
+      "partialWarning": "Tài sản đã được tạo nhưng cấu trúc phòng chưa hoàn tất. Bạn có thể tiếp tục trong trang tổng quan.",
+      "submit": "Tạo và xem tổng quan"
+    },
+    "form": {
+      "cardTitle": "Thông tin tài sản",
+      "nameLabel": "Tên tài sản *",
+      "rentalNameLabel": "Tên nơi cho thuê *",
+      "namePlaceholder": "Ví dụ: Nhà trọ An Nhiên",
+      "codeNote": "Mã tài sản và ID kỹ thuật sẽ được hệ thống tự sinh sau khi tạo.",
+      "addressLabel": "Địa chỉ *",
+      "cityLabel": "Thành phố *",
+      "districtLabel": "Quận / huyện",
+      "wardTextLabel": "Phường / xã",
+      "detailAddressLabel": "Địa chỉ chi tiết *",
+      "addressPlaceholder": "Ví dụ: 123 Nguyễn Văn A",
+      "latitudeLabel": "Vĩ độ",
+      "longitudeLabel": "Kinh độ",
+      "codeLabel": "Mã tài sản do hệ thống cấp",
+      "provinceLabel": "Tỉnh / thành phố",
+      "provincePlaceholder": "Chọn tỉnh / thành phố",
+      "provinceSearch": "Tìm tỉnh / thành phố...",
+      "provinceLoadError": "Không tải được danh sách tỉnh / thành phố",
+      "wardLabel": "Phường / xã",
+      "wardPlaceholder": "Chọn phường / xã",
+      "wardBeforeProvince": "Chọn tỉnh / thành phố trước",
+      "wardSearch": "Tìm phường / xã...",
+      "wardLoadError": "Không tải được danh sách phường / xã",
+      "noResults": "Không có kết quả",
+      "submit": "Tạo tài sản",
+      "update": "Cập nhật",
+      "successToast": "Tạo tài sản thành công",
+      "updateSuccessToast": "Cập nhật tài sản thành công"
+    },
+    "detail": {
+      "loadingAria": "Đang tải tài sản",
+      "loadError": "Không tải được thông tin tài sản.",
+      "propertyStatus": {
+        "ACTIVE": "Đang hoạt động",
+        "INACTIVE": "Tạm dừng",
+        "ARCHIVED": "Lưu trữ"
+      },
+      "deleteButton": "Xóa nơi cho thuê",
+      "editButton": "Chỉnh sửa tài sản",
+      "statTotalRooms": "Tổng số phòng",
+      "statRentalUnit": "Đơn vị cho thuê",
+      "statOccupied": "Đang thuê",
+      "statVacant": "Còn trống",
+      "statMaintenance": "Đang bảo trì",
+      "generalInfo": "Thông tin chung",
+      "codeLabel": "Mã tài sản",
+      "structureLabel": "Cấu trúc cho thuê",
+      "structureWholeHouse": "Một căn nhà",
+      "structureFloors": "{count} tầng",
+      "structureFloorUnknown": "Chưa rõ",
+      "structureRowHouse": "Một dãy tầng trệt",
+      "modelLabel": "Mô hình quản lý",
+      "deleteTitle": "Xóa nơi cho thuê",
+      "deleteDescription": "“{name}” sẽ được chuyển vào Mục đã xóa. Bạn có thể khôi phục lại sau.",
+      "deleteConfirm": "Chuyển vào mục đã xóa",
+      "deleteSuccess": "Đã chuyển vào mục đã xóa. Danh sách nơi cho thuê đã được cập nhật.",
+      "capacityPeople": "{count} người",
+      "wholeHouseTitle": "Thông tin cho thuê nguyên căn",
+      "wholeHouseNote": "Nhà được quản lý như một đơn vị cho thuê duy nhất.",
+      "editRentalInfo": "Chỉnh sửa thông tin cho thuê",
+      "setupRentalInfo": "Thiết lập thông tin cho thuê",
+      "areaLabel": "Diện tích",
+      "notProvided": "Chưa nhập",
+      "capacityLabel": "Sức chứa tối đa",
+      "rentLabel": "Giá thuê tháng",
+      "wholeHouseEmpty": "Tài sản chưa có thông tin giá thuê, diện tích và sức chứa. Hãy thiết lập đơn vị cho thuê nguyên căn trước khi tạo tin hoặc hợp đồng.",
+      "sectionNoteMultiFloor": "Phòng được sắp xếp theo từng tầng để dễ theo dõi.",
+      "sectionNoteRowHouse": "Các phòng nằm trong cùng một dãy ở tầng trệt.",
+      "buildingFallbackMultiFloor": "Tòa chính",
+      "buildingFallbackRowHouse": "Dãy trọ",
+      "oneFloor": "1 tầng",
+      "roomsCount": "{count} phòng",
+      "roomsTitleMultiFloor": "Phòng theo từng tầng",
+      "roomsTitleFlat": "Danh sách phòng",
+      "roomsHint": "Bấm vào một phòng để xem hoặc chỉnh sửa thông tin cho thuê.",
+      "addRoom": "Thêm phòng",
+      "floorSection": "Tầng {floor} · {count} phòng",
+      "addRoomToFloor": "Thêm phòng tầng này",
+      "viewRoomAria": "Xem toàn bộ thông tin {name}",
+      "noArea": "Chưa có diện tích",
+      "deleteRoomAria": "Xóa {name}",
+      "roomsEmpty": "Chưa có phòng. Hãy thêm phòng đầu tiên cho nơi cho thuê này.",
+      "deleteRoomTitle": "Xóa phòng",
+      "deleteRoomDescription": "Bạn có chắc muốn xóa “{name}”? Phòng có dữ liệu đang sử dụng có thể không xóa được.",
+      "deleteRoomSuccess": "Xóa phòng thành công"
+    },
+    "edit": {
+      "title": "Chỉnh sửa nơi cho thuê",
+      "currentLabel": "Chỉnh sửa"
+    },
+    "roomCreate": {
+      "title": "Thêm phòng",
+      "descriptionFloor": "Thêm phòng vào tầng {floor}",
+      "cardTitle": "Thông tin phòng",
+      "cardNote": "Phòng mới sẽ được thêm trực tiếp vào nơi cho thuê đang xem.",
+      "nameLabel": "Tên phòng *",
+      "floorLabel": "Tầng *",
+      "areaLabel": "Diện tích *",
+      "capacityLabel": "Sức chứa *",
+      "rentLabel": "Giá thuê / tháng *",
+      "visibilityLabel": "Hiển thị",
+      "submit": "Tạo phòng",
+      "createdToast": "Tạo phòng thành công"
+    }
+  },
+  "buildings": {
+    "cancel": "Hủy",
+    "status": {
+      "ACTIVE": "Hoạt động",
+      "INACTIVE": "Tạm dừng",
+      "ARCHIVED": "Lưu trữ"
+    },
+    "list": {
+      "title": "Tòa nhà",
+      "description": "Tòa nhà là nhóm vật lý tùy chọn bên trong cơ sở, phù hợp khi có nhiều block/tầng. Dãy phòng trệt không cần tạo tòa nhà giả.",
+      "createLink": "Thêm tòa nhà",
+      "searchPlaceholder": "Tìm theo tên hoặc mã...",
+      "emptyTitle": "Chưa có tòa nhà",
+      "emptyDescription": "Tạo tòa nhà bên trong một tài sản đã có.",
+      "loadError": "Không tải được danh sách tòa nhà.",
+      "columnName": "Tên",
+      "columnCode": "Mã",
+      "columnProperty": "Tài sản",
+      "columnStatus": "Trạng thái",
+      "columnActions": "Thao tác",
+      "view": "Xem",
+      "edit": "Sửa",
+      "delete": "Xóa",
+      "deleteTitle": "Xóa tòa nhà",
+      "deleteDescription": "Bạn có chắc muốn xóa tòa nhà \"{name}\"?",
+      "deleteSuccess": "Xóa tòa nhà thành công"
+    },
+    "create": {
+      "title": "Thêm tòa nhà mới",
+      "description": "Tạo tòa nhà mới trong hệ thống",
+      "back": "Quay lại"
+    },
+    "form": {
+      "cardTitle": "Thông tin tòa nhà",
+      "propertyLabel": "Tài sản *",
+      "propertyPlaceholder": "Chọn tài sản",
+      "nameLabel": "Tên tòa nhà *",
+      "codeNote": "Mã tòa nhà và ID kỹ thuật sẽ được hệ thống tự sinh sau khi tạo.",
+      "floorCountLabel": "Số tầng",
+      "addressOverrideLabel": "Địa chỉ ghi đè",
+      "statusLabel": "Trạng thái",
+      "codeLabel": "Mã tòa nhà do hệ thống cấp",
+      "submit": "Tạo tòa nhà",
+      "update": "Cập nhật",
+      "edit": "Chỉnh sửa",
+      "successToast": "Tạo tòa nhà thành công",
+      "updateSuccessToast": "Cập nhật tòa nhà thành công"
+    },
+    "detail": {
+      "title": "Chi tiết tòa nhà",
+      "idDescription": "ID: {id}"
+    }
+  },
+  "propertyListings": {
+    "status": {
+      "DRAFT": "Bản nháp",
+      "PUBLISHED": "Đang công khai",
+      "ARCHIVED": "Đã lưu trữ"
+    },
+    "page": {
+      "title": "Quảng bá địa điểm",
+      "description": "Chuẩn bị nội dung, công khai hoặc tạm ẩn nơi cho thuê trên trang tìm phòng.",
+      "createLink": "Tạo quảng bá",
+      "searchPlaceholder": "Tìm theo tên địa điểm hoặc tiêu đề...",
+      "filterAria": "Lọc trạng thái quảng bá",
+      "allStatuses": "Tất cả trạng thái",
+      "emptyTitle": "Chưa có nội dung quảng bá",
+      "emptyDescription": "Tạo nội dung cho một nơi cho thuê, kiểm tra vị trí và phòng trống rồi công khai.",
+      "loadError": "Không tải được danh sách quảng bá.",
+      "publishedToast": "Địa điểm đã được công khai.",
+      "hiddenToast": "Đã tạm ẩn địa điểm khỏi trang tìm phòng.",
+      "mapReady": "Có vị trí bản đồ",
+      "mapMissing": "Thiếu tọa độ",
+      "noAddress": "Chưa có địa chỉ",
+      "vacancySummary": "{vacant} phòng trống · {visible} phòng đang hiển thị",
+      "viewPublicPage": "Xem trang công khai",
+      "edit": "Chỉnh sửa",
+      "hide": "Tạm ẩn",
+      "publish": "Công khai"
+    },
+    "create": {
+      "title": "Tạo quảng bá địa điểm",
+      "description": "Chuẩn bị nội dung hiển thị trên trang tìm phòng.",
+      "breadcrumbNew": "Tạo mới",
+      "back": "Quay lại"
+    },
+    "form": {
+      "infoTitle": "Thông tin quảng bá",
+      "propertyLabel": "Nơi cho thuê",
+      "propertyPlaceholder": "Chọn nơi cho thuê",
+      "titleLabel": "Tiêu đề quảng bá *",
+      "titlePlaceholder": "Ví dụ: Phòng trọ tiện nghi gần Đại học...",
+      "descriptionLabel": "Mô tả",
+      "descriptionPlaceholder": "Mô tả không gian, tiện ích và điều kiện thuê...",
+      "availableFromLabel": "Có thể nhận khách từ",
+      "contactTitle": "Liên hệ công khai",
+      "ownerNameLabel": "Tên chủ nhà hiển thị trên tin",
+      "ownerNameMissing": "Chưa cập nhật tên tài khoản",
+      "fillFromAccount": "Điền liên hệ từ tài khoản",
+      "contactNote": "Chỉ những thông tin bạn nhập tại đây mới xuất hiện trên tin. Có thể để trống nếu chỉ muốn nhận yêu cầu thuê qua HeyRoom.",
+      "dialogContactNote": "Để trống các kênh bạn không muốn hiển thị trên tin.",
+      "phoneLabel": "Số điện thoại",
+      "emailLabel": "Email",
+      "zaloLabel": "Số điện thoại / liên kết Zalo",
+      "seoSectionTitle": "Thông tin tìm kiếm",
+      "seoAdvancedTitle": "Thông tin tìm kiếm nâng cao",
+      "seoTitleLabel": "Tiêu đề SEO",
+      "seoDescriptionLabel": "Mô tả SEO",
+      "publishNote": "Để công khai ngay, nơi cho thuê cần đang hoạt động, có tọa độ và có ít nhất một phòng trống. Bạn vẫn có thể lưu bản nháp để bổ sung sau.",
+      "cancel": "Hủy",
+      "saveDraft": "Lưu bản nháp",
+      "createAndPublish": "Tạo và công khai",
+      "publish": "Công khai",
+      "errorPropertyTitleRequired": "Vui lòng chọn nơi cho thuê và nhập tiêu đề quảng bá.",
+      "errorTitleRequired": "Vui lòng nhập tiêu đề quảng bá.",
+      "publishedToast": "Địa điểm đã được công khai.",
+      "draftToast": "Đã lưu bản nháp quảng bá."
+    },
+    "dialog": {
+      "title": "Chỉnh sửa quảng bá",
+      "description": "Chuẩn bị nội dung khách thuê sẽ thấy trên trang tìm phòng."
+    }
+  }
+}

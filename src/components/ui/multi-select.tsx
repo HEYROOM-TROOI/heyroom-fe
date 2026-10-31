@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Check, ChevronDown, Loader2, Search, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useDebounce } from "@/lib/hooks/use-debounce";
 import { cn } from "@/lib/utils";
@@ -48,9 +49,9 @@ export function MultiSelect({
   isLoading = false,
   searchDebounce = 400,
   label,
-  placeholder = "Chọn...",
-  searchPlaceholder = "Tìm kiếm...",
-  emptyText = "Không có kết quả",
+  placeholder,
+  searchPlaceholder,
+  emptyText,
   error,
   disabled,
   required,
@@ -60,6 +61,11 @@ export function MultiSelect({
   contentClassName,
   id,
 }: MultiSelectProps) {
+  const t = useTranslations("common");
+  const resolvedPlaceholder = placeholder ?? t("components.multiSelect.placeholder");
+  const resolvedSearchPlaceholder =
+    searchPlaceholder ?? t("components.multiSelect.searchPlaceholder");
+  const resolvedEmptyText = emptyText ?? t("components.multiSelect.empty");
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const debouncedQuery = useDebounce(query, searchDebounce);
@@ -110,8 +116,8 @@ export function MultiSelect({
         .map((o) => o.label)
         .join(", ");
     }
-    return `${selectedCount} mục đã chọn`;
-  }, [options, selectedSet, selectedCount]);
+    return t("components.multiSelect.selectedCount", { count: selectedCount });
+  }, [options, selectedSet, selectedCount, t]);
 
   const toggle = (val: string) => {
     if (selectedSet.has(val)) {
@@ -167,13 +173,13 @@ export function MultiSelect({
               triggerClassName,
             )}
           >
-            <span className="truncate text-left">{summary ?? placeholder}</span>
+            <span className="truncate text-left">{summary ?? resolvedPlaceholder}</span>
             <span className="flex shrink-0 items-center gap-1">
               {selectedCount > 0 && !disabled && (
                 <span
                   role="button"
                   tabIndex={-1}
-                  aria-label="Xóa lựa chọn"
+                  aria-label={t("components.multiSelect.clear")}
                   onClick={handleClear}
                   className="hover:text-foreground text-muted-foreground rounded-sm p-0.5"
                 >
@@ -202,7 +208,7 @@ export function MultiSelect({
               ref={inputRef}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={searchPlaceholder}
+              placeholder={resolvedSearchPlaceholder}
               className="placeholder:text-muted-foreground w-full bg-transparent text-sm outline-none"
               autoComplete="off"
             />
@@ -221,7 +227,7 @@ export function MultiSelect({
               </div>
             ) : visibleOptions.length === 0 ? (
               <div className="text-muted-foreground px-2 py-6 text-center text-sm">
-                {emptyText}
+                {resolvedEmptyText}
               </div>
             ) : (
               <>
@@ -238,7 +244,9 @@ export function MultiSelect({
                           allSelected ? "opacity-100" : "opacity-0",
                         )}
                       />
-                      {allSelected ? "Bỏ chọn tất cả" : "Chọn tất cả"}
+                      {allSelected
+                        ? t("components.multiSelect.deselectAll")
+                        : t("components.multiSelect.selectAll")}
                     </button>
                     <div className="bg-border -mx-1 my-1 h-px" />
                   </>

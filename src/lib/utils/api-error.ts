@@ -9,10 +9,17 @@
  *     { "field": "email", "code": "DUPLICATE", "messages": { "vi": "...", "en": "..." }, "severity": "low" }
  *   ]
  * }
+ *
+ * FE-I18N-01 §4.5: the backend keeps returning bilingual `messages: {vi, en}`
+ * payloads. The FE selects the displayed language by the current URL locale
+ * with the fallback chain: vi → en → localized generic (mirrored for en).
  */
 
 import type { ErrorResponse } from "@/api/models/errorResponse";
 import type { Error } from "@/api/models/error";
+
+/** Locale type mirrored from i18n routing to avoid a circular import. */
+type Locale = "vi" | "en";
 
 /** The shape the axios interceptor rejects with */
 export interface ApiErrorPayload {
@@ -21,9 +28,9 @@ export interface ApiErrorPayload {
   data?: unknown;
 }
 
-/** Full structured error from the backend */
+/** Structured error parsed from the backend payload. */
 export interface ParsedApiError {
-  /** Short, user-friendly message (from errors[].messages.vi) */
+  /** Short, user-friendly message in the requested locale (fallback chain applied). */
   message: string;
   /** All validation errors keyed by field name */
   fieldErrors: Record<string, string>;
@@ -35,9 +42,22 @@ export interface ParsedApiError {
   status?: number;
 }
 
-const VI_LOCALE = "vi";
+/** Localized generic fallbacks — used when the payload has no message at all. */
+const GENERIC_MESSAGES: Record<Locale, string> = {
+  vi: "Có lỗi xảy ra. Vui lòng thử lại sau.",
+  en: "Something went wrong. Please try again later.",
+};
 
-export function parseApiError(payload: unknown): ParsedApiError {
+/** Pick `locale` first, then the other language — never an empty toast. */
+function pickMessage(
+  messages: Record<string, string> | undefined,
+  locale: Locale,
+): string | null {
+  if (!messages) return null;
+  return messages[locale] ?? messages[locale === "vi" ? "en" : "vi"] ?? null;
+}
+
+export function parseApiError(payload: unknown, locale: Locale = "vi"): ParsedApiError {
   const error = payload as ApiErrorPayload;
   const errorResponse = error.data as ErrorResponse | undefined;
   if (
@@ -51,9 +71,9 @@ export function parseApiError(payload: unknown): ParsedApiError {
     const codes: string[] = [];
 
     for (const err of errors) {
-      const viMessage = err.messages?.[VI_LOCALE];
-      if (viMessage) {
-        fieldErrors[err.field] = err.field ? `${err.field}: ${viMessage}` : viMessage;
+      const message = pickMessage(err.messages, locale);
+      if (message) {
+        fieldErrors[err.field] = err.field ? `${err.field}: ${message}` : message;
       }
       if (err.code) {
         codes.push(err.code);
@@ -61,7 +81,7 @@ export function parseApiError(payload: unknown): ParsedApiError {
     }
 
     return {
-      message: Object.values(fieldErrors).join("; ") || "Có lỗi xảy ra",
+      message: Object.values(fieldErrors).join("; ") || GENERIC_MESSAGES[locale],
       fieldErrors,
       codes,
       raw: errorResponse,
@@ -69,9 +89,9 @@ export function parseApiError(payload: unknown): ParsedApiError {
     };
   }
 
-  // Fallback: plain string message from interceptor
+  // Fallback: plain string message from the interceptor
   return {
-    message: error.message || "Có lỗi xảy ra",
+    message: error.message || GENERIC_MESSAGES[locale],
     fieldErrors: {},
     codes: [],
     raw: null,

@@ -1,24 +1,52 @@
 import { z } from "zod";
 
 /**
- * Apartment validation schemas
+ * Apartment validation schemas as locale factories (FE-I18N-01): forms pass
+ * `useLocale()` so messages follow the page language. The `vi` wording below
+ * is the source of truth.
  */
+const VI = {
+  buildingRequired: "Vui lòng chọn tòa nhà",
+  nameRequired: "Vui lòng nhập tên căn hộ",
+  codeRequired: "Vui lòng nhập mã căn hộ",
+} as const;
 
-export const apartmentCreateSchema = z.object({
-  buildingId: z.string().min(1, "Vui lòng chọn tòa nhà"),
-  name: z.string().min(1, "Vui lòng nhập tên căn hộ"),
-  code: z.string().min(1, "Vui lòng nhập mã căn hộ"),
-  floor: z.number().optional(),
-  status: z.enum(["active", "inactive"]),
-});
+const EN: Record<keyof typeof VI, string> = {
+  buildingRequired: "Select a building",
+  nameRequired: "Enter an apartment name",
+  codeRequired: "Enter an apartment code",
+};
 
-export const apartmentEditSchema = z.object({
-  buildingId: z.string().min(1, "Vui lòng chọn tòa nhà"),
-  name: z.string().min(1, "Vui lòng nhập tên căn hộ"),
-  code: z.string().min(1, "Vui lòng nhập mã căn hộ"),
-  floor: z.number().optional(),
-  status: z.enum(["active", "inactive"]),
-});
+const MESSAGES = { vi: VI, en: EN } as const;
 
-export type ApartmentCreateFormValues = z.infer<typeof apartmentCreateSchema>;
-export type ApartmentEditFormValues = z.infer<typeof apartmentEditSchema>;
+export function createApartmentCreateSchema(locale: "vi" | "en" = "vi") {
+  const t = (key: keyof typeof VI) => MESSAGES[locale][key];
+  return z.object({
+    buildingId: z.string().min(1, t("buildingRequired")),
+    name: z.string().min(1, t("nameRequired")),
+    code: z.string().min(1, t("codeRequired")),
+    floor: z.number().optional(),
+    status: z.enum(["active", "inactive"]),
+  });
+}
+
+export type ApartmentCreateFormValues = z.infer<
+  ReturnType<typeof createApartmentCreateSchema>
+>;
+
+export function createApartmentEditSchema(locale: "vi" | "en" = "vi") {
+  const t = (key: keyof typeof VI) => MESSAGES[locale][key];
+  return z.object({
+    buildingId: z.string().min(1, t("buildingRequired")),
+    name: z.string().min(1, t("nameRequired")),
+    code: z.string().min(1, t("codeRequired")),
+    floor: z.number().optional(),
+    status: z.enum(["active", "inactive"]),
+  });
+}
+
+export type ApartmentEditFormValues = z.infer<ReturnType<typeof createApartmentEditSchema>>;
+
+/** Static `vi` fallbacks kept for unconverted imports; forms should use the factories. */
+export const apartmentCreateSchema = createApartmentCreateSchema();
+export const apartmentEditSchema = createApartmentEditSchema();

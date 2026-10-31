@@ -103,6 +103,7 @@ export interface TenantDashboard {
     contract_number: string;
     property_id: string;
     property_name: string;
+    building_name: string | null;
     room_id: string;
     room_name: string;
     start_date: string;
@@ -110,6 +111,13 @@ export interface TenantDashboard {
     status: string;
   }>;
   bills: TenantBill[];
+  onboarding: {
+    linked_resident: boolean;
+    pending_invite: boolean;
+    pending_relationship_review: boolean;
+    pending_signature: number;
+    signed_pending_activation: number;
+  };
   incidents: { total: number; open: number; urgent: number };
   next_due_bill: TenantBill | null;
   usage_definition: "issued_bill_snapshot_not_live_meter";
@@ -148,7 +156,10 @@ async function getData<T>(
     method: "GET",
   });
   if (!response.success || !response.data) {
-    throw new Error("Không thể tải dữ liệu tổng quan. Vui lòng thử lại.");
+    // Bilingual generic message — callers usually toast() their own localized copy.
+    throw new Error(
+      "Không thể tải dữ liệu tổng quan / Failed to load dashboard data. Please try again.",
+    );
   }
   return response.data;
 }

@@ -1,0 +1,362 @@
+{
+  "properties": {
+    "common": {
+      "cancel": "Cancel",
+      "back": "Back",
+      "backToList": "Back to list",
+      "searchPlaceholder": "Search by name or code...",
+      "statusLabel": "Status",
+      "typeLabel": "Property type",
+      "backToProperty": "Back to {name}"
+    },
+    "labels": {
+      "propertyType": {
+        "HOUSE": "House for rent",
+        "MINI_APARTMENT": "Multi-story building",
+        "DORM": "Single-story row of rooms",
+        "OTHER": "Other rental property"
+      },
+      "typeOption": {
+        "HOUSE": "Guest house",
+        "MINI_APARTMENT": "Mini apartment",
+        "DORM": "Dormitory",
+        "OTHER": "Other"
+      },
+      "status": {
+        "ACTIVE": "Active",
+        "INACTIVE": "Inactive",
+        "ARCHIVED": "Archived"
+      },
+      "roomStatus": {
+        "VACANT": "Vacant",
+        "RESERVED": "Reserved",
+        "OCCUPIED": "Occupied",
+        "MAINTENANCE": "Maintenance"
+      },
+      "visibility": {
+        "PRIVATE": "Private",
+        "PUBLIC": "Public"
+      },
+      "experience": {
+        "WHOLE_HOUSE": "Whole-property rental",
+        "BY_ROOM": "Per-room rental"
+      },
+      "peopleSuffix": "guests",
+      "roomsSuffix": "rooms"
+    },
+    "list": {
+      "title": "Rental properties",
+      "description": "Manage whole houses, room rows and room groups in a single catalog.",
+      "propertyFallback": "Property",
+      "trashLink": "Trash",
+      "createLink": "Add property",
+      "emptyTitle": "No properties yet",
+      "emptyDescription": "Create your first rental house or guest-house area to start managing rooms, tenants and contracts.",
+      "loadError": "Could not load the property list.",
+      "columnProperty": "Property",
+      "columnAddress": "Address",
+      "columnType": "Type",
+      "columnOperation": "Operations",
+      "columnPromotion": "Promotion",
+      "srActions": "Actions",
+      "listingChecking": "Checking",
+      "listingPublished": "Promoted",
+      "listingDraft": "Draft",
+      "listingArchived": "Archived",
+      "listingNone": "Not promoted",
+      "viewDetailsAria": "View details of {name}"
+    },
+    "trash": {
+      "title": "Trash",
+      "description": "Deleted properties are kept here so you can restore them when needed.",
+      "emptyTitle": "No deleted properties",
+      "emptyDescription": "When you delete a rental house, room row or building, it will appear here.",
+      "loadError": "Could not load the trash list.",
+      "deletedAt": "Deleted: {date}",
+      "restore": "Restore",
+      "deleteForever": "Delete permanently",
+      "restoreTitle": "Restore property",
+      "restoreDescription": "Restore “{name}” to your managed list?",
+      "restoreSuccess": "Property restored. The property list has been updated.",
+      "deleteTitle": "Delete permanently",
+      "deleteDescription": "“{name}” and the room structure inside it will be deleted and cannot be restored. This is only possible when no tenants remain and every contract has ended or been cancelled. Related invoices or other data can still make the system reject the deletion.",
+      "deleteSuccess": "Deleted permanently. The trash list has been updated."
+    },
+    "create": {
+      "title": "Add property",
+      "description": "Pick the model that fits and floors and rooms will be set up automatically",
+      "modelPickerTitle": "Which type do you want to manage?",
+      "modelPickerSubtitle": "Choose how you rent out the place. The system will prepare a matching structure.",
+      "model": {
+        "MULTI_FLOOR": {
+          "title": "Multi-story building",
+          "description": "Dormitories, modern guesthouses or large houses split into many rooms.",
+          "example": "Manage rooms floor by floor"
+        },
+        "ROW_HOUSE": {
+          "title": "Single-story row of rooms",
+          "description": "A row located mainly on the ground floor, made of adjoining rooms.",
+          "example": "Manage the room list in the row"
+        },
+        "WHOLE_HOUSE": {
+          "title": "Whole-house rental",
+          "description": "The entire house is rented to one household or one group of tenants.",
+          "example": "Manage as a single rental unit"
+        }
+      },
+      "rechooseModel": "Choose another type",
+      "infoTitle": "Property information",
+      "locationTitle": "Property location",
+      "setupTitle": {
+        "MULTI_FLOOR": "Set up floors and rooms",
+        "ROW_HOUSE": "Set up rooms in the row",
+        "WHOLE_HOUSE": "Whole-house rental information"
+      },
+      "setupNote": "Rooms are created vacant and private. You can edit each room later.",
+      "floorCountLabel": "Number of floors *",
+      "roomsPerFloorTitle": "Rooms per floor *",
+      "roomsPerFloorNote": "Each floor can have a different number of rooms.",
+      "floorLabel": "Floor {floor}",
+      "roomCountLabel": "Total rooms *",
+      "areaHouseLabel": "House area *",
+      "areaRoomLabel": "Area per room *",
+      "capacityHouseLabel": "Maximum capacity *",
+      "capacityRoomLabel": "Capacity per room *",
+      "rentHouseLabel": "Whole-house rent / month *",
+      "rentRoomLabel": "Rent per room / month *",
+      "estimateWholeHouse": "You will start with <strong>1 rental unit</strong>. The name and code are pre-filled and can be changed later.",
+      "estimateRooms": "You will start with <strong>{count} rooms</strong>. Room names and codes are pre-filled and can be changed later.",
+      "createdToast": "Created {name} with {count} rooms",
+      "partialWarning": "The property was created but the room structure is incomplete. You can continue from the dashboard.",
+      "submit": "Create and view overview"
+    },
+    "form": {
+      "cardTitle": "Property information",
+      "nameLabel": "Property name *",
+      "rentalNameLabel": "Property name *",
+      "namePlaceholder": "e.g. An Nhien Guest House",
+      "codeNote": "The property code and technical ID are generated automatically after creation.",
+      "addressLabel": "Address *",
+      "cityLabel": "City *",
+      "districtLabel": "District",
+      "wardTextLabel": "Ward / commune",
+      "detailAddressLabel": "Detailed address *",
+      "addressPlaceholder": "e.g. 123 Nguyen Van A",
+      "latitudeLabel": "Latitude",
+      "longitudeLabel": "Longitude",
+      "codeLabel": "System-generated property code",
+      "provinceLabel": "Province / city",
+      "provincePlaceholder": "Select a province / city",
+      "provinceSearch": "Search provinces / cities...",
+      "provinceLoadError": "Could not load the province / city list",
+      "wardLabel": "Ward / commune",
+      "wardPlaceholder": "Select a ward / commune",
+      "wardBeforeProvince": "Select a province / city first",
+      "wardSearch": "Search wards / communes...",
+      "wardLoadError": "Could not load the ward / commune list",
+      "noResults": "No results",
+      "submit": "Create property",
+      "update": "Update",
+      "successToast": "Property created",
+      "updateSuccessToast": "Property updated"
+    },
+    "detail": {
+      "loadingAria": "Loading property",
+      "loadError": "Could not load property information.",
+      "propertyStatus": {
+        "ACTIVE": "Active",
+        "INACTIVE": "Inactive",
+        "ARCHIVED": "Archived"
+      },
+      "deleteButton": "Delete property",
+      "editButton": "Edit property",
+      "statTotalRooms": "Total rooms",
+      "statRentalUnit": "Rental unit",
+      "statOccupied": "Occupied",
+      "statVacant": "Vacant",
+      "statMaintenance": "Under maintenance",
+      "generalInfo": "General information",
+      "codeLabel": "Property code",
+      "structureLabel": "Rental structure",
+      "structureWholeHouse": "A single house",
+      "structureFloors": "{count} floors",
+      "structureFloorUnknown": "Unknown",
+      "structureRowHouse": "A ground-floor row",
+      "modelLabel": "Management model",
+      "deleteTitle": "Delete property",
+      "deleteDescription": "“{name}” will be moved to Trash. You can restore it later.",
+      "deleteConfirm": "Move to Trash",
+      "deleteSuccess": "Moved to Trash. The property list has been updated.",
+      "capacityPeople": "{count} guests",
+      "wholeHouseTitle": "Whole-house rental information",
+      "wholeHouseNote": "The house is managed as a single rental unit.",
+      "editRentalInfo": "Edit rental information",
+      "setupRentalInfo": "Set up rental information",
+      "areaLabel": "Area",
+      "notProvided": "Not provided",
+      "capacityLabel": "Maximum capacity",
+      "rentLabel": "Monthly rent",
+      "wholeHouseEmpty": "This property has no rent, area or capacity information yet. Set up the whole-house rental unit before creating a listing or contract.",
+      "sectionNoteMultiFloor": "Rooms are grouped by floor for easy tracking.",
+      "sectionNoteRowHouse": "All rooms are in one row on the ground floor.",
+      "buildingFallbackMultiFloor": "Main building",
+      "buildingFallbackRowHouse": "Room row",
+      "oneFloor": "1 floor",
+      "roomsCount": "{count} rooms",
+      "roomsTitleMultiFloor": "Rooms by floor",
+      "roomsTitleFlat": "Room list",
+      "roomsHint": "Click a room to view or edit its rental information.",
+      "addRoom": "Add room",
+      "floorSection": "Floor {floor} · {count} rooms",
+      "addRoomToFloor": "Add room to this floor",
+      "viewRoomAria": "View full details of {name}",
+      "noArea": "No area",
+      "deleteRoomAria": "Delete {name}",
+      "roomsEmpty": "No rooms yet. Add the first room for this property.",
+      "deleteRoomTitle": "Delete room",
+      "deleteRoomDescription": "Delete “{name}”? Rooms with data still in use may not be deletable.",
+      "deleteRoomSuccess": "Room deleted"
+    },
+    "edit": {
+      "title": "Edit property",
+      "currentLabel": "Edit"
+    },
+    "roomCreate": {
+      "title": "Add room",
+      "descriptionFloor": "Add a room to floor {floor}",
+      "cardTitle": "Room information",
+      "cardNote": "The new room will be added directly to the property you are viewing.",
+      "nameLabel": "Room name *",
+      "floorLabel": "Floor *",
+      "areaLabel": "Area *",
+      "capacityLabel": "Capacity *",
+      "rentLabel": "Rent / month *",
+      "visibilityLabel": "Visibility",
+      "submit": "Create room",
+      "createdToast": "Room created"
+    }
+  },
+  "buildings": {
+    "cancel": "Cancel",
+    "status": {
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive",
+      "ARCHIVED": "Archived"
+    },
+    "list": {
+      "title": "Buildings",
+      "description": "Buildings are optional physical groups inside a property, useful when there are multiple blocks or floors. A ground-floor room row does not need a placeholder building.",
+      "createLink": "Add building",
+      "searchPlaceholder": "Search by name or code...",
+      "emptyTitle": "No buildings yet",
+      "emptyDescription": "Create a building inside an existing property.",
+      "loadError": "Could not load the building list.",
+      "columnName": "Name",
+      "columnCode": "Code",
+      "columnProperty": "Property",
+      "columnStatus": "Status",
+      "columnActions": "Actions",
+      "view": "View",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteTitle": "Delete building",
+      "deleteDescription": "Delete building \"{name}\"?",
+      "deleteSuccess": "Building deleted"
+    },
+    "create": {
+      "title": "Add a new building",
+      "description": "Create a new building in the system",
+      "back": "Back"
+    },
+    "form": {
+      "cardTitle": "Building information",
+      "propertyLabel": "Property *",
+      "propertyPlaceholder": "Select a property",
+      "nameLabel": "Building name *",
+      "codeNote": "The building code and technical ID are generated automatically after creation.",
+      "floorCountLabel": "Number of floors",
+      "addressOverrideLabel": "Address override",
+      "statusLabel": "Status",
+      "codeLabel": "System-generated building code",
+      "submit": "Create building",
+      "update": "Update",
+      "edit": "Edit",
+      "successToast": "Building created",
+      "updateSuccessToast": "Building updated"
+    },
+    "detail": {
+      "title": "Building details",
+      "idDescription": "ID: {id}"
+    }
+  },
+  "propertyListings": {
+    "status": {
+      "DRAFT": "Draft",
+      "PUBLISHED": "Published",
+      "ARCHIVED": "Archived"
+    },
+    "page": {
+      "title": "Listing promotion",
+      "description": "Prepare content, publish or hide properties on the room search page.",
+      "createLink": "Create promotion",
+      "searchPlaceholder": "Search by place name or title...",
+      "filterAria": "Filter by promotion status",
+      "allStatuses": "All statuses",
+      "emptyTitle": "No listing content yet",
+      "emptyDescription": "Create content for a property, check its location and vacant rooms, then publish.",
+      "loadError": "Could not load the promotion list.",
+      "publishedToast": "The place is now public.",
+      "hiddenToast": "The place has been hidden from the room search page.",
+      "mapReady": "Map location set",
+      "mapMissing": "Missing coordinates",
+      "noAddress": "No address",
+      "vacancySummary": "{vacant} vacant rooms · {visible} rooms shown",
+      "viewPublicPage": "View public page",
+      "edit": "Edit",
+      "hide": "Hide",
+      "publish": "Publish"
+    },
+    "create": {
+      "title": "Create listing promotion",
+      "description": "Prepare the content shown on the room search page.",
+      "breadcrumbNew": "Create",
+      "back": "Back"
+    },
+    "form": {
+      "infoTitle": "Listing information",
+      "propertyLabel": "Property",
+      "propertyPlaceholder": "Select a property",
+      "titleLabel": "Listing title *",
+      "titlePlaceholder": "e.g. Comfortable rooms near the university...",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Describe the space, amenities and rental terms...",
+      "availableFromLabel": "Available from",
+      "contactTitle": "Public contact",
+      "ownerNameLabel": "Owner name shown on the listing",
+      "ownerNameMissing": "Account name not set",
+      "fillFromAccount": "Fill contact from account",
+      "contactNote": "Only the details you enter here appear on the listing. You can leave them empty to receive rental requests through HeyRoom only.",
+      "dialogContactNote": "Leave empty any channel you do not want to show on the listing.",
+      "phoneLabel": "Phone number",
+      "emailLabel": "Email",
+      "zaloLabel": "Phone number / Zalo link",
+      "seoSectionTitle": "Search information",
+      "seoAdvancedTitle": "Advanced search information",
+      "seoTitleLabel": "SEO title",
+      "seoDescriptionLabel": "SEO description",
+      "publishNote": "To publish immediately, the property must be active, have coordinates and at least one vacant room. You can still save a draft and complete it later.",
+      "cancel": "Cancel",
+      "saveDraft": "Save draft",
+      "createAndPublish": "Create and publish",
+      "publish": "Publish",
+      "errorPropertyTitleRequired": "Select a property and enter a listing title.",
+      "errorTitleRequired": "Enter a listing title.",
+      "publishedToast": "The place is now public.",
+      "draftToast": "Listing draft saved."
+    },
+    "dialog": {
+      "title": "Edit listing",
+      "description": "Prepare the content tenants will see on the room search page."
+    }
+  }
+}

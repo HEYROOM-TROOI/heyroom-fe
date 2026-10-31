@@ -4,6 +4,8 @@ import type { ContractDepositAmount } from './contractDepositAmount';
 import type { ContractStatus } from './contractStatus';
 import type { ContractTermsSnapshot } from './contractTermsSnapshot';
 import type { ContractSignatureMethod } from './contractSignatureMethod';
+import type { ContractRoomSummary } from './contractRoomSummary';
+import type { ContractPropertySummary } from './contractPropertySummary';
 
 export interface Contract {
   id: string;
@@ -43,6 +45,8 @@ export interface Contract {
   /** @nullable */
   ended_at: string | null;
   draft_file_id?: string;
+  room_summary?: ContractRoomSummary;
+  property_summary?: ContractPropertySummary;
   created_at: string;
   updated_at: string;
 }

@@ -1,0 +1,103 @@
+{
+  "breadcrumbs": {
+    "ariaLabel": "Điều hướng"
+  },
+  "sidebar": {
+    "expand": "Mở rộng",
+    "collapse": "Thu gọn",
+    "expandAria": "Mở rộng sidebar",
+    "collapseAria": "Thu gọn sidebar",
+    "pendingBadgeAria": "{label}, {count} yêu cầu chờ xử lý",
+    "pendingBadgeTitle": "{label}: {count} yêu cầu chờ xử lý"
+  },
+  "items": {
+    "overview": "Tổng quan",
+    "platformOverview": "Tổng quan nền tảng",
+    "operations": "VẬN HÀNH",
+    "content": "NỘI DUNG",
+    "system": "HỆ THỐNG",
+    "ownerUsers": "CHỦ TRỌ & NGƯỜI DÙNG",
+    "leaseRecords": "HỒ SƠ THUÊ",
+    "rentCollection": "THU TIỀN THUÊ",
+    "platformOperations": "VẬN HÀNH NỀN TẢNG",
+    "rentalAssets": "Tài sản cho thuê",
+    "billsSection": "Hóa đơn",
+    "incidentsSection": "Sự cố",
+    "tenants": "Cư dân",
+    "residenceRecords": "Hồ sơ cư trú",
+    "internalResidenceRecords": "Hồ sơ cư trú nội bộ",
+    "contracts": "Hợp đồng",
+    "contractTypes": "Loại hợp đồng",
+    "contractTemplates": "Mẫu & loại hợp đồng",
+    "contractVault": "Kho hợp đồng",
+    "roomCheckoutRequests": "Yêu cầu trả phòng",
+    "roomCheckoutHistory": "Lịch sử trả phòng",
+    "properties": "Danh sách nơi cho thuê",
+    "propertyListings": "Quảng bá địa điểm",
+    "trash": "Mục đã xóa",
+    "bills": "Danh sách hóa đơn",
+    "billsTenantOwner": "Hóa đơn thuê Tenant → Owner",
+    "payments": "Giao dịch thanh toán",
+    "paymentReports": "Báo thanh toán tiền thuê",
+    "paymentReminders": "Cài đặt nhắc nợ",
+    "incidents": "Tất cả sự cố",
+    "incidentTypes": "Loại sự cố",
+    "incidentsShort": "Sự cố",
+    "technicianBoard": "Bảng kỹ thuật viên",
+    "propertyInquiries": "Yêu cầu xem / thuê",
+    "propertyInquiriesHistory": "Yêu cầu xem / thuê · lịch sử",
+    "posts": "Bảng tin cư dân",
+    "postsAdmin": "Bài đăng / bảng tin",
+    "notifications": "Thông báo",
+    "sendNotification": "Gửi thông báo",
+    "platformNotifications": "Thông báo nền tảng",
+    "notificationHistory": "Lịch sử gửi",
+    "notificationTemplates": "Mẫu thông báo",
+    "accounts": "Tài khoản nội bộ",
+    "ownerApplications": "Yêu cầu chủ trọ",
+    "ownerApplicationsAdmin": "Yêu cầu cấp quyền Owner",
+    "ownerDirectory": "Danh bạ chủ trọ",
+    "tenantDirectory": "Cư dân / người thuê",
+    "settings": "Cấu hình",
+    "systemSettings": "Cấu hình hệ thống",
+    "auditLogs": "Nhật ký hệ thống",
+    "auditLogsAdmin": "Nhật ký kiểm toán"
+  },
+  "workspace": {
+    "admin": {
+      "title": "Quản trị HeyRoom",
+      "description": "Vận hành nền tảng HeyRoom",
+      "action": "Cài đặt hệ thống"
+    },
+    "owner": {
+      "title": "Không gian chủ trọ",
+      "description": "Quản lý tài sản trong phạm vi của bạn",
+      "action": "Quản lý tài sản"
+    },
+    "staff": {
+      "title": "Không gian nhân viên",
+      "description": "Công việc theo phạm vi được giao",
+      "action": "Xem công việc"
+    },
+    "tenant": {
+      "title": "Không gian người thuê",
+      "description": "Theo dõi thông tin thuê của bạn"
+    }
+  },
+  "header": {
+    "notifications": "Thông báo",
+    "systemSettings": "Cài đặt hệ thống",
+    "accountProfile": "Hồ sơ tài khoản",
+    "logout": "Đăng xuất"
+  },
+  "public": {
+    "findRoom": "Tìm trọ",
+    "services": "Dịch vụ",
+    "blog": "Cẩm nang",
+    "about": "Về HeyRoom",
+    "dashboardAdmin": "Dashboard quản trị",
+    "dashboardOwner": "Dashboard chủ trọ",
+    "dashboardStaff": "Không gian nhân viên",
+    "dashboardTenant": "Không gian người thuê"
+  }
+}

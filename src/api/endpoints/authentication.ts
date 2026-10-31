@@ -47,9 +47,13 @@ import type {
   RefreshTokenResponse,
   RegisterBody,
   RegisterResponse,
+  ResendVerificationBody,
+  ResendVerificationResponse,
   RevokeSessionResponse,
   SendConfirmOtpResponse,
   SessionListResponse,
+  VerifyEmailBody,
+  VerifyEmailResponse,
   WebLoginBody,
   WebLoginResponse,
   ZaloLoginBody,
@@ -123,6 +127,134 @@ export const useRegister = <TError = ErrorResponse,
       > => {
 
       const mutationOptions = getRegisterMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary Verify registration email with OTP
+ */
+export const verifyEmail = (
+    verifyEmailBody: VerifyEmailBody,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mainInstance<VerifyEmailResponse>(
+      {url: `/api/v1/auth/verify-email`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: verifyEmailBody, signal
+    },
+      );
+    }
+  
+
+
+export const getVerifyEmailMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyEmail>>, TError,{data: VerifyEmailBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof verifyEmail>>, TError,{data: VerifyEmailBody}, TContext> => {
+
+const mutationKey = ['verifyEmail'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifyEmail>>, {data: VerifyEmailBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  verifyEmail(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VerifyEmailMutationResult = NonNullable<Awaited<ReturnType<typeof verifyEmail>>>
+    export type VerifyEmailMutationBody = VerifyEmailBody
+    export type VerifyEmailMutationError = ErrorResponse
+
+    /**
+ * @summary Verify registration email with OTP
+ */
+export const useVerifyEmail = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyEmail>>, TError,{data: VerifyEmailBody}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof verifyEmail>>,
+        TError,
+        {data: VerifyEmailBody},
+        TContext
+      > => {
+
+      const mutationOptions = getVerifyEmailMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary Resend the registration email verification OTP
+ */
+export const resendVerification = (
+    resendVerificationBody: ResendVerificationBody,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mainInstance<ResendVerificationResponse>(
+      {url: `/api/v1/auth/resend-verification`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: resendVerificationBody, signal
+    },
+      );
+    }
+  
+
+
+export const getResendVerificationMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resendVerification>>, TError,{data: ResendVerificationBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof resendVerification>>, TError,{data: ResendVerificationBody}, TContext> => {
+
+const mutationKey = ['resendVerification'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resendVerification>>, {data: ResendVerificationBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  resendVerification(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ResendVerificationMutationResult = NonNullable<Awaited<ReturnType<typeof resendVerification>>>
+    export type ResendVerificationMutationBody = ResendVerificationBody
+    export type ResendVerificationMutationError = ErrorResponse
+
+    /**
+ * @summary Resend the registration email verification OTP
+ */
+export const useResendVerification = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resendVerification>>, TError,{data: ResendVerificationBody}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof resendVerification>>,
+        TError,
+        {data: ResendVerificationBody},
+        TContext
+      > => {
+
+      const mutationOptions = getResendVerificationMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
     }

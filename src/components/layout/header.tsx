@@ -1,20 +1,25 @@
 "use client";
 
 import { Bell, LogOut, Settings, UserRound } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { useTranslations } from "next-intl";
 import { Avatar } from "@/components/ui/avatar";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { useAuthStore } from "@/lib/stores";
+import { useInvalidate } from "@/lib/query/invalidate";
 import { useLogout } from "@api/endpoints/authentication";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import { useRouter, usePathname } from "@/i18n/navigation";
 import { workspaceFromPath, workspaceHref } from "@/lib/auth/workspace-routes";
 
 export function Header() {
   const router = useRouter();
   const pathname = usePathname();
+  const t = useTranslations("navigation.header");
   const { user, clearAuth } = useAuthStore();
   const workspace = workspaceFromPath(pathname) ?? user?.primaryRole ?? user?.role;
   const logoutMutation = useLogout();
+  const invalidate = useInvalidate();
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -34,6 +39,8 @@ export function Header() {
     } catch {
       // ignore
     } finally {
+      // Drop cached tenant data so an account switch cannot reuse it.
+      invalidate.clearAll();
       clearAuth();
       router.push("/login");
     }
@@ -52,11 +59,11 @@ export function Header() {
 
       {/* Right: Actions */}
       <div className="flex items-center gap-3">
-        {/* Theme toggle placeholder */}
+        <LanguageSwitcher variant="dark" />
 
         {/* Notification */}
         <button
-          aria-label="Thông báo"
+          aria-label={t("notifications")}
           className="relative flex h-10 w-10 items-center justify-center rounded-lg border transition-colors"
           style={{ color: "var(--text-muted)", borderColor: "var(--border)" }}
           onMouseEnter={(e) => {
@@ -129,7 +136,7 @@ export function Header() {
                 ) : (
                   <UserRound className="h-4 w-4" style={{ color: "var(--text-muted)" }} />
                 )}
-                {workspace === "admin" ? "Cài đặt hệ thống" : "Hồ sơ tài khoản"}
+                {workspace === "admin" ? t("systemSettings") : t("accountProfile")}
               </DropdownMenu.Item>
               <DropdownMenu.Item
                 className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors outline-none"
@@ -137,7 +144,7 @@ export function Header() {
                 onSelect={handleLogout}
               >
                 <LogOut className="h-4 w-4" />
-                Đăng xuất
+                {t("logout")}
               </DropdownMenu.Item>
             </DropdownMenu.Content>
           </DropdownMenu.Portal>

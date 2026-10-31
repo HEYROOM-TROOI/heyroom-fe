@@ -1,0 +1,346 @@
+{
+  "posts": {
+    "list": {
+      "title": "Posts",
+      "description": "Manage posts with the features available here. A post saved here is not yet published to the public HeyRoom homepage/blog.",
+      "createButton": "Create post",
+      "searchPlaceholder": "Search post titles...",
+      "loading": "Loading list...",
+      "loadError": "Failed to load the post list.",
+      "empty": "No posts found"
+    },
+    "table": {
+      "title": "Title",
+      "author": "Author",
+      "scope": "Scope",
+      "status": "Status",
+      "time": "Time"
+    },
+    "filter": {
+      "all": "All",
+      "published": "Published",
+      "draft": "Draft",
+      "archived": "Unpublished"
+    },
+    "status": {
+      "published": "Published",
+      "draft": "Draft",
+      "archived": "Unpublished",
+      "unknown": "Unknown"
+    },
+    "scope": {
+      "all": "All",
+      "building": "By building",
+      "room": "By room",
+      "unknown": "Unknown",
+      "allBuildingsOption": "All buildings",
+      "unnamed": "Unnamed",
+      "sectionTitle": "Display scope",
+      "buildingLabel": "Building",
+      "roomLabel": "Rooms",
+      "buildingsError": "Failed to load the building list.",
+      "allBuildingsHint": "This post will be shown to all buildings.",
+      "roomsLoading": "Loading rooms...",
+      "roomsError": "Failed to load the room list.",
+      "roomsEmptyEdit": "This building has no rooms yet, or the rooms API has not returned data.",
+      "roomsEmptyCreate": "This building has no rooms yet.",
+      "roomsSelected": "{count} rooms selected"
+    },
+    "actions": {
+      "back": "Back",
+      "edit": "Edit",
+      "delete": "Delete",
+      "archive": "Unpublish",
+      "saveDraft": "Save draft",
+      "publishNow": "Publish now",
+      "updateAndPublish": "Update & Publish",
+      "cancel": "Cancel"
+    },
+    "dialog": {
+      "deleteTitle": "Delete post",
+      "deleteDescription": "Are you sure you want to delete this post?"
+    },
+    "messages": {
+      "deleteFailed": "Failed to delete the post",
+      "archiveFailed": "Failed to unpublish the post"
+    },
+    "detail": {
+      "title": "Post details",
+      "idLabel": "ID: {id}",
+      "loading": "Loading...",
+      "loadError": "Failed to load the post",
+      "attachments": "Attachments",
+      "attachmentAlt": "Post image",
+      "noAttachments": "This post has no attached images",
+      "untitled": "Untitled",
+      "scopeLabel": "Scope: {scope}",
+      "sidebarStatus": "Status",
+      "sidebarAuthor": "Author",
+      "sidebarScope": "Scope",
+      "sidebarPublishedAt": "Published at"
+    },
+    "form": {
+      "editTitle": "Edit post",
+      "createTitle": "Create a new post",
+      "createDescription": "The post will appear on the resident board in the mobile app",
+      "loading": "Loading post data...",
+      "titleRequired": "Title is required",
+      "contentRequired": "Content is required",
+      "scopeRequiredEdit": "Please select a specific building or room when setting the post to private",
+      "scopeRequiredCreate": "Please select a building or room when making the post private",
+      "updateSuccess": "Post updated successfully",
+      "updateFailedWithMessage": "Update failed:\n{message}",
+      "saveDraftFailedWithMessage": "Failed to save draft:\n{message}",
+      "publishFailedWithMessage": "Failed to publish:\n{message}",
+      "unknownError": "Unknown error",
+      "errorLine": "{field}: {message}",
+      "errorFieldFallback": "Data",
+      "errorInvalidFallback": "Invalid",
+      "saving": "Saving...",
+      "updating": "Updating...",
+      "contentSectionTitle": "Post content",
+      "titleLabel": "Title *",
+      "titlePlaceholder": "Enter the post title...",
+      "contentLabel": "Content *",
+      "contentPlaceholder": "Enter the post content..."
+    },
+    "image": {
+      "title": "Attachments",
+      "uploadButton": "Upload image",
+      "dragHint": "Drag and drop an image here or click to upload",
+      "formatHint": "PNG, JPG, up to 5MB per image",
+      "removeTitle": "Remove image",
+      "altFallback": "Post image",
+      "selectImage": "Please choose an image file",
+      "tooLarge": "Image must not exceed 5MB",
+      "uploadFailed": "Image upload failed: {message}"
+    },
+    "properties": {
+      "title": "Post properties",
+      "visibility": "Access level",
+      "public": "Public",
+      "private": "Private",
+      "publicHint": "Anyone can see this post",
+      "privateHint": "Only signed-in users can see it",
+      "featuredCheckbox": "Featured, pin to top",
+      "featuredTitle": "Featured post",
+      "featuredHint": "Turn on to push the post to the top of the list"
+    }
+  },
+  "propertyInquiries": {
+    "titleOwner": "Viewing / rental request inbox",
+    "titleAdmin": "Viewing / rental request history",
+    "descriptionOwner": "View and respond to requests from listings of the properties you manage. Accepting a request only confirms it; create a tenant profile under Tenant Management and send an invitation. Rooms are not held and no contract is created.",
+    "descriptionAdmin": "Admins track the request history and handling status across the whole platform. Confirming a schedule or declining a request belongs to the property owner.",
+    "refresh": "Refresh",
+    "filterGroupLabel": "Filter by status",
+    "loading": "Loading requests",
+    "loadError": "Failed to load the inbox. Check your connection and permissions, then try again.",
+    "retry": "Try again",
+    "status": {
+      "PENDING": "Pending",
+      "ACCEPTED": "Accepted",
+      "DECLINED": "Declined",
+      "COMPLETED": "Completed",
+      "all": "All"
+    },
+    "type": {
+      "VIEWING": "Viewing appointment",
+      "RENTAL": "Rental request"
+    },
+    "sentAt": "Sent at {date}",
+    "noTime": "No time selected yet",
+    "invalidTime": "Invalid time",
+    "fallbackProperty": "Property",
+    "ownerNote": "Handling note: {note}",
+    "actionErrorTitle": "The request cannot be processed yet",
+    "review": {
+      "noteLabel": "Note for the guest",
+      "noteRequiredHint": "(required when declining)",
+      "notePlaceholder": "Confirm the schedule, suggest another time slot, or state the reason for declining…",
+      "acceptProfile": "Accept profile",
+      "accept": "Accept",
+      "decline": "Decline",
+      "markCompleted": "Mark as handled",
+      "dialogTitle": "Accept this rental request?",
+      "dialogDescription": "The request will move to accepted. Then create a tenant profile under Tenant Management and send an invitation; the room stays vacant until the contract is signed and activated.",
+      "dialogConfirm": "Accept",
+      "declineNoteRequired": "Enter a reason before declining the request.",
+      "successRental": "Rental request accepted. Create a tenant profile under Tenant Management to start sending invitations.",
+      "successViewing": "Request accepted.",
+      "successDeclined": "Request declined.",
+      "successCompleted": "Marked as completed.",
+      "conflict": "The request has changed or you do not have permission to handle it. Reload the list and try again."
+    },
+    "empty": {
+      "filteredTitle": "No requests “{status}”",
+      "allTitle": "No requests yet",
+      "description": "When a guest submits the form from a published listing, the request will appear here. A notification email is sent if SMTP is configured."
+    }
+  },
+  "auditLogs": {
+    "title": "System logs",
+    "description": "Track all activity and operations across the system",
+    "breadcrumbs": {
+      "home": "Home"
+    },
+    "summary": {
+      "total": "Total logs",
+      "critical": "Critical",
+      "high": "High",
+      "normal": "Normal"
+    },
+    "actions": {
+      "retry": "Try again",
+      "exportCsv": "Export CSV",
+      "reset": "Reset"
+    },
+    "filters": {
+      "searchPlaceholder": "Search descriptions, actors...",
+      "allActions": "All actions",
+      "allModules": "All modules",
+      "allSeverities": "All severities"
+    },
+    "empty": {
+      "title": "No logs found",
+      "description": "Change the filters or search to see results."
+    },
+    "table": {
+      "actor": "Actor",
+      "action": "Action",
+      "module": "Module",
+      "description": "Description",
+      "ip": "IP",
+      "severity": "Severity",
+      "time": "Time",
+      "entityRef": "Entity: {type}#{id}"
+    },
+    "actionNames": {
+      "CREATE": "Create",
+      "UPDATE": "Update",
+      "DELETE": "Delete",
+      "READ": "View",
+      "LOGIN": "Sign in",
+      "LOGOUT": "Sign out",
+      "PASSWORD_CHANGE": "Password changed",
+      "PASSWORD_RESET": "Password reset",
+      "REFRESH_TOKEN": "Token refreshed",
+      "ASSIGN": "Assign",
+      "APPROVE": "Approve",
+      "REJECT": "Reject",
+      "COMPLETE": "Complete",
+      "CANCEL": "Cancel",
+      "SEND": "Send",
+      "BROADCAST": "Broadcast",
+      "IMPORT": "Import",
+      "EXPORT": "Export",
+      "SYNC": "Sync",
+      "SYNC_SUCCESS": "Sync succeeded",
+      "SYNC_FAILED": "Sync failed",
+      "CREATE_RESIDENT": "Create resident",
+      "UPDATE_RESIDENT": "Update resident",
+      "DELETE_RESIDENT": "Delete resident",
+      "CREATE_INCIDENT": "Create incident",
+      "UPDATE_INCIDENT": "Update incident",
+      "RESOLVE_INCIDENT": "Resolve incident",
+      "CREATE_INVOICE": "Create invoice",
+      "UPDATE_INVOICE": "Update invoice",
+      "PAYMENT_RECEIVED": "Payment received",
+      "CREATE_PAYMENT": "Create payment",
+      "UPDATE_PAYMENT": "Update payment",
+      "CREATE_POST": "Create post",
+      "UPDATE_POST": "Update post",
+      "DELETE_POST": "Delete post",
+      "CREATE_ACCOUNT": "Create account",
+      "UPDATE_ACCOUNT": "Update account",
+      "DELETE_ACCOUNT": "Delete account",
+      "CREATE_BUILDING": "Create building",
+      "UPDATE_BUILDING": "Update building",
+      "DELETE_BUILDING": "Delete building",
+      "CREATE_APARTMENT": "Create apartment",
+      "UPDATE_APARTMENT": "Update apartment",
+      "DELETE_APARTMENT": "Delete apartment",
+      "CREATE_ROOM": "Create room",
+      "UPDATE_ROOM": "Update room",
+      "DELETE_ROOM": "Delete room",
+      "CREATE_CONTRACT": "Create contract",
+      "UPDATE_CONTRACT": "Update contract",
+      "TERMINATE_CONTRACT": "Terminate contract"
+    },
+    "severityNames": {
+      "LOW": "Low",
+      "MEDIUM": "Medium",
+      "HIGH": "High",
+      "CRITICAL": "Critical"
+    },
+    "moduleNames": {
+      "AUTH": "Authentication",
+      "CRM": "CRM",
+      "RESIDENT": "Residents",
+      "TENANT": "Residents",
+      "BUILDING": "Buildings",
+      "APARTMENT": "Apartments",
+      "ROOM": "Rooms",
+      "BED": "Beds",
+      "INVOICE": "Invoices",
+      "PAYMENT": "Payments",
+      "BILL": "Invoices",
+      "CONTRACT": "Contracts",
+      "INCIDENT": "Incidents",
+      "NOTIFICATION": "Notifications",
+      "POST": "Posts",
+      "MESSAGE": "Messages",
+      "ACCOUNT": "Accounts",
+      "USER": "Users",
+      "SETTINGS": "Settings",
+      "SYSTEM": "System",
+      "AUDIT": "Audit",
+      "BATCH": "Batch processing",
+      "EXPORT": "Data export",
+      "IMPORT": "Data import"
+    }
+  },
+  "settings": {
+    "title": "System configuration",
+    "description": "Inventory of platform configuration by group. Only administrators have access; configuration values cannot be edited from this screen yet.",
+    "tabs": {
+      "general": "General",
+      "incidents": "Incidents",
+      "payment": "Payments",
+      "billing": "Plans",
+      "branding": "Branding"
+    },
+    "groups": {
+      "general": {
+        "title": "General information",
+        "description": "General platform settings for HeyRoom."
+      },
+      "incident": {
+        "title": "Incident handling",
+        "description": "Incident classification and operations settings."
+      },
+      "payment": {
+        "title": "Payments",
+        "description": "Payment collection and reconciliation settings."
+      },
+      "billing": {
+        "title": "HeyRoom plans",
+        "description": "Direction for FREE, PLUS and PRO; paid-plan configuration is not in operation yet."
+      },
+      "brand": {
+        "title": "Branding",
+        "description": "Brand information and public display."
+      }
+    },
+    "panel": {
+      "loading": "Loading configuration",
+      "loadError": "Failed to load the configuration list. Try reloading the page.",
+      "empty": "No configuration records in this group yet. Configuration fields will open once the backend has the corresponding schema and rules.",
+      "noDescription": "No description",
+      "updatedAt": "Updated: {date}",
+      "active": "On",
+      "inactive": "Off",
+      "hiddenValuesNote": "Configuration values are hidden here. This screen only inventories status; there is no editing form per business schema yet."
+    }
+  }
+}

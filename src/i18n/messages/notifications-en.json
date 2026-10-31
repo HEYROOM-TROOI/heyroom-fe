@@ -1,0 +1,217 @@
+{
+  "root": {
+    "title": "Notifications",
+    "description": "Send notifications to residents through multiple channels",
+    "sendAction": "Send notification"
+  },
+  "quickLinks": {
+    "create": {
+      "title": "Send a new notification",
+      "description": "Send push, email or SMS by account, apartment or building"
+    },
+    "history": {
+      "title": "Send history",
+      "description": "Review all sent notifications, read rates and delivery errors"
+    },
+    "templates": {
+      "title": "Notification templates",
+      "description": "Manage reusable content templates"
+    }
+  },
+  "recent": {
+    "title": "Recent notifications",
+    "viewAll": "View all",
+    "empty": "No notifications yet"
+  },
+  "channel": {
+    "in_app": "In-app",
+    "push": "Push",
+    "email": "Email",
+    "sms": "SMS",
+    "zalo": "Zalo"
+  },
+  "create": {
+    "title": "Send notification",
+    "description": "Create and send notifications to residents",
+    "cancel": "Cancel",
+    "sendNowButton": "Send now",
+    "contentTitle": "Notification content",
+    "titleLabel": "Title *",
+    "titlePlaceholder": "Notification title",
+    "bodyLabel": "Content *",
+    "bodyPlaceholder": "Enter the notification content...",
+    "deepLinkLabel": "Deep link (optional)",
+    "deepLinkPlaceholder": "heyroom://bills or heyroom://issues/123",
+    "targetTitle": "Recipients",
+    "target": {
+      "all": {
+        "label": "All residents",
+        "description": "Send to every current resident"
+      },
+      "building": {
+        "label": "By building",
+        "description": "Send to residents of one building"
+      },
+      "apartment": {
+        "label": "By apartment",
+        "description": "Send to residents of a specific apartment"
+      },
+      "tenant": {
+        "label": "Individual",
+        "description": "Send directly to one resident"
+      }
+    },
+    "selectBuilding": "Select a building",
+    "buildingSelect": "Building",
+    "apartmentSelect": "Apartment",
+    "selectResident": "Select a resident",
+    "channelsTitle": "Delivery channels",
+    "channels": {
+      "in_app": {
+        "label": "In-App",
+        "description": "Show inside the app"
+      },
+      "push": {
+        "label": "Push Notification",
+        "description": "Send via the mobile app"
+      },
+      "email": {
+        "label": "Email",
+        "description": "Send via mailbox"
+      },
+      "sms": {
+        "label": "SMS",
+        "description": "Send via text message"
+      }
+    },
+    "scheduleTitle": "Send time",
+    "sendNowOption": "Send now",
+    "scheduleOption": "Schedule send",
+    "priorityTitle": "Priority",
+    "priority": {
+      "normal": "Normal",
+      "high": "High (show immediately)"
+    },
+    "successToast": "Notification sent successfully",
+    "errorTitleBody": "Please enter a title and content",
+    "errorNoChannel": "Please select at least one channel",
+    "errorNoBuilding": "Please select a building",
+    "errorNoApartment": "Please select an apartment",
+    "errorNoResident": "Please select a resident",
+    "apiError": "An error occurred while sending the notification"
+  },
+  "history": {
+    "title": "Notification history",
+    "description": "All sent and scheduled notifications",
+    "searchPlaceholder": "Search notification titles...",
+    "channel": {
+      "push": "Push",
+      "email": "Email",
+      "in_app": "In-App",
+      "sms": "SMS"
+    },
+    "filterStatus": {
+      "all": "All statuses",
+      "sent": "Sent",
+      "scheduled": "Scheduled",
+      "failed": "Failed"
+    },
+    "table": {
+      "title": "Title",
+      "target": "Recipients",
+      "channel": "Channel",
+      "sent": "Sent",
+      "read": "Read",
+      "failed": "Failed",
+      "time": "Time",
+      "status": "Status"
+    },
+    "status": {
+      "sent": "Sent",
+      "scheduled": "Scheduled",
+      "failed": "Failed"
+    }
+  },
+  "templates": {
+    "title": "Notification templates",
+    "description": "Manage reusable content templates for sending notifications",
+    "createAction": "New template",
+    "searchPlaceholder": "Search by name or code...",
+    "emptySearch": "No notification templates found",
+    "empty": "No notification templates yet",
+    "prev": "Previous",
+    "next": "Next",
+    "pageInfo": "Page {page} / {totalPages}",
+    "deleteTitle": "Delete notification template",
+    "deleteConfirm": "Are you sure you want to delete template \"{name}\"? This action cannot be undone.",
+    "deleteSuccessToast": "Notification template deleted successfully",
+    "deleteApiError": "An error occurred while deleting the notification template",
+    "card": {
+      "duplicate": "Duplicate",
+      "edit": "Edit",
+      "delete": "Delete",
+      "type": {
+        "MARKETING": "Marketing",
+        "BILLING": "Billing",
+        "SYSTEM_ALERT": "Alert",
+        "TRANSACTIONAL": "Transactional",
+        "REMINDER": "Reminder",
+        "ANNOUNCEMENT": "Announcement"
+      },
+      "status": {
+        "ACTIVE": "Active",
+        "DRAFT": "Draft",
+        "INACTIVE": "Paused"
+      }
+    },
+    "form": {
+      "editTitle": "Edit notification template",
+      "createTitle": "Create notification template",
+      "createDescription": "Use variables like '{ten_bien}' in the content",
+      "codeLabel": "Identifier",
+      "codePlaceholder": "Leave empty to auto-generate",
+      "nameLabel": "Template name *",
+      "namePlaceholder": "E.g. Monthly invoice reminder",
+      "typeLabel": "Template type *",
+      "channelLabel": "Delivery channel *",
+      "subjectLabel": "Subject",
+      "subjectPlaceholder": "E.g. Invoice for month '{month}' is ready",
+      "contentLabel": "Content *",
+      "contentPlaceholder": "Notification content, you can use '{biến}'...",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Short description of the template",
+      "variablesLabel": "Variables (comma-separated)",
+      "variablesPlaceholder": "tenant_name, amount, month",
+      "statusLabel": "Status",
+      "cancel": "Cancel",
+      "save": "Save changes",
+      "create": "Create",
+      "type": {
+        "MARKETING": "Marketing",
+        "BILLING": "Billing",
+        "SYSTEM_ALERT": "System alert",
+        "TRANSACTIONAL": "Transactional",
+        "REMINDER": "Reminder",
+        "ANNOUNCEMENT": "General announcement"
+      },
+      "channel": {
+        "SMS": "SMS",
+        "EMAIL": "Email",
+        "ZALO_ZNS": "Zalo ZNS",
+        "ZALO_OA": "Zalo OA",
+        "APP_PUSH": "App Push",
+        "IN_APP": "In App",
+        "WEB_PUSH": "Web Push"
+      },
+      "status": {
+        "ACTIVE": "Active",
+        "INACTIVE": "Inactive",
+        "DRAFT": "Draft"
+      },
+      "createSuccessToast": "Notification template created successfully",
+      "updateSuccessToast": "Notification template updated successfully",
+      "createApiError": "An error occurred while creating the template",
+      "updateApiError": "An error occurred while updating the template"
+    }
+  }
+}

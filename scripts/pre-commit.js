@@ -96,7 +96,7 @@ function main() {
 
   // Step 1: lint-staged
   log(`${colors.yellow}▶ Step 1/5:${colors.reset} Running lint-staged on changed files...`);
-  if (run("npx lint-staged --no-hide-partially-staged") !== 0) {
+  if (run("npx lint-staged") !== 0) {
     log(`   ${colors.red}✗${colors.reset} lint-staged failed`);
     process.exit(1);
   }

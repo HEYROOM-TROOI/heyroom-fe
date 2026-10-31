@@ -1,0 +1,395 @@
+{
+  "overview": {
+    "index": {
+      "eyebrow": "YOUR WORKSPACES",
+      "greeting": "Hello, {name}",
+      "description": "Choose a workspace you have been granted access to continue.",
+      "roles": {
+        "admin": "HeyRoom admin dashboard",
+        "owner": "Landlord dashboard",
+        "staff": "Staff workspace",
+        "tenant": "Tenant space"
+      }
+    },
+    "workspace": {
+      "admin": {
+        "eyebrow": "PLATFORM ADMINISTRATION",
+        "title": "Operating HeyRoom",
+        "description": "Manage accounts, service applications and platform configuration in a dedicated workspace.",
+        "actions": {
+          "accounts": {
+            "title": "Internal accounts",
+            "description": "Manage users, roles and system access."
+          },
+          "ownerApplications": {
+            "title": "Owner applications",
+            "description": "Review applications to use the HeyRoom service."
+          },
+          "settings": {
+            "title": "Platform settings",
+            "description": "Manage operational configuration for admins."
+          },
+          "auditLogs": {
+            "title": "System logs",
+            "description": "Look up administrative activity and data changes."
+          }
+        }
+      },
+      "owner": {
+        "eyebrow": "LANDLORD WORKSPACE",
+        "title": "Rental property management",
+        "description": "Track properties, rooms, residents and viewing or rental requests submitted by prospects.",
+        "actions": {
+          "properties": {
+            "title": "Properties and rooms",
+            "description": "Create properties, buildings and rooms. Each room is a rentable unit."
+          },
+          "inquiries": {
+            "title": "Viewing / rental requests",
+            "description": "See new requests and update their handling status."
+          },
+          "tenants": {
+            "title": "Residents",
+            "description": "Manage resident profiles and stay history."
+          },
+          "contracts": {
+            "title": "Contracts",
+            "description": "Track contract records for the rooms you manage."
+          },
+          "bills": {
+            "title": "Invoices",
+            "description": "Issue and track invoices within your properties."
+          },
+          "incidents": {
+            "title": "Incidents",
+            "description": "Receive and resolve support requests across your properties."
+          }
+        }
+      },
+      "staff": {
+        "eyebrow": "STAFF WORKSPACE",
+        "title": "Assigned work",
+        "description": "Open the operational areas scoped to the property or building assigned to you.",
+        "actions": {
+          "incidentBoard": {
+            "title": "Incident board",
+            "description": "Track and update incident handling progress."
+          },
+          "technicianBoard": {
+            "title": "Technician board",
+            "description": "See technical tasks that need coordination."
+          },
+          "rooms": {
+            "title": "Rooms",
+            "description": "Look up rooms within your assigned scope."
+          },
+          "notifications": {
+            "title": "Notifications",
+            "description": "View operational notifications relevant to you."
+          }
+        }
+      },
+      "tenant": {
+        "eyebrow": "TENANT SPACE",
+        "title": "Your rental information",
+        "description": "Access the information and requests tied to your own rental profile.",
+        "actions": {
+          "contracts": {
+            "title": "Contracts",
+            "description": "View contract records linked to your account."
+          },
+          "bills": {
+            "title": "Invoices",
+            "description": "Track invoices and payment status."
+          },
+          "support": {
+            "title": "Support requests",
+            "description": "Submit or follow requests related to your accommodation."
+          },
+          "notifications": {
+            "title": "Notifications",
+            "description": "Read information sent to your account."
+          }
+        }
+      }
+    },
+    "ui": {
+      "errorTitle": "Dashboard data could not be loaded",
+      "errorDetail": "Check your connection or access permissions, then try again.",
+      "retry": "Retry",
+      "notAvailableTitle": "No operational data yet for",
+      "notAvailableAria": "Features without data yet"
+    },
+    "ownerPanel": {
+      "loadingLabel": "Loading landlord dashboard",
+      "scopeEyebrow": "Your data scope",
+      "updatedAt": "Updated {time} · as of {asOf} ({timezone})",
+      "propertyLabel": "Property",
+      "allProperties": "All of my properties",
+      "periodLabel": "Billing period",
+      "refreshError": "Could not refresh; keeping the previously loaded figures.",
+      "emptyTitle": "You have no HeyRoom property yet",
+      "emptyDetail": "Create a property and register its rentable rooms to start tracking activity.",
+      "actionsTitle": "Needs your attention",
+      "actionsDescription": "Counts come directly from the queues of the properties you manage.",
+      "inquiriesTitle": "Viewing / rental requests",
+      "inquiriesDetail": "{count} requests waiting to be handled",
+      "contractsTitle": "Contracts taking effect soon",
+      "contractsDetail": "{count} signed contracts awaiting their start date",
+      "footnote": "Collection metrics are based on issued invoices and confirmed payments. Electricity and water figures are snapshots on the bill; the dashboard does not assume direct IoT meter data."
+    },
+    "adminPanel": {
+      "loadingLabel": "Loading admin dashboard",
+      "scopeEyebrow": "Entire platform",
+      "updatedAt": "Updated {time} · as of {asOf} ({timezone})",
+      "periodLabel": "Billing period",
+      "refreshError": "Could not refresh; keeping the previously loaded figures.",
+      "srTitle": "Platform overview",
+      "usersLabel": "Internal accounts",
+      "usersDetail": "Accounts not soft-deleted",
+      "ownersLabel": "Landlords",
+      "ownersDetail": "Accounts with the owner role",
+      "residentsLabel": "Active resident profiles",
+      "residentsDetail": "Active residents",
+      "pendingApplicationsLabel": "Landlord applications pending",
+      "pendingApplicationsDetail": "Owner applications in PENDING status",
+      "footnote": "Payment data in this section is rent paid by tenants to landlords. It is not HeyRoom service revenue."
+    },
+    "tenantPanel": {
+      "loadingLabel": "Loading your rental information",
+      "scopeEyebrow": "Information tied to your account",
+      "updatedAt": "Updated {time} · as of {asOf} ({timezone})",
+      "myProfile": "My profile",
+      "refreshError": "Could not refresh; keeping the previously loaded figures.",
+      "emptyTitle": "No active accommodation on this account yet",
+      "emptyDetail": "Only active contracts (currently in effect or expiring within the notice period) linked to your account appear here.",
+      "onboardingAria": "Your next steps",
+      "onboardingPendingSignature": "{count} contracts are waiting for you to review the terms; both parties sign on paper, then the landlord records the signed copy.",
+      "onboardingSignedPendingActivation": "{count} contracts have a recorded signature — waiting for the landlord to activate them.",
+      "onboardingOpenContracts": "Open the contracts page",
+      "onboardingPendingInvite": "You have an unaccepted resident profile invitation. Check your email and confirm by following the instructions.",
+      "onboardingPendingReview": "Your rental profile is waiting for the landlord to complete the link. Continue with the existing profile; without an active contract, rooms and invoices are not shown yet.",
+      "onboardingUnlinked": "Your account is not linked to a resident profile yet. The landlord will create one and send an invitation to your email.",
+      "homeTitle": "Your accommodation",
+      "homeDescription": "Only active contracts linked to your current account are shown.",
+      "activeContractsLabel": "Active contracts",
+      "activeContractsDetail": "Per contract term as of today",
+      "remainingLabel": "Still to pay",
+      "nextDueDetail": "{period} · due {due}",
+      "noDueBill": "No bill requires payment",
+      "electricityLabel": "Electricity on the bill",
+      "electricityUsageDetail": "Recorded usage {usage}",
+      "waterLabel": "Water on the bill",
+      "waterUsageDetail": "Recorded usage {usage}",
+      "noBillToCompare": "No bill to compare yet",
+      "roomPrefix": "Room {room}",
+      "statusEndingSoon": "Ending soon",
+      "statusActive": "In effect",
+      "noEndDate": "No end date",
+      "viewContract": "View contract",
+      "billsTitle": "Recent invoices",
+      "billsDescription": "Electricity and water are shown as snapshots on the bill, not direct meter readings.",
+      "openBills": "Open invoices",
+      "billsEmptyTitle": "No invoice issued yet",
+      "billsEmptyDetail": "Bills appear once the landlord issues a billing period for your rental profile.",
+      "colPeriod": "Period",
+      "colProperty": "Property / room",
+      "colTotal": "Bill total",
+      "colRemaining": "Still to pay",
+      "colDue": "Due date",
+      "colStatus": "Status",
+      "colDetail": "Detail",
+      "billStatuses": {
+        "ISSUED": "Issued",
+        "OVERDUE": "Overdue",
+        "PAID": "Paid"
+      },
+      "viewAndReport": "View / report payment",
+      "incidentsTitle": "Your repair requests",
+      "incidentsDescription": "Only counts incidents reported by this account; updates and detailed discussion will connect once the incident workflow ships.",
+      "incidentsOpenLabel": "In progress",
+      "incidentsOpenDetail": "{count} of your requests recorded",
+      "incidentsUrgentLabel": "High priority",
+      "incidentsUrgentDetail": "HIGH or URGENT level, not closed",
+      "notAvailable": {
+        "incidentUpdates": "repair request details and updates",
+        "iotReadings": "direct IoT readings",
+        "aiAssistant": "AI/RAG assistant over permitted documents"
+      }
+    },
+    "portfolio": {
+      "occupancyTitle": "Room occupancy",
+      "occupancyDescription": "Each room counts as one rentable unit, even with multiple residents. Contracts in effect as of {definition}. Rate: {rate}.",
+      "definitionCurrentDate": "today",
+      "definitionCutoff": "the cutoff time",
+      "noVacancyRate": "No rentable rooms",
+      "occupiedRoomsLabel": "Occupied rooms",
+      "occupiedRoomsDetail": "{rate} of rentable rooms",
+      "vacantRoomsLabel": "Vacant rooms",
+      "vacantRoomsDetail": "No active rental or hold contract",
+      "maintenanceRoomsLabel": "Rooms under maintenance",
+      "maintenanceRoomsDetail": "Excluded from the occupancy rate denominator",
+      "residentsLabel": "Residents on site",
+      "residentsDetail": "excluding {count} temporary guests · per ResidentStay",
+      "watchListTitle": "Rooms to watch",
+      "reservedRooms": "{count} rooms on hold",
+      "statusConflicts": "{count} rooms whose status diverges from the contract",
+      "financeTitle": "Rent collection and receivables",
+      "financeDescription": "Period {period} · based on issued bills and confirmed payments.",
+      "currentPeriod": "current period",
+      "collectedLabel": "Collected this period",
+      "collectedDetail": "Confirmed payments",
+      "issuedLabel": "Bills issued",
+      "issuedDetail": "{count} bills with outstanding balance",
+      "outstandingLabel": "Outstanding",
+      "outstandingDetail": "{amount} overdue",
+      "pendingReportsLabel": "Payments awaiting confirmation",
+      "pendingReportsDetail": "Payment reports pending reconciliation",
+      "trendTitle": "Last six periods",
+      "trendDescription": "Issued bills compared with confirmed payments.",
+      "trendAria": "Issuance and collection trend by period",
+      "issuedShort": "Issued {amount}",
+      "collectedShort": "Collected {amount}",
+      "trendEmpty": "No bills were issued in these six periods.",
+      "legendAria": "Chart legend",
+      "legendIssued": "Bills issued",
+      "legendCollected": "Confirmed payments",
+      "propertiesTitle": "Properties in scope",
+      "propertiesDescription": "Each row uses the same formula, computed per property.",
+      "colProperty": "Property",
+      "colRented": "Occupied",
+      "colRate": "Rate",
+      "colResidents": "Residents",
+      "colAccess": "Access",
+      "residentsCount": "{count} people",
+      "viewDetail": "Detail",
+      "propertiesNote": "Some properties are inactive or have no rentable rooms yet, so they do not appear in occupancy statistics.",
+      "propertiesEmpty": "No rooms belong to an operating property yet. Create the room structure to track occupancy.",
+      "operationsTitle": "Incidents and devices",
+      "operationsDescription": "Counts by property scope from HeyRoom data; device status is the latest stored state, not a realtime connection.",
+      "openIncidentsLabel": "Open incidents",
+      "openIncidentsDetail": "Reported, assigned or being handled",
+      "urgentIncidentsLabel": "High-priority incidents",
+      "urgentIncidentsDetail": "HIGH or URGENT level, not closed",
+      "devicesOnlineLabel": "Devices online",
+      "devicesOnlineDetail": "{count} devices not yet paired",
+      "devicesOfflineLabel": "Offline or faulty",
+      "devicesOfflineDetail": "{offline} offline · {faulty} need checking",
+      "adminFootnote": "Bills and collected amounts here are rent between tenants and landlords, not HeyRoom revenue.",
+      "notAvailable": {
+        "incidentWorkflow": "incident assignment and lifecycle updates",
+        "iotReadings": "direct IoT meter readings",
+        "aiAssistant": "AI assistant"
+      }
+    }
+  },
+  "accounts": {
+    "title": "Internal accounts",
+    "description": "Manage HeyRoom admin and staff accounts. Landlords are managed separately in the landlord directory; tenants live under Residents.",
+    "assignAction": "Assign role",
+    "searchPlaceholder": "Search name, email...",
+    "allRoles": "All roles",
+    "assignDialogTitle": "Assign a role to a user",
+    "assignUserLabel": "User *",
+    "assignRoleLabel": "Role *",
+    "cancel": "Cancel",
+    "assigning": "Assigning...",
+    "selectRequired": "Please select a user and a role",
+    "assignSuccess": "Role assigned successfully",
+    "assignError": "Failed to assign role",
+    "revokeSuccess": "Role revoked",
+    "revokeError": "Failed to revoke role",
+    "revokeTitle": "Revoke this internal role?",
+    "revokeDescription": "Account {name} will lose the {role} role. This does not delete the personal account.",
+    "revokeConfirm": "Revoke role",
+    "detailTitle": "Account detail",
+    "detailId": "ID: {id}",
+    "createTitle": "Add internal account",
+    "createDescription": "Create an account and assign roles for staff",
+    "createAction": "Create account",
+    "personalInfoTitle": "Personal information",
+    "fullNameLabel": "Full name *",
+    "fullNamePlaceholder": "Nguyen Van An",
+    "emailLabel": "Email *",
+    "emailPlaceholder": "email@heyroom.vn",
+    "phoneLabel": "Phone number",
+    "phonePlaceholder": "0901234567",
+    "accessTitle": "Access",
+    "roleLabel": "Role *",
+    "roleAdmin": "Admin — Full management",
+    "roleStaff": "Staff — Core operations",
+    "roleTechnical": "Technician — Incident handling",
+    "roleFinance": "Finance — Invoice management",
+    "tempPasswordLabel": "Temporary password *",
+    "tempPasswordPlaceholder": "At least 8 characters",
+    "confirmPasswordLabel": "Confirm password *",
+    "confirmPasswordPlaceholder": "Re-enter password",
+    "forceChangeLabel": "Require password change at first sign-in",
+    "colMember": "Member",
+    "colRole": "Role",
+    "colStatus": "Status",
+    "colAssignedAt": "Assigned",
+    "colCreatedAt": "Created",
+    "statusActive": "Active",
+    "statusInactive": "Deactivated"
+  },
+  "owners": {
+    "title": "Landlord directory",
+    "description": "Each landlord is a personal account granted the Owner capability after their application is approved. Property management permissions remain enforced by the backend per owner.",
+    "tableTitle": "Landlords granted access",
+    "tableDescription": "The list comes from current role assignments; pending applications are managed separately under Owner applications.",
+    "searchPlaceholder": "Search by name, email or phone number",
+    "emptyTitle": "No matching landlords",
+    "emptyDescription": "Newly submitted or pending applications are managed under Owner applications.",
+    "loadError": "Could not load the landlord directory. Try again after checking your admin permissions.",
+    "colOwner": "Landlord",
+    "colContact": "Contact",
+    "colAccountStatus": "Account status",
+    "colOwnerSince": "Granted Owner capability",
+    "colProperties": "Properties",
+    "noName": "Name not provided",
+    "noPhone": "No phone number",
+    "statuses": {
+      "active": "Active",
+      "inactive": "Deactivated"
+    },
+    "propertyTotal": "{count} total",
+    "propertyActive": "{count} active"
+  },
+  "ownerApplications": {
+    "title": "Landlord applications",
+    "description": "Verify applications before granting the owner role. Approval adds the owner role and does not create properties automatically.",
+    "refresh": "Refresh",
+    "statusFilters": {
+      "PENDING": "Pending review",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "all": "All"
+    },
+    "statuses": {
+      "PENDING": "Pending",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "WITHDRAWN": "Withdrawn"
+    },
+    "emptyTitle": "No applications",
+    "emptyDescription": "Landlord applications will appear here after users submit a registration.",
+    "colApplicant": "Applicant",
+    "colContact": "Contact",
+    "colArea": "Area / scale",
+    "colExtraInfo": "Additional information",
+    "colStatus": "Status",
+    "colReview": "Review",
+    "fallbackApplicantName": "User",
+    "noCity": "Not provided",
+    "expectedProperties": "{count} properties planned",
+    "unknownScale": "Scale unknown",
+    "notePlaceholder": "Note; required when rejecting",
+    "approve": "Approve",
+    "reject": "Reject",
+    "alreadyReviewed": "Handled by an administrator",
+    "rejectRequiresNote": "Enter a reason before rejecting the application.",
+    "approveSuccess": "Application approved and owner capability granted.",
+    "rejectSuccess": "Application rejected."
+  }
+}

@@ -1,4 +1,5 @@
 import { ROLE_DASHBOARD_ROUTES, type UserRole } from "@/lib/types/user";
+import { isAppLocale } from "@/i18n/routing";
 
 const WORKSPACE_ROLES = [
   "admin",
@@ -9,6 +10,8 @@ const WORKSPACE_ROLES = [
 
 export function workspaceFromPath(pathname: string): UserRole | null {
   const segments = pathname.split("/").filter(Boolean);
+  // Skip the locale prefix when callers pass a raw window.location path.
+  if (isAppLocale(segments[0])) segments.shift();
   const segment = segments[0] === "dashboard" ? segments[1] : segments[0];
   return WORKSPACE_ROLES.includes(segment as UserRole) ? (segment as UserRole) : null;
 }

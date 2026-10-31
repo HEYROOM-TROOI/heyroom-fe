@@ -1,16 +1,27 @@
 import type { PropertyType } from "@/api/models";
+import type { AppLocale } from "@/i18n/routing";
 
 export type RentalExperience = "WHOLE_HOUSE" | "BY_ROOM";
 
-const PROPERTY_TYPE_LABELS: Record<PropertyType, string> = {
-  HOUSE: "Nhà cho thuê",
-  MINI_APARTMENT: "Tòa nhà nhiều tầng",
-  DORM: "Dãy trọ một tầng",
-  OTHER: "Tài sản cho thuê khác",
+/**
+ * Locale-aware label lookups (FE-I18N-01). The `vi` wording is the source of
+ * truth; callers pass the current locale (default `vi` keeps the historical
+ * one-argument callsites rendering Vietnamese).
+ */
+const PROPERTY_TYPE_LABELS: Record<PropertyType, Record<AppLocale, string>> = {
+  HOUSE: { vi: "Nhà cho thuê", en: "Rental house" },
+  MINI_APARTMENT: { vi: "Tòa nhà nhiều tầng", en: "Multi-storey rental building" },
+  DORM: { vi: "Dãy trọ một tầng", en: "Single-storey dormitory" },
+  OTHER: { vi: "Tài sản cho thuê khác", en: "Other rental property" },
 };
 
-export function propertyTypeLabel(type: PropertyType): string {
-  return PROPERTY_TYPE_LABELS[type];
+const RENTAL_EXPERIENCE_LABELS: Record<RentalExperience, Record<AppLocale, string>> = {
+  WHOLE_HOUSE: { vi: "Cho thuê nguyên căn", en: "Whole-house rental" },
+  BY_ROOM: { vi: "Cho thuê theo phòng", en: "Per-room rental" },
+};
+
+export function propertyTypeLabel(type: PropertyType, locale: AppLocale = "vi"): string {
+  return PROPERTY_TYPE_LABELS[type][locale];
 }
 
 export function rentalExperienceFor(
@@ -24,6 +35,9 @@ export function rentalExperienceFor(
   return "WHOLE_HOUSE";
 }
 
-export function rentalExperienceLabel(experience: RentalExperience): string {
-  return experience === "WHOLE_HOUSE" ? "Cho thuê nguyên căn" : "Cho thuê theo phòng";
+export function rentalExperienceLabel(
+  experience: RentalExperience,
+  locale: AppLocale = "vi",
+): string {
+  return RENTAL_EXPERIENCE_LABELS[experience][locale];
 }

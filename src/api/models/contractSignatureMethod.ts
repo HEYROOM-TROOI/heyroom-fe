@@ -10,4 +10,5 @@ export type ContractSignatureMethod = typeof ContractSignatureMethod[keyof typeo
 export const ContractSignatureMethod = {
   PAPER_SCAN: 'PAPER_SCAN',
   EXTERNAL_ESIGN: 'EXTERNAL_ESIGN',
+  IN_APP_ACCEPTANCE: 'IN_APP_ACCEPTANCE',
 } as const;

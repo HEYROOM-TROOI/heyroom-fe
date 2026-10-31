@@ -1,0 +1,283 @@
+{
+  "brand": "HeyRoom",
+  "meta": {
+    "titleDefault": "HeyRoom — Tìm trọ và quản lý nhà cho thuê",
+    "description": "Khám phá không gian thuê và kết nối với chủ trọ. HeyRoom hỗ trợ chủ nhà quản lý khu trọ, phòng và người thuê trên cùng một nền tảng.",
+    "twitterDescription": "HeyRoom - Nền tảng quản lý nhà cho thuê chuyên nghiệp. Quản lý phòng, khách thuê, hợp đồng, hóa đơn, sự cố và thông báo dễ dàng."
+  },
+  "actions": {
+    "save": "Lưu",
+    "saveChanges": "Lưu thay đổi",
+    "cancel": "Hủy",
+    "close": "Đóng",
+    "confirm": "Xác nhận",
+    "delete": "Xóa",
+    "edit": "Chỉnh sửa",
+    "view": "Xem",
+    "viewDetails": "Xem chi tiết",
+    "create": "Tạo mới",
+    "add": "Thêm",
+    "addNew": "Thêm mới",
+    "update": "Cập nhật",
+    "submit": "Gửi",
+    "search": "Tìm kiếm",
+    "filter": "Lọc",
+    "reset": "Đặt lại",
+    "clear": "Xóa bộ lọc",
+    "refresh": "Làm mới",
+    "retry": "Thử lại",
+    "back": "Quay lại",
+    "backHome": "Về trang chủ",
+    "next": "Tiếp theo",
+    "previous": "Quay lại",
+    "continue": "Tiếp tục",
+    "skip": "Bỏ qua",
+    "yes": "Có",
+    "no": "Không",
+    "ok": "Đồng ý",
+    "approve": "Duyệt",
+    "reject": "Từ chối",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép",
+    "download": "Tải xuống",
+    "upload": "Tải lên",
+    "export": "Xuất file",
+    "import": "Nhập file",
+    "open": "Mở",
+    "restore": "Khôi phục",
+    "send": "Gửi",
+    "apply": "Áp dụng",
+    "loading": "Đang tải…",
+    "select": "Chọn",
+    "selectAll": "Chọn tất cả",
+    "more": "Xem thêm",
+    "seeAll": "Xem tất cả",
+    "detail": "Chi tiết",
+    "done": "Hoàn tất",
+    "goBack": "Quay lại"
+  },
+  "table": {
+    "noData": "Chưa có dữ liệu",
+    "noResults": "Không tìm thấy kết quả phù hợp",
+    "noResultsHint": "Thử thay đổi từ khóa hoặc bộ lọc rồi tìm lại.",
+    "searchPlaceholder": "Tìm kiếm…",
+    "rowsPerPage": "Số dòng mỗi trang",
+    "page": "Trang",
+    "of": "trên",
+    "total": "Tổng cộng",
+    "records": "bản ghi",
+    "previousPage": "Trang trước",
+    "nextPage": "Trang sau",
+    "sortAsc": "Sắp xếp tăng dần",
+    "sortDesc": "Sắp xếp giảm dần",
+    "columns": "Cột",
+    "actions": "Thao tác"
+  },
+  "state": {
+    "status": "Trạng thái",
+    "all": "Tất cả",
+    "none": "Không có",
+    "active": "Đang hoạt động",
+    "inactive": "Ngừng hoạt động",
+    "enabled": "Đang bật",
+    "disabled": "Đang tắt",
+    "pending": "Chờ xử lý",
+    "approved": "Đã duyệt",
+    "rejected": "Đã từ chối",
+    "cancelled": "Đã hủy",
+    "completed": "Hoàn thành",
+    "expired": "Hết hạn",
+    "draft": "Nháp",
+    "published": "Đã đăng",
+    "archived": "Đã lưu trữ",
+    "unknown": "Không xác định"
+  },
+  "empty": {
+    "title": "Chưa có dữ liệu nào",
+    "description": "Dữ liệu sẽ hiển thị tại đây khi được tạo.",
+    "searchTitle": "Không tìm thấy kết quả",
+    "searchDescription": "Không có mục nào khớp với tìm kiếm của bạn."
+  },
+  "error": {
+    "loadTitle": "Không tải được dữ liệu",
+    "loadDescription": "Đã xảy ra lỗi khi tải dữ liệu. Vui lòng thử lại.",
+    "retry": "Thử lại"
+  },
+  "confirmDialog": {
+    "deleteTitle": "Xác nhận xóa?",
+    "deleteDescription": "Hành động này không thể hoàn tác. Bạn có chắc muốn xóa?",
+    "confirmYes": "Xóa",
+    "cancelNo": "Giữ lại"
+  },
+  "pagination": {
+    "previous": "Trang trước",
+    "next": "Trang sau",
+    "more": "…",
+    "ariaLabel": "Phân trang"
+  },
+  "time": {
+    "today": "Hôm nay",
+    "yesterday": "Hôm qua",
+    "date": "Ngày",
+    "from": "Từ",
+    "to": "Đến",
+    "fromDate": "Từ ngày",
+    "toDate": "Đến ngày"
+  },
+  "money": {
+    "perMonth": "/tháng",
+    "perRoom": "/phòng",
+    "deposit": "Đặt cọc",
+    "total": "Tổng tiền",
+    "unpaid": "Chưa thanh toán",
+    "paid": "Đã thanh toán"
+  },
+  "field": {
+    "optional": "(không bắt buộc)",
+    "required": "Bắt buộc",
+    "quantity": "Số lượng",
+    "note": "Ghi chú",
+    "description": "Mô tả",
+    "name": "Tên",
+    "phone": "Số điện thoại",
+    "email": "Email",
+    "address": "Địa chỉ",
+    "createdAt": "Ngày tạo",
+    "updatedAt": "Ngày cập nhật"
+  },
+  "language": {
+    "label": "Ngôn ngữ",
+    "current": "Ngôn ngữ hiện tại",
+    "vi": "Tiếng Việt",
+    "en": "English",
+    "switchTo": "Chuyển sang {language}"
+  },
+  "notFound": {
+    "title": "Không tìm thấy trang",
+    "description": "Trang bạn tìm kiếm không tồn tại hoặc đã được di chuyển.",
+    "action": "Về trang chủ"
+  },
+  "components": {
+    "confirmDialog": {
+      "deleteTitle": "Xác nhận xóa",
+      "deleteDescription": "Hành động này không thể hoàn tác. Bạn có chắc chắn muốn xóa không?",
+      "deleteConfirm": "Xóa",
+      "editTitle": "Xác nhận chỉnh sửa",
+      "editDescription": "Bạn có chắc chắn muốn lưu các thay đổi này không?",
+      "editConfirm": "Lưu thay đổi",
+      "warningTitle": "Cảnh báo",
+      "warningDescription": "Bạn có chắc chắn muốn tiếp tục không?",
+      "warningConfirm": "Tiếp tục",
+      "infoTitle": "Xác nhận",
+      "infoDescription": "Bạn có chắc chắn muốn thực hiện hành động này không?",
+      "infoConfirm": "Xác nhận",
+      "cancel": "Hủy"
+    },
+    "empty": {
+      "title": "Không có dữ liệu"
+    },
+    "pagination": {
+      "results": "/ {total} kết quả",
+      "morePages": "Trang khác"
+    },
+    "multiSelect": {
+      "placeholder": "Chọn...",
+      "searchPlaceholder": "Tìm kiếm...",
+      "empty": "Không có kết quả",
+      "selectedCount": "{count} mục đã chọn",
+      "clear": "Xóa lựa chọn",
+      "selectAll": "Chọn tất cả",
+      "deselectAll": "Bỏ chọn tất cả"
+    },
+    "searchableSelect": {
+      "placeholder": "Chọn...",
+      "searchPlaceholder": "Tìm kiếm...",
+      "empty": "Không có kết quả",
+      "clear": "Xóa lựa chọn",
+      "useCustomValue": "Sử dụng “{query}”"
+    },
+    "select": {
+      "placeholder": "Chọn..."
+    },
+    "formattedNumberInput": {
+      "decrease": "Giảm {label}",
+      "increase": "Tăng {label}",
+      "value": "giá trị"
+    },
+    "dataTable": {
+      "emptyTitle": "Không có dữ liệu",
+      "emptyDescription": "Chưa có bản ghi nào. Hãy thêm mới để bắt đầu.",
+      "errorTitle": "Không thể tải dữ liệu",
+      "errorDescription": "Đã xảy ra lỗi khi tải dữ liệu. Vui lòng thử lại."
+    },
+    "locationCascade": {
+      "labels": {
+        "building": "Tòa nhà",
+        "apartment": "Căn hộ",
+        "room": "Phòng",
+        "bed": "Giường"
+      },
+      "all": {
+        "building": "Tất cả tòa nhà",
+        "apartment": "Tất cả căn hộ",
+        "room": "Tất cả phòng",
+        "bed": "Tất cả giường"
+      },
+      "select": {
+        "building": "Chọn tòa nhà",
+        "apartment": "Chọn căn hộ",
+        "room": "Chọn phòng",
+        "bed": "Chọn giường"
+      },
+      "parentHint": {
+        "building": "",
+        "apartment": "Chọn tòa nhà trước",
+        "room": "Chọn căn hộ trước",
+        "bed": "Chọn phòng trước"
+      },
+      "search": {
+        "building": "Tìm tòa nhà...",
+        "apartment": "Tìm căn hộ...",
+        "room": "Tìm phòng...",
+        "bed": "Tìm giường..."
+      }
+    },
+    "multiBedSelector": {
+      "labels": {
+        "building": "Tòa nhà",
+        "apartment": "Căn hộ",
+        "room": "Phòng",
+        "bed": "Giường"
+      },
+      "placeholders": {
+        "building": "Chọn tòa nhà...",
+        "apartment": "Chọn căn hộ...",
+        "room": "Chọn phòng...",
+        "bed": "Chọn giường..."
+      },
+      "empty": {
+        "loading": "Đang tải...",
+        "selectBuildingFirst": "Chọn tòa nhà trước",
+        "noApartments": "Không có căn hộ",
+        "selectApartmentFirst": "Chọn căn hộ trước",
+        "noRooms": "Không có phòng",
+        "selectRoomFirst": "Chọn phòng trước",
+        "noBeds": "Không có giường"
+      },
+      "searchPlaceholder": "Tìm kiếm...",
+      "noMatch": "Không tìm thấy",
+      "selectedCount": "{count} đã chọn",
+      "bedsSelected": "Đã chọn <highlight>{count}</highlight> giường"
+    },
+    "locationPicker": {
+      "mapTitle": "Vị trí trên bản đồ",
+      "mapHint": "Kéo bản đồ để ghim chính xác nơi cho thuê. Tọa độ là điểm nằm giữa bản đồ.",
+      "currentLocation": "Vị trí hiện tại",
+      "latitude": "Vĩ độ: {value}",
+      "longitude": "Kinh độ: {value}",
+      "notSet": "Chưa chọn",
+      "geolocationUnsupported": "Trình duyệt không hỗ trợ lấy vị trí.",
+      "geolocationFailed": "Không lấy được vị trí hiện tại. Bạn có thể kéo bản đồ để chọn."
+    }
+  }
+}

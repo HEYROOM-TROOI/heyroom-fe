@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LocateFixed } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 
 const PropertyLocationMap = dynamic(() => import("./PropertyLocationMap"), {
@@ -23,13 +24,15 @@ export function PropertyLocationPicker({
   disabled,
   onChange,
 }: PropertyLocationPickerProps) {
+  const t = useTranslations("common");
   const requestedInitialLocation = useRef(false);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState("");
 
   const locateUser = useCallback(() => {
     if (disabled || !navigator.geolocation) {
-      if (!navigator.geolocation) setLocationError("Trình duyệt không hỗ trợ lấy vị trí.");
+      if (!navigator.geolocation)
+        setLocationError(t("components.locationPicker.geolocationUnsupported"));
       return;
     }
     setLocating(true);
@@ -43,12 +46,12 @@ export function PropertyLocationPicker({
         setLocating(false);
       },
       () => {
-        setLocationError("Không lấy được vị trí hiện tại. Bạn có thể kéo bản đồ để chọn.");
+        setLocationError(t("components.locationPicker.geolocationFailed"));
         setLocating(false);
       },
       { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 },
     );
-  }, [disabled, onChange]);
+  }, [disabled, onChange, t]);
 
   useEffect(() => {
     if (disabled || latitude != null || longitude != null || requestedInitialLocation.current)
@@ -61,9 +64,11 @@ export function PropertyLocationPicker({
     <div className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-sm font-semibold text-slate-900">Vị trí trên bản đồ</p>
+          <p className="text-sm font-semibold text-slate-900">
+            {t("components.locationPicker.mapTitle")}
+          </p>
           <p className="mt-1 text-xs text-slate-500">
-            Kéo bản đồ để ghim chính xác nơi cho thuê. Tọa độ là điểm nằm giữa bản đồ.
+            {t("components.locationPicker.mapHint")}
           </p>
         </div>
         {!disabled ? (
@@ -74,7 +79,7 @@ export function PropertyLocationPicker({
             leftIcon={<LocateFixed className="size-4" />}
             onClick={locateUser}
           >
-            Vị trí hiện tại
+            {t("components.locationPicker.currentLocation")}
           </Button>
         ) : null}
       </div>
@@ -85,8 +90,16 @@ export function PropertyLocationPicker({
         onChange={onChange}
       />
       <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-500">
-        <span>Vĩ độ: {latitude?.toFixed(6) ?? "Chưa chọn"}</span>
-        <span>Kinh độ: {longitude?.toFixed(6) ?? "Chưa chọn"}</span>
+        <span>
+          {t("components.locationPicker.latitude", {
+            value: latitude?.toFixed(6) ?? t("components.locationPicker.notSet"),
+          })}
+        </span>
+        <span>
+          {t("components.locationPicker.longitude", {
+            value: longitude?.toFixed(6) ?? t("components.locationPicker.notSet"),
+          })}
+        </span>
       </div>
       {locationError ? <p className="text-xs text-amber-700">{locationError}</p> : null}
     </div>

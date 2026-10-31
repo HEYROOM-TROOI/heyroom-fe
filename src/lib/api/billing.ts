@@ -4,22 +4,64 @@ export type BillStatus = "DRAFT" | "ISSUED" | "OVERDUE" | "PAID" | "CANCELLED";
 export type PaymentStatus = "PENDING" | "PARTIAL" | "CONFIRMED" | "FAILED" | "REFUNDED";
 export type PaymentMethod = "BANK_TRANSFER" | "CASH" | "OTHER";
 
-export const BILL_STATUS_LABELS: Record<BillStatus, string> = {
-  DRAFT: "Nháp",
-  ISSUED: "Chờ thanh toán",
-  OVERDUE: "Quá hạn",
-  PAID: "Đã thanh toán đủ",
-  CANCELLED: "Đã hủy",
+/**
+ * Bill status labels live in the `billing` namespace (`billing.status.<key>`)
+ * and resolve with t() at render time (FE-I18N-01 §4.6 — enum values stay
+ * stable API data).
+ */
+export const BILL_STATUS_LABEL_KEYS: Record<BillStatus, string> = {
+  DRAFT: "status.DRAFT",
+  ISSUED: "status.ISSUED",
+  OVERDUE: "status.OVERDUE",
+  PAID: "status.PAID",
+  CANCELLED: "status.CANCELLED",
 };
+
+export function getBillStatusLabel(status: string, t: (key: string) => string): string {
+  const key = BILL_STATUS_LABEL_KEYS[status as BillStatus];
+  return key ? t(key) : status;
+}
 
 export function billingNumber(value: number | string | null | undefined): number {
   const parsed = Number(value ?? 0);
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-export function formatBillingPeriod(period: string): string {
+/** Sum of PENDING payment reports that already reserved part of the bill. */
+export function billPendingReportAmount(bill: {
+  payments: Array<{ status: PaymentStatus; amount: number | string }>;
+}): number {
+  return bill.payments
+    .filter((payment) => payment.status === "PENDING")
+    .reduce((sum, payment) => sum + billingNumber(payment.amount), 0);
+}
+
+/**
+ * D-B06-02: the amount still reportable on this bill. A PENDING report does
+ * not reduce the confirmed balance but does reserve it — the BE rejects a new
+ * report above `remaining_amount - pending`, so the form default and cap must
+ * use the same value. Manager-recorded receipts skip the pending reservation
+ * (they are actual receipts, not reports).
+ */
+export function billReportableAmount(
+  bill: {
+    remaining_amount: number | string;
+    payments: Array<{ status: PaymentStatus; amount: number | string }>;
+  },
+  options: { reservePending: boolean },
+): number {
+  const remaining = Math.max(0, billingNumber(bill.remaining_amount));
+  if (!options.reservePending) return remaining;
+  return Math.max(0, remaining - billPendingReportAmount(bill));
+}
+
+/** `period` is `yyyy-mm`; the localized label key is `billing.common.periodMonth`. */
+export function formatBillingPeriod(
+  period: string,
+  t: (key: string, values?: Record<string, unknown>) => string,
+): string {
   const [year, month] = period.split("-");
-  return `Tháng ${Number(month)}/${year}`;
+  return t("common.periodMonth", { month: Number(month), year });
 }
 
 export interface ApiEnvelope<T> {

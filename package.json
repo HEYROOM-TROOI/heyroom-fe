@@ -13,8 +13,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "quality:check": "npm run lint && npm run type-check && npm run format:check",
+    "i18n:check": "node scripts/check-i18n-parity.mjs && node scripts/check-i18n-keys.mjs",
     "precommit:check": "npm run quality:check && npm run build",
-    "gen:api": "orval && node scripts/generate-query-keys.mjs",
+    "gen:api": "orval && node scripts/generate-models-barrel.mjs && node scripts/generate-query-keys.mjs",
     "gen:keys": "node scripts/generate-query-keys.mjs"
   },
   "dependencies": {
@@ -41,6 +42,7 @@
     "leaflet": "^1.9.4",
     "lucide-react": "^1.16.0",
     "next": "16.2.4",
+    "next-intl": "4.14.9",
     "radix-ui": "^1.4.3",
     "react": "19.2.4",
     "react-dom": "19.2.4",

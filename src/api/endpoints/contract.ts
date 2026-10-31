@@ -355,7 +355,7 @@ export const useUpdateContractDraft = <TError = ErrorResponse,
       return useMutation(mutationOptions, queryClient);
     }
     /**
- * @summary Freeze contract terms and hand off the draft for signing
+ * @summary Freeze contract terms and hand off the paper draft for signing (PAPER_SCAN only)
  */
 export const submitContractForSignature = (
     id: string,
@@ -404,7 +404,7 @@ const {mutation: mutationOptions} = options ?
     export type SubmitContractForSignatureMutationError = ErrorResponse
 
     /**
- * @summary Freeze contract terms and hand off the draft for signing
+ * @summary Freeze contract terms and hand off the paper draft for signing (PAPER_SCAN only)
  */
 export const useSubmitContractForSignature = <TError = ErrorResponse,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitContractForSignature>>, TError,{id: string;data: ContractSubmitBody}, TContext>, }

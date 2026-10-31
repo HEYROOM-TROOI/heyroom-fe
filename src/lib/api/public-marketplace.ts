@@ -1,10 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { mainInstance } from "@/api/mutator/custom-instance";
+import type { PropertyInquiry } from "@/api/models/propertyInquiry";
+import type { PropertyInquiryStatus } from "@/api/models/propertyInquiryStatus";
+import type { PropertyInquiryType } from "@/api/models/propertyInquiryType";
 import type { PublicListingMedia } from "@/api/models/publicListingMedia";
+import type { PublicPropertyInquiryCreateBody } from "@/api/models/publicPropertyInquiryCreateBody";
+import type { PublicPropertyInquiryReceiptData } from "@/api/models/publicPropertyInquiryReceiptData";
 import type { PublicPropertyListing } from "@/api/models/publicPropertyListing";
 import type { PublicPropertyRoom } from "@/api/models/publicPropertyRoom";
 import baseConfig from "@configs/base";
-import type { ContractStatus } from "@/lib/api/contracts";
 
 export interface ApiEnvelope<T> {
   success: boolean;
@@ -19,35 +23,9 @@ export interface PublicPropertyPage {
   page: number;
   pageSize: number;
 }
-export type InquiryType = "VIEWING" | "RENTAL";
-export type InquiryStatus = "PENDING" | "ACCEPTED" | "DECLINED" | "COMPLETED";
-export interface PropertyInquiry {
-  id: string;
-  property_id: string;
-  room_id: string | null;
-  user_id: string | null;
-  contact_name: string;
-  contact_email: string;
-  contact_phone: string;
-  request_type: InquiryType;
-  preferred_at: string | null;
-  move_in_date: string | null;
-  occupant_count: number | null;
-  handoff_consented_at: string | null;
-  resident_id: string | null;
-  message: string | null;
-  status: InquiryStatus;
-  owner_note: string | null;
-  responded_by: string | null;
-  responded_at: string | null;
-  version: number;
-  created_at: string;
-  updated_at: string;
-  property_name?: string;
-  room_name?: string | null;
-  contract_id?: string | null;
-  contract_status?: Exclude<ContractStatus, "DRAFT"> | null;
-}
+export type InquiryType = PropertyInquiryType;
+export type InquiryStatus = PropertyInquiryStatus;
+export type { PropertyInquiry };
 export interface PropertyInquiryPage {
   count: number;
   rows: PropertyInquiry[];
@@ -104,28 +82,8 @@ export async function getPublicListing(slug: string) {
   });
 }
 
-export async function createPublicPropertyInquiry(data: {
-  property_id: string;
-  room_id: string;
-  request_type: InquiryType;
-  contact_name: string;
-  contact_email: string;
-  contact_phone: string;
-  preferred_at?: string;
-  move_in_date?: string;
-  occupant_count?: number;
-  handoff_consent?: boolean;
-  message?: string | null;
-}) {
-  return mainInstance<
-    ApiEnvelope<{
-      id: string;
-      property_id: string;
-      room_id: string;
-      status: InquiryStatus;
-      created_at: string;
-    }>
-  >({
+export async function createPublicPropertyInquiry(data: PublicPropertyInquiryCreateBody) {
+  return mainInstance<ApiEnvelope<PublicPropertyInquiryReceiptData>>({
     url: "/api/v1/public/property-inquiries",
     method: "POST",
     data,

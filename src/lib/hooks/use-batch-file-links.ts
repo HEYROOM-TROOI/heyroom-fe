@@ -1,3 +1,4 @@
+import { useLocale } from "next-intl";
 import { useBatchLink } from "@/api/endpoints/files";
 import type { BatchLinkResultItem } from "@/api/models";
 
@@ -33,6 +34,7 @@ interface UseBatchFileLinksReturn {
  * ```
  */
 export function useBatchFileLinks(): UseBatchFileLinksReturn {
+  const locale = useLocale() as "vi" | "en";
   const batchLinkMutation = useBatchLink();
 
   const getFileLinks = async (
@@ -52,10 +54,10 @@ export function useBatchFileLinks(): UseBatchFileLinksReturn {
       });
 
       if (!response.success) {
+        // Bilingual API contract: page locale first, then the other language.
+        const messages = response.errors?.[0]?.messages;
         const errorMessage =
-          response.errors?.[0]?.messages?.vi ||
-          response.errors?.[0]?.messages?.en ||
-          "Failed to get file links";
+          messages?.[locale] ?? messages?.vi ?? messages?.en ?? "Failed to get file links";
         throw new Error(errorMessage);
       }
 

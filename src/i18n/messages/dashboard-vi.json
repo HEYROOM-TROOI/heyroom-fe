@@ -1,0 +1,395 @@
+{
+  "overview": {
+    "index": {
+      "eyebrow": "KHÔNG GIAN CỦA BẠN",
+      "greeting": "Xin chào, {name}",
+      "description": "Chọn một không gian bạn được cấp quyền để tiếp tục.",
+      "roles": {
+        "admin": "Dashboard quản trị HeyRoom",
+        "owner": "Dashboard chủ trọ",
+        "staff": "Không gian làm việc của nhân viên",
+        "tenant": "Không gian người thuê"
+      }
+    },
+    "workspace": {
+      "admin": {
+        "eyebrow": "QUẢN TRỊ NỀN TẢNG",
+        "title": "Điều hành HeyRoom",
+        "description": "Quản lý tài khoản, yêu cầu tham gia dịch vụ và cấu hình nền tảng trong một không gian riêng.",
+        "actions": {
+          "accounts": {
+            "title": "Tài khoản",
+            "description": "Quản lý user, role và quyền truy cập hệ thống."
+          },
+          "ownerApplications": {
+            "title": "Yêu cầu chủ trọ",
+            "description": "Duyệt hồ sơ đăng ký sử dụng dịch vụ HeyRoom."
+          },
+          "settings": {
+            "title": "Cấu hình nền tảng",
+            "description": "Quản lý cấu hình vận hành dành cho admin."
+          },
+          "auditLogs": {
+            "title": "Nhật ký hệ thống",
+            "description": "Tra cứu các hoạt động quản trị và thay đổi dữ liệu."
+          }
+        }
+      },
+      "owner": {
+        "eyebrow": "KHÔNG GIAN CHỦ TRỌ",
+        "title": "Quản lý cơ sở cho thuê",
+        "description": "Theo dõi cơ sở, phòng, cư dân và các yêu cầu xem hoặc thuê do khách gửi đến.",
+        "actions": {
+          "properties": {
+            "title": "Cơ sở và phòng",
+            "description": "Tạo cơ sở, tòa nhà và phòng. Mỗi phòng là một đơn vị cho thuê."
+          },
+          "inquiries": {
+            "title": "Yêu cầu xem / thuê",
+            "description": "Xem yêu cầu mới và cập nhật trạng thái xử lý."
+          },
+          "tenants": {
+            "title": "Cư dân",
+            "description": "Quản lý hồ sơ cư dân và lịch sử cư trú."
+          },
+          "contracts": {
+            "title": "Hợp đồng",
+            "description": "Theo dõi hồ sơ hợp đồng của các phòng đang quản lý."
+          },
+          "bills": {
+            "title": "Hóa đơn",
+            "description": "Lập và theo dõi hóa đơn trong phạm vi cơ sở."
+          },
+          "incidents": {
+            "title": "Sự cố",
+            "description": "Tiếp nhận và xử lý yêu cầu hỗ trợ tại khu nhà."
+          }
+        }
+      },
+      "staff": {
+        "eyebrow": "KHÔNG GIAN NHÂN VIÊN",
+        "title": "Công việc được phân công",
+        "description": "Mở các khu vực vận hành theo phạm vi cơ sở hoặc tòa nhà được giao.",
+        "actions": {
+          "incidentBoard": {
+            "title": "Bảng sự cố",
+            "description": "Theo dõi và cập nhật tiến độ xử lý sự cố."
+          },
+          "technicianBoard": {
+            "title": "Bảng kỹ thuật viên",
+            "description": "Xem các công việc kỹ thuật cần phối hợp."
+          },
+          "rooms": {
+            "title": "Phòng",
+            "description": "Tra cứu phòng trong phạm vi được phân quyền."
+          },
+          "notifications": {
+            "title": "Thông báo",
+            "description": "Xem các thông báo vận hành liên quan."
+          }
+        }
+      },
+      "tenant": {
+        "eyebrow": "KHÔNG GIAN NGƯỜI THUÊ",
+        "title": "Thông tin thuê trọ của bạn",
+        "description": "Truy cập các thông tin và yêu cầu gắn với hồ sơ thuê của chính bạn.",
+        "actions": {
+          "contracts": {
+            "title": "Hợp đồng",
+            "description": "Xem hồ sơ hợp đồng được liên kết với tài khoản."
+          },
+          "bills": {
+            "title": "Hóa đơn",
+            "description": "Theo dõi hóa đơn và trạng thái thanh toán."
+          },
+          "support": {
+            "title": "Yêu cầu hỗ trợ",
+            "description": "Gửi hoặc theo dõi các yêu cầu liên quan chỗ ở."
+          },
+          "notifications": {
+            "title": "Thông báo",
+            "description": "Đọc thông tin được gửi đến tài khoản của bạn."
+          }
+        }
+      }
+    },
+    "ui": {
+      "errorTitle": "Chưa tải được dữ liệu dashboard",
+      "errorDetail": "Kiểm tra kết nối hoặc quyền truy cập rồi thử tải lại.",
+      "retry": "Tải lại",
+      "notAvailableTitle": "Chưa có dữ liệu vận hành cho",
+      "notAvailableAria": "Các tính năng chưa có dữ liệu"
+    },
+    "ownerPanel": {
+      "loadingLabel": "Đang tải dashboard chủ trọ",
+      "scopeEyebrow": "Phạm vi dữ liệu của bạn",
+      "updatedAt": "Cập nhật {time} · mốc {asOf} ({timezone})",
+      "propertyLabel": "Cơ sở",
+      "allProperties": "Tất cả cơ sở của tôi",
+      "periodLabel": "Kỳ thanh toán",
+      "refreshError": "Không thể làm mới; đang giữ số liệu đã tải trước đó.",
+      "emptyTitle": "Bạn chưa có cơ sở HeyRoom",
+      "emptyDetail": "Tạo cơ sở và khai báo các phòng cho thuê để bắt đầu theo dõi hoạt động.",
+      "actionsTitle": "Việc cần xử lý",
+      "actionsDescription": "Các số đếm lấy trực tiếp từ hàng đợi của property bạn được quản lý.",
+      "inquiriesTitle": "Yêu cầu xem / thuê",
+      "inquiriesDetail": "{count} yêu cầu đang chờ xử lý",
+      "contractsTitle": "Hợp đồng sắp hiệu lực",
+      "contractsDetail": "{count} hợp đồng đã ký, chờ ngày bắt đầu",
+      "footnote": "Các chỉ số thu tiền dựa trên hóa đơn đã phát hành và payment đã xác nhận. Số điện, nước là snapshot trên bill; dashboard không giả định dữ liệu công tơ IoT trực tiếp."
+    },
+    "adminPanel": {
+      "loadingLabel": "Đang tải dashboard quản trị",
+      "scopeEyebrow": "Toàn nền tảng",
+      "updatedAt": "Cập nhật {time} · mốc {asOf} ({timezone})",
+      "periodLabel": "Kỳ thanh toán",
+      "refreshError": "Không thể làm mới; đang giữ số liệu đã tải trước đó.",
+      "srTitle": "Tổng quan nền tảng",
+      "usersLabel": "Tài khoản",
+      "usersDetail": "Tài khoản chưa xóa mềm",
+      "ownersLabel": "Chủ trọ",
+      "ownersDetail": "Tài khoản có role owner",
+      "residentsLabel": "Hồ sơ cư dân hoạt động",
+      "residentsDetail": "Resident đang hoạt động",
+      "pendingApplicationsLabel": "Hồ sơ chủ trọ chờ duyệt",
+      "pendingApplicationsDetail": "Owner application trạng thái PENDING",
+      "footnote": "Dữ liệu thanh toán ở phần này là tiền thuê tenant trả cho chủ trọ. Đây không phải doanh thu dịch vụ của HeyRoom."
+    },
+    "tenantPanel": {
+      "loadingLabel": "Đang tải thông tin thuê trọ",
+      "scopeEyebrow": "Thông tin gắn với tài khoản của bạn",
+      "updatedAt": "Cập nhật {time} · mốc {asOf} ({timezone})",
+      "myProfile": "Hồ sơ của tôi",
+      "refreshError": "Không thể làm mới; đang giữ số liệu đã tải trước đó.",
+      "emptyTitle": "Tài khoản chưa có chỗ ở đang hiệu lực",
+      "emptyDetail": "Chỉ hợp đồng hiệu lực (đang hiệu lực hoặc sắp hết hạn trong thời hạn) được liên kết với tài khoản của bạn mới hiển thị tại đây.",
+      "onboardingAria": "Bước tiếp theo của bạn",
+      "onboardingPendingSignature": "Có {count} hợp đồng đang chờ bạn xem điều khoản; hai bên ký giấy rồi chủ trọ ghi nhận bản ký.",
+      "onboardingSignedPendingActivation": "Có {count} hợp đồng đã ghi nhận bản ký — đang chờ chủ trọ kích hoạt hiệu lực.",
+      "onboardingOpenContracts": "Mở trang hợp đồng",
+      "onboardingPendingInvite": "Bạn có lời mời liên kết hồ sơ cư dân chưa nhận. Hãy kiểm tra email và xác nhận theo hướng dẫn.",
+      "onboardingPendingReview": "Hồ sơ thuê của bạn đang chờ chủ trọ hoàn tất liên kết. Hãy tiếp tục trên hồ sơ hiện có; chưa có hợp đồng hiệu lực nên phòng và hóa đơn chưa hiển thị.",
+      "onboardingUnlinked": "Tài khoản chưa được liên kết hồ sơ cư dân. Chủ trọ sẽ tạo hồ sơ và gửi lời mời đến email của bạn.",
+      "homeTitle": "Chỗ ở của bạn",
+      "homeDescription": "Chỉ hiển thị hợp đồng hiệu lực được liên kết với tài khoản hiện tại.",
+      "activeContractsLabel": "Hợp đồng đang hiệu lực",
+      "activeContractsDetail": "Theo thời hạn hợp đồng tại ngày hiện tại",
+      "remainingLabel": "Còn phải thanh toán",
+      "nextDueDetail": "{period} · hạn {due}",
+      "noDueBill": "Không có bill cần thanh toán",
+      "electricityLabel": "Tiền điện trên bill",
+      "electricityUsageDetail": "Sản lượng ghi nhận {usage}",
+      "waterLabel": "Tiền nước trên bill",
+      "waterUsageDetail": "Sản lượng ghi nhận {usage}",
+      "noBillToCompare": "Chưa có bill để đối chiếu",
+      "roomPrefix": "Phòng {room}",
+      "statusEndingSoon": "Sắp hết hạn",
+      "statusActive": "Đang hiệu lực",
+      "noEndDate": "Không thời hạn",
+      "viewContract": "Xem hợp đồng",
+      "billsTitle": "Hóa đơn gần đây",
+      "billsDescription": "Điện và nước hiển thị theo snapshot trên bill, không phải số đo công tơ trực tiếp.",
+      "openBills": "Mở hóa đơn",
+      "billsEmptyTitle": "Chưa có hóa đơn được phát hành",
+      "billsEmptyDetail": "Bill sẽ hiện khi chủ trọ phát hành kỳ thanh toán cho hồ sơ thuê của bạn.",
+      "colPeriod": "Kỳ",
+      "colProperty": "Cơ sở / phòng",
+      "colTotal": "Tổng bill",
+      "colRemaining": "Còn phải trả",
+      "colDue": "Hạn thanh toán",
+      "colStatus": "Trạng thái",
+      "colDetail": "Chi tiết",
+      "billStatuses": {
+        "ISSUED": "Đã phát hành",
+        "OVERDUE": "Quá hạn",
+        "PAID": "Đã thanh toán"
+      },
+      "viewAndReport": "Xem / báo thanh toán",
+      "incidentsTitle": "Yêu cầu sửa chữa của bạn",
+      "incidentsDescription": "Chỉ đếm sự cố do tài khoản này báo; phần cập nhật và trao đổi chi tiết sẽ nối khi workflow sự cố được triển khai.",
+      "incidentsOpenLabel": "Đang xử lý",
+      "incidentsOpenDetail": "{count} yêu cầu của bạn đã ghi nhận",
+      "incidentsUrgentLabel": "Ưu tiên cao",
+      "incidentsUrgentDetail": "Mức HIGH hoặc URGENT, chưa đóng",
+      "notAvailable": {
+        "incidentUpdates": "chi tiết và thao tác cập nhật yêu cầu sửa chữa",
+        "iotReadings": "số đo IoT trực tiếp",
+        "aiAssistant": "trợ lý AI/RAG theo tài liệu được cấp quyền"
+      }
+    },
+    "portfolio": {
+      "occupancyTitle": "Tình trạng phòng thuê",
+      "occupancyDescription": "Mỗi phòng được tính là một đơn vị cho thuê, kể cả khi có nhiều cư dân. Hợp đồng hiệu lực tại {definition}. Tỷ lệ: {rate}.",
+      "definitionCurrentDate": "ngày hiện tại",
+      "definitionCutoff": "thời điểm chốt",
+      "noVacancyRate": "Chưa có chỗ cho thuê",
+      "occupiedRoomsLabel": "Phòng đang thuê",
+      "occupiedRoomsDetail": "{rate} trên số phòng khai thác",
+      "vacantRoomsLabel": "Phòng còn trống",
+      "vacantRoomsDetail": "Chưa có hợp đồng đang thuê hoặc giữ chỗ",
+      "maintenanceRoomsLabel": "Phòng bảo trì",
+      "maintenanceRoomsDetail": "Được tách khỏi mẫu số tỷ lệ lấp đầy",
+      "residentsLabel": "Người đang cư trú",
+      "residentsDetail": "chưa tính {count} khách ở tạm · theo ResidentStay",
+      "watchListTitle": "Phòng cần theo dõi",
+      "reservedRooms": "{count} phòng đã giữ chỗ",
+      "statusConflicts": "{count} phòng có trạng thái lệch với hợp đồng",
+      "financeTitle": "Thu và công nợ tiền thuê",
+      "financeDescription": "Kỳ {period} · tính từ bill đã phát hành và thanh toán đã xác nhận.",
+      "currentPeriod": "hiện tại",
+      "collectedLabel": "Đã thu trong kỳ",
+      "collectedDetail": "Payment đã xác nhận",
+      "issuedLabel": "Bill đã phát hành",
+      "issuedDetail": "{count} bill còn dư nợ",
+      "outstandingLabel": "Còn phải thu",
+      "outstandingDetail": "{amount} đã quá hạn",
+      "pendingReportsLabel": "Chờ xác nhận thanh toán",
+      "pendingReportsDetail": "Báo cáo thanh toán đang chờ đối soát",
+      "trendTitle": "Sáu kỳ gần nhất",
+      "trendDescription": "Đối chiếu bill đã phát hành với tiền đã xác nhận.",
+      "trendAria": "Xu hướng phát hành và thu tiền theo kỳ",
+      "issuedShort": "Phát hành {amount}",
+      "collectedShort": "Đã thu {amount}",
+      "trendEmpty": "Chưa có bill được phát hành trong sáu kỳ này.",
+      "legendAria": "Chú giải biểu đồ",
+      "legendIssued": "Bill phát hành",
+      "legendCollected": "Payment đã xác nhận",
+      "propertiesTitle": "Cơ sở trong phạm vi",
+      "propertiesDescription": "Mỗi dòng dùng cùng công thức, được tính riêng theo property.",
+      "colProperty": "Cơ sở",
+      "colRented": "Đã thuê",
+      "colRate": "Tỷ lệ",
+      "colResidents": "Cư trú",
+      "colAccess": "Truy cập",
+      "residentsCount": "{count} người",
+      "viewDetail": "Chi tiết",
+      "propertiesNote": "Một số cơ sở không hoạt động hoặc chưa có chỗ khai thác nên không xuất hiện trong thống kê occupancy.",
+      "propertiesEmpty": "Chưa có phòng thuộc cơ sở đang khai thác. Tạo cấu trúc phòng để theo dõi tỷ lệ lấp đầy.",
+      "operationsTitle": "Sự cố và thiết bị",
+      "operationsDescription": "Số đếm theo property scope từ dữ liệu HeyRoom; trạng thái thiết bị là trạng thái lưu gần nhất, không phải kết nối realtime.",
+      "openIncidentsLabel": "Sự cố đang mở",
+      "openIncidentsDetail": "Đã báo, đã giao việc hoặc đang xử lý",
+      "urgentIncidentsLabel": "Sự cố ưu tiên cao",
+      "urgentIncidentsDetail": "Mức HIGH hoặc URGENT, chưa đóng",
+      "devicesOnlineLabel": "Thiết bị online",
+      "devicesOnlineDetail": "{count} thiết bị chưa ghép nối",
+      "devicesOfflineLabel": "Offline hoặc lỗi",
+      "devicesOfflineDetail": "{offline} offline · {faulty} cần kiểm tra",
+      "adminFootnote": "Các khoản bill và tiền đã thu ở đây là tiền thuê giữa tenant và chủ trọ, không phải doanh thu của HeyRoom.",
+      "notAvailable": {
+        "incidentWorkflow": "giao việc và cập nhật vòng đời sự cố",
+        "iotReadings": "số đo công tơ IoT trực tiếp",
+        "aiAssistant": "trợ lý AI"
+      }
+    }
+  },
+  "accounts": {
+    "title": "Tài khoản nội bộ",
+    "description": "Quản lý tài khoản quản trị và nhân viên HeyRoom. Chủ trọ được quản lý riêng trong danh bạ Chủ trọ; người thuê nằm trong Cư dân.",
+    "assignAction": "Gán quyền",
+    "searchPlaceholder": "Tìm tên, email...",
+    "allRoles": "Tất cả role",
+    "assignDialogTitle": "Gán quyền cho người dùng",
+    "assignUserLabel": "Người dùng *",
+    "assignRoleLabel": "Quyền *",
+    "cancel": "Hủy",
+    "assigning": "Đang gán...",
+    "selectRequired": "Vui lòng chọn người dùng và quyền",
+    "assignSuccess": "Gán quyền thành công",
+    "assignError": "Gán quyền thất bại",
+    "revokeSuccess": "Đã thu hồi quyền",
+    "revokeError": "Thu hồi quyền thất bại",
+    "revokeTitle": "Thu hồi quyền nội bộ?",
+    "revokeDescription": "Tài khoản {name} sẽ mất quyền {role}. Việc này không xóa tài khoản cá nhân.",
+    "revokeConfirm": "Thu hồi quyền",
+    "detailTitle": "Chi tiết tài khoản",
+    "detailId": "ID: {id}",
+    "createTitle": "Thêm tài khoản nội bộ",
+    "createDescription": "Tạo tài khoản và phân quyền cho nhân sự",
+    "createAction": "Tạo tài khoản",
+    "personalInfoTitle": "Thông tin cá nhân",
+    "fullNameLabel": "Họ và tên *",
+    "fullNamePlaceholder": "Nguyễn Văn An",
+    "emailLabel": "Email *",
+    "emailPlaceholder": "email@heyroom.vn",
+    "phoneLabel": "Số điện thoại",
+    "phonePlaceholder": "0901234567",
+    "accessTitle": "Quyền truy cập",
+    "roleLabel": "Role *",
+    "roleAdmin": "Admin — Quản lý toàn bộ",
+    "roleStaff": "Nhân viên — Vận hành cơ bản",
+    "roleTechnical": "Kỹ thuật — Xử lý sự cố",
+    "roleFinance": "Tài chính — Quản lý hóa đơn",
+    "tempPasswordLabel": "Mật khẩu tạm *",
+    "tempPasswordPlaceholder": "Tối thiểu 8 ký tự",
+    "confirmPasswordLabel": "Xác nhận mật khẩu *",
+    "confirmPasswordPlaceholder": "Nhập lại mật khẩu",
+    "forceChangeLabel": "Yêu cầu đổi mật khẩu khi đăng nhập lần đầu",
+    "colMember": "Nhân sự",
+    "colRole": "Quyền",
+    "colStatus": "Trạng thái",
+    "colAssignedAt": "Ngày gán",
+    "colCreatedAt": "Ngày tạo",
+    "statusActive": "Đang hoạt động",
+    "statusInactive": "Vô hiệu"
+  },
+  "owners": {
+    "title": "Danh bạ chủ trọ",
+    "description": "Mỗi chủ trọ là một tài khoản cá nhân được cấp capability Owner sau khi duyệt hồ sơ. Quyền quản lý tài sản vẫn do backend giới hạn theo chủ sở hữu.",
+    "tableTitle": "Chủ trọ đã được cấp quyền",
+    "tableDescription": "Danh sách lấy từ role assignment hiện hành; hồ sơ đang chờ duyệt nằm riêng trong Yêu cầu chủ trọ.",
+    "searchPlaceholder": "Tìm theo tên, email hoặc số điện thoại",
+    "emptyTitle": "Chưa có chủ trọ phù hợp",
+    "emptyDescription": "Hồ sơ mới gửi hoặc đang chờ duyệt được quản lý trong mục Yêu cầu chủ trọ.",
+    "loadError": "Không tải được danh bạ chủ trọ. Thử tải lại sau khi kiểm tra quyền quản trị.",
+    "colOwner": "Chủ trọ",
+    "colContact": "Liên hệ",
+    "colAccountStatus": "Trạng thái tài khoản",
+    "colOwnerSince": "Được cấp quyền Owner",
+    "colProperties": "Cơ sở",
+    "noName": "Chưa cập nhật tên",
+    "noPhone": "Chưa có số điện thoại",
+    "statuses": {
+      "active": "Đang hoạt động",
+      "inactive": "Vô hiệu"
+    },
+    "propertyTotal": "{count} tổng",
+    "propertyActive": "{count} đang hoạt động"
+  },
+  "ownerApplications": {
+    "title": "Yêu cầu đăng ký chủ trọ",
+    "description": "Xác minh yêu cầu trước khi cấp quyền owner. Duyệt sẽ thêm role owner, không tự tạo tài sản.",
+    "refresh": "Làm mới",
+    "statusFilters": {
+      "PENDING": "Đang chờ duyệt",
+      "APPROVED": "Đã duyệt",
+      "REJECTED": "Đã từ chối",
+      "all": "Tất cả"
+    },
+    "statuses": {
+      "PENDING": "Đang chờ",
+      "APPROVED": "Đã duyệt",
+      "REJECTED": "Từ chối",
+      "WITHDRAWN": "Đã rút"
+    },
+    "emptyTitle": "Không có yêu cầu",
+    "emptyDescription": "Yêu cầu chủ trọ sẽ xuất hiện tại đây sau khi người dùng gửi đăng ký.",
+    "colApplicant": "Người đăng ký",
+    "colContact": "Liên hệ",
+    "colArea": "Khu vực / quy mô",
+    "colExtraInfo": "Thông tin thêm",
+    "colStatus": "Trạng thái",
+    "colReview": "Xử lý",
+    "fallbackApplicantName": "Người dùng",
+    "noCity": "Chưa cung cấp",
+    "expectedProperties": "{count} cơ sở dự kiến",
+    "unknownScale": "Chưa rõ quy mô",
+    "notePlaceholder": "Ghi chú; bắt buộc nếu từ chối",
+    "approve": "Duyệt",
+    "reject": "Từ chối",
+    "alreadyReviewed": "Đã xử lý bởi quản trị viên",
+    "rejectRequiresNote": "Nhập lý do trước khi từ chối yêu cầu.",
+    "approveSuccess": "Đã duyệt và cấp quyền chủ trọ.",
+    "rejectSuccess": "Đã từ chối yêu cầu."
+  }
+}

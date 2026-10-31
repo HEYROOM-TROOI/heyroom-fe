@@ -1,0 +1,409 @@
+{
+  "list": {
+    "title": "Tenants",
+    "description": "Manage tenant profiles, access permissions and stay history",
+    "addTenant": "Add tenant",
+    "searchPlaceholder": "Search by name, email, phone number...",
+    "statusAll": "All statuses",
+    "statuses": {
+      "ACTIVE": "Staying",
+      "INACTIVE": "Inactive",
+      "PENDING_INVITE": "Pending invite",
+      "MOVED_OUT": "Moved out",
+      "ARCHIVED": "Archived"
+    },
+    "emptyTitle": "No tenant profiles yet",
+    "emptyDescription": "Create the first profile to start managing stays.",
+    "loadError": "Unable to load tenant data. Please try again.",
+    "columns": {
+      "fullName": "Full name",
+      "contact": "Contact",
+      "identity": "Identity",
+      "status": "Status",
+      "stay": "Stay",
+      "actions": "Actions"
+    },
+    "hasRoom": "Has a room",
+    "noRoom": "No room assigned",
+    "viewAria": "View {name}",
+    "deleteAria": "Delete {name}",
+    "deleteConfirm": "Delete profile {name}?",
+    "deleteSuccess": "Tenant profile deleted",
+    "deleteError": "Unable to delete the tenant profile"
+  },
+  "table": {
+    "notFound": "No tenants found",
+    "notFoundHint": "Try changing the keyword or filters",
+    "columns": {
+      "tenant": "Tenant",
+      "contact": "Contact",
+      "idNumber": "ID number",
+      "place": "Residence",
+      "checkIn": "Move-in date",
+      "status": "Status",
+      "residenceRecord": "Residence record",
+      "actions": "Actions"
+    }
+  },
+  "profileCard": {
+    "roomLine": "Room {room} · {building} · {bed}",
+    "moveIn": "Moved in {date}"
+  },
+  "detail": {
+    "description": "Tenant profile and stay history",
+    "back": "Back",
+    "loadError": "Unable to load the tenant profile.",
+    "statuses": {
+      "ACTIVE": "Staying",
+      "INACTIVE": "Inactive",
+      "PENDING_INVITE": "Pending invite",
+      "MOVED_OUT": "Moved out",
+      "ARCHIVED": "Archived"
+    },
+    "personalInfo": "Personal information",
+    "fields": {
+      "fullName": "Full name",
+      "status": "Status",
+      "email": "Email",
+      "phone": "Phone number",
+      "idNumber": "ID number / Passport",
+      "dateOfBirth": "Date of birth"
+    },
+    "access": "Access permissions",
+    "accessFrom": "From {date}",
+    "accessNotStarted": "Not started",
+    "noPropertyScope": "No property scope.",
+    "activeStay": "Currently staying in room {room}",
+    "invite": {
+      "title": "Invite the tenant to complete the profile",
+      "description": "This flow is only used when the owner manually enters a tenant who does not have a HeyRoom account yet. The invitation is sent to {email} to link the account; afterwards the owner still has to create and send the contract for the tenant to confirm.",
+      "noEmail": "no email available",
+      "property": "Property",
+      "propertyFallback": "Property {id}",
+      "room": "Whole-room rental",
+      "roomPlaceholder": "Choose a room for the invitation",
+      "noRooms": "This property has no suitable rooms yet; please create a room first. The stay will be recorded once the contract is activated.",
+      "send": "Send invitation",
+      "resend": "Reissue link",
+      "checking": "Checking invitation…",
+      "historyError": "Unable to load the invitation history.",
+      "accepted": "The tenant has accepted the invitation; waiting for the owner to complete the profile and contract.",
+      "notSent": "No invitation sent yet",
+      "statusLine": "Invitation {state} · expires {expiry}",
+      "expired": "has expired",
+      "devLinkLabel": "Local development link (do not use in production)",
+      "afterInviteBefore": "After the tenant accepts the invitation, attach the verified ID/passport copy in the documents section and upload the signed paper contract PDF in",
+      "contractsLink": "Contract management",
+      "afterInviteAfter": ". Only activate once the owner has verified the documents; the system then grants access and records the stay date together with the activation transaction.",
+      "successWithLink": "Invitation created; you can try the local link below",
+      "successExisting": "Existing invitation sent or confirmed",
+      "error": "Unable to send the invitation; check the email, room and email service"
+    },
+    "stayHistory": "Stay history",
+    "stayColumns": {
+      "room": "Room",
+      "type": "Type",
+      "moveIn": "Move-in",
+      "moveOut": "Move-out",
+      "status": "Status"
+    },
+    "noStays": "No stay records yet. This history is independent of the residence record.",
+    "documents": {
+      "title": "Profile documents",
+      "name": "Document name",
+      "namePlaceholder": "ID card front side",
+      "type": "Type",
+      "typeOptions": {
+        "CCCD": "ID card",
+        "PASSPORT": "Passport",
+        "CONTRACT_SCAN": "Contract scan",
+        "OTHER": "Other"
+      },
+      "file": "File",
+      "upload": "Upload",
+      "columns": {
+        "type": "Type",
+        "name": "Document name",
+        "issuedDate": "Issued date",
+        "expiryDate": "Expiry",
+        "status": "Status"
+      },
+      "downloadFallback": "Download document",
+      "verified": "Verified",
+      "unverified": "Pending verification",
+      "empty": "No documents linked yet."
+    },
+    "uploadErrors": {
+      "noFile": "Choose a file before uploading",
+      "noProperty": "Choose the profile's property before uploading documents",
+      "typeOrSize": "Only PDF, JPG, PNG up to 15 MB are accepted",
+      "contractMustBePdf": "The signed paper contract must be a PDF",
+      "noFileId": "Upload did not return a file ID",
+      "apiError": "Unable to upload the document. Files must pass the safety pipeline.",
+      "success": "Document uploaded and linked"
+    }
+  },
+  "create": {
+    "title": "Add tenant",
+    "description": "Create a pending profile; choose the whole-room rental when sending the invitation in the next step",
+    "back": "Back",
+    "save": "Save profile",
+    "success": "Pending profile created; tenant access is not granted yet",
+    "error": "Unable to create the tenant profile",
+    "personalInfo": "Personal information",
+    "fullName": "Full name *",
+    "fullNamePlaceholder": "Nguyen Van A",
+    "email": "Email",
+    "phone": "Phone number",
+    "phonePlaceholder": "0901234567",
+    "idNumber": "ID number / Passport",
+    "idNumberPlaceholder": "001234567890",
+    "dateOfBirth": "Date of birth",
+    "gender": "Gender",
+    "genderPlaceholder": "female / male / other",
+    "property": "Property *",
+    "propertyLoading": "Loading properties...",
+    "propertyPlaceholder": "Choose a property",
+    "handoffTitle": "Next handover step",
+    "handoffDescription": "After saving, open the newly created profile to choose a whole-room rental and send the invitation. The stay history is only created once the owner activates the signed contract.",
+    "emergency": "Emergency contact",
+    "emergencyName": "Full name",
+    "emergencyPhone": "Phone number",
+    "emergencyRelation": "Relationship",
+    "messages": {
+      "propertyIdInvalid": "Enter a valid property ID",
+      "fullNameRequired": "Full name is required",
+      "emailInvalid": "Invalid email address"
+    }
+  },
+  "edit": {
+    "title": "Edit tenant profile",
+    "description": "ID: {id}",
+    "cancel": "Cancel",
+    "saving": "Saving...",
+    "save": "Save changes",
+    "success": "Tenant profile updated successfully",
+    "error": "An error occurred while updating the profile",
+    "notFound": "Tenant not found",
+    "basicInfo": "Basic information",
+    "fullName": "Full name *",
+    "email": "Email",
+    "idNumber": "ID number",
+    "phone": "Phone number",
+    "dateOfBirth": "Date of birth",
+    "statusNote": "Status: {status}. Tenant access is updated through invitations and contracts, not edited manually here.",
+    "emergency": "Emergency contact",
+    "emergencyName": "Contact full name",
+    "emergencyPhone": "Phone number",
+    "emergencyRelation": "Relationship",
+    "emergencyRelationPlaceholder": "e.g. Mother, Spouse, Brother..."
+  },
+  "bedsManager": {
+    "title": "Bed management",
+    "currentInfo": "Current accommodation",
+    "building": "Building:",
+    "apartment": "Apartment:",
+    "room": "Room:",
+    "bed": "Bed:",
+    "moveIn": "Move-in date:",
+    "noBed": "No bed assigned to this tenant yet",
+    "switchBed": "Switch bed",
+    "assignBed": "Assign a new bed",
+    "moveOutDate": "Move-out date from the old bed",
+    "moveOutReason": "Reason for moving out",
+    "moveOutReasonPlaceholder": "e.g. Room change...",
+    "moveInDate": "Move-in date",
+    "stayType": "Stay type",
+    "stayTypeOptions": {
+      "permanent": "Permanent",
+      "temporary": "Temporary"
+    },
+    "notes": "Notes",
+    "notesPlaceholder": "Additional notes...",
+    "updateBed": "Switch bed",
+    "assignBedButton": "Assign bed",
+    "removeBed": "Remove bed",
+    "bedRequired": "Please select at least one bed",
+    "updateSuccess": "Beds updated successfully",
+    "updateError": "An error occurred while updating beds",
+    "removeSuccess": "Beds removed successfully",
+    "removeError": "An error occurred while removing beds",
+    "confirmTitle": "Confirm removing all beds",
+    "confirmDescription": "Are you sure you want to remove all beds of this tenant?",
+    "confirmRemoveAll": "Remove all"
+  },
+  "roommates": {
+    "add": "Add roommate",
+    "empty": "No roommate requests yet",
+    "statuses": {
+      "pending": "Pending review",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "checkedIn": "Checked in",
+    "idCard": "ID number: {id}",
+    "rejectReasonLine": "Rejection reason: {reason}",
+    "approve": "Approve",
+    "reject": "Reject",
+    "checkIn": "Check-in",
+    "createDialog": {
+      "title": "Add roommate",
+      "description": "Create a new roommate registration request"
+    },
+    "rejectDialog": {
+      "title": "Reject request",
+      "description": "Enter the rejection reason",
+      "reason": "Rejection reason",
+      "reasonPlaceholder": "Enter the reason...",
+      "cancel": "Cancel",
+      "processing": "Processing...",
+      "confirm": "Reject"
+    },
+    "checkInDialog": {
+      "title": "Roommate check-in",
+      "description": "Choose how to arrange the accommodation",
+      "mode": "Accommodation arrangement",
+      "useCurrentBed": "Use current bed",
+      "chooseBed": "Choose bed",
+      "chooseRoom": "Choose room",
+      "bedId": "Bed ID",
+      "bedIdPlaceholder": "Enter the bed UUID",
+      "roomId": "Room ID",
+      "roomIdPlaceholder": "Enter the room UUID",
+      "stayType": "Stay type",
+      "stayTypeOptions": {
+        "permanent": "Long-term",
+        "temporary": "Temporary",
+        "maintenance": "Maintenance",
+        "quarantine": "Quarantine",
+        "guest": "Guest"
+      },
+      "cancel": "Cancel",
+      "processing": "Processing...",
+      "confirm": "Check-in"
+    },
+    "createForm": {
+      "fullName": "Full name *",
+      "fullNamePlaceholder": "Nguyen Van A",
+      "phone": "Phone number",
+      "phonePlaceholder": "0901234567",
+      "idCard": "ID number",
+      "idCardPlaceholder": "079205001101",
+      "dateOfBirth": "Date of birth",
+      "nationality": "Nationality",
+      "nationalityPlaceholder": "Vietnam",
+      "job": "Occupation",
+      "jobPlaceholder": "Office employee",
+      "relationship": "Relationship",
+      "relationshipPlaceholder": "Select...",
+      "cancel": "Cancel",
+      "creating": "Creating...",
+      "submit": "Create request"
+    },
+    "messages": {
+      "fullNameRequired": "Please enter the full name",
+      "phoneOrIdRequired": "At least a phone number or ID number is required",
+      "rejectReasonRequired": "Please enter the rejection reason",
+      "bedIdRequired": "Please enter the bed ID",
+      "roomIdRequired": "Please enter the room ID",
+      "createSuccess": "Roommate request created",
+      "createError": "Unable to create the request",
+      "approveSuccess": "Request approved",
+      "approveError": "Unable to approve the request",
+      "rejectSuccess": "Request rejected",
+      "rejectError": "Unable to reject the request",
+      "checkInSuccess": "Checked in successfully",
+      "checkInError": "Unable to check in"
+    }
+  },
+  "changeHistory": {
+    "title": "Profile change history",
+    "loadError": "Unable to load the change history",
+    "genericError": "An error occurred",
+    "empty": "No change history yet"
+  },
+  "excelImport": {
+    "title": "Import tenants from Excel",
+    "description": "Upload an Excel file to bulk-import tenant information",
+    "noTemplate": "No template file yet?",
+    "downloadTemplate": "Download template",
+    "dropzone": {
+      "uploading": "Uploading and processing…",
+      "dragging": "Drop the file here",
+      "idle": "Drag and drop the Excel file here",
+      "or": "or",
+      "chooseFile": "choose a file"
+    },
+    "guideTitle": "Columns in the Excel file (in order)",
+    "guideNoteLabel": "Note:",
+    "guideNote": "Bed codes accept multiple codes separated by commas, semicolons, or vertical bars. Dates use the YYYY-MM-DD format.",
+    "fields": {
+      "bedCodes": "Bed codes",
+      "fullName": "Full name",
+      "email": "Email",
+      "phone": "Phone number",
+      "idCard": "ID number",
+      "dateOfBirth": "Date of birth",
+      "nationality": "Nationality",
+      "job": "Occupation",
+      "emergencyName": "Emergency contact",
+      "emergencyPhone": "Emergency contact phone",
+      "emergencyRelation": "Relationship with emergency contact",
+      "status": "Status",
+      "moveInAt": "Move-in date",
+      "generic": "General error"
+    },
+    "unknownError": "Unknown error",
+    "result": {
+      "allSuccess": "Import fully successful!",
+      "allSuccessDetail": "{count} tenants were created from file {fileName}.",
+      "partial": "Partial import ({success} succeeded, {failed} failed)",
+      "partialDetail": "See below for the failed rows and their causes.",
+      "allFailed": "No rows could be imported ({failed} errors)",
+      "allFailedDetail": "Check the file contents and try again.",
+      "successCount": "{count} succeeded",
+      "failedCount": "{count} errors",
+      "importOther": "Import another file"
+    },
+    "errorTable": {
+      "row": "Row",
+      "column": "Column",
+      "errorCode": "Error code",
+      "error": "Error"
+    },
+    "pageInfo": "Page {page} / {total}",
+    "prevPageAria": "Previous page",
+    "nextPageAria": "Next page",
+    "uploadFailed": "Upload failed",
+    "uploadErrorDefault": "Unable to upload the file. Please try again.",
+    "cancel": "Cancel",
+    "close": "Close",
+    "reupload": "Upload again"
+  },
+  "mockup": {
+    "statuses": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "rrStatuses": {
+      "not_registered": "Not registered",
+      "in_progress": "In progress",
+      "returned": "Returned",
+      "registered": "Temporarily registered",
+      "expiring_soon": "Expiring soon",
+      "expired": "Expired",
+      "pending_deletion": "Deletion pending",
+      "deleted": "Registration deleted"
+    },
+    "statusOptions": {
+      "all": "All statuses",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "rrFilterAll": "All records",
+    "detailStatuses": {
+      "active": "Staying",
+      "inactive": "Left"
+    }
+  }
+}

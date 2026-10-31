@@ -1,0 +1,103 @@
+{
+  "breadcrumbs": {
+    "ariaLabel": "Breadcrumb navigation"
+  },
+  "sidebar": {
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "expandAria": "Expand sidebar",
+    "collapseAria": "Collapse sidebar",
+    "pendingBadgeAria": "{label}, {count} pending requests",
+    "pendingBadgeTitle": "{label}: {count} pending requests"
+  },
+  "items": {
+    "overview": "Overview",
+    "platformOverview": "Platform overview",
+    "operations": "OPERATIONS",
+    "content": "CONTENT",
+    "system": "SYSTEM",
+    "ownerUsers": "OWNERS & USERS",
+    "leaseRecords": "LEASE RECORDS",
+    "rentCollection": "RENT COLLECTION",
+    "platformOperations": "PLATFORM OPERATIONS",
+    "rentalAssets": "Rental assets",
+    "billsSection": "Billing",
+    "incidentsSection": "Incidents",
+    "tenants": "Residents",
+    "residenceRecords": "Residence records",
+    "internalResidenceRecords": "Internal residence records",
+    "contracts": "Contracts",
+    "contractTypes": "Contract types",
+    "contractTemplates": "Templates & contract types",
+    "contractVault": "Contract vault",
+    "roomCheckoutRequests": "Room checkout requests",
+    "roomCheckoutHistory": "Room checkout history",
+    "properties": "Rental properties",
+    "propertyListings": "Listing promotion",
+    "trash": "Trash",
+    "bills": "Bills",
+    "billsTenantOwner": "Tenant → Owner rent bills",
+    "payments": "Payment transactions",
+    "paymentReports": "Rent payment reports",
+    "paymentReminders": "Payment reminder settings",
+    "incidents": "All incidents",
+    "incidentTypes": "Incident types",
+    "incidentsShort": "Incidents",
+    "technicianBoard": "Technician board",
+    "propertyInquiries": "Viewing / rental requests",
+    "propertyInquiriesHistory": "Viewing / rental requests · history",
+    "posts": "Resident board",
+    "postsAdmin": "Posts / board",
+    "notifications": "Notifications",
+    "sendNotification": "Send notification",
+    "platformNotifications": "Platform notifications",
+    "notificationHistory": "Send history",
+    "notificationTemplates": "Notification templates",
+    "accounts": "Internal accounts",
+    "ownerApplications": "Owner applications",
+    "ownerApplicationsAdmin": "Owner role requests",
+    "ownerDirectory": "Owner directory",
+    "tenantDirectory": "Residents / tenants",
+    "settings": "Configuration",
+    "systemSettings": "System configuration",
+    "auditLogs": "System logs",
+    "auditLogsAdmin": "Audit logs"
+  },
+  "workspace": {
+    "admin": {
+      "title": "HeyRoom Administration",
+      "description": "Operate the HeyRoom platform",
+      "action": "System settings"
+    },
+    "owner": {
+      "title": "Owner workspace",
+      "description": "Manage properties within your scope",
+      "action": "Manage properties"
+    },
+    "staff": {
+      "title": "Staff workspace",
+      "description": "Work assigned within your scope",
+      "action": "View work"
+    },
+    "tenant": {
+      "title": "Tenant workspace",
+      "description": "Track your rental information"
+    }
+  },
+  "header": {
+    "notifications": "Notifications",
+    "systemSettings": "System settings",
+    "accountProfile": "Account profile",
+    "logout": "Log out"
+  },
+  "public": {
+    "findRoom": "Find a room",
+    "services": "Services",
+    "blog": "Guides",
+    "about": "About HeyRoom",
+    "dashboardAdmin": "Admin dashboard",
+    "dashboardOwner": "Owner dashboard",
+    "dashboardStaff": "Staff workspace",
+    "dashboardTenant": "Tenant workspace"
+  }
+}

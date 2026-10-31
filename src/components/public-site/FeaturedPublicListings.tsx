@@ -1,12 +1,16 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, MapPin } from "lucide-react";
 import { publicListingMediaUrl, usePublicListings } from "@/lib/api/public-marketplace";
 import { formatPublicListingRentRange } from "@/lib/public-listing-price";
+import { Link } from "@/i18n/navigation";
+import type { AppLocale } from "@/i18n/routing";
 
 export function FeaturedPublicListings() {
+  const t = useTranslations("public.featured");
+  const locale = useLocale() as AppLocale;
   const query = usePublicListings({ page: 1, pageSize: 3 });
   const listings = query.data?.data?.rows ?? [];
 
@@ -14,7 +18,7 @@ export function FeaturedPublicListings() {
     return (
       <div
         className="mt-10 grid gap-6 md:grid-cols-3"
-        aria-label="Đang tải phòng trọ"
+        aria-label={t("loadingAria")}
         aria-busy="true"
       >
         {Array.from({ length: 3 }, (_, index) => (
@@ -30,13 +34,13 @@ export function FeaturedPublicListings() {
         role="alert"
         className="mt-10 border border-rose-200 bg-rose-50 p-5 text-sm text-rose-900"
       >
-        Chưa thể tải tin đăng.{" "}
+        {t("loadError")}{" "}
         <button
           type="button"
           onClick={() => void query.refetch()}
           className="font-semibold underline"
         >
-          Thử lại
+          {t("retry")}
         </button>
       </div>
     );
@@ -45,10 +49,8 @@ export function FeaturedPublicListings() {
   if (!listings.length) {
     return (
       <div className="mt-10 border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
-        <p className="font-semibold text-slate-900">Chưa có tin đang mở</p>
-        <p className="mt-2 text-sm text-slate-600">
-          Tin cho thuê sẽ xuất hiện tại đây sau khi chủ trọ đăng và công khai phòng còn trống.
-        </p>
+        <p className="font-semibold text-slate-900">{t("emptyTitle")}</p>
+        <p className="mt-2 text-sm text-slate-600">{t("emptyHint")}</p>
       </div>
     );
   }
@@ -71,7 +73,7 @@ export function FeaturedPublicListings() {
                 {cover ? (
                   <Image
                     src={publicListingMediaUrl(cover.url)}
-                    alt={`Ảnh tin ${listing.title}`}
+                    alt={t("imageAlt", { title: listing.title })}
                     fill
                     unoptimized
                     sizes="(min-width: 768px) 33vw, 100vw"
@@ -79,7 +81,7 @@ export function FeaturedPublicListings() {
                   />
                 ) : (
                   <div className="flex h-full items-center justify-center text-sm text-slate-500">
-                    Chưa có ảnh
+                    {t("noImage")}
                   </div>
                 )}
               </div>
@@ -91,10 +93,10 @@ export function FeaturedPublicListings() {
                 </p>
                 <h3 className="mt-4 text-lg font-semibold">{listing.title}</h3>
                 <p className="mt-1 text-sm text-slate-600">
-                  {listing.rooms.length} phòng đang nhận yêu cầu
+                  {t("roomsAvailable", { count: listing.rooms.length })}
                 </p>
                 <p className="mt-5 text-base font-semibold text-[#123b70]">
-                  {formatPublicListingRentRange(listing)}
+                  {formatPublicListingRentRange(listing, locale)}
                 </p>
               </div>
             </Link>
@@ -102,7 +104,7 @@ export function FeaturedPublicListings() {
               href={href}
               className="block border-t border-slate-200 px-6 py-3 text-sm font-semibold text-[#123b70] hover:text-[#b85e15]"
             >
-              Xem chi tiết <ArrowRight className="ml-1 inline size-4" />
+              {t("viewDetails")} <ArrowRight className="ml-1 inline size-4" />
             </Link>
           </article>
         );

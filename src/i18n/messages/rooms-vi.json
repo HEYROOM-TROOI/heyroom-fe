@@ -1,0 +1,198 @@
+{
+  "common": {
+    "view": "Xem",
+    "edit": "Sửa",
+    "delete": "Xóa",
+    "cancel": "Hủy",
+    "update": "Cập nhật",
+    "back": "Quay lại"
+  },
+  "rooms": {
+    "status": {
+      "VACANT": "Trống",
+      "RESERVED": "Đã giữ",
+      "OCCUPIED": "Đang thuê",
+      "MAINTENANCE": "Bảo trì"
+    },
+    "visibility": {
+      "PRIVATE": "Riêng tư",
+      "PUBLIC": "Công khai"
+    },
+    "list": {
+      "title": "Phòng",
+      "description": "Mỗi phòng là một đơn vị đăng tin, yêu cầu thuê, hợp đồng và occupancy. Sức chứa là số người tối đa; nhiều người cùng thuê vẫn chỉ tính một phòng.",
+      "createAction": "Thêm phòng",
+      "searchPlaceholder": "Tìm theo tên hoặc mã...",
+      "allProperties": "Tất cả tài sản",
+      "allBuildings": "Tất cả tòa nhà",
+      "emptyTitle": "Chưa có phòng",
+      "emptyDescription": "Tạo phòng trực tiếp trong tài sản hoặc gắn với tòa nhà.",
+      "loadError": "Không tải được danh sách phòng.",
+      "columnName": "Tên",
+      "columnCode": "Mã",
+      "columnCapacity": "Sức chứa",
+      "columnOccupancy": "Lấp đầy",
+      "columnStatus": "Trạng thái",
+      "columnActions": "Thao tác",
+      "deleteSuccess": "Xóa phòng thành công",
+      "deleteError": "Không thể xóa phòng",
+      "deleteTitle": "Xóa phòng",
+      "deleteDescription": "Bạn có chắc muốn xóa phòng \"{name}\"?"
+    },
+    "detail": {
+      "notUpdated": "Chưa cập nhật",
+      "notFoundTitle": "Không tìm thấy phòng",
+      "notFoundDescription": "Phòng này có thể đã được xóa hoặc không còn tồn tại.",
+      "backToProperty": "Quay về nơi cho thuê",
+      "residentsTitle": "Người đang ở",
+      "residentsDescription": "Thông tin cư dân đang có lượt lưu trú hiệu lực tại phòng này.",
+      "residentCount": "{count} người",
+      "loadingResidentsAria": "Đang tải thông tin người ở",
+      "residentsLoadError": "Không thể tải thông tin người đang ở. Vui lòng thử lại.",
+      "noResidents": "Phòng hiện chưa có người thuê.",
+      "noPhone": "Chưa có số điện thoại",
+      "noEmail": "Chưa có email",
+      "moveInLabel": "Bắt đầu ở: {date}"
+    },
+    "header": {
+      "roomFallback": "Phòng",
+      "propertyFallback": "Nơi cho thuê",
+      "editTitle": "Chỉnh sửa {name}",
+      "codeDescription": "Mã phòng: {code}",
+      "propertiesBreadcrumb": "Tài sản cho thuê",
+      "editBreadcrumb": "Chỉnh sửa",
+      "backToDetail": "Quay về chi tiết",
+      "backToProperty": "Về nơi cho thuê"
+    },
+    "form": {
+      "infoTitle": "Thông tin phòng",
+      "propertyLabel": "Tài sản *",
+      "selectPropertyOption": "Chọn tài sản",
+      "buildingLabel": "Tòa nhà",
+      "noBuildingOption": "Không gắn tòa nhà",
+      "nameLabel": "Tên phòng *",
+      "codeLabel": "Mã phòng do hệ thống cấp",
+      "autoCodeHint": "Mã phòng và ID kỹ thuật sẽ được hệ thống tự sinh sau khi tạo.",
+      "floorLabel": "Tầng",
+      "areaLabel": "Diện tích (m²)",
+      "capacityLabel": "Sức chứa",
+      "monthlyRentLabel": "Giá thuê tháng",
+      "statusLabel": "Trạng thái",
+      "visibilityLabel": "Hiển thị"
+    },
+    "create": {
+      "title": "Thêm phòng mới",
+      "description": "Tạo phòng mới trong hệ thống",
+      "submit": "Tạo phòng",
+      "createSuccess": "Tạo phòng thành công",
+      "createError": "Không thể tạo phòng"
+    },
+    "edit": {
+      "updateSuccess": "Cập nhật phòng thành công",
+      "updateError": "Không thể cập nhật phòng"
+    }
+  },
+  "beds": {
+    "status": {
+      "AVAILABLE": "Trống",
+      "RESERVED": "Đã giữ",
+      "OCCUPIED": "Đang thuê",
+      "MAINTENANCE": "Bảo trì"
+    },
+    "list": {
+      "title": "Giường",
+      "description": "Dữ liệu vật lý/legacy để tương thích hồ sơ cũ. HeyRoom không cho thuê, đăng tin, đặt chỗ, tính occupancy hoặc tính tiền theo giường.",
+      "createAction": "Thêm giường",
+      "searchPlaceholder": "Tìm theo tên hoặc mã...",
+      "allRooms": "Tất cả phòng",
+      "emptyTitle": "Chưa có giường",
+      "emptyDescription": "Giường không phải đơn vị thuê của HeyRoom. Chỉ truy cập trang này khi cần đối soát dữ liệu vật lý cũ.",
+      "loadError": "Không tải được danh sách giường.",
+      "columnName": "Tên",
+      "columnCode": "Mã",
+      "columnRoom": "Phòng",
+      "columnStatus": "Trạng thái",
+      "columnActions": "Thao tác",
+      "deleteSuccess": "Xóa giường thành công",
+      "deleteError": "Không thể xóa giường",
+      "deleteTitle": "Xóa giường",
+      "deleteDescription": "Bạn có chắc muốn xóa giường \"{name}\"?"
+    },
+    "detail": {
+      "title": "Chi tiết giường",
+      "idDescription": "ID: {id}"
+    },
+    "form": {
+      "infoTitle": "Thông tin giường",
+      "roomLabel": "Phòng ở chung *",
+      "selectRoomOption": "Chọn phòng",
+      "nameLabel": "Tên giường *",
+      "codeLabel": "Mã giường do hệ thống cấp",
+      "autoCodeHint": "Mã giường và ID kỹ thuật sẽ được hệ thống tự sinh sau khi tạo.",
+      "statusLabel": "Trạng thái",
+      "roomAvailableOption": "{name} ({code}) — còn {count} giường"
+    },
+    "create": {
+      "title": "Thêm giường mới",
+      "description": "Tạo giường mới trong hệ thống",
+      "submit": "Tạo giường",
+      "createSuccess": "Tạo giường thành công",
+      "createError": "Không thể tạo giường"
+    },
+    "edit": {
+      "updateSuccess": "Cập nhật giường thành công",
+      "updateError": "Không thể cập nhật giường"
+    }
+  },
+  "apartments": {
+    "status": {
+      "active": "Hoạt động",
+      "inactive": "Không hoạt động"
+    },
+    "list": {
+      "title": "Căn hộ",
+      "description": "Quản lý danh sách căn hộ",
+      "createAction": "Thêm căn hộ",
+      "searchPlaceholder": "Tìm kiếm theo tên, mã...",
+      "allBuildings": "Tất cả tòa nhà",
+      "emptyTitle": "Chưa có căn hộ nào",
+      "emptyDescription": "Nhấn 'Thêm căn hộ' để bắt đầu quản lý căn hộ.",
+      "columnName": "Tên căn hộ",
+      "columnCode": "Mã",
+      "columnFloor": "Tầng",
+      "columnStatus": "Trạng thái",
+      "columnActions": "Thao tác",
+      "deleteSuccess": "Xóa căn hộ thành công",
+      "deleteError": "Có lỗi xảy ra khi xóa căn hộ",
+      "deleteTitle": "Xóa căn hộ",
+      "deleteDescription": "Bạn có chắc chắn muốn xóa căn hộ \"{name}\"? Hành động này không thể hoàn tác."
+    },
+    "detail": {
+      "title": "Chi tiết căn hộ",
+      "idDescription": "ID: {id}"
+    },
+    "form": {
+      "infoTitle": "Thông tin căn hộ",
+      "buildingLabel": "Tòa nhà *",
+      "selectBuildingOption": "Chọn tòa nhà",
+      "nameLabel": "Tên căn hộ *",
+      "namePlaceholder": "Căn hộ 101",
+      "codeLabel": "Mã căn hộ *",
+      "codePlaceholder": "A101",
+      "floorLabel": "Tầng",
+      "floorPlaceholder": "1",
+      "statusLabel": "Trạng thái *"
+    },
+    "create": {
+      "title": "Thêm căn hộ mới",
+      "description": "Tạo căn hộ mới trong hệ thống",
+      "submit": "Tạo căn hộ",
+      "createSuccess": "Tạo căn hộ thành công",
+      "createError": "Có lỗi xảy ra khi tạo căn hộ"
+    },
+    "edit": {
+      "updateSuccess": "Cập nhật căn hộ thành công",
+      "updateError": "Có lỗi xảy ra khi cập nhật căn hộ"
+    }
+  }
+}

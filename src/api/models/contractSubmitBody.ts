@@ -1,5 +1,5 @@
 /* eslint-disable */
-import type { ContractSignatureMethod } from './contractSignatureMethod';
+import type { ContractSubmitBodySignatureMethod } from './contractSubmitBodySignatureMethod';
 
 export interface ContractSubmitBody {
   /**
@@ -8,10 +8,5 @@ export interface ContractSubmitBody {
    */
   version: number;
   draft_file_id: string;
-  signature_method: ContractSignatureMethod;
-  /**
-   * @minLength 2
-   * @maxLength 80
-   */
-  signing_provider?: string;
+  signature_method: ContractSubmitBodySignatureMethod;
 }

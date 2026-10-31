@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { motion, AnimatePresence } from "framer-motion";
 import { SearchX, ChevronLeft, ChevronRight, Box } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -46,6 +47,7 @@ interface DataTablePageProps {
   filters?: React.ReactNode;
   isLoading?: boolean;
   isEmpty?: boolean;
+  hasError?: boolean;
   emptyTitle?: string;
   emptyDescription?: string;
   emptyIcon?: React.ReactNode;
@@ -84,14 +86,17 @@ function SkeletonRows() {
 // ─── Empty State ──────────────────────────────────────────────────────────────
 
 function EmptyState({
-  title = "Không có dữ liệu",
-  description = "Chưa có bản ghi nào. Hãy thêm mới để bắt đầu.",
+  title,
+  description,
   icon,
 }: {
   title?: string;
   description?: string;
   icon?: React.ReactNode;
 }) {
+  const t = useTranslations("common");
+  const resolvedTitle = title ?? t("components.dataTable.emptyTitle");
+  const resolvedDescription = description ?? t("components.dataTable.emptyDescription");
   return (
     <motion.div
       initial={{ opacity: 0, y: 8, scale: 0.98 }}
@@ -108,8 +113,8 @@ function EmptyState({
         </div>
       </motion.div>
       <div className="text-center">
-        <p className="text-sm font-semibold text-gray-800">{title}</p>
-        <p className="mt-1 max-w-sm text-sm text-gray-500">{description}</p>
+        <p className="text-sm font-semibold text-gray-800">{resolvedTitle}</p>
+        <p className="mt-1 max-w-sm text-sm text-gray-500">{resolvedDescription}</p>
       </div>
     </motion.div>
   );
@@ -124,6 +129,7 @@ function InlinePagination({
   totalPages,
   onPageChange,
 }: PaginationConfig) {
+  const t = useTranslations("common");
   const from = (page - 1) * pageSize + 1;
   const to = Math.min(page * pageSize, total);
 
@@ -133,7 +139,7 @@ function InlinePagination({
         <span className="font-medium text-gray-700">
           {from}–{to}
         </span>{" "}
-        / {total} kết quả
+        {t("components.pagination.results", { total })}
       </p>
 
       <div className="flex items-center gap-1">
@@ -204,6 +210,7 @@ export function DataTablePage({
   filters,
   isLoading = false,
   isEmpty = false,
+  hasError = false,
   emptyTitle,
   emptyDescription,
   emptyIcon,
@@ -211,6 +218,7 @@ export function DataTablePage({
   pagination,
   className,
 }: DataTablePageProps) {
+  const t = useTranslations("common");
   return (
     <div className={cn("flex flex-col gap-4 md:gap-5", className)}>
       {/* ── Breadcrumb ── */}
@@ -369,6 +377,20 @@ export function DataTablePage({
               transition={{ duration: 0.15 }}
             >
               <SkeletonRows />
+            </motion.div>
+          ) : hasError ? (
+            <motion.div
+              key="error"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+            >
+              <EmptyState
+                title={t("components.dataTable.errorTitle")}
+                description={t("components.dataTable.errorDescription")}
+                icon={<SearchX className="h-7 w-7 text-red-500" />}
+              />
             </motion.div>
           ) : isEmpty ? (
             <motion.div

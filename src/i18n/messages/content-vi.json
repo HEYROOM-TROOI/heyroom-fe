@@ -1,0 +1,346 @@
+{
+  "posts": {
+    "list": {
+      "title": "Bài đăng",
+      "description": "Quản lý bài đăng theo chức năng hiện có. Bài đăng tại đây chưa đồng nghĩa nội dung đã được xuất bản lên trang chủ/blog công khai HeyRoom.",
+      "createButton": "Tạo bài đăng",
+      "searchPlaceholder": "Tìm tiêu đề bài đăng...",
+      "loading": "Đang tải danh sách...",
+      "loadError": "Lỗi khi tải danh sách bài đăng.",
+      "empty": "Không tìm thấy bài đăng"
+    },
+    "table": {
+      "title": "Tiêu đề",
+      "author": "Người đăng",
+      "scope": "Phạm vi",
+      "status": "Trạng thái",
+      "time": "Thời gian"
+    },
+    "filter": {
+      "all": "Tất cả",
+      "published": "Đã đăng",
+      "draft": "Nháp",
+      "archived": "Đã ẩn"
+    },
+    "status": {
+      "published": "Đã đăng",
+      "draft": "Bản nháp",
+      "archived": "Đã ẩn",
+      "unknown": "Không rõ"
+    },
+    "scope": {
+      "all": "Tất cả",
+      "building": "Theo tòa nhà",
+      "room": "Theo phòng",
+      "unknown": "Không xác định",
+      "allBuildingsOption": "Tất cả tòa nhà",
+      "unnamed": "Không tên",
+      "sectionTitle": "Phạm vi hiển thị",
+      "buildingLabel": "Tòa nhà",
+      "roomLabel": "Phòng",
+      "buildingsError": "Không tải được danh sách tòa nhà.",
+      "allBuildingsHint": "Bài đăng sẽ hiển thị cho tất cả tòa nhà.",
+      "roomsLoading": "Đang tải danh sách phòng...",
+      "roomsError": "Không tải được danh sách phòng.",
+      "roomsEmptyEdit": "Tòa nhà này chưa có phòng hoặc API phòng chưa trả về dữ liệu.",
+      "roomsEmptyCreate": "Tòa nhà này chưa có phòng.",
+      "roomsSelected": "Đã chọn {count} phòng"
+    },
+    "actions": {
+      "back": "Quay lại",
+      "edit": "Chỉnh sửa",
+      "delete": "Xóa",
+      "archive": "Ẩn bài",
+      "saveDraft": "Lưu nháp",
+      "publishNow": "Đăng ngay",
+      "updateAndPublish": "Cập nhật & Đăng",
+      "cancel": "Hủy"
+    },
+    "dialog": {
+      "deleteTitle": "Xóa bài đăng",
+      "deleteDescription": "Bạn có chắc muốn xóa bài đăng này không?"
+    },
+    "messages": {
+      "deleteFailed": "Xóa bài đăng thất bại",
+      "archiveFailed": "Ẩn bài thất bại"
+    },
+    "detail": {
+      "title": "Chi tiết bài đăng",
+      "idLabel": "ID: {id}",
+      "loading": "Đang tải...",
+      "loadError": "Lỗi khi tải bài đăng",
+      "attachments": "Hình ảnh đính kèm",
+      "attachmentAlt": "Hình ảnh bài đăng",
+      "noAttachments": "Bài đăng này không có hình ảnh đính kèm",
+      "untitled": "Không tiêu đề",
+      "scopeLabel": "Phạm vi: {scope}",
+      "sidebarStatus": "Trạng thái",
+      "sidebarAuthor": "Người đăng",
+      "sidebarScope": "Phạm vi",
+      "sidebarPublishedAt": "Đăng lúc"
+    },
+    "form": {
+      "editTitle": "Chỉnh sửa bài đăng",
+      "createTitle": "Tạo bài đăng mới",
+      "createDescription": "Bài đăng sẽ hiển thị trên bảng tin cư dân trong ứng dụng mobile",
+      "loading": "Đang tải dữ liệu bài đăng...",
+      "titleRequired": "Tiêu đề là bắt buộc",
+      "contentRequired": "Nội dung là bắt buộc",
+      "scopeRequiredEdit": "Vui lòng chọn tòa nhà hoặc phòng cụ thể khi đặt quyền riêng tư",
+      "scopeRequiredCreate": "Vui lòng chọn tòa nhà hoặc phòng khi đặt bài viết riêng tư",
+      "updateSuccess": "Cập nhật bài đăng thành công",
+      "updateFailedWithMessage": "Cập nhật thất bại:\n{message}",
+      "saveDraftFailedWithMessage": "Lưu nháp thất bại:\n{message}",
+      "publishFailedWithMessage": "Đăng bài thất bại:\n{message}",
+      "unknownError": "Không rõ lỗi",
+      "errorLine": "{field}: {message}",
+      "errorFieldFallback": "Dữ liệu",
+      "errorInvalidFallback": "Không hợp lệ",
+      "saving": "Đang lưu...",
+      "updating": "Đang cập nhật...",
+      "contentSectionTitle": "Nội dung bài đăng",
+      "titleLabel": "Tiêu đề *",
+      "titlePlaceholder": "Nhập tiêu đề bài đăng...",
+      "contentLabel": "Nội dung *",
+      "contentPlaceholder": "Nhập nội dung bài đăng..."
+    },
+    "image": {
+      "title": "Hình ảnh đính kèm",
+      "uploadButton": "Tải ảnh lên",
+      "dragHint": "Kéo thả ảnh vào đây hoặc click để tải lên",
+      "formatHint": "PNG, JPG, tối đa 5MB mỗi ảnh",
+      "removeTitle": "Xóa ảnh",
+      "altFallback": "Ảnh bài đăng",
+      "selectImage": "Vui lòng chọn file ảnh",
+      "tooLarge": "Ảnh không được vượt quá 5MB",
+      "uploadFailed": "Tải ảnh lên thất bại: {message}"
+    },
+    "properties": {
+      "title": "Tính chất bài đăng",
+      "visibility": "Quyền truy cập",
+      "public": "Công khai",
+      "private": "Riêng tư",
+      "publicHint": "Ai cũng có thể xem bài đăng này",
+      "privateHint": "Chỉ người đã đăng nhập mới xem được",
+      "featuredCheckbox": "Nổi bật, đẩy lên đầu",
+      "featuredTitle": "Bài đăng nổi bật",
+      "featuredHint": "Bật để đẩy bài đăng lên đầu danh sách"
+    }
+  },
+  "propertyInquiries": {
+    "titleOwner": "Hộp thư yêu cầu xem / thuê",
+    "titleAdmin": "Lịch sử yêu cầu xem / thuê",
+    "descriptionOwner": "Xem và phản hồi yêu cầu từ các tin của cơ sở bạn quản lý. Tiếp nhận yêu cầu chỉ xác nhận yêu cầu; hãy tạo hồ sơ người thuê ở mục Quản lý người thuê rồi gửi lời mời. Chưa giữ phòng hoặc tạo hợp đồng.",
+    "descriptionAdmin": "Admin theo dõi lịch sử và tình hình xử lý toàn nền tảng. Việc xác nhận lịch hoặc từ chối yêu cầu thuộc chủ trọ của cơ sở.",
+    "refresh": "Làm mới",
+    "filterGroupLabel": "Lọc theo trạng thái",
+    "loading": "Đang tải yêu cầu",
+    "loadError": "Không tải được hộp thư. Kiểm tra kết nối và quyền truy cập rồi thử lại.",
+    "retry": "Thử lại",
+    "status": {
+      "PENDING": "Chờ xử lý",
+      "ACCEPTED": "Đã xác nhận",
+      "DECLINED": "Đã từ chối",
+      "COMPLETED": "Hoàn tất",
+      "all": "Tất cả"
+    },
+    "type": {
+      "VIEWING": "Đặt lịch xem phòng",
+      "RENTAL": "Yêu cầu thuê phòng"
+    },
+    "sentAt": "Gửi lúc {date}",
+    "noTime": "Chưa chọn thời gian",
+    "invalidTime": "Thời gian không hợp lệ",
+    "fallbackProperty": "Cơ sở",
+    "ownerNote": "Ghi chú xử lý: {note}",
+    "actionErrorTitle": "Chưa thể xử lý yêu cầu",
+    "review": {
+      "noteLabel": "Ghi chú cho khách",
+      "noteRequiredHint": "(bắt buộc nếu từ chối)",
+      "notePlaceholder": "Xác nhận lịch, đề xuất khung giờ khác hoặc nêu lý do từ chối…",
+      "acceptProfile": "Tiếp nhận hồ sơ",
+      "accept": "Xác nhận",
+      "decline": "Từ chối",
+      "markCompleted": "Đánh dấu đã xử lý",
+      "dialogTitle": "Tiếp nhận yêu cầu thuê?",
+      "dialogDescription": "Yêu cầu sẽ chuyển sang đã xác nhận. Sau đó hãy tạo hồ sơ người thuê ở mục Quản lý người thuê và gửi lời mời; phòng vẫn trống cho đến khi hợp đồng được ký và kích hoạt.",
+      "dialogConfirm": "Tiếp nhận",
+      "declineNoteRequired": "Nhập lý do trước khi từ chối yêu cầu.",
+      "successRental": "Đã tiếp nhận yêu cầu thuê. Hãy tạo hồ sơ người thuê ở mục Quản lý người thuê để bắt đầu gửi lời mời.",
+      "successViewing": "Đã xác nhận yêu cầu.",
+      "successDeclined": "Đã từ chối yêu cầu.",
+      "successCompleted": "Đã đánh dấu hoàn tất.",
+      "conflict": "Yêu cầu đã thay đổi hoặc bạn không có quyền xử lý. Tải lại danh sách rồi thử lại."
+    },
+    "empty": {
+      "filteredTitle": "Không có yêu cầu “{status}”",
+      "allTitle": "Không có yêu cầu nào",
+      "description": "Khi khách gửi form từ một tin đã xuất bản, yêu cầu sẽ xuất hiện ở đây. Email báo tin được gửi nếu SMTP đã cấu hình."
+    }
+  },
+  "auditLogs": {
+    "title": "Nhật ký hệ thống",
+    "description": "Theo dõi toàn bộ hoạt động và thao tác trên hệ thống",
+    "breadcrumbs": {
+      "home": "Trang chủ"
+    },
+    "summary": {
+      "total": "Tổng logs",
+      "critical": "Nghiêm trọng",
+      "high": "Cao",
+      "normal": "Bình thường"
+    },
+    "actions": {
+      "retry": "Thử lại",
+      "exportCsv": "Xuất CSV",
+      "reset": "Đặt lại"
+    },
+    "filters": {
+      "searchPlaceholder": "Tìm kiếm mô tả, người thực hiện...",
+      "allActions": "Tất cả hành động",
+      "allModules": "Tất cả module",
+      "allSeverities": "Tất cả mức độ"
+    },
+    "empty": {
+      "title": "Không tìm thấy nhật ký",
+      "description": "Thay đổi bộ lọc hoặc tìm kiếm để xem kết quả."
+    },
+    "table": {
+      "actor": "Người thực hiện",
+      "action": "Hành động",
+      "module": "Module",
+      "description": "Mô tả",
+      "ip": "IP",
+      "severity": "Mức độ",
+      "time": "Thời gian",
+      "entityRef": "Entity: {type}#{id}"
+    },
+    "actionNames": {
+      "CREATE": "Tạo mới",
+      "UPDATE": "Cập nhật",
+      "DELETE": "Xóa",
+      "READ": "Xem",
+      "LOGIN": "Đăng nhập",
+      "LOGOUT": "Đăng xuất",
+      "PASSWORD_CHANGE": "Đổi mật khẩu",
+      "PASSWORD_RESET": "Đặt lại mật khẩu",
+      "REFRESH_TOKEN": "Làm mới token",
+      "ASSIGN": "Phân công",
+      "APPROVE": "Phê duyệt",
+      "REJECT": "Từ chối",
+      "COMPLETE": "Hoàn thành",
+      "CANCEL": "Hủy",
+      "SEND": "Gửi",
+      "BROADCAST": "Phát sóng",
+      "IMPORT": "Nhập",
+      "EXPORT": "Xuất",
+      "SYNC": "Đồng bộ",
+      "SYNC_SUCCESS": "Đồng bộ thành công",
+      "SYNC_FAILED": "Đồng bộ thất bại",
+      "CREATE_RESIDENT": "Tạo cư dân",
+      "UPDATE_RESIDENT": "Cập nhật cư dân",
+      "DELETE_RESIDENT": "Xóa cư dân",
+      "CREATE_INCIDENT": "Tạo sự cố",
+      "UPDATE_INCIDENT": "Cập nhật sự cố",
+      "RESOLVE_INCIDENT": "Giải quyết sự cố",
+      "CREATE_INVOICE": "Tạo hóa đơn",
+      "UPDATE_INVOICE": "Cập nhật hóa đơn",
+      "PAYMENT_RECEIVED": "Thanh toán",
+      "CREATE_PAYMENT": "Tạo thanh toán",
+      "UPDATE_PAYMENT": "Cập nhật thanh toán",
+      "CREATE_POST": "Tạo bài đăng",
+      "UPDATE_POST": "Cập nhật bài đăng",
+      "DELETE_POST": "Xóa bài đăng",
+      "CREATE_ACCOUNT": "Tạo tài khoản",
+      "UPDATE_ACCOUNT": "Cập nhật tài khoản",
+      "DELETE_ACCOUNT": "Xóa tài khoản",
+      "CREATE_BUILDING": "Tạo tòa nhà",
+      "UPDATE_BUILDING": "Cập nhật tòa nhà",
+      "DELETE_BUILDING": "Xóa tòa nhà",
+      "CREATE_APARTMENT": "Tạo căn hộ",
+      "UPDATE_APARTMENT": "Cập nhật căn hộ",
+      "DELETE_APARTMENT": "Xóa căn hộ",
+      "CREATE_ROOM": "Tạo phòng",
+      "UPDATE_ROOM": "Cập nhật phòng",
+      "DELETE_ROOM": "Xóa phòng",
+      "CREATE_CONTRACT": "Tạo hợp đồng",
+      "UPDATE_CONTRACT": "Cập nhật hợp đồng",
+      "TERMINATE_CONTRACT": "Chấm dứt hợp đồng"
+    },
+    "severityNames": {
+      "LOW": "Thấp",
+      "MEDIUM": "Trung bình",
+      "HIGH": "Cao",
+      "CRITICAL": "Nghiêm trọng"
+    },
+    "moduleNames": {
+      "AUTH": "Xác thực",
+      "CRM": "CRM",
+      "RESIDENT": "Cư dân",
+      "TENANT": "Cư dân",
+      "BUILDING": "Tòa nhà",
+      "APARTMENT": "Căn hộ",
+      "ROOM": "Phòng",
+      "BED": "Giường",
+      "INVOICE": "Hóa đơn",
+      "PAYMENT": "Thanh toán",
+      "BILL": "Hóa đơn",
+      "CONTRACT": "Hợp đồng",
+      "INCIDENT": "Sự cố",
+      "NOTIFICATION": "Thông báo",
+      "POST": "Bài đăng",
+      "MESSAGE": "Tin nhắn",
+      "ACCOUNT": "Tài khoản",
+      "USER": "Người dùng",
+      "SETTINGS": "Cài đặt",
+      "SYSTEM": "Hệ thống",
+      "AUDIT": "Kiểm toán",
+      "BATCH": "Xử lý hàng loạt",
+      "EXPORT": "Xuất dữ liệu",
+      "IMPORT": "Nhập dữ liệu"
+    }
+  },
+  "settings": {
+    "title": "Cấu hình hệ thống",
+    "description": "Kiểm kê cấu hình nền tảng theo nhóm. Chỉ quản trị viên mới có quyền truy cập; giá trị cấu hình chưa được chỉnh sửa từ màn hình này.",
+    "tabs": {
+      "general": "Chung",
+      "incidents": "Sự cố",
+      "payment": "Thanh toán",
+      "billing": "Gói dịch vụ",
+      "branding": "Thương hiệu"
+    },
+    "groups": {
+      "general": {
+        "title": "Thông tin chung",
+        "description": "Thiết lập chung của nền tảng HeyRoom."
+      },
+      "incident": {
+        "title": "Xử lý sự cố",
+        "description": "Thiết lập phân loại và vận hành sự cố."
+      },
+      "payment": {
+        "title": "Thanh toán",
+        "description": "Cấu hình nghiệp vụ thu tiền và đối soát."
+      },
+      "billing": {
+        "title": "Gói dịch vụ HeyRoom",
+        "description": "Định hướng FREE, PLUS và PRO; chưa phải cấu hình thu phí đang vận hành."
+      },
+      "brand": {
+        "title": "Thương hiệu",
+        "description": "Thông tin thương hiệu và hiển thị công khai."
+      }
+    },
+    "panel": {
+      "loading": "Đang tải cấu hình",
+      "loadError": "Không tải được danh sách cấu hình. Hãy thử tải lại trang.",
+      "empty": "Chưa có bản ghi cấu hình trong nhóm này. Các trường cấu hình sẽ được mở khi backend có schema và quy tắc áp dụng tương ứng.",
+      "noDescription": "Chưa có mô tả",
+      "updatedAt": "Cập nhật: {date}",
+      "active": "Đang bật",
+      "inactive": "Đang tắt",
+      "hiddenValuesNote": "Giá trị cấu hình được ẩn tại đây. Màn hình hiện chỉ kiểm kê trạng thái; chưa có biểu mẫu chỉnh sửa theo schema nghiệp vụ."
+    }
+  }
+}

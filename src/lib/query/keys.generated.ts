@@ -57,6 +57,10 @@ import {
   getGetEmailVerifyTokenByIdQueryKey,
 } from "@/api/endpoints/email-verify-tokens";
 import {
+  getGetFavoriteListingsQueryKey,
+  getGetFavoriteStatusesQueryKey,
+} from "@/api/endpoints/favorites";
+import {
   getGetFileVariantsQueryKey,
   getGetFileVariantByIdQueryKey,
 } from "@/api/endpoints/file-variants";
@@ -280,6 +284,12 @@ export const queryKeys = {
     lists: () => ["/api/v1/email-verify-tokens"] as const,
     list: getGetEmailVerifyTokensQueryKey,
     detail: getGetEmailVerifyTokenByIdQueryKey,
+  },
+  favorites: {
+    all: ["/api/v1/favorites"] as const,
+    lists: () => ["/api/v1/favorites"] as const,
+    list: getGetFavoriteListingsQueryKey,
+    status: getGetFavoriteStatusesQueryKey,
   },
   fileVariants: {
     all: ["/api/v1/file-variants"] as const,

@@ -41,9 +41,6 @@ export interface ContractRecord {
   terms_snapshot: Record<string, unknown> | null;
   signed_file_id: string | null;
   draft_file_id?: string | null;
-  tenant_accepted?: boolean;
-  tenant_declined?: boolean;
-  tenant_decline_comment?: string | null;
   room_summary?: {
     id: string;
     name: string;
@@ -170,23 +167,14 @@ export function submitContract(
   id: string,
   data: {
     version: number;
-    draft_file_id?: string;
-    signature_method: ContractSignatureMethod;
-    signing_provider?: string;
+    draft_file_id: string;
+    signature_method: "PAPER_SCAN";
   },
 ) {
   return request<ApiEnvelope<ContractRecord>>({
     url: `/api/v1/contracts/${id}/submit`,
     method: "POST",
     data,
-  });
-}
-
-export function removeContractDraft(id: string, version: number) {
-  return request<ApiEnvelope<ContractRecord>>({
-    url: `/api/v1/contracts/${id}`,
-    method: "DELETE",
-    data: { version },
   });
 }
 

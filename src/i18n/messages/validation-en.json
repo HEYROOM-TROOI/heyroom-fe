@@ -1,0 +1,87 @@
+{
+  "common": {
+    "required": "Please enter {field}",
+    "selectRequired": "Please select {field}",
+    "invalid": "{field} is invalid"
+  },
+  "auth": {
+    "emailInvalid": "Email address is not valid",
+    "passwordMin": "Password must be at least 6 characters",
+    "passwordMin8": "Password must be at least 8 characters",
+    "confirmPasswordMismatch": "Password confirmation does not match",
+    "nameRequired": "Please enter your name",
+    "phoneInvalid": "Phone number is not valid",
+    "otpInvalid": "The verification code has 6 digits"
+  },
+  "property": {
+    "nameRequired": "Please enter the property name",
+    "addressRequired": "Please enter the address",
+    "cityRequired": "Please enter the city",
+    "provinceRequired": "Please enter the province / city"
+  },
+  "building": {
+    "nameRequired": "Please enter the building name",
+    "codeMin": "Code must be at least 3 characters",
+    "floorsRequired": "Please enter the number of floors",
+    "roomsPerFloorRequired": "Please enter the number of rooms per floor",
+    "roomsInRowRequired": "Please enter the number of rooms in the row",
+    "wardRequired": "Please select the ward / commune",
+    "invalid": "Building is invalid"
+  },
+  "apartment": {
+    "nameRequired": "Please enter the apartment name",
+    "codeRequired": "Please enter the apartment code"
+  },
+  "room": {
+    "nameRequired": "Please enter the room name"
+  },
+  "bed": {
+    "nameRequired": "Please enter the bed name",
+    "selectAtLeastOne": "Please select at least one bed"
+  },
+  "tenant": {
+    "nameRequired": "Please enter the full name",
+    "idNumberRequired": "Please enter the ID / citizen ID number",
+    "phoneRequired": "Please enter the phone number",
+    "residentIdRequired": "Resident ID is required"
+  },
+  "contract": {
+    "codeRequired": "Please enter the contract code",
+    "typeInvalid": "Contract type is invalid",
+    "propertyRequired": "Please select a property",
+    "buildingRequired": "Please select a building",
+    "roomRequired": "Please select a room",
+    "residentRequired": "Please select a resident",
+    "signedDateRequired": "Please select the signing date",
+    "expiryDateRequired": "Please select the expiry date",
+    "rentRequired": "Please enter the rent amount",
+    "depositRequired": "Please enter the deposit amount",
+    "paymentDateRequired": "Please enter the payment date",
+    "descriptionRequired": "Please enter the description",
+    "maxRoomsPerSetup": "Up to 100 rooms per setup"
+  },
+  "contractType": {
+    "codeRequired": "Please enter the contract type code",
+    "nameViRequired": "Please enter the Vietnamese name",
+    "nameEnRequired": "Please enter the English name"
+  },
+  "bill": {
+    "feeNameRequired": "Please enter the fee name",
+    "feeNameMax": "Fee name is limited to 255 characters",
+    "quantityNumber": "Quantity must be a number",
+    "quantityMin": "Quantity must be >= 1",
+    "unitPriceNumber": "Unit price must be a number",
+    "unitPriceMin": "Unit price cannot be negative",
+    "roomRequired": "Please select a room",
+    "residentRequired": "Please select a resident",
+    "periodFormat": "Billing period must be yyyy-mm",
+    "dueDateRequired": "Please select the due date",
+    "paymentMethodMax": "Payment method is limited to 50 characters",
+    "atLeastOneFee": "At least one fee item is required",
+    "totalMin": "Total cannot be negative"
+  },
+  "notificationTemplate": {
+    "nameRequired": "Please enter the template name",
+    "contentRequired": "Please enter the content"
+  }
+}

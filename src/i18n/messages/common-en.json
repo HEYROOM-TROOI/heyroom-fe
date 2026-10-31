@@ -1,0 +1,283 @@
+{
+  "brand": "HeyRoom",
+  "meta": {
+    "titleDefault": "HeyRoom — Find rentals and manage rental properties",
+    "description": "Explore rental spaces and connect with landlords. HeyRoom helps landlords manage houses, rooms and tenants on one platform.",
+    "twitterDescription": "HeyRoom - The professional rental property management platform. Manage rooms, tenants, contracts, invoices, incidents and notifications with ease."
+  },
+  "actions": {
+    "save": "Save",
+    "saveChanges": "Save changes",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Confirm",
+    "delete": "Delete",
+    "edit": "Edit",
+    "view": "View",
+    "viewDetails": "View details",
+    "create": "Create",
+    "add": "Add",
+    "addNew": "Add new",
+    "update": "Update",
+    "submit": "Submit",
+    "search": "Search",
+    "filter": "Filter",
+    "reset": "Reset",
+    "clear": "Clear filters",
+    "refresh": "Refresh",
+    "retry": "Retry",
+    "back": "Back",
+    "backHome": "Back to home",
+    "next": "Next",
+    "previous": "Previous",
+    "continue": "Continue",
+    "skip": "Skip",
+    "yes": "Yes",
+    "no": "No",
+    "ok": "OK",
+    "approve": "Approve",
+    "reject": "Reject",
+    "copy": "Copy",
+    "copied": "Copied",
+    "download": "Download",
+    "upload": "Upload",
+    "export": "Export",
+    "import": "Import",
+    "open": "Open",
+    "restore": "Restore",
+    "send": "Send",
+    "apply": "Apply",
+    "loading": "Loading…",
+    "select": "Select",
+    "selectAll": "Select all",
+    "more": "See more",
+    "seeAll": "See all",
+    "detail": "Details",
+    "done": "Done",
+    "goBack": "Go back"
+  },
+  "table": {
+    "noData": "No data yet",
+    "noResults": "No matching results",
+    "noResultsHint": "Try changing your keywords or filters and search again.",
+    "searchPlaceholder": "Search…",
+    "rowsPerPage": "Rows per page",
+    "page": "Page",
+    "of": "of",
+    "total": "Total",
+    "records": "records",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "sortAsc": "Sort ascending",
+    "sortDesc": "Sort descending",
+    "columns": "Columns",
+    "actions": "Actions"
+  },
+  "state": {
+    "status": "Status",
+    "all": "All",
+    "none": "None",
+    "active": "Active",
+    "inactive": "Inactive",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "pending": "Pending",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "cancelled": "Cancelled",
+    "completed": "Completed",
+    "expired": "Expired",
+    "draft": "Draft",
+    "published": "Published",
+    "archived": "Archived",
+    "unknown": "Unknown"
+  },
+  "empty": {
+    "title": "Nothing here yet",
+    "description": "Data will appear here once created.",
+    "searchTitle": "No results found",
+    "searchDescription": "Nothing matches your search."
+  },
+  "error": {
+    "loadTitle": "Failed to load data",
+    "loadDescription": "Something went wrong while loading data. Please try again.",
+    "retry": "Retry"
+  },
+  "confirmDialog": {
+    "deleteTitle": "Confirm deletion?",
+    "deleteDescription": "This action cannot be undone. Are you sure you want to delete?",
+    "confirmYes": "Delete",
+    "cancelNo": "Keep it"
+  },
+  "pagination": {
+    "previous": "Previous page",
+    "next": "Next page",
+    "more": "…",
+    "ariaLabel": "Pagination"
+  },
+  "time": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "date": "Date",
+    "from": "From",
+    "to": "To",
+    "fromDate": "From date",
+    "toDate": "To date"
+  },
+  "money": {
+    "perMonth": "/month",
+    "perRoom": "/room",
+    "deposit": "Deposit",
+    "total": "Total",
+    "unpaid": "Unpaid",
+    "paid": "Paid"
+  },
+  "field": {
+    "optional": "(optional)",
+    "required": "Required",
+    "quantity": "Quantity",
+    "note": "Note",
+    "description": "Description",
+    "name": "Name",
+    "phone": "Phone number",
+    "email": "Email",
+    "address": "Address",
+    "createdAt": "Created at",
+    "updatedAt": "Updated at"
+  },
+  "language": {
+    "label": "Language",
+    "current": "Current language",
+    "vi": "Tiếng Việt",
+    "en": "English",
+    "switchTo": "Switch to {language}"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist or has been moved.",
+    "action": "Back to home"
+  },
+  "components": {
+    "confirmDialog": {
+      "deleteTitle": "Confirm deletion",
+      "deleteDescription": "This action cannot be undone. Are you sure you want to delete?",
+      "deleteConfirm": "Delete",
+      "editTitle": "Confirm changes",
+      "editDescription": "Are you sure you want to save these changes?",
+      "editConfirm": "Save changes",
+      "warningTitle": "Warning",
+      "warningDescription": "Are you sure you want to continue?",
+      "warningConfirm": "Continue",
+      "infoTitle": "Confirm",
+      "infoDescription": "Are you sure you want to perform this action?",
+      "infoConfirm": "Confirm",
+      "cancel": "Cancel"
+    },
+    "empty": {
+      "title": "No data"
+    },
+    "pagination": {
+      "results": "/ {total} results",
+      "morePages": "More pages"
+    },
+    "multiSelect": {
+      "placeholder": "Select...",
+      "searchPlaceholder": "Search...",
+      "empty": "No results",
+      "selectedCount": "{count} selected",
+      "clear": "Clear selection",
+      "selectAll": "Select all",
+      "deselectAll": "Deselect all"
+    },
+    "searchableSelect": {
+      "placeholder": "Select...",
+      "searchPlaceholder": "Search...",
+      "empty": "No results",
+      "clear": "Clear selection",
+      "useCustomValue": "Use “{query}”"
+    },
+    "select": {
+      "placeholder": "Select..."
+    },
+    "formattedNumberInput": {
+      "decrease": "Decrease {label}",
+      "increase": "Increase {label}",
+      "value": "value"
+    },
+    "dataTable": {
+      "emptyTitle": "No data",
+      "emptyDescription": "No records yet. Add a new one to get started.",
+      "errorTitle": "Failed to load data",
+      "errorDescription": "Something went wrong while loading data. Please try again."
+    },
+    "locationCascade": {
+      "labels": {
+        "building": "Building",
+        "apartment": "Apartment",
+        "room": "Room",
+        "bed": "Bed"
+      },
+      "all": {
+        "building": "All buildings",
+        "apartment": "All apartments",
+        "room": "All rooms",
+        "bed": "All beds"
+      },
+      "select": {
+        "building": "Select building",
+        "apartment": "Select apartment",
+        "room": "Select room",
+        "bed": "Select bed"
+      },
+      "parentHint": {
+        "building": "",
+        "apartment": "Select a building first",
+        "room": "Select an apartment first",
+        "bed": "Select a room first"
+      },
+      "search": {
+        "building": "Search buildings...",
+        "apartment": "Search apartments...",
+        "room": "Search rooms...",
+        "bed": "Search beds..."
+      }
+    },
+    "multiBedSelector": {
+      "labels": {
+        "building": "Building",
+        "apartment": "Apartment",
+        "room": "Room",
+        "bed": "Bed"
+      },
+      "placeholders": {
+        "building": "Select buildings...",
+        "apartment": "Select apartments...",
+        "room": "Select rooms...",
+        "bed": "Select beds..."
+      },
+      "empty": {
+        "loading": "Loading...",
+        "selectBuildingFirst": "Select a building first",
+        "noApartments": "No apartments",
+        "selectApartmentFirst": "Select an apartment first",
+        "noRooms": "No rooms",
+        "selectRoomFirst": "Select a room first",
+        "noBeds": "No beds"
+      },
+      "searchPlaceholder": "Search...",
+      "noMatch": "No matches",
+      "selectedCount": "{count} selected",
+      "bedsSelected": "Selected <highlight>{count}</highlight> beds"
+    },
+    "locationPicker": {
+      "mapTitle": "Location on map",
+      "mapHint": "Drag the map to pin the exact rental location. The coordinates are the point at the center of the map.",
+      "currentLocation": "Current location",
+      "latitude": "Latitude: {value}",
+      "longitude": "Longitude: {value}",
+      "notSet": "Not set",
+      "geolocationUnsupported": "Your browser does not support geolocation.",
+      "geolocationFailed": "Could not get your current location. You can drag the map to pick a spot instead."
+    }
+  }
+}

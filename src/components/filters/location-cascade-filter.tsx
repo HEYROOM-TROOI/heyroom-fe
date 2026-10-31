@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   useGetBuildingsInfinite,
   useGetApartmentsInfinite,
@@ -25,32 +26,41 @@ export const EMPTY_LOCATION_VALUE: LocationCascadeValue = {
 
 const ALL_LEVELS: LocationLevel[] = ["building", "apartment", "room", "bed"];
 
+// Translation key paths — resolved with t() at render time so the labels
+// follow the active locale (catalog: common.components.locationCascade.*).
 const LABELS: Record<LocationLevel, string> = {
-  building: "Tòa nhà",
-  apartment: "Căn hộ",
-  room: "Phòng",
-  bed: "Giường",
+  building: "components.locationCascade.labels.building",
+  apartment: "components.locationCascade.labels.apartment",
+  room: "components.locationCascade.labels.room",
+  bed: "components.locationCascade.labels.bed",
 };
 
 const ALL_PLACEHOLDER: Record<LocationLevel, string> = {
-  building: "Tất cả tòa nhà",
-  apartment: "Tất cả căn hộ",
-  room: "Tất cả phòng",
-  bed: "Tất cả giường",
+  building: "components.locationCascade.all.building",
+  apartment: "components.locationCascade.all.apartment",
+  room: "components.locationCascade.all.room",
+  bed: "components.locationCascade.all.bed",
 };
 
 const SELECT_PLACEHOLDER: Record<LocationLevel, string> = {
-  building: "Chọn tòa nhà",
-  apartment: "Chọn căn hộ",
-  room: "Chọn phòng",
-  bed: "Chọn giường",
+  building: "components.locationCascade.select.building",
+  apartment: "components.locationCascade.select.apartment",
+  room: "components.locationCascade.select.room",
+  bed: "components.locationCascade.select.bed",
 };
 
 const PARENT_HINT: Record<LocationLevel, string> = {
-  building: "",
-  apartment: "Chọn tòa nhà trước",
-  room: "Chọn căn hộ trước",
-  bed: "Chọn phòng trước",
+  building: "components.locationCascade.parentHint.building",
+  apartment: "components.locationCascade.parentHint.apartment",
+  room: "components.locationCascade.parentHint.room",
+  bed: "components.locationCascade.parentHint.bed",
+};
+
+const SEARCH_PLACEHOLDER: Record<LocationLevel, string> = {
+  building: "components.locationCascade.search.building",
+  apartment: "components.locationCascade.search.apartment",
+  room: "components.locationCascade.search.room",
+  bed: "components.locationCascade.search.bed",
 };
 
 /**
@@ -94,6 +104,7 @@ export function LocationCascadeFilter({
   selectClassName,
   disabled,
 }: LocationCascadeFilterProps) {
+  const t = useTranslations("common");
   const showBuilding = levels.includes("building");
   const showApartment = levels.includes("apartment");
   const showRoom = levels.includes("room");
@@ -151,8 +162,8 @@ export function LocationCascadeFilter({
   );
 
   const placeholder = (level: LocationLevel, parentReady: boolean) => {
-    if (mode === "all") return ALL_PLACEHOLDER[level];
-    return parentReady ? SELECT_PLACEHOLDER[level] : PARENT_HINT[level];
+    if (mode === "all") return t(ALL_PLACEHOLDER[level]);
+    return parentReady ? t(SELECT_PLACEHOLDER[level]) : t(PARENT_HINT[level]);
   };
 
   const buildingRows = React.useMemo(
@@ -176,9 +187,9 @@ export function LocationCascadeFilter({
     () =>
       toOptions(
         buildingRows,
-        mode === "all" ? { value: "", label: ALL_PLACEHOLDER.building } : null,
+        mode === "all" ? { value: "", label: t(ALL_PLACEHOLDER.building) } : null,
       ),
-    [buildingRows, mode],
+    [buildingRows, mode, t],
   );
 
   const apartmentOptions = React.useMemo(
@@ -188,11 +199,13 @@ export function LocationCascadeFilter({
         mode === "all"
           ? {
               value: "",
-              label: value.buildingId ? ALL_PLACEHOLDER.apartment : PARENT_HINT.apartment,
+              label: value.buildingId
+                ? t(ALL_PLACEHOLDER.apartment)
+                : t(PARENT_HINT.apartment),
             }
           : null,
       ),
-    [apartmentRows, value.buildingId, mode],
+    [apartmentRows, value.buildingId, mode, t],
   );
 
   const roomOptions = React.useMemo(
@@ -202,11 +215,11 @@ export function LocationCascadeFilter({
         mode === "all"
           ? {
               value: "",
-              label: value.apartmentId ? ALL_PLACEHOLDER.room : PARENT_HINT.room,
+              label: value.apartmentId ? t(ALL_PLACEHOLDER.room) : t(PARENT_HINT.room),
             }
           : null,
       ),
-    [roomRows, value.apartmentId, mode],
+    [roomRows, value.apartmentId, mode, t],
   );
 
   const bedOptions = React.useMemo(
@@ -214,10 +227,13 @@ export function LocationCascadeFilter({
       toOptions(
         bedRows,
         mode === "all"
-          ? { value: "", label: value.roomId ? ALL_PLACEHOLDER.bed : PARENT_HINT.bed }
+          ? {
+              value: "",
+              label: value.roomId ? t(ALL_PLACEHOLDER.bed) : t(PARENT_HINT.bed),
+            }
           : null,
       ),
-    [bedRows, value.roomId, mode],
+    [bedRows, value.roomId, mode, t],
   );
 
   const update = (patch: Partial<LocationCascadeValue>) => {
@@ -234,7 +250,7 @@ export function LocationCascadeFilter({
     <div className={cn("flex flex-wrap items-end gap-3", className)}>
       {showBuilding && (
         <SearchableSelect
-          label={showLabels ? LABELS.building : undefined}
+          label={showLabels ? t(LABELS.building) : undefined}
           required={required && mode === "select"}
           options={buildingOptions}
           value={value.buildingId}
@@ -244,7 +260,7 @@ export function LocationCascadeFilter({
           isLoadingMore={buildingsQuery.isFetchingNextPage}
           onLoadMore={() => buildingsQuery.fetchNextPage()}
           placeholder={placeholder("building", true)}
-          searchPlaceholder="Tìm tòa nhà..."
+          searchPlaceholder={t(SEARCH_PLACEHOLDER.building)}
           disabled={disabled}
           clearable={mode === "all"}
           className={cn("w-48", selectClassName)}
@@ -253,7 +269,7 @@ export function LocationCascadeFilter({
 
       {showApartment && (
         <SearchableSelect
-          label={showLabels ? LABELS.apartment : undefined}
+          label={showLabels ? t(LABELS.apartment) : undefined}
           required={required && mode === "select"}
           options={apartmentOptions}
           value={value.apartmentId}
@@ -263,7 +279,7 @@ export function LocationCascadeFilter({
           isLoadingMore={apartmentsQuery.isFetchingNextPage}
           onLoadMore={() => apartmentsQuery.fetchNextPage()}
           placeholder={placeholder("apartment", !!value.buildingId)}
-          searchPlaceholder="Tìm căn hộ..."
+          searchPlaceholder={t(SEARCH_PLACEHOLDER.apartment)}
           disabled={disabled || !value.buildingId}
           clearable={mode === "all"}
           className={cn("w-48", selectClassName)}
@@ -272,7 +288,7 @@ export function LocationCascadeFilter({
 
       {showRoom && (
         <SearchableSelect
-          label={showLabels ? LABELS.room : undefined}
+          label={showLabels ? t(LABELS.room) : undefined}
           required={required && mode === "select"}
           options={roomOptions}
           value={value.roomId}
@@ -282,7 +298,7 @@ export function LocationCascadeFilter({
           isLoadingMore={roomsQuery.isFetchingNextPage}
           onLoadMore={() => roomsQuery.fetchNextPage()}
           placeholder={placeholder("room", !!value.apartmentId)}
-          searchPlaceholder="Tìm phòng..."
+          searchPlaceholder={t(SEARCH_PLACEHOLDER.room)}
           disabled={disabled || !value.apartmentId}
           clearable={mode === "all"}
           className={cn("w-48", selectClassName)}
@@ -291,7 +307,7 @@ export function LocationCascadeFilter({
 
       {showBed && (
         <SearchableSelect
-          label={showLabels ? LABELS.bed : undefined}
+          label={showLabels ? t(LABELS.bed) : undefined}
           required={required && mode === "select"}
           options={bedOptions}
           value={value.bedId}
@@ -301,7 +317,7 @@ export function LocationCascadeFilter({
           isLoadingMore={bedsQuery.isFetchingNextPage}
           onLoadMore={() => bedsQuery.fetchNextPage()}
           placeholder={placeholder("bed", !!value.roomId)}
-          searchPlaceholder="Tìm giường..."
+          searchPlaceholder={t(SEARCH_PLACEHOLDER.bed)}
           disabled={disabled || !value.roomId}
           clearable={mode === "all"}
           className={cn("w-48", selectClassName)}

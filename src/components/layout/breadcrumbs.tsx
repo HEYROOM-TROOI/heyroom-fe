@@ -1,6 +1,7 @@
-import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
+import { Link } from "@/i18n/navigation";
 
 export interface BreadcrumbItem {
   label: string;
@@ -14,9 +15,10 @@ export function Breadcrumbs({
   items: BreadcrumbItem[];
   className?: string;
 }) {
+  const t = useTranslations("navigation.breadcrumbs");
   return (
     <nav
-      aria-label="Điều hướng"
+      aria-label={t("ariaLabel")}
       className={cn("flex flex-wrap items-center gap-1.5 text-sm", className)}
     >
       {items.map((item, index) => {

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Check, ChevronDown, Loader2, Search, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useDebounce } from "@/lib/hooks/use-debounce";
 import { cn } from "@/lib/utils";
@@ -55,20 +56,25 @@ export function SearchableSelect({
   onLoadMore,
   searchDebounce = 400,
   label,
-  placeholder = "Chọn...",
-  searchPlaceholder = "Tìm kiếm...",
-  emptyText = "Không có kết quả",
+  placeholder,
+  searchPlaceholder,
+  emptyText,
   error,
   disabled,
   required,
   clearable = true,
   allowCustomValue = false,
-  customValueLabel = (query) => `Sử dụng “${query}”`,
+  customValueLabel,
   className,
   triggerClassName,
   contentClassName,
   id,
 }: SearchableSelectProps) {
+  const t = useTranslations("common");
+  const resolvedPlaceholder = placeholder ?? t("components.searchableSelect.placeholder");
+  const resolvedSearchPlaceholder =
+    searchPlaceholder ?? t("components.searchableSelect.searchPlaceholder");
+  const resolvedEmptyText = emptyText ?? t("components.searchableSelect.empty");
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const debouncedQuery = useDebounce(query, searchDebounce);
@@ -162,14 +168,14 @@ export function SearchableSelect({
             )}
           >
             <span className="truncate text-left">
-              {selected ? selected.label : placeholder}
+              {selected ? selected.label : resolvedPlaceholder}
             </span>
             <span className="flex shrink-0 items-center gap-1">
               {clearable && selected && !disabled && (
                 <span
                   role="button"
                   tabIndex={-1}
-                  aria-label="Xóa lựa chọn"
+                  aria-label={t("components.searchableSelect.clear")}
                   onClick={handleClear}
                   className="hover:text-foreground text-muted-foreground rounded-sm p-0.5"
                 >
@@ -198,7 +204,7 @@ export function SearchableSelect({
               ref={inputRef}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={searchPlaceholder}
+              placeholder={resolvedSearchPlaceholder}
               className="placeholder:text-muted-foreground w-full bg-transparent text-sm outline-none"
               autoComplete="off"
             />
@@ -224,7 +230,7 @@ export function SearchableSelect({
               </div>
             ) : visibleOptions.length === 0 && !showCustomValue ? (
               <div className="text-muted-foreground px-2 py-6 text-center text-sm">
-                {emptyText}
+                {resolvedEmptyText}
               </div>
             ) : (
               visibleOptions.map((opt) => {
@@ -268,7 +274,11 @@ export function SearchableSelect({
                 className="hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none"
               >
                 <Check className="size-4 shrink-0 opacity-0" />
-                <span className="truncate font-medium">{customValueLabel(trimmedQuery)}</span>
+                <span className="truncate font-medium">
+                  {customValueLabel
+                    ? customValueLabel(trimmedQuery)
+                    : t("components.searchableSelect.useCustomValue", { query: trimmedQuery })}
+                </span>
               </button>
             ) : null}
             {isLoadingMore && (

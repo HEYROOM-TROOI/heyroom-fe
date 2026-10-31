@@ -51,5 +51,9 @@ data
 .kiro
 .vscode
 .cursor
+
+# Local agent runtime artifacts
+.b06-runtime/
+.mimosa/
 DESIGN.md
 AGENTS.md

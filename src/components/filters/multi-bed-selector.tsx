@@ -10,6 +10,7 @@ import {
   ChevronDown,
   Loader2,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -45,6 +46,7 @@ function LevelDropdown({
   isLoadingMore?: boolean;
   onLoadMore?: () => void;
 }) {
+  const t = useTranslations("common");
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
 
@@ -124,7 +126,7 @@ function LevelDropdown({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Tìm kiếm..."
+              placeholder={t("components.multiBedSelector.searchPlaceholder")}
               className="bg-muted/50 placeholder:text-muted-foreground h-7 w-full rounded-sm pr-2 pl-7 text-xs outline-none"
             />
           </div>
@@ -147,7 +149,7 @@ function LevelDropdown({
               </p>
             ) : filtered.length === 0 ? (
               <p className="text-muted-foreground px-3 py-4 text-center text-xs">
-                Không tìm thấy
+                {t("components.multiBedSelector.noMatch")}
               </p>
             ) : (
               filtered.map((item) => {
@@ -188,7 +190,9 @@ function LevelDropdown({
           {/* Footer count */}
           {selectedIds.length > 0 && (
             <div className="text-muted-foreground border-t px-3 py-1.5 text-[11px]">
-              {selectedIds.length} đã chọn
+              {t("components.multiBedSelector.selectedCount", {
+                count: selectedIds.length,
+              })}
             </div>
           )}
         </PopoverContent>
@@ -204,6 +208,7 @@ export function MultiBedSelector({
   className,
   disabled,
 }: MultiBedSelectorProps) {
+  const t = useTranslations("common");
   const [selBuildingIds, setSelBuildingIds] = useState<string[]>([]);
   const [selApartmentIds, setSelApartmentIds] = useState<string[]>([]);
   const [selRoomIds, setSelRoomIds] = useState<string[]>([]);
@@ -328,52 +333,64 @@ export function MultiBedSelector({
       <div className="flex flex-wrap items-end gap-3">
         <LevelDropdown
           icon={<Building2 className="h-3.5 w-3.5" />}
-          label="Tòa nhà"
-          placeholder="Chọn tòa nhà..."
+          label={t("components.multiBedSelector.labels.building")}
+          placeholder={t("components.multiBedSelector.placeholders.building")}
           items={allBuildings}
           selectedIds={selBuildingIds}
           onToggle={toggleBuilding}
           disabled={disabled}
-          emptyMessage="Đang tải..."
+          emptyMessage={t("components.multiBedSelector.empty.loading")}
           isLoadingMore={bldQuery.isFetchingNextPage}
           onLoadMore={() => bldQuery.fetchNextPage()}
         />
 
         <LevelDropdown
           icon={<Home className="h-3.5 w-3.5" />}
-          label="Căn hộ"
-          placeholder="Chọn căn hộ..."
+          label={t("components.multiBedSelector.labels.apartment")}
+          placeholder={t("components.multiBedSelector.placeholders.apartment")}
           items={filteredApartments}
           selectedIds={selApartmentIds}
           onToggle={toggleApartment}
           disabled={disabled || selBuildingIds.length === 0}
-          emptyMessage={selBuildingIds.length === 0 ? "Chọn tòa nhà trước" : "Không có căn hộ"}
+          emptyMessage={
+            selBuildingIds.length === 0
+              ? t("components.multiBedSelector.empty.selectBuildingFirst")
+              : t("components.multiBedSelector.empty.noApartments")
+          }
           isLoadingMore={aptQuery.isFetchingNextPage}
           onLoadMore={() => aptQuery.fetchNextPage()}
         />
 
         <LevelDropdown
           icon={<DoorOpen className="h-3.5 w-3.5" />}
-          label="Phòng"
-          placeholder="Chọn phòng..."
+          label={t("components.multiBedSelector.labels.room")}
+          placeholder={t("components.multiBedSelector.placeholders.room")}
           items={filteredRooms}
           selectedIds={selRoomIds}
           onToggle={toggleRoom}
           disabled={disabled || selApartmentIds.length === 0}
-          emptyMessage={selApartmentIds.length === 0 ? "Chọn căn hộ trước" : "Không có phòng"}
+          emptyMessage={
+            selApartmentIds.length === 0
+              ? t("components.multiBedSelector.empty.selectApartmentFirst")
+              : t("components.multiBedSelector.empty.noRooms")
+          }
           isLoadingMore={roomQuery.isFetchingNextPage}
           onLoadMore={() => roomQuery.fetchNextPage()}
         />
 
         <LevelDropdown
           icon={<BedDouble className="h-3.5 w-3.5" />}
-          label="Giường"
-          placeholder="Chọn giường..."
+          label={t("components.multiBedSelector.labels.bed")}
+          placeholder={t("components.multiBedSelector.placeholders.bed")}
           items={filteredBeds}
           selectedIds={value}
           onToggle={toggleBed}
           disabled={disabled || selRoomIds.length === 0}
-          emptyMessage={selRoomIds.length === 0 ? "Chọn phòng trước" : "Không có giường"}
+          emptyMessage={
+            selRoomIds.length === 0
+              ? t("components.multiBedSelector.empty.selectRoomFirst")
+              : t("components.multiBedSelector.empty.noBeds")
+          }
           isLoadingMore={bedQuery.isFetchingNextPage}
           onLoadMore={() => bedQuery.fetchNextPage()}
         />
@@ -381,8 +398,12 @@ export function MultiBedSelector({
 
       {value.length > 0 && (
         <p className="text-muted-foreground text-xs">
-          Đã chọn <span className="font-semibold text-[var(--primary)]">{value.length}</span>{" "}
-          giường
+          {t.rich("components.multiBedSelector.bedsSelected", {
+            count: value.length,
+            highlight: (chunks) => (
+              <span className="font-semibold text-[var(--primary)]">{chunks}</span>
+            ),
+          })}
         </p>
       )}
     </div>

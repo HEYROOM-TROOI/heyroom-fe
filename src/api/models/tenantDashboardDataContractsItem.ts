@@ -5,6 +5,8 @@ export type TenantDashboardDataContractsItem = {
   contract_number: string;
   property_id: string;
   property_name: string;
+  /** @nullable */
+  building_name: string | null;
   room_id: string;
   room_name: string;
   start_date: string;

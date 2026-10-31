@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertTriangle, Trash2, Pencil, Info } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   Dialog,
   DialogContent,
@@ -19,9 +20,9 @@ const variantConfig: Record<
     iconClass: string;
     bgClass: string;
     confirmVariant: "primary" | "danger" | "outline" | "ghost";
-    defaultTitle: string;
-    defaultDescription: string;
-    defaultConfirmLabel: string;
+    defaultTitleKey: string;
+    defaultDescriptionKey: string;
+    defaultConfirmLabelKey: string;
   }
 > = {
   delete: {
@@ -29,36 +30,36 @@ const variantConfig: Record<
     iconClass: "text-red-600",
     bgClass: "bg-red-50",
     confirmVariant: "danger",
-    defaultTitle: "Xác nhận xóa",
-    defaultDescription: "Hành động này không thể hoàn tác. Bạn có chắc chắn muốn xóa không?",
-    defaultConfirmLabel: "Xóa",
+    defaultTitleKey: "components.confirmDialog.deleteTitle",
+    defaultDescriptionKey: "components.confirmDialog.deleteDescription",
+    defaultConfirmLabelKey: "components.confirmDialog.deleteConfirm",
   },
   edit: {
     icon: Pencil,
     iconClass: "text-blue-600",
     bgClass: "bg-blue-50",
     confirmVariant: "primary",
-    defaultTitle: "Xác nhận chỉnh sửa",
-    defaultDescription: "Bạn có chắc chắn muốn lưu các thay đổi này không?",
-    defaultConfirmLabel: "Lưu thay đổi",
+    defaultTitleKey: "components.confirmDialog.editTitle",
+    defaultDescriptionKey: "components.confirmDialog.editDescription",
+    defaultConfirmLabelKey: "components.confirmDialog.editConfirm",
   },
   warning: {
     icon: AlertTriangle,
     iconClass: "text-yellow-600",
     bgClass: "bg-yellow-50",
     confirmVariant: "primary",
-    defaultTitle: "Cảnh báo",
-    defaultDescription: "Bạn có chắc chắn muốn tiếp tục không?",
-    defaultConfirmLabel: "Tiếp tục",
+    defaultTitleKey: "components.confirmDialog.warningTitle",
+    defaultDescriptionKey: "components.confirmDialog.warningDescription",
+    defaultConfirmLabelKey: "components.confirmDialog.warningConfirm",
   },
   info: {
     icon: Info,
     iconClass: "text-gray-600",
     bgClass: "bg-gray-50",
     confirmVariant: "primary",
-    defaultTitle: "Xác nhận",
-    defaultDescription: "Bạn có chắc chắn muốn thực hiện hành động này không?",
-    defaultConfirmLabel: "Xác nhận",
+    defaultTitleKey: "components.confirmDialog.infoTitle",
+    defaultDescriptionKey: "components.confirmDialog.infoDescription",
+    defaultConfirmLabelKey: "components.confirmDialog.infoConfirm",
   },
 };
 
@@ -68,16 +69,18 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel,
-  cancelLabel = "Hủy",
+  cancelLabel,
   variant = "info",
   isLoading = false,
   onConfirm,
 }: ConfirmDialogProps) {
+  const t = useTranslations("common");
   const config = variantConfig[variant];
   const Icon = config.icon;
 
-  const resolvedTitle = title ?? config.defaultTitle;
-  const resolvedDescription = description ?? config.defaultDescription;
+  const resolvedTitle = title ?? t(config.defaultTitleKey);
+  const resolvedDescription = description ?? t(config.defaultDescriptionKey);
+  const resolvedCancelLabel = cancelLabel ?? t("components.confirmDialog.cancel");
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -106,7 +109,7 @@ export function ConfirmDialog({
           <div className="flex w-full gap-3 pt-2">
             <DialogClose asChild>
               <Button variant="outline" className="flex-1" disabled={isLoading}>
-                {cancelLabel}
+                {resolvedCancelLabel}
               </Button>
             </DialogClose>
 
@@ -116,7 +119,7 @@ export function ConfirmDialog({
               loading={isLoading}
               onClick={onConfirm}
             >
-              {confirmLabel ?? config.defaultConfirmLabel}
+              {confirmLabel ?? t(config.defaultConfirmLabelKey)}
             </Button>
           </div>
         </div>

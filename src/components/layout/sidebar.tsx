@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   LayoutDashboard,
@@ -30,123 +28,14 @@ import {
   MessageCircle,
   Trash2,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { NavItem, NavGroup } from "./types";
+import { Link, usePathname } from "@/i18n/navigation";
 import { useAuthStore } from "@/lib/stores";
 import type { UserRole } from "@/lib/types";
 import { workspaceFromPath, workspaceHref } from "@/lib/auth/workspace-routes";
 import { usePropertyInquiries } from "@/lib/api/public-marketplace";
-
-const navItems: NavItem[] = [
-  { label: "Tổng quan", href: "/dashboard", icon: LayoutDashboard },
-  {
-    label: "VẬN HÀNH",
-    icon: Network,
-    children: [
-      { label: "Cư dân", href: "/tenants", icon: Users },
-      { label: "Hồ sơ cư trú", href: "/residence-records", icon: ClipboardCheck },
-      { label: "Hợp đồng", href: "/contracts", icon: ReceiptText },
-      { label: "Loại hợp đồng", href: "/contract-types", icon: FileText },
-      { label: "Yêu cầu trả phòng", href: "/room-checkout-requests", icon: DoorOpen },
-    ],
-  },
-  {
-    label: "Tài sản cho thuê",
-    icon: Building2,
-    activePrefixes: ["/properties", "/buildings", "/rooms", "/property-listings"],
-    children: [
-      { label: "Danh sách nơi cho thuê", href: "/properties", icon: Home },
-      { label: "Quảng bá địa điểm", href: "/property-listings", icon: Megaphone },
-      { label: "Mục đã xóa", href: "/properties/trash", icon: Trash2 },
-    ],
-  },
-  {
-    label: "Hóa đơn",
-    icon: CreditCard,
-    children: [
-      { label: "Danh sách hóa đơn", href: "/bills", icon: FileText },
-      { label: "Giao dịch thanh toán", href: "/payments", icon: CreditCard },
-      { label: "Cài đặt nhắc nợ", href: "/payment-reminders", icon: AlarmClock },
-    ],
-  },
-  {
-    label: "Sự cố",
-    icon: AlertTriangle,
-    children: [
-      { label: "Tất cả sự cố", href: "/incidents", icon: AlertTriangle },
-      { label: "Loại sự cố", href: "/incident-types", icon: AlertTriangle },
-      { label: "Bảng kỹ thuật viên", href: "/technician-board", icon: Wrench },
-    ],
-  },
-  { type: "separator", label: "NỘI DUNG" },
-  { label: "Yêu cầu xem / thuê", href: "/property-inquiries", icon: MessageCircle },
-  { label: "Bảng tin cư dân", href: "/posts", icon: Megaphone },
-  {
-    label: "Thông báo",
-    icon: Bell,
-    children: [
-      { label: "Gửi thông báo", href: "/notifications", icon: Bell },
-      { label: "Lịch sử gửi", href: "/notifications/history", icon: ClipboardList },
-      { label: "Mẫu thông báo", href: "/notifications/templates", icon: FileText },
-    ],
-  },
-  { type: "separator", label: "HỆ THỐNG" },
-  { label: "Tài khoản nội bộ", href: "/accounts", icon: ShieldCheck },
-  { label: "Yêu cầu chủ trọ", href: "/owner-applications", icon: Building2 },
-  { label: "Cấu hình", href: "/settings", icon: SlidersHorizontal },
-  { label: "Nhật ký hệ thống", href: "/audit-logs", icon: ClipboardList },
-];
-
-const adminNavItems: NavItem[] = [
-  { label: "Tổng quan nền tảng", href: "/dashboard", icon: LayoutDashboard },
-  {
-    label: "CHỦ TRỌ & NGƯỜI DÙNG",
-    icon: Users,
-    children: [
-      { label: "Danh bạ chủ trọ", href: "/owners", icon: Building2 },
-      { label: "Cư dân / người thuê", href: "/tenants", icon: Users },
-      { label: "Tài khoản nội bộ", href: "/accounts", icon: ShieldCheck },
-      { label: "Yêu cầu cấp quyền Owner", href: "/owner-applications", icon: ClipboardCheck },
-      { label: "Mục đã xóa", href: "/properties/trash", icon: Trash2 },
-    ],
-  },
-  {
-    label: "HỒ SƠ THUÊ",
-    icon: ReceiptText,
-    children: [
-      { label: "Hồ sơ cư trú nội bộ", href: "/residence-records", icon: ClipboardCheck },
-      { label: "Kho hợp đồng", href: "/contracts", icon: ReceiptText },
-      { label: "Mẫu & loại hợp đồng", href: "/contract-types", icon: FileText },
-      { label: "Lịch sử trả phòng", href: "/room-checkout-requests", icon: DoorOpen },
-    ],
-  },
-  {
-    label: "THU TIỀN THUÊ",
-    icon: CreditCard,
-    children: [
-      { label: "Hóa đơn thuê Tenant → Owner", href: "/bills", icon: FileText },
-      { label: "Báo thanh toán tiền thuê", href: "/payments", icon: CreditCard },
-    ],
-  },
-  {
-    label: "VẬN HÀNH NỀN TẢNG",
-    icon: Network,
-    children: [
-      {
-        label: "Yêu cầu xem / thuê · lịch sử",
-        href: "/property-inquiries",
-        icon: MessageCircle,
-      },
-      { label: "Bài đăng / bảng tin", href: "/posts", icon: Megaphone },
-      { label: "Thông báo nền tảng", href: "/notifications", icon: Bell },
-      { label: "Sự cố", href: "/incidents", icon: AlertTriangle },
-      { label: "Loại sự cố", href: "/incident-types", icon: AlertTriangle },
-      { label: "Bảng kỹ thuật viên", href: "/technician-board", icon: Wrench },
-      { label: "Cấu hình hệ thống", href: "/settings", icon: SlidersHorizontal },
-      { label: "Nhật ký kiểm toán", href: "/audit-logs", icon: ClipboardList },
-    ],
-  },
-];
 
 const isSeparator = (item: NavItem): item is { type: "separator"; label: string } =>
   "type" in item && item.type === "separator";
@@ -200,6 +89,140 @@ const canSeePath = (role: UserRole | undefined, href: string) => {
   return !ROLE_HIDDEN_PATHS[role].some((path) => href === path || href.startsWith(`${path}/`));
 };
 
+/** Builds the nav graph with localized labels for the active workspace role. */
+function useNavItems() {
+  const t = useTranslations("navigation.items");
+
+  const items: NavItem[] = [
+    { label: t("overview"), href: "/dashboard", icon: LayoutDashboard },
+    {
+      label: t("operations"),
+      icon: Network,
+      children: [
+        { label: t("tenants"), href: "/tenants", icon: Users },
+        { label: t("residenceRecords"), href: "/residence-records", icon: ClipboardCheck },
+        { label: t("contracts"), href: "/contracts", icon: ReceiptText },
+        { label: t("contractTypes"), href: "/contract-types", icon: FileText },
+        { label: t("roomCheckoutRequests"), href: "/room-checkout-requests", icon: DoorOpen },
+      ],
+    },
+    {
+      label: t("rentalAssets"),
+      icon: Building2,
+      activePrefixes: ["/properties", "/buildings", "/rooms", "/property-listings"],
+      children: [
+        { label: t("properties"), href: "/properties", icon: Home },
+        { label: t("propertyListings"), href: "/property-listings", icon: Megaphone },
+        { label: t("trash"), href: "/properties/trash", icon: Trash2 },
+      ],
+    },
+    {
+      label: t("billsSection"),
+      icon: CreditCard,
+      children: [
+        { label: t("bills"), href: "/bills", icon: FileText },
+        { label: t("payments"), href: "/payments", icon: CreditCard },
+        { label: t("paymentReminders"), href: "/payment-reminders", icon: AlarmClock },
+      ],
+    },
+    {
+      label: t("incidentsSection"),
+      icon: AlertTriangle,
+      children: [
+        { label: t("incidents"), href: "/incidents", icon: AlertTriangle },
+        { label: t("incidentTypes"), href: "/incident-types", icon: AlertTriangle },
+        { label: t("technicianBoard"), href: "/technician-board", icon: Wrench },
+      ],
+    },
+    { type: "separator", label: t("content") },
+    { label: t("propertyInquiries"), href: "/property-inquiries", icon: MessageCircle },
+    { label: t("posts"), href: "/posts", icon: Megaphone },
+    {
+      label: t("notifications"),
+      icon: Bell,
+      children: [
+        { label: t("sendNotification"), href: "/notifications", icon: Bell },
+        {
+          label: t("notificationHistory"),
+          href: "/notifications/history",
+          icon: ClipboardList,
+        },
+        {
+          label: t("notificationTemplates"),
+          href: "/notifications/templates",
+          icon: FileText,
+        },
+      ],
+    },
+    { type: "separator", label: t("system") },
+    { label: t("accounts"), href: "/accounts", icon: ShieldCheck },
+    { label: t("ownerApplications"), href: "/owner-applications", icon: Building2 },
+    { label: t("settings"), href: "/settings", icon: SlidersHorizontal },
+    { label: t("auditLogs"), href: "/audit-logs", icon: ClipboardList },
+  ];
+
+  const adminItems: NavItem[] = [
+    { label: t("platformOverview"), href: "/dashboard", icon: LayoutDashboard },
+    {
+      label: t("ownerUsers"),
+      icon: Users,
+      children: [
+        { label: t("ownerDirectory"), href: "/owners", icon: Building2 },
+        { label: t("tenantDirectory"), href: "/tenants", icon: Users },
+        { label: t("accounts"), href: "/accounts", icon: ShieldCheck },
+        {
+          label: t("ownerApplicationsAdmin"),
+          href: "/owner-applications",
+          icon: ClipboardCheck,
+        },
+        { label: t("trash"), href: "/properties/trash", icon: Trash2 },
+      ],
+    },
+    {
+      label: t("leaseRecords"),
+      icon: ReceiptText,
+      children: [
+        {
+          label: t("internalResidenceRecords"),
+          href: "/residence-records",
+          icon: ClipboardCheck,
+        },
+        { label: t("contractVault"), href: "/contracts", icon: ReceiptText },
+        { label: t("contractTemplates"), href: "/contract-types", icon: FileText },
+        { label: t("roomCheckoutHistory"), href: "/room-checkout-requests", icon: DoorOpen },
+      ],
+    },
+    {
+      label: t("rentCollection"),
+      icon: CreditCard,
+      children: [
+        { label: t("billsTenantOwner"), href: "/bills", icon: FileText },
+        { label: t("paymentReports"), href: "/payments", icon: CreditCard },
+      ],
+    },
+    {
+      label: t("platformOperations"),
+      icon: Network,
+      children: [
+        {
+          label: t("propertyInquiriesHistory"),
+          href: "/property-inquiries",
+          icon: MessageCircle,
+        },
+        { label: t("postsAdmin"), href: "/posts", icon: Megaphone },
+        { label: t("platformNotifications"), href: "/notifications", icon: Bell },
+        { label: t("incidentsShort"), href: "/incidents", icon: AlertTriangle },
+        { label: t("incidentTypes"), href: "/incident-types", icon: AlertTriangle },
+        { label: t("technicianBoard"), href: "/technician-board", icon: Wrench },
+        { label: t("systemSettings"), href: "/settings", icon: SlidersHorizontal },
+        { label: t("auditLogsAdmin"), href: "/audit-logs", icon: ClipboardList },
+      ],
+    },
+  ];
+
+  return { items, adminItems };
+}
+
 function NavItemRow({
   item,
   depth = 0,
@@ -214,6 +237,7 @@ function NavItemRow({
   onToggleSubmenu: (key: string) => void;
 }) {
   const pathname = usePathname();
+  const tSidebar = useTranslations("navigation.sidebar");
   const submenuKey = `${depth}-${item.label}`;
 
   if (isSeparator(item)) {
@@ -351,8 +375,16 @@ function NavItemRow({
     return (
       <Link
         href={item.href}
-        title={item.badge ? `${item.label}: ${item.badge} yêu cầu chờ xử lý` : item.label}
-        aria-label={item.badge ? `${item.label}, ${item.badge} yêu cầu chờ xử lý` : item.label}
+        title={
+          item.badge
+            ? tSidebar("pendingBadgeTitle", { label: item.label, count: item.badge })
+            : item.label
+        }
+        aria-label={
+          item.badge
+            ? tSidebar("pendingBadgeAria", { label: item.label, count: item.badge })
+            : item.label
+        }
         className="relative mx-auto flex items-center justify-center rounded-lg p-2.5 transition-colors"
         style={
           isActive
@@ -423,40 +455,49 @@ function NavItemRow({
 
 export function Sidebar() {
   const pathname = usePathname();
-  const [collapsed, setCollapsed] = useState(false);
+  // Narrow screens start with the icon rail so the workspace content keeps a
+  // usable width; users can still expand the full navigation manually.
+  const [collapsed, setCollapsed] = useState(
+    () => typeof window !== "undefined" && window.innerWidth < 1024,
+  );
   const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
   const user = useAuthStore((state) => state.user);
   const role = workspaceFromPath(pathname) ?? user?.primaryRole ?? user?.role;
+  const t = useTranslations("navigation");
+  const { items, adminItems } = useNavItems();
   const workspaceInfo: Record<
     UserRole,
-    { title: string; description: string; href?: string; action?: string }
+    { titleKey: string; descriptionKey: string; href?: string; actionKey?: string }
   > = {
     admin: {
-      title: "Quản trị HeyRoom",
-      description: "Vận hành nền tảng HeyRoom",
+      titleKey: "workspace.admin.title",
+      descriptionKey: "workspace.admin.description",
       href: "/settings",
-      action: "Cài đặt hệ thống",
+      actionKey: "workspace.admin.action",
     },
     owner: {
-      title: "Không gian chủ trọ",
-      description: "Quản lý tài sản trong phạm vi của bạn",
+      titleKey: "workspace.owner.title",
+      descriptionKey: "workspace.owner.description",
       href: "/properties",
-      action: "Quản lý tài sản",
+      actionKey: "workspace.owner.action",
     },
     staff: {
-      title: "Không gian nhân viên",
-      description: "Công việc theo phạm vi được giao",
+      titleKey: "workspace.staff.title",
+      descriptionKey: "workspace.staff.description",
       href: "/incidents",
-      action: "Xem công việc",
+      actionKey: "workspace.staff.action",
     },
-    tenant: { title: "Không gian người thuê", description: "Theo dõi thông tin thuê của bạn" },
+    tenant: {
+      titleKey: "workspace.tenant.title",
+      descriptionKey: "workspace.tenant.description",
+    },
   };
   const activeWorkspace = role ? workspaceInfo[role] : null;
   const canLoadPendingInquiries =
     role === "owner" && (user?.dashboardCapabilities?.includes(role) ?? false);
   const pendingInquiriesQuery = usePropertyInquiries("PENDING", canLoadPendingInquiries);
   const pendingInquiryCount = pendingInquiriesQuery.data?.data?.count ?? 0;
-  const visibleNavItems = (role === "admin" ? adminNavItems : navItems)
+  const visibleNavItems = (role === "admin" ? adminItems : items)
     .map<NavItem | null>((item) => {
       if ("children" in item) {
         const children = item.children
@@ -506,8 +547,8 @@ export function Sidebar() {
             onClick={() => setCollapsed(false)}
             className="flex w-full items-center justify-center transition-colors"
             style={{ color: "var(--text-secondary)" }}
-            title="Mở rộng"
-            aria-label="Mở rộng sidebar"
+            title={t("sidebar.expand")}
+            aria-label={t("sidebar.expandAria")}
             onMouseEnter={(e) =>
               ((e.currentTarget as HTMLElement).style.color = "var(--primary)")
             }
@@ -543,8 +584,8 @@ export function Sidebar() {
               onClick={() => setCollapsed(true)}
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors"
               style={{ color: "var(--text-muted)", borderColor: "var(--border)" }}
-              title="Thu gọn"
-              aria-label="Thu gọn sidebar"
+              title={t("sidebar.collapse")}
+              aria-label={t("sidebar.collapseAria")}
               onMouseEnter={(e) => {
                 (e.currentTarget as HTMLElement).style.background = "var(--surface-subtle)";
                 (e.currentTarget as HTMLElement).style.color = "var(--text-secondary)";
@@ -582,12 +623,12 @@ export function Sidebar() {
             className="mb-1.5 text-sm font-semibold"
             style={{ color: "var(--text-primary)" }}
           >
-            {activeWorkspace.title}
+            {t(activeWorkspace.titleKey)}
           </h3>
           <p className="mb-3 text-xs" style={{ color: "var(--text-muted)" }}>
-            {activeWorkspace.description}
+            {t(activeWorkspace.descriptionKey)}
           </p>
-          {activeWorkspace.href && activeWorkspace.action && (
+          {activeWorkspace.href && activeWorkspace.actionKey && (
             <Link
               href={workspaceHref(role!, activeWorkspace.href)}
               className="flex items-center justify-center rounded-lg px-3 py-2.5 text-sm font-medium text-white transition-colors"
@@ -600,7 +641,7 @@ export function Sidebar() {
               }}
             >
               {role === "admin" && <Settings className="mr-2 h-4 w-4" />}
-              {activeWorkspace.action}
+              {t(activeWorkspace.actionKey)}
             </Link>
           )}
         </div>

@@ -1,0 +1,198 @@
+{
+  "common": {
+    "view": "View",
+    "edit": "Edit",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "update": "Update",
+    "back": "Back"
+  },
+  "rooms": {
+    "status": {
+      "VACANT": "Vacant",
+      "RESERVED": "Reserved",
+      "OCCUPIED": "Occupied",
+      "MAINTENANCE": "Maintenance"
+    },
+    "visibility": {
+      "PRIVATE": "Private",
+      "PUBLIC": "Public"
+    },
+    "list": {
+      "title": "Rooms",
+      "description": "Each room is a listing unit with booking requests, contracts and occupancy. Capacity is the maximum number of people; several people sharing still count as one room.",
+      "createAction": "Add room",
+      "searchPlaceholder": "Search by name or code...",
+      "allProperties": "All properties",
+      "allBuildings": "All buildings",
+      "emptyTitle": "No rooms yet",
+      "emptyDescription": "Create rooms directly in a property or attach them to a building.",
+      "loadError": "Could not load the room list.",
+      "columnName": "Name",
+      "columnCode": "Code",
+      "columnCapacity": "Capacity",
+      "columnOccupancy": "Occupancy",
+      "columnStatus": "Status",
+      "columnActions": "Actions",
+      "deleteSuccess": "Room deleted successfully",
+      "deleteError": "Could not delete the room",
+      "deleteTitle": "Delete room",
+      "deleteDescription": "Are you sure you want to delete room \"{name}\"?"
+    },
+    "detail": {
+      "notUpdated": "Not updated",
+      "notFoundTitle": "Room not found",
+      "notFoundDescription": "This room may have been deleted or no longer exists.",
+      "backToProperty": "Back to property",
+      "residentsTitle": "Current residents",
+      "residentsDescription": "Residents who currently have an active stay in this room.",
+      "residentCount": "{count} residents",
+      "loadingResidentsAria": "Loading resident information",
+      "residentsLoadError": "Could not load the current residents. Please try again.",
+      "noResidents": "This room has no tenants yet.",
+      "noPhone": "No phone number",
+      "noEmail": "No email",
+      "moveInLabel": "Moved in: {date}"
+    },
+    "header": {
+      "roomFallback": "Room",
+      "propertyFallback": "Rental property",
+      "editTitle": "Edit {name}",
+      "codeDescription": "Room code: {code}",
+      "propertiesBreadcrumb": "Rental properties",
+      "editBreadcrumb": "Edit",
+      "backToDetail": "Back to details",
+      "backToProperty": "Back to property"
+    },
+    "form": {
+      "infoTitle": "Room information",
+      "propertyLabel": "Property *",
+      "selectPropertyOption": "Select a property",
+      "buildingLabel": "Building",
+      "noBuildingOption": "No building",
+      "nameLabel": "Room name *",
+      "codeLabel": "System-assigned room code",
+      "autoCodeHint": "The room code and technical ID will be generated automatically after creation.",
+      "floorLabel": "Floor",
+      "areaLabel": "Area (m²)",
+      "capacityLabel": "Capacity",
+      "monthlyRentLabel": "Monthly rent",
+      "statusLabel": "Status",
+      "visibilityLabel": "Visibility"
+    },
+    "create": {
+      "title": "Add a new room",
+      "description": "Create a new room in the system",
+      "submit": "Create room",
+      "createSuccess": "Room created successfully",
+      "createError": "Could not create the room"
+    },
+    "edit": {
+      "updateSuccess": "Room updated successfully",
+      "updateError": "Could not update the room"
+    }
+  },
+  "beds": {
+    "status": {
+      "AVAILABLE": "Available",
+      "RESERVED": "Reserved",
+      "OCCUPIED": "Occupied",
+      "MAINTENANCE": "Maintenance"
+    },
+    "list": {
+      "title": "Beds",
+      "description": "Physical/legacy data kept for record compatibility. HeyRoom does not rent, list, reserve, compute occupancy or charge by bed.",
+      "createAction": "Add bed",
+      "searchPlaceholder": "Search by name or code...",
+      "allRooms": "All rooms",
+      "emptyTitle": "No beds yet",
+      "emptyDescription": "Beds are not a rental unit in HeyRoom. Only use this page to reconcile legacy physical data.",
+      "loadError": "Could not load the bed list.",
+      "columnName": "Name",
+      "columnCode": "Code",
+      "columnRoom": "Room",
+      "columnStatus": "Status",
+      "columnActions": "Actions",
+      "deleteSuccess": "Bed deleted successfully",
+      "deleteError": "Could not delete the bed",
+      "deleteTitle": "Delete bed",
+      "deleteDescription": "Are you sure you want to delete bed \"{name}\"?"
+    },
+    "detail": {
+      "title": "Bed details",
+      "idDescription": "ID: {id}"
+    },
+    "form": {
+      "infoTitle": "Bed information",
+      "roomLabel": "Shared room *",
+      "selectRoomOption": "Select a room",
+      "nameLabel": "Bed name *",
+      "codeLabel": "System-assigned bed code",
+      "autoCodeHint": "The bed code and technical ID will be generated automatically after creation.",
+      "statusLabel": "Status",
+      "roomAvailableOption": "{name} ({code}) — {count} beds left"
+    },
+    "create": {
+      "title": "Add a new bed",
+      "description": "Create a new bed in the system",
+      "submit": "Create bed",
+      "createSuccess": "Bed created successfully",
+      "createError": "Could not create the bed"
+    },
+    "edit": {
+      "updateSuccess": "Bed updated successfully",
+      "updateError": "Could not update the bed"
+    }
+  },
+  "apartments": {
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "list": {
+      "title": "Apartments",
+      "description": "Manage the apartment list",
+      "createAction": "Add apartment",
+      "searchPlaceholder": "Search by name, code...",
+      "allBuildings": "All buildings",
+      "emptyTitle": "No apartments yet",
+      "emptyDescription": "Press 'Add apartment' to start managing apartments.",
+      "columnName": "Apartment name",
+      "columnCode": "Code",
+      "columnFloor": "Floor",
+      "columnStatus": "Status",
+      "columnActions": "Actions",
+      "deleteSuccess": "Apartment deleted successfully",
+      "deleteError": "An error occurred while deleting the apartment",
+      "deleteTitle": "Delete apartment",
+      "deleteDescription": "Are you sure you want to delete apartment \"{name}\"? This action cannot be undone."
+    },
+    "detail": {
+      "title": "Apartment details",
+      "idDescription": "ID: {id}"
+    },
+    "form": {
+      "infoTitle": "Apartment information",
+      "buildingLabel": "Building *",
+      "selectBuildingOption": "Select a building",
+      "nameLabel": "Apartment name *",
+      "namePlaceholder": "Apartment 101",
+      "codeLabel": "Apartment code *",
+      "codePlaceholder": "A101",
+      "floorLabel": "Floor",
+      "floorPlaceholder": "1",
+      "statusLabel": "Status *"
+    },
+    "create": {
+      "title": "Add a new apartment",
+      "description": "Create a new apartment in the system",
+      "submit": "Create apartment",
+      "createSuccess": "Apartment created successfully",
+      "createError": "An error occurred while creating the apartment"
+    },
+    "edit": {
+      "updateSuccess": "Apartment updated successfully",
+      "updateError": "An error occurred while updating the apartment"
+    }
+  }
+}

@@ -1,5 +1,8 @@
+"use client";
+
 import * as React from "react";
 import { InboxIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 interface EmptyStateProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -11,12 +14,13 @@ interface EmptyStateProps extends React.HTMLAttributes<HTMLDivElement> {
 
 function EmptyState({
   className,
-  title = "Không có dữ liệu",
+  title,
   description,
   action,
   icon,
   ...props
 }: EmptyStateProps) {
+  const t = useTranslations("common");
   return (
     <div
       data-slot="empty-state"
@@ -30,7 +34,9 @@ function EmptyState({
         {icon ?? <InboxIcon className="h-7 w-7" />}
       </div>
       <div>
-        <p className="text-sm font-semibold text-[var(--text-primary)]">{title}</p>
+        <p className="text-sm font-semibold text-[var(--text-primary)]">
+          {title ?? t("components.empty.title")}
+        </p>
         {description && (
           <p className="mt-1 max-w-xs text-xs text-[var(--text-muted)]">{description}</p>
         )}

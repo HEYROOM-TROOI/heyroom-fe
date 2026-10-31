@@ -3,6 +3,7 @@
 import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 
@@ -207,6 +208,7 @@ function Select({
   required,
   onValueChangeSync,
 }: SelectProps) {
+  const t = useTranslations("common");
   const inputId =
     id ?? (typeof label === "string" ? label.toLowerCase().replace(/\s+/g, "-") : undefined);
 
@@ -249,7 +251,9 @@ function Select({
           required={required}
           className={cn("w-full", error && "border-destructive", className)}
         >
-          <SelectValue placeholder={selectedLabel ?? placeholder ?? "Chọn..."} />
+          <SelectValue
+            placeholder={selectedLabel ?? placeholder ?? t("components.select.placeholder")}
+          />
         </SelectTrigger>
         <SelectContent>
           {options.map((opt) => (

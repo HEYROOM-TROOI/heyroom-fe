@@ -67,8 +67,9 @@ pids
 *.seed
 *.pid.lock
 
-# Orval generated artifacts (regenerated on build)
-src/api/
+# The committed Orval client (src/api) MUST ship in the build context: image
+# builds do not regenerate it (the BE OpenAPI is not part of this context),
+# and excluding it broke the production build with module-not-found errors.
 
 # Temporary folders
 tmp/

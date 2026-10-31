@@ -9,4 +9,5 @@ export type RegisterResponseData = {
   /** @nullable */
   username: string | null;
   status: string;
+  verification_sent: boolean;
 } | null;

@@ -46,8 +46,8 @@
     "technicianBoard": "Technician board",
     "propertyInquiries": "Viewing / rental requests",
     "propertyInquiriesHistory": "Viewing / rental requests · history",
-    "posts": "Resident board",
-    "postsAdmin": "Posts / board",
+    "posts": "My articles",
+    "postsAdmin": "Article moderation",
     "notifications": "Notifications",
     "sendNotification": "Send notification",
     "platformNotifications": "Platform notifications",
@@ -81,14 +81,23 @@
     },
     "tenant": {
       "title": "Tenant workspace",
-      "description": "Track your rental information"
+      "description": "Track your rental information",
+      "action": "Open tenant dashboard"
     }
   },
   "header": {
     "notifications": "Notifications",
     "systemSettings": "System settings",
     "accountProfile": "Account profile",
-    "logout": "Log out"
+    "logout": "Log out",
+    "workspaces": "Workspaces",
+    "workspaceCurrent": "Current",
+    "workspaceRoles": {
+      "admin": "Platform admin",
+      "owner": "Owner",
+      "staff": "Staff",
+      "tenant": "Tenant"
+    }
   },
   "public": {
     "findRoom": "Find a room",

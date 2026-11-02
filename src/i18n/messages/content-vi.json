@@ -1,130 +1,108 @@
 {
   "posts": {
     "list": {
-      "title": "Bài đăng",
-      "description": "Quản lý bài đăng theo chức năng hiện có. Bài đăng tại đây chưa đồng nghĩa nội dung đã được xuất bản lên trang chủ/blog công khai HeyRoom.",
-      "createButton": "Tạo bài đăng",
-      "searchPlaceholder": "Tìm tiêu đề bài đăng...",
+      "title": "Bài viết của tôi",
+      "description": "Soạn bài, gửi duyệt và theo dõi phản hồi kiểm duyệt. Bài chỉ xuất bản công khai sau khi Admin duyệt.",
+      "createButton": "Viết bài mới",
+      "searchPlaceholder": "Tìm theo tiêu đề...",
       "loading": "Đang tải danh sách...",
-      "loadError": "Lỗi khi tải danh sách bài đăng.",
-      "empty": "Không tìm thấy bài đăng"
-    },
-    "table": {
-      "title": "Tiêu đề",
-      "author": "Người đăng",
-      "scope": "Phạm vi",
-      "status": "Trạng thái",
-      "time": "Thời gian"
+      "loadError": "Lỗi khi tải danh sách bài viết.",
+      "empty": "Chưa có bài viết nào. Hãy viết bài đầu tiên của bạn."
     },
     "filter": {
       "all": "Tất cả",
-      "published": "Đã đăng",
-      "draft": "Nháp",
-      "archived": "Đã ẩn"
+      "DRAFT": "Bản nháp",
+      "PENDING_REVIEW": "Chờ duyệt",
+      "CHANGES_REQUESTED": "Cần chỉnh sửa",
+      "PUBLISHED": "Đã xuất bản",
+      "REJECTED": "Bị từ chối",
+      "ARCHIVED": "Đã lưu trữ"
     },
     "status": {
-      "published": "Đã đăng",
-      "draft": "Bản nháp",
-      "archived": "Đã ẩn",
-      "unknown": "Không rõ"
+      "DRAFT": "Bản nháp",
+      "PENDING_REVIEW": "Chờ duyệt",
+      "CHANGES_REQUESTED": "Cần chỉnh sửa",
+      "PUBLISHED": "Đã xuất bản",
+      "REJECTED": "Bị từ chối",
+      "ARCHIVED": "Đã lưu trữ"
     },
-    "scope": {
-      "all": "Tất cả",
-      "building": "Theo tòa nhà",
-      "room": "Theo phòng",
-      "unknown": "Không xác định",
-      "allBuildingsOption": "Tất cả tòa nhà",
-      "unnamed": "Không tên",
-      "sectionTitle": "Phạm vi hiển thị",
-      "buildingLabel": "Tòa nhà",
-      "roomLabel": "Phòng",
-      "buildingsError": "Không tải được danh sách tòa nhà.",
-      "allBuildingsHint": "Bài đăng sẽ hiển thị cho tất cả tòa nhà.",
-      "roomsLoading": "Đang tải danh sách phòng...",
-      "roomsError": "Không tải được danh sách phòng.",
-      "roomsEmptyEdit": "Tòa nhà này chưa có phòng hoặc API phòng chưa trả về dữ liệu.",
-      "roomsEmptyCreate": "Tòa nhà này chưa có phòng.",
-      "roomsSelected": "Đã chọn {count} phòng"
+    "statusHint": {
+      "DRAFT": "Bản nháp chỉ bạn nhìn thấy. Gửi duyệt để Admin xem xét xuất bản.",
+      "PENDING_REVIEW": "Đang chờ Admin duyệt. Bạn không thể sửa cho đến khi có phản hồi.",
+      "CHANGES_REQUESTED": "Admin yêu cầu chỉnh sửa — xem ghi chú bên dưới, sửa rồi gửi lại.",
+      "PUBLISHED": "Bài đang công khai. Chỉnh sửa mới sẽ chờ duyệt, bản đang public giữ nguyên.",
+      "REJECTED": "Bài bị từ chối — xem lý do, sửa nội dung rồi gửi lại.",
+      "ARCHIVED": "Bài đã được lưu trữ, không còn hiển thị công khai."
+    },
+    "category": {
+      "NEWS": "Tin tức",
+      "RENTAL_SKILL": "Kỹ năng thuê trọ",
+      "EXPERIENCE": "Chia sẻ kinh nghiệm"
+    },
+    "table": {
+      "title": "Tiêu đề",
+      "category": "Chủ đề",
+      "status": "Trạng thái",
+      "updated": "Cập nhật",
+      "reviewNote": "Phản hồi kiểm duyệt",
+      "noNote": "—",
+      "actions": "Thao tác"
     },
     "actions": {
-      "back": "Quay lại",
-      "edit": "Chỉnh sửa",
-      "delete": "Xóa",
-      "archive": "Ẩn bài",
-      "saveDraft": "Lưu nháp",
-      "publishNow": "Đăng ngay",
-      "updateAndPublish": "Cập nhật & Đăng",
-      "cancel": "Hủy"
-    },
-    "dialog": {
-      "deleteTitle": "Xóa bài đăng",
-      "deleteDescription": "Bạn có chắc muốn xóa bài đăng này không?"
-    },
-    "messages": {
-      "deleteFailed": "Xóa bài đăng thất bại",
-      "archiveFailed": "Ẩn bài thất bại"
-    },
-    "detail": {
-      "title": "Chi tiết bài đăng",
-      "idLabel": "ID: {id}",
-      "loading": "Đang tải...",
-      "loadError": "Lỗi khi tải bài đăng",
-      "attachments": "Hình ảnh đính kèm",
-      "attachmentAlt": "Hình ảnh bài đăng",
-      "noAttachments": "Bài đăng này không có hình ảnh đính kèm",
-      "untitled": "Không tiêu đề",
-      "scopeLabel": "Phạm vi: {scope}",
-      "sidebarStatus": "Trạng thái",
-      "sidebarAuthor": "Người đăng",
-      "sidebarScope": "Phạm vi",
-      "sidebarPublishedAt": "Đăng lúc"
+      "edit": "Sửa",
+      "submit": "Gửi duyệt",
+      "archive": "Lưu trữ",
+      "cancel": "Hủy",
+      "submitConfirmTitle": "Gửi bài vào hàng chờ duyệt?",
+      "submitConfirmBody": "Bài sẽ được gửi cho Admin kiểm duyệt. Trong lúc chờ, bạn không thể sửa nội dung.",
+      "archiveConfirmTitle": "Lưu trữ bài viết này?",
+      "archiveConfirmBody": "Bài sẽ không còn hiển thị công khai trên HeyRoom.",
+      "submitSuccess": "Đã gửi duyệt.",
+      "archiveSuccess": "Đã lưu trữ bài viết.",
+      "updateSuccess": "Đã lưu thay đổi.",
+      "createSuccess": "Đã tạo bản nháp.",
+      "viewPublic": "Xem bài công khai"
     },
     "form": {
-      "editTitle": "Chỉnh sửa bài đăng",
-      "createTitle": "Tạo bài đăng mới",
-      "createDescription": "Bài đăng sẽ hiển thị trên bảng tin cư dân trong ứng dụng mobile",
-      "loading": "Đang tải dữ liệu bài đăng...",
-      "titleRequired": "Tiêu đề là bắt buộc",
-      "contentRequired": "Nội dung là bắt buộc",
-      "scopeRequiredEdit": "Vui lòng chọn tòa nhà hoặc phòng cụ thể khi đặt quyền riêng tư",
-      "scopeRequiredCreate": "Vui lòng chọn tòa nhà hoặc phòng khi đặt bài viết riêng tư",
-      "updateSuccess": "Cập nhật bài đăng thành công",
-      "updateFailedWithMessage": "Cập nhật thất bại:\n{message}",
-      "saveDraftFailedWithMessage": "Lưu nháp thất bại:\n{message}",
-      "publishFailedWithMessage": "Đăng bài thất bại:\n{message}",
-      "unknownError": "Không rõ lỗi",
-      "errorLine": "{field}: {message}",
-      "errorFieldFallback": "Dữ liệu",
-      "errorInvalidFallback": "Không hợp lệ",
+      "newTitle": "Viết bài mới",
+      "editTitle": "Chỉnh sửa bài viết",
+      "title": "Tiêu đề",
+      "titlePlaceholder": "VD: Checklist xem phòng trước khi thuê",
+      "category": "Chủ đề",
+      "locale": "Ngôn ngữ bài",
+      "locale_vi": "Tiếng Việt",
+      "locale_en": "English",
+      "excerpt": "Tóm tắt",
+      "excerptPlaceholder": "Một đến hai câu mô tả ngắn hiển thị trong danh sách...",
+      "content": "Nội dung",
+      "contentPlaceholder": "Nội dung bài viết. Dùng dòng trống để xuống đoạn, bắt đầu dòng bằng \"- \" để tạo gạch đầu dòng, **in đậm** cho từ khóa.",
+      "authorDisplayName": "Tên hiển thị",
+      "authorDisplayNamePlaceholder": "Để trống sẽ dùng tên tài khoản của bạn",
+      "seoTitle": "Tiêu đề SEO (tùy chọn)",
+      "seoDescription": "Mô tả SEO (tùy chọn)",
+      "cover": "Ảnh bìa",
+      "coverHint": "Ảnh JPG/PNG/WebP — hiển thị kèm bài viết khi đã xuất bản.",
+      "coverUploading": "Đang tải ảnh...",
+      "coverRemove": "Bỏ ảnh",
+      "saveDraft": "Lưu nháp",
+      "saveChanges": "Lưu thay đổi",
+      "submitForReview": "Lưu và gửi duyệt",
       "saving": "Đang lưu...",
-      "updating": "Đang cập nhật...",
-      "contentSectionTitle": "Nội dung bài đăng",
-      "titleLabel": "Tiêu đề *",
-      "titlePlaceholder": "Nhập tiêu đề bài đăng...",
-      "contentLabel": "Nội dung *",
-      "contentPlaceholder": "Nhập nội dung bài đăng..."
+      "revisionNotice": "Bài này đang công khai. Thay đổi của bạn sẽ được lưu thành bản revision chờ duyệt — bản đang công khai giữ nguyên cho đến khi Admin duyệt.",
+      "publishedViewSlug": "Đường dẫn công khai"
     },
-    "image": {
-      "title": "Hình ảnh đính kèm",
-      "uploadButton": "Tải ảnh lên",
-      "dragHint": "Kéo thả ảnh vào đây hoặc click để tải lên",
-      "formatHint": "PNG, JPG, tối đa 5MB mỗi ảnh",
-      "removeTitle": "Xóa ảnh",
-      "altFallback": "Ảnh bài đăng",
-      "selectImage": "Vui lòng chọn file ảnh",
-      "tooLarge": "Ảnh không được vượt quá 5MB",
-      "uploadFailed": "Tải ảnh lên thất bại: {message}"
-    },
-    "properties": {
-      "title": "Tính chất bài đăng",
-      "visibility": "Quyền truy cập",
-      "public": "Công khai",
-      "private": "Riêng tư",
-      "publicHint": "Ai cũng có thể xem bài đăng này",
-      "privateHint": "Chỉ người đã đăng nhập mới xem được",
-      "featuredCheckbox": "Nổi bật, đẩy lên đầu",
-      "featuredTitle": "Bài đăng nổi bật",
-      "featuredHint": "Bật để đẩy bài đăng lên đầu danh sách"
+    "review": {
+      "noteTitle": "Phản hồi của Admin",
+      "noNote": "Chưa có phản hồi.",
+      "pendingRevisionTitle": "Bản revision đang chờ duyệt",
+      "noPendingRevision": "Không có revision nào đang chờ.",
+      "revisionNumber": "Bản revision số {number}",
+      "submittedAt": "Gửi lúc",
+      "reviewedAt": "Duyệt lúc",
+      "decision": "Kết quả",
+      "decision_REQUEST_CHANGES": "Yêu cầu chỉnh sửa",
+      "decision_REJECTED": "Đã từ chối",
+      "decision_APPROVED": "Đã duyệt"
     }
   },
   "propertyInquiries": {
@@ -341,6 +319,55 @@
       "active": "Đang bật",
       "inactive": "Đang tắt",
       "hiddenValuesNote": "Giá trị cấu hình được ẩn tại đây. Màn hình hiện chỉ kiểm kê trạng thái; chưa có biểu mẫu chỉnh sửa theo schema nghiệp vụ."
+    }
+  },
+  "postsAdmin": {
+    "list": {
+      "title": "Kiểm duyệt bài viết",
+      "description": "Hàng chờ gồm bài gửi lần đầu và revision của bài đang công khai. Duyệt để công khai nội dung, hoặc yêu cầu chỉnh sửa/từ chối kèm lý do.",
+      "loading": "Đang tải hàng chờ...",
+      "loadError": "Lỗi khi tải hàng chờ duyệt.",
+      "empty": "Không có bài nào đang chờ duyệt.",
+      "refresh": "Làm mới"
+    },
+    "filter": {
+      "all": "Tất cả chủ đề",
+      "NEWS": "Tin tức",
+      "RENTAL_SKILL": "Kỹ năng thuê trọ",
+      "EXPERIENCE": "Chia sẻ kinh nghiệm"
+    },
+    "table": {
+      "title": "Tiêu đề",
+      "author": "Tác giả",
+      "category": "Chủ đề",
+      "submittedAt": "Thời điểm gửi",
+      "kind": "Loại",
+      "kind_new": "Bài gửi lần đầu",
+      "kind_revision": "Revision bài đang public",
+      "status": "Trạng thái",
+      "actions": "Thao tác",
+      "view": "Xem chi tiết"
+    },
+    "detail": {
+      "candidateTitle": "Nội dung gửi duyệt",
+      "currentTitle": "Bản đang công khai",
+      "excerpt": "Tóm tắt",
+      "category": "Chủ đề",
+      "reasonLabel": "Lý do (bắt buộc khi yêu cầu sửa/từ chối)",
+      "reasonPlaceholder": "Nêu rõ điểm cần sửa hoặc lý do từ chối...",
+      "approve": "Duyệt và công khai",
+      "requestChanges": "Yêu cầu chỉnh sửa",
+      "reject": "Từ chối",
+      "cancel": "Đóng",
+      "approveConfirmTitle": "Duyệt và công khai bài này?",
+      "approveConfirmBody": "Nội dung gửi duyệt sẽ trở thành phiên bản công khai ngay lập tức.",
+      "approveConfirmBodyRevision": "Bản revision sẽ thay thế phiên bản công khai hiện tại.",
+      "approveSuccess": "Đã duyệt và công khai.",
+      "requestChangesSuccess": "Đã ghi nhận yêu cầu chỉnh sửa.",
+      "rejectSuccess": "Đã từ chối bài viết.",
+      "nothingToReview": "Bài này không còn nội dung đang chờ duyệt.",
+      "archive": "Lưu trữ (gỡ khỏi public)",
+      "archiveSuccess": "Đã lưu trữ bài viết."
     }
   }
 }

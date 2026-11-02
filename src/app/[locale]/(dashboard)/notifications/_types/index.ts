@@ -5,4 +5,4 @@ export interface QuickLink {
   color: string;
 }
 
-export type { Notification as RecentNotification } from "@/api/models";
+export type { NotificationInboxItem as RecentNotification } from "@/api/models";

@@ -1,147 +1,145 @@
 "use client";
 
-import { Link } from "@/i18n/navigation";
+import { Archive, ExternalLink, Pencil, SendHorizonal } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Eye, Pencil, Archive } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
-  TableHeader,
   TableBody,
-  TableRow,
-  TableHead,
   TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
+import { Link } from "@/i18n/navigation";
 import { useFormat } from "@/lib/i18n/use-format";
-import { POST_SCOPE_LABEL_KEYS } from "../_types";
-import type { Post, PostsTableProps } from "../_types";
+import {
+  EDITABLE_STATUSES,
+  POST_STATUS_CONFIG,
+  SUBMITTABLE_STATUSES,
+  type OwnerPostRow,
+  type PostsTableProps,
+} from "../_types";
 
-function TableCellImage({ post }: { post: Post }) {
-  const rawPost = post as unknown as Record<string, unknown>;
+export function PostsTable({ posts, onArchive, onSubmit, busyId }: PostsTableProps) {
+  const t = useTranslations("content.posts");
+  const { dateTime } = useFormat();
 
-  const targetThumbnailId =
-    rawPost.thumbnailId ||
-    rawPost.thumbnail_id ||
-    (Array.isArray(rawPost.fileIds) ? rawPost.fileIds[0] : undefined) ||
-    (rawPost.thumbnail && typeof rawPost.thumbnail === "object"
-      ? (rawPost.thumbnail as Record<string, unknown>).id
-      : undefined);
-
-  if (!targetThumbnailId) {
-    return <span className="text-sm text-gray-400">—</span>;
-  }
-
-  const thumbnailObj =
-    rawPost.thumbnail && typeof rawPost.thumbnail === "object"
-      ? (rawPost.thumbnail as Record<string, unknown>)
-      : null;
-
-  const rawUrl = thumbnailObj?.url || thumbnailObj?.path;
-
-  const finalUrl =
-    rawUrl &&
-    String(rawUrl).trim() !== "" &&
-    String(rawUrl) !== "undefined" &&
-    String(rawUrl) !== "null"
-      ? String(rawUrl)
-      : `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000"}/api/v1/files/${targetThumbnailId}/content?mode=view`;
-
-  return (
-    <div className="relative flex h-12 w-16 items-center justify-center overflow-hidden rounded border border-gray-100 bg-gray-50 shadow-sm">
-      <img
-        src={finalUrl}
-        alt={post.title}
-        className="h-full w-full object-cover transition-all hover:scale-105"
-        onError={(e) => {
-          e.currentTarget.style.display = "none";
-        }}
+  if (posts.length === 0) {
+    return (
+      <EmptyState
+        title={t("list.empty")}
+        description={t("list.description")}
+        action={
+          <Link
+            href="/posts/create"
+            className="inline-flex items-center justify-center rounded-full bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
+          >
+            {t("list.createButton")}
+          </Link>
+        }
       />
-    </div>
-  );
-}
-
-export function PostsTable({ posts, statusConfig, onDelete, onArchive }: PostsTableProps) {
-  const t = useTranslations("content");
-  const fmt = useFormat();
-  const sortedPosts = [...posts].sort((a, b) => {
-    if (a.isFeatured !== b.isFeatured) {
-      return a.isFeatured ? -1 : 1;
-    }
-    const dateA = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
-    const dateB = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
-    return dateB - dateA;
-  });
-
-  if (sortedPosts.length === 0) {
-    return <EmptyState title={t("posts.list.empty")} />;
+    );
   }
 
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>{t("posts.table.title")}</TableHead>
-          <TableHead>{t("posts.table.author")}</TableHead>
-          <TableHead>{t("posts.table.scope")}</TableHead>
-          <TableHead>{t("posts.table.status")}</TableHead>
-          <TableHead>{t("posts.table.time")}</TableHead>
-          <TableHead className="w-28" />
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {posts.map((post) => {
-          const status = statusConfig[post.status];
-          const scopeLabelKey = POST_SCOPE_LABEL_KEYS[post.scope];
-          return (
-            <TableRow key={post.id}>
-              <TableCell className="max-w-xs">
-                <p className="truncate font-medium text-gray-900">{post.title}</p>
-              </TableCell>
-              <TableCell>
-                <div className="flex items-center gap-2">
-                  <Avatar name={post.author} size="sm" />
-                  <span className="text-sm">{post.author}</span>
-                </div>
-              </TableCell>
-              <TableCell>
-                <span className="text-sm text-gray-600">
-                  {scopeLabelKey ? t(scopeLabelKey) : t("posts.scope.unknown")}
-                </span>
-              </TableCell>
-              <TableCell>
-                <Badge variant={status.variant}>
-                  {status.labelKey ? t(status.labelKey) : post.status}
-                </Badge>
-              </TableCell>
-              <TableCell className="text-sm text-gray-500">
-                {post.publishedAt ? fmt.dateTime(post.publishedAt) : "—"}
-              </TableCell>
-              <TableCell>
-                <div className="flex items-center gap-1">
-                  <Link href={`/posts/${post.id}`}>
-                    <Button variant="ghost" size="sm">
-                      <Eye className="h-4 w-4" />
-                    </Button>
-                  </Link>
-                  <Link href={`/posts/${post.id}/edit`}>
-                    <Button variant="ghost" size="sm">
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                  </Link>
-                  {post.status === "published" && (
-                    <Button variant="ghost" size="sm" aria-label={t("posts.actions.archive")}>
-                      <Archive className="h-4 w-4" />
-                    </Button>
+    <div className="overflow-x-auto rounded-xl border border-gray-200">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t("table.title")}</TableHead>
+            <TableHead>{t("table.category")}</TableHead>
+            <TableHead>{t("table.status")}</TableHead>
+            <TableHead>{t("table.reviewNote")}</TableHead>
+            <TableHead>{t("table.updated")}</TableHead>
+            <TableHead className="text-right">{t("table.actions")}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {posts.map((post) => {
+            const config = POST_STATUS_CONFIG[post.status] ?? POST_STATUS_CONFIG.DRAFT;
+            const canEdit =
+              EDITABLE_STATUSES.includes(post.status) || post.status === "PUBLISHED";
+            const canSubmit =
+              SUBMITTABLE_STATUSES.includes(post.status) ||
+              (post.status === "PUBLISHED" && post.hasPendingRevision);
+            const canArchive = post.status === "PUBLISHED";
+            return (
+              <TableRow key={post.id}>
+                <TableCell className="max-w-64">
+                  <p className="truncate font-medium text-gray-900">{post.title}</p>
+                  {post.slug && post.status === "PUBLISHED" && (
+                    <a
+                      href={`/vi/blog/${post.slug}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-1 inline-flex items-center gap-1 text-xs text-blue-700 hover:underline"
+                    >
+                      {t("actions.viewPublic")} <ExternalLink className="size-3" />
+                    </a>
                   )}
-                </div>
-              </TableCell>
-            </TableRow>
-          );
-        })}
-      </TableBody>
-    </Table>
+                </TableCell>
+                <TableCell className="text-sm text-gray-600">
+                  {t(`category.${post.editorial_category}`)}
+                </TableCell>
+                <TableCell>
+                  <Badge variant={config.variant}>{t(config.labelKey)}</Badge>
+                  {post.status === "PUBLISHED" && post.hasPendingRevision && (
+                    <p className="mt-1 text-xs text-amber-700">
+                      {t("review.pendingRevisionTitle")}
+                    </p>
+                  )}
+                </TableCell>
+                <TableCell className="max-w-56">
+                  <p className="line-clamp-2 text-sm text-gray-600">
+                    {post.review_note ?? t("table.noNote")}
+                  </p>
+                </TableCell>
+                <TableCell className="text-sm whitespace-nowrap text-gray-600">
+                  {dateTime(post.updated_at)}
+                </TableCell>
+                <TableCell>
+                  <div className="flex justify-end gap-2">
+                    {canEdit && (
+                      <Button asChild variant="ghost" size="sm">
+                        <Link href={`/posts/${post.id}/edit`}>
+                          <Pencil className="size-4" />
+                          <span className="sr-only sm:not-sr-only">{t("actions.edit")}</span>
+                        </Link>
+                      </Button>
+                    )}
+                    {canSubmit && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={busyId === post.id}
+                        onClick={() => onSubmit(post.id)}
+                      >
+                        <SendHorizonal className="size-4" />
+                        {t("actions.submit")}
+                      </Button>
+                    )}
+                    {canArchive && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={busyId === post.id}
+                        onClick={() => onArchive(post.id)}
+                        className="text-red-700 hover:text-red-800"
+                      >
+                        <Archive className="size-4" />
+                        <span className="sr-only lg:not-sr-only">{t("actions.archive")}</span>
+                      </Button>
+                    )}
+                  </div>
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
+    </div>
   );
 }

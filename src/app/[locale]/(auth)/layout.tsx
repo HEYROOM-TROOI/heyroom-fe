@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { isAppLocale } from "@/i18n/routing";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import siteUrl from "@/lib/configs/site-url";
 
-const SITE_URL = "https://heyroom-dev.meucorp.com";
+const SITE_URL = siteUrl;
 const SEO_IMAGE = `${SITE_URL}/ThumnailSeo.png`;
 
 export async function generateMetadata({

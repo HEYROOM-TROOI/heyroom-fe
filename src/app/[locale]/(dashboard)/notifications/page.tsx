@@ -5,18 +5,19 @@ import { Link } from "@/i18n/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui";
+import { useAuthStore } from "@/lib/stores";
 import { useGetNotifications } from "@/api/endpoints/notifications";
 import { NotificationsQuickLinks } from "./_components/NotificationsQuickLinks";
 import { RecentNotifications } from "./_components/RecentNotifications";
+import { PushSettingsCard } from "./_components/PushSettingsCard";
 
 export default function NotificationsPage() {
   const t = useTranslations("notifications");
+  const primaryRole = useAuthStore((state) => state.user?.primaryRole);
+  const isManager = primaryRole === "owner" || primaryRole === "staff";
   const { data, isLoading } = useGetNotifications({
     page: 1,
-    pageSize: 10,
-    sortOrder: "desc",
-    sortField: "created_at",
-    filters: "deleted_at==null",
+    pageSize: 8,
   });
 
   const notifications = data?.data?.rows ?? [];
@@ -25,15 +26,19 @@ export default function NotificationsPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title={t("root.title")}
-        description={t("root.description")}
+        description={isManager ? t("root.description") : t("root.inboxDescription")}
+        // Task 45 §4.4: tenants only read their inbox; campaign surfaces are
+        // manager-only (the API enforces the same boundary server-side).
         actions={
-          <Link href="/notifications/create">
-            <Button leftIcon={<Send className="h-4 w-4" />}>{t("root.sendAction")}</Button>
-          </Link>
+          isManager ? (
+            <Link href="/notifications/create">
+              <Button leftIcon={<Send className="h-4 w-4" />}>{t("root.sendAction")}</Button>
+            </Link>
+          ) : undefined
         }
       />
 
-      <NotificationsQuickLinks />
+      {isManager && <NotificationsQuickLinks />}
       {isLoading ? (
         <div className="flex justify-center py-12">
           <Spinner />
@@ -41,6 +46,7 @@ export default function NotificationsPage() {
       ) : (
         <RecentNotifications notifications={notifications} />
       )}
+      <PushSettingsCard />
     </div>
   );
 }

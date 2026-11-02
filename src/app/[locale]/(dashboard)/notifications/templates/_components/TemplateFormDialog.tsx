@@ -29,32 +29,28 @@ interface TemplateFormDialogProps {
   onSuccess?: () => void;
 }
 
+/** Task 43: template types follow the BE notification_type allow-list. */
 const TYPE_VALUES = [
-  "MARKETING",
-  "BILLING",
-  "SYSTEM_ALERT",
-  "TRANSACTIONAL",
-  "REMINDER",
-  "ANNOUNCEMENT",
+  "announcement",
+  "reminder",
+  "billing",
+  "payment",
+  "contract",
+  "incident",
+  "system_alert",
+  "security_alert",
 ] as const;
 
-const CHANNEL_VALUES = [
-  "SMS",
-  "EMAIL",
-  "ZALO_ZNS",
-  "ZALO_OA",
-  "APP_PUSH",
-  "IN_APP",
-  "WEB_PUSH",
-] as const;
+/** Active campaign channels only (Task 43 §3.2); SMS/Zalo/Email stay disabled. */
+const CHANNEL_VALUES = ["in_app", "push"] as const;
 
 const STATUS_VALUES = ["ACTIVE", "INACTIVE", "DRAFT"] as const;
 
 const DEFAULT_VALUES: NotificationTemplateFormValues = {
   code: "",
   name: "",
-  type: "ANNOUNCEMENT",
-  channel: "APP_PUSH",
+  type: "announcement",
+  channel: "in_app",
   content: "",
   subject: "",
   description: "",
@@ -109,8 +105,8 @@ export function TemplateFormDialog({
         reset({
           code: initialData.code || "",
           name: initialData.name,
-          type: initialData.type,
-          channel: initialData.channel,
+          type: initialData.type as NotificationTemplateFormValues["type"],
+          channel: initialData.channel as NotificationTemplateFormValues["channel"],
           content: initialData.content,
           subject: initialData.subject || "",
           description: initialData.description || "",
@@ -125,7 +121,7 @@ export function TemplateFormDialog({
 
   const onSubmit = async (values: NotificationTemplateFormValues) => {
     const body = {
-      code: values.code || undefined,
+      code: values.code,
       name: values.name,
       type: values.type,
       channel: values.channel,
@@ -137,13 +133,13 @@ export function TemplateFormDialog({
             .split(",")
             .map((s) => s.trim())
             .filter(Boolean)
-        : undefined,
+        : [],
       status: values.status,
     };
 
     try {
       if (isEdit && initialData) {
-        await updateMutation.mutateAsync({ id: initialData.id, data: body });
+        await updateMutation.mutateAsync({ templateId: initialData.id, data: body });
         toast.success(t("templates.form.updateSuccessToast"));
         invalidate.resource("notificationTemplates", initialData.id);
       } else {

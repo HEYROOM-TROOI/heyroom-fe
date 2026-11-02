@@ -1,105 +1,270 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { ArrowLeft, Check, CircleHelp, ClipboardCheck, ReceiptText } from "lucide-react";
+import Link from "next/link";
 import { PublicSiteFooter } from "@/components/public-site/PublicSiteFooter";
 import { PublicSiteHeader } from "@/components/public-site/PublicSiteHeader";
-import { Link } from "@/i18n/navigation";
+import { paginationItems } from "@/components/public-site/PublicPagination";
+import { BlogTopicNav, type BlogTopic } from "@/components/blog/BlogTopicNav";
+import { BlogSearchForm } from "@/components/blog/BlogSearchForm";
+import { BlogFeaturedCluster } from "@/components/blog/BlogFeaturedCluster";
+import { LatestPostsFeed } from "@/components/blog/LatestPostsFeed";
+import { BlogSidebar } from "@/components/blog/BlogSidebar";
+import { EditorialSection } from "@/components/blog/EditorialSection";
+import baseConfig from "@/lib/configs/base";
+import type { PublicPostListResponse } from "@/api/models/publicPostListResponse";
+import type { PublicPostListItem } from "@/api/models/publicPostListItem";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("public.blog");
   return {
     title: t("metaTitle"),
     description: t("metaDescription"),
+    alternates: { canonical: "/blog" },
+    robots: { index: true, follow: true },
   };
 }
 
-/** Anchor ids are part of URLs — kept stable; copy lives in the catalog. */
-const guides = [
-  { id: "checklist-xem-phong", icon: ClipboardCheck, key: "checklist" },
-  { id: "chi-phi-thue", icon: ReceiptText, key: "fees" },
-  { id: "buoi-gap", icon: CircleHelp, key: "meeting" },
-] as const;
+const FEED_PAGE_SIZE = 9;
+const SECTION_PAGE_SIZE = 4;
 
-type GuideKey = (typeof guides)[number]["key"];
+type BlogPost = PublicPostListItem;
 
-type GuideContent = { title: string; intro: string; points: string[] };
+type ListPayload = { count: number; rows: BlogPost[] } | null;
 
-export default async function RentalGuidePage() {
+function postListUrl(params: Record<string, string | number>): string {
+  const search = new URLSearchParams({ pageSize: String(FEED_PAGE_SIZE) });
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== "" && value !== 0) search.set(key, String(value));
+  }
+  return `${baseConfig.backendDomain}/api/v1/public/posts?${search}`;
+}
+
+async function fetchPostList(
+  params: Record<string, string | number>,
+  revalidate = 30,
+): Promise<ListPayload> {
+  try {
+    const response = await fetch(postListUrl(params), { next: { revalidate } });
+    if (!response.ok) return null;
+    const payload = (await response.json()) as PublicPostListResponse;
+    if (!payload.success || !payload.data) return null;
+    return payload.data;
+  } catch {
+    return null;
+  }
+}
+
+function categoryLabelFactory(vi: (key: string) => string) {
+  return (category: string) => vi(`category.${category}`);
+}
+
+export default async function BlogIndexPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; category?: string; q?: string }>;
+}) {
   const t = await getTranslations("public.blog");
-  const guidesContent = t.raw("guides") as Record<GuideKey, GuideContent>;
+  const { page: pageParam, category: categoryParam, q: qParam } = await searchParams;
+
+  const topic: BlogTopic = ["NEWS", "RENTAL_SKILL", "EXPERIENCE"].includes(categoryParam ?? "")
+    ? (categoryParam as Exclude<BlogTopic, "">)
+    : "";
+  const page = Math.max(1, Number(pageParam) || 1);
+  const query = (qParam ?? "").trim().slice(0, 120);
+
+  // Zone state machine (Task 46 §3):
+  //  - full     — page 1, no query, no topic: hero cluster + feed + sidebar + sections
+  //  - category — page 1, one topic, no query: topic hero + topic feed + sidebar
+  //  - compact  — search results or page ≥ 2: a lean result list + sidebar
+  const mode: "full" | "category" | "compact" =
+    page === 1 && !query && !topic ? "full" : page === 1 && !query ? "category" : "compact";
+
+  const mainList = await fetchPostList({ page, category: topic, q: query });
+  const categoryLabel = categoryLabelFactory(t);
+
+  // Category modules only exist on page 1 of the unfiltered view, and every
+  // story already presented above is excluded so no post repeats on the page.
+  const sectionTopics =
+    mode === "full" ? (["NEWS", "RENTAL_SKILL", "EXPERIENCE"] as const) : [];
+  const shownIds = new Set<string>();
+  if (mode !== "compact" && mainList) {
+    const shownCount = mode === "full" ? 4 : 1; // lead + up to 3 secondary
+    for (const post of mainList.rows.slice(0, shownCount)) shownIds.add(post.id);
+  }
+  const sectionLists = await Promise.all(
+    sectionTopics.map((category) =>
+      fetchPostList({ page: 1, category, pageSize: SECTION_PAGE_SIZE }, 60),
+    ),
+  );
+
+  const feedPosts =
+    mainList === null
+      ? []
+      : mode === "compact"
+        ? mainList.rows
+        : mainList.rows.filter((post) => !shownIds.has(post.id));
+  const pageCount = mainList ? Math.max(1, Math.ceil(mainList.count / FEED_PAGE_SIZE)) : 1;
+
+  // Zone 5 dedupe must cover EVERY story presented earlier on the page — the
+  // featured cluster AND the page-1 feed rows — so no post repeats across zones.
+  const sectionExclusions = new Set(shownIds);
+  for (const post of feedPosts) sectionExclusions.add(post.id);
+  const sections = sectionTopics
+    .map((category, index) => ({
+      category,
+      posts: (sectionLists[index]?.rows ?? []).filter(
+        (post) => !sectionExclusions.has(post.id),
+      ),
+    }))
+    .filter((section) => section.posts.length > 0);
+
+  const listHref = (targetPage: number) => {
+    const params = new URLSearchParams();
+    if (topic) params.set("category", topic);
+    if (query) params.set("q", query);
+    if (targetPage > 1) params.set("page", String(targetPage));
+    const searchString = params.toString();
+    return searchString ? `/blog?${searchString}` : "/blog";
+  };
+
+  const hasActiveFilters = Boolean(topic || query || page > 1);
 
   return (
     <main className="min-h-screen bg-[#fbfaf7] text-slate-900">
       <PublicSiteHeader />
+
+      {/* Zone 1 — page identity, topic navigation and search */}
       <section className="border-b border-[#e8e2d8] bg-[#f1eee7]">
-        <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-10 lg:py-16">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-[#123b70]"
-          >
-            <ArrowLeft className="size-4" /> {t("backHome")}
-          </Link>
-          <h1 className="mt-6 max-w-3xl text-4xl leading-tight font-semibold tracking-[-0.04em] text-slate-950 sm:text-5xl">
-            {t("pageTitle")}
-          </h1>
-          <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">{t("pageIntro")}</p>
+        <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:px-10 lg:py-14">
+          <p className="text-xs font-semibold tracking-[0.18em] text-[#b85e15] uppercase">
+            {t("kicker")}
+          </p>
+          <div className="mt-3 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <h1 className="max-w-3xl text-4xl leading-tight font-semibold tracking-[-0.04em] text-slate-950 sm:text-5xl">
+                {t("pageTitle")}
+              </h1>
+              <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">
+                {t("pageIntro")}
+              </p>
+            </div>
+            <BlogSearchForm activeCategory={topic} currentQuery={query} />
+          </div>
+          <div className="mt-8">
+            <BlogTopicNav active={topic} />
+          </div>
         </div>
       </section>
-      <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:px-10 lg:py-14">
-        <nav
-          aria-label={t("tocAria")}
-          className="flex flex-wrap gap-2 border-b border-[#e8e2d8] pb-6"
-        >
-          {guides.map(({ id, key }) => (
-            <a
-              key={id}
-              href={`#${id}`}
-              className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:border-[#123b70] hover:text-[#123b70]"
+
+      <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:px-10 lg:py-12">
+        {mainList === null ? (
+          <div className="flex flex-col items-center gap-4 py-16 text-center">
+            <p role="alert" className="text-sm text-slate-600">
+              {t("loadError")}
+            </p>
+            <Link
+              href="/blog"
+              className="inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-[#123b70] hover:text-[#123b70]"
             >
-              {guidesContent[key].title}
-            </a>
-          ))}
-        </nav>
-        <div className="divide-y divide-[#e8e2d8]">
-          {guides.map(({ id, icon: Icon, key }) => {
-            const content = guidesContent[key];
-            return (
-              <article key={id} id={id} className="scroll-mt-8 py-9 sm:py-11">
-                <div className="grid gap-5 md:grid-cols-[0.75fr_1.25fr] md:gap-12">
-                  <div>
-                    <Icon className="size-6 text-[#b85e15]" />
-                    <h2 className="mt-4 text-2xl font-semibold tracking-[-0.03em] text-slate-950">
-                      {content.title}
-                    </h2>
-                    <p className="mt-3 max-w-md text-sm leading-6 text-slate-600">
-                      {content.intro}
-                    </p>
-                  </div>
-                  <ul className="grid gap-3 sm:grid-cols-2">
-                    {content.points.map((point) => (
-                      <li
-                        key={point}
-                        className="flex gap-3 border-t border-slate-300 py-3 text-sm leading-6 text-slate-700"
-                      >
-                        <Check className="mt-1 size-4 shrink-0 text-[#25644d]" />
-                        {point}
-                      </li>
-                    ))}
-                  </ul>
+              {t("retry")}
+            </Link>
+          </div>
+        ) : mainList.rows.length === 0 ? (
+          <div className="flex flex-col items-center gap-4 py-16 text-center">
+            <p className="text-sm text-slate-600">{t("empty")}</p>
+            {hasActiveFilters && (
+              <Link
+                href="/blog"
+                className="inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-[#123b70] hover:text-[#123b70]"
+              >
+                {t("clearFilters")}
+              </Link>
+            )}
+          </div>
+        ) : (
+          <>
+            {/* Zone 2 — featured cluster (page 1, unfiltered: newest lead; or
+                topic view: newest story of the chosen topic) */}
+            {mode !== "compact" && (
+              <div className="border-b border-[#e8e2d8] pb-10">
+                <BlogFeaturedCluster
+                  lead={mainList.rows[0]}
+                  secondary={
+                    mode === "full" ? mainList.rows.slice(1, 4) : mainList.rows.slice(1, 3)
+                  }
+                  categoryLabel={categoryLabel}
+                />
+              </div>
+            )}
+
+            {/* Zone 4 — latest feed + sidebar */}
+            <div className="grid gap-10 py-10 lg:grid-cols-12">
+              <div className="lg:col-span-8">
+                <h2 className="text-xl font-semibold tracking-[-0.02em] text-slate-950">
+                  {mode === "compact"
+                    ? query
+                      ? t("searchResultsHeading")
+                      : t("feedHeading")
+                    : t("feedHeading")}
+                </h2>
+                <div className="mt-6">
+                  <LatestPostsFeed posts={feedPosts} categoryLabel={categoryLabel} />
                 </div>
-              </article>
-            );
-          })}
-        </div>
-        <div className="mt-4 flex flex-col gap-4 border-t border-[#e8e2d8] pt-7 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-slate-600">{t("readyCta")}</p>
-          <Link
-            href="/find-room"
-            className="inline-flex items-center justify-center rounded-full bg-[#123b70] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0d2f5b]"
-          >
-            {t("viewListings")} <ArrowLeft className="ml-2 size-4 rotate-180" />
-          </Link>
-        </div>
+
+                {pageCount > 1 && (
+                  <nav
+                    aria-label={t("paginationAria")}
+                    className="mt-10 flex flex-wrap items-center justify-center gap-2 border-t border-[#e8e2d8] pt-8"
+                  >
+                    {paginationItems(page, pageCount).map((item, index) =>
+                      item === "ellipsis" ? (
+                        <span
+                          key={`ellipsis-${index}`}
+                          className="px-2 text-sm text-slate-500"
+                        >
+                          …
+                        </span>
+                      ) : item === page ? (
+                        <span
+                          key={item}
+                          aria-current="page"
+                          className="inline-flex size-10 items-center justify-center rounded-full bg-[#123b70] text-sm font-semibold text-white"
+                        >
+                          {item}
+                        </span>
+                      ) : (
+                        <Link
+                          key={item}
+                          href={listHref(item)}
+                          className="inline-flex size-10 items-center justify-center rounded-full border border-slate-300 bg-white text-sm font-medium text-slate-700 transition hover:border-[#123b70] hover:text-[#123b70]"
+                        >
+                          {item}
+                        </Link>
+                      ),
+                    )}
+                  </nav>
+                )}
+              </div>
+              <div className="lg:col-span-4">
+                <BlogSidebar activeTopic={topic} />
+              </div>
+            </div>
+
+            {/* Zone 5 — vertical category modules (page 1, unfiltered, only
+                when a topic still has unseen stories) */}
+            {sections.length > 0 && (
+              <div className="flex flex-col gap-12 border-t border-[#e8e2d8] pt-12">
+                {sections.map((section) => (
+                  <EditorialSection
+                    key={section.category}
+                    category={section.category}
+                    posts={section.posts}
+                  />
+                ))}
+              </div>
+            )}
+          </>
+        )}
       </div>
       <PublicSiteFooter />
     </main>

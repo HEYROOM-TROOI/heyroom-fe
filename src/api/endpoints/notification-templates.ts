@@ -19,13 +19,11 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  DeleteNotificationTemplate200,
   ErrorResponse,
   GetNotificationTemplatesParams,
-  NotificationTemplateCreateBody,
+  NotificationTemplateBody,
   NotificationTemplateListResponse,
-  NotificationTemplateResponse,
-  NotificationTemplateUpdateBody
+  NotificationTemplateResponse
 } from '../models';
 
 import { mainInstance } from '../mutator/custom-instance';
@@ -35,7 +33,7 @@ import { mainInstance } from '../mutator/custom-instance';
 
 
 /**
- * @summary Get all notification templates
+ * @summary List notification templates (Owner/Staff/Admin)
  */
 export const getNotificationTemplates = (
     params?: GetNotificationTemplatesParams,
@@ -107,7 +105,7 @@ export function useGetNotificationTemplates<TData = Awaited<ReturnType<typeof ge
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get all notification templates
+ * @summary List notification templates (Owner/Staff/Admin)
  */
 
 export function useGetNotificationTemplates<TData = Awaited<ReturnType<typeof getNotificationTemplates>>, TError = ErrorResponse>(
@@ -128,11 +126,10 @@ export function useGetNotificationTemplates<TData = Awaited<ReturnType<typeof ge
 
 
 /**
- * Trường `code` là tuỳ chọn. Nếu không truyền, hệ thống sẽ tự sinh từ `name`.
- * @summary Create a new notification template
+ * @summary Create a notification template for the in_app/push channels
  */
 export const createNotificationTemplate = (
-    notificationTemplateCreateBody: NotificationTemplateCreateBody,
+    notificationTemplateBody: NotificationTemplateBody,
  signal?: AbortSignal
 ) => {
       
@@ -140,7 +137,7 @@ export const createNotificationTemplate = (
       return mainInstance<NotificationTemplateResponse>(
       {url: `/api/v1/notification-templates`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: notificationTemplateCreateBody, signal
+      data: notificationTemplateBody, signal
     },
       );
     }
@@ -148,8 +145,8 @@ export const createNotificationTemplate = (
 
 
 export const getCreateNotificationTemplateMutationOptions = <TError = ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createNotificationTemplate>>, TError,{data: NotificationTemplateCreateBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof createNotificationTemplate>>, TError,{data: NotificationTemplateCreateBody}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createNotificationTemplate>>, TError,{data: NotificationTemplateBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof createNotificationTemplate>>, TError,{data: NotificationTemplateBody}, TContext> => {
 
 const mutationKey = ['createNotificationTemplate'];
 const {mutation: mutationOptions} = options ?
@@ -161,7 +158,7 @@ const {mutation: mutationOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createNotificationTemplate>>, {data: NotificationTemplateCreateBody}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createNotificationTemplate>>, {data: NotificationTemplateBody}> = (props) => {
           const {data} = props ?? {};
 
           return  createNotificationTemplate(data,)
@@ -173,18 +170,18 @@ const {mutation: mutationOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type CreateNotificationTemplateMutationResult = NonNullable<Awaited<ReturnType<typeof createNotificationTemplate>>>
-    export type CreateNotificationTemplateMutationBody = NotificationTemplateCreateBody
+    export type CreateNotificationTemplateMutationBody = NotificationTemplateBody
     export type CreateNotificationTemplateMutationError = ErrorResponse
 
     /**
- * @summary Create a new notification template
+ * @summary Create a notification template for the in_app/push channels
  */
 export const useCreateNotificationTemplate = <TError = ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createNotificationTemplate>>, TError,{data: NotificationTemplateCreateBody}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createNotificationTemplate>>, TError,{data: NotificationTemplateBody}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createNotificationTemplate>>,
         TError,
-        {data: NotificationTemplateCreateBody},
+        {data: NotificationTemplateBody},
         TContext
       > => {
 
@@ -193,16 +190,16 @@ export const useCreateNotificationTemplate = <TError = ErrorResponse,
       return useMutation(mutationOptions, queryClient);
     }
     /**
- * @summary Get a notification template by ID
+ * @summary Get one notification template
  */
 export const getNotificationTemplateById = (
-    id: string,
+    templateId: string,
  signal?: AbortSignal
 ) => {
       
       
       return mainInstance<NotificationTemplateResponse>(
-      {url: `/api/v1/notification-templates/${id}`, method: 'GET', signal
+      {url: `/api/v1/notification-templates/${templateId}`, method: 'GET', signal
     },
       );
     }
@@ -210,29 +207,29 @@ export const getNotificationTemplateById = (
 
 
 
-export const getGetNotificationTemplateByIdQueryKey = (id?: string,) => {
+export const getGetNotificationTemplateByIdQueryKey = (templateId?: string,) => {
     return [
-    `/api/v1/notification-templates/${id}`
+    `/api/v1/notification-templates/${templateId}`
     ] as const;
     }
 
     
-export const getGetNotificationTemplateByIdQueryOptions = <TData = Awaited<ReturnType<typeof getNotificationTemplateById>>, TError = ErrorResponse>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationTemplateById>>, TError, TData>>, }
+export const getGetNotificationTemplateByIdQueryOptions = <TData = Awaited<ReturnType<typeof getNotificationTemplateById>>, TError = ErrorResponse>(templateId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationTemplateById>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetNotificationTemplateByIdQueryKey(id);
+  const queryKey =  queryOptions?.queryKey ?? getGetNotificationTemplateByIdQueryKey(templateId);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNotificationTemplateById>>> = ({ signal }) => getNotificationTemplateById(id, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNotificationTemplateById>>> = ({ signal }) => getNotificationTemplateById(templateId, signal);
 
       
 
       
 
-   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNotificationTemplateById>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: !!(templateId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNotificationTemplateById>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetNotificationTemplateByIdQueryResult = NonNullable<Awaited<ReturnType<typeof getNotificationTemplateById>>>
@@ -240,7 +237,7 @@ export type GetNotificationTemplateByIdQueryError = ErrorResponse
 
 
 export function useGetNotificationTemplateById<TData = Awaited<ReturnType<typeof getNotificationTemplateById>>, TError = ErrorResponse>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationTemplateById>>, TError, TData>> & Pick<
+ templateId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationTemplateById>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getNotificationTemplateById>>,
           TError,
@@ -250,7 +247,7 @@ export function useGetNotificationTemplateById<TData = Awaited<ReturnType<typeof
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useGetNotificationTemplateById<TData = Awaited<ReturnType<typeof getNotificationTemplateById>>, TError = ErrorResponse>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationTemplateById>>, TError, TData>> & Pick<
+ templateId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationTemplateById>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getNotificationTemplateById>>,
           TError,
@@ -260,19 +257,19 @@ export function useGetNotificationTemplateById<TData = Awaited<ReturnType<typeof
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useGetNotificationTemplateById<TData = Awaited<ReturnType<typeof getNotificationTemplateById>>, TError = ErrorResponse>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationTemplateById>>, TError, TData>>, }
+ templateId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationTemplateById>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get a notification template by ID
+ * @summary Get one notification template
  */
 
 export function useGetNotificationTemplateById<TData = Awaited<ReturnType<typeof getNotificationTemplateById>>, TError = ErrorResponse>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationTemplateById>>, TError, TData>>, }
+ templateId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationTemplateById>>, TError, TData>>, }
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetNotificationTemplateByIdQueryOptions(id,options)
+  const queryOptions = getGetNotificationTemplateByIdQueryOptions(templateId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -288,15 +285,15 @@ export function useGetNotificationTemplateById<TData = Awaited<ReturnType<typeof
  * @summary Update a notification template
  */
 export const updateNotificationTemplate = (
-    id: string,
-    notificationTemplateUpdateBody: NotificationTemplateUpdateBody,
+    templateId: string,
+    notificationTemplateBody: NotificationTemplateBody,
  ) => {
       
       
       return mainInstance<NotificationTemplateResponse>(
-      {url: `/api/v1/notification-templates/${id}`, method: 'PUT',
+      {url: `/api/v1/notification-templates/${templateId}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
-      data: notificationTemplateUpdateBody
+      data: notificationTemplateBody
     },
       );
     }
@@ -304,8 +301,8 @@ export const updateNotificationTemplate = (
 
 
 export const getUpdateNotificationTemplateMutationOptions = <TError = ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateNotificationTemplate>>, TError,{id: string;data: NotificationTemplateUpdateBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof updateNotificationTemplate>>, TError,{id: string;data: NotificationTemplateUpdateBody}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateNotificationTemplate>>, TError,{templateId: string;data: NotificationTemplateBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof updateNotificationTemplate>>, TError,{templateId: string;data: NotificationTemplateBody}, TContext> => {
 
 const mutationKey = ['updateNotificationTemplate'];
 const {mutation: mutationOptions} = options ?
@@ -317,10 +314,10 @@ const {mutation: mutationOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateNotificationTemplate>>, {id: string;data: NotificationTemplateUpdateBody}> = (props) => {
-          const {id,data} = props ?? {};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateNotificationTemplate>>, {templateId: string;data: NotificationTemplateBody}> = (props) => {
+          const {templateId,data} = props ?? {};
 
-          return  updateNotificationTemplate(id,data,)
+          return  updateNotificationTemplate(templateId,data,)
         }
 
         
@@ -329,18 +326,18 @@ const {mutation: mutationOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type UpdateNotificationTemplateMutationResult = NonNullable<Awaited<ReturnType<typeof updateNotificationTemplate>>>
-    export type UpdateNotificationTemplateMutationBody = NotificationTemplateUpdateBody
+    export type UpdateNotificationTemplateMutationBody = NotificationTemplateBody
     export type UpdateNotificationTemplateMutationError = ErrorResponse
 
     /**
  * @summary Update a notification template
  */
 export const useUpdateNotificationTemplate = <TError = ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateNotificationTemplate>>, TError,{id: string;data: NotificationTemplateUpdateBody}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateNotificationTemplate>>, TError,{templateId: string;data: NotificationTemplateBody}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateNotificationTemplate>>,
         TError,
-        {id: string;data: NotificationTemplateUpdateBody},
+        {templateId: string;data: NotificationTemplateBody},
         TContext
       > => {
 
@@ -349,15 +346,15 @@ export const useUpdateNotificationTemplate = <TError = ErrorResponse,
       return useMutation(mutationOptions, queryClient);
     }
     /**
- * @summary Delete a notification template
+ * @summary Soft-delete a notification template
  */
 export const deleteNotificationTemplate = (
-    id: string,
+    templateId: string,
  ) => {
       
       
-      return mainInstance<DeleteNotificationTemplate200>(
-      {url: `/api/v1/notification-templates/${id}`, method: 'DELETE'
+      return mainInstance<NotificationTemplateResponse>(
+      {url: `/api/v1/notification-templates/${templateId}`, method: 'DELETE'
     },
       );
     }
@@ -365,8 +362,8 @@ export const deleteNotificationTemplate = (
 
 
 export const getDeleteNotificationTemplateMutationOptions = <TError = ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteNotificationTemplate>>, TError,{id: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof deleteNotificationTemplate>>, TError,{id: string}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteNotificationTemplate>>, TError,{templateId: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof deleteNotificationTemplate>>, TError,{templateId: string}, TContext> => {
 
 const mutationKey = ['deleteNotificationTemplate'];
 const {mutation: mutationOptions} = options ?
@@ -378,10 +375,10 @@ const {mutation: mutationOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteNotificationTemplate>>, {id: string}> = (props) => {
-          const {id} = props ?? {};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteNotificationTemplate>>, {templateId: string}> = (props) => {
+          const {templateId} = props ?? {};
 
-          return  deleteNotificationTemplate(id,)
+          return  deleteNotificationTemplate(templateId,)
         }
 
         
@@ -394,14 +391,14 @@ const {mutation: mutationOptions} = options ?
     export type DeleteNotificationTemplateMutationError = ErrorResponse
 
     /**
- * @summary Delete a notification template
+ * @summary Soft-delete a notification template
  */
 export const useDeleteNotificationTemplate = <TError = ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteNotificationTemplate>>, TError,{id: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteNotificationTemplate>>, TError,{templateId: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deleteNotificationTemplate>>,
         TError,
-        {id: string},
+        {templateId: string},
         TContext
       > => {
 

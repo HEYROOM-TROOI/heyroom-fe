@@ -46,8 +46,8 @@
     "technicianBoard": "Bảng kỹ thuật viên",
     "propertyInquiries": "Yêu cầu xem / thuê",
     "propertyInquiriesHistory": "Yêu cầu xem / thuê · lịch sử",
-    "posts": "Bảng tin cư dân",
-    "postsAdmin": "Bài đăng / bảng tin",
+    "posts": "Bài viết của tôi",
+    "postsAdmin": "Kiểm duyệt bài viết",
     "notifications": "Thông báo",
     "sendNotification": "Gửi thông báo",
     "platformNotifications": "Thông báo nền tảng",
@@ -81,14 +81,23 @@
     },
     "tenant": {
       "title": "Không gian người thuê",
-      "description": "Theo dõi thông tin thuê của bạn"
+      "description": "Theo dõi thông tin thuê của bạn",
+      "action": "Quản lý chỗ thuê"
     }
   },
   "header": {
     "notifications": "Thông báo",
     "systemSettings": "Cài đặt hệ thống",
     "accountProfile": "Hồ sơ tài khoản",
-    "logout": "Đăng xuất"
+    "logout": "Đăng xuất",
+    "workspaces": "Không gian làm việc",
+    "workspaceCurrent": "Đang mở",
+    "workspaceRoles": {
+      "admin": "Quản trị nền tảng",
+      "owner": "Chủ trọ",
+      "staff": "Nhân viên",
+      "tenant": "Người thuê"
+    }
   },
   "public": {
     "findRoom": "Tìm trọ",

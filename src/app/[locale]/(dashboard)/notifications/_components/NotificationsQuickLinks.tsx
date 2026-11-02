@@ -1,12 +1,19 @@
 "use client";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { Send, History, FileText } from "lucide-react";
+import { Send, History, FileText, Bell } from "lucide-react";
+import { useAuthStore } from "@/lib/stores";
 
+/**
+ * Task 45 §4.1/§4.3: manager quick links match each role's actual campaign
+ * surface — Owner/Staff get the property composer, Admin gets the platform
+ * console. Tenants only read their inbox, so no link renders for them.
+ */
 export function NotificationsQuickLinks() {
   const t = useTranslations("notifications");
+  const primaryRole = useAuthStore((state) => state.user?.primaryRole);
 
-  const quickLinks = [
+  const managerLinks = [
     {
       href: "/notifications/create",
       icon: Send,
@@ -29,6 +36,19 @@ export function NotificationsQuickLinks() {
       color: "bg-purple-50 text-purple-600",
     },
   ];
+
+  const adminLinks = [
+    {
+      href: "/platform-notifications",
+      icon: Bell,
+      title: t("quickLinks.platform.title"),
+      description: t("quickLinks.platform.description"),
+      color: "bg-amber-50 text-amber-600",
+    },
+    managerLinks[2]!,
+  ];
+
+  const quickLinks = primaryRole === "admin" ? adminLinks : managerLinks;
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">

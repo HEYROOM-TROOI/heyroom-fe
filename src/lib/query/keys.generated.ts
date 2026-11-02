@@ -89,10 +89,11 @@ import {
 } from "@/api/endpoints/notification-templates";
 import {
   getGetNotificationsQueryKey,
-  getGetNotificationByIdQueryKey,
   getGetUnreadNotificationCountQueryKey,
-  getGetNotificationPreferencesQueryKey,
+  getGetNotificationHistoryQueryKey,
   getGetNotificationDevicesQueryKey,
+  getGetNotificationPreferencesQueryKey,
+  getGetPlatformNotificationHistoryQueryKey,
 } from "@/api/endpoints/notifications";
 import {
   getGetMyOwnerApplicationQueryKey,
@@ -108,9 +109,10 @@ import {
   getGetPermissionByIdQueryKey,
 } from "@/api/endpoints/permissions";
 import {
-  getGetPostsInfiniteQueryKey,
-  getGetPostsQueryKey,
-  getGetPostByIdQueryKey,
+  getGetMyPostsQueryKey,
+  getGetMyPostByIdQueryKey,
+  getGetAdminPostReviewQueueQueryKey,
+  getGetAdminPostByIdQueryKey,
 } from "@/api/endpoints/posts";
 import {
   getGetMyPropertyInquiriesQueryKey,
@@ -131,6 +133,11 @@ import {
   getGetPublicListingBySlugQueryKey,
   getGetPublicListingMediaQueryKey,
 } from "@/api/endpoints/public-listing";
+import {
+  getGetPublicPostsQueryKey,
+  getGetPublicPostBySlugQueryKey,
+  getGetPublicPostMediaQueryKey,
+} from "@/api/endpoints/public-posts";
 import {
   getGetRefreshTokenAuditLogsQueryKey,
   getGetRefreshTokenAuditLogByIdQueryKey,
@@ -328,16 +335,17 @@ export const queryKeys = {
     all: ["/api/v1/notification-templates"] as const,
     lists: () => ["/api/v1/notification-templates"] as const,
     list: getGetNotificationTemplatesQueryKey,
-    detail: getGetNotificationTemplateByIdQueryKey,
+    notificationTemplate: getGetNotificationTemplateByIdQueryKey,
   },
   notifications: {
     all: ["/api/v1/notifications"] as const,
     lists: () => ["/api/v1/notifications"] as const,
     list: getGetNotificationsQueryKey,
-    detail: getGetNotificationByIdQueryKey,
     unreadCount: getGetUnreadNotificationCountQueryKey,
-    preferences: getGetNotificationPreferencesQueryKey,
+    history: getGetNotificationHistoryQueryKey,
     devices: getGetNotificationDevicesQueryKey,
+    preferences: getGetNotificationPreferencesQueryKey,
+    platformNotificationHistory: getGetPlatformNotificationHistoryQueryKey,
   },
   ownerApplication: {
     all: ["/api/v1/owner-applications"] as const,
@@ -365,9 +373,10 @@ export const queryKeys = {
   posts: {
     all: ["/api/v1/posts"] as const,
     lists: () => ["/api/v1/posts"] as const,
-    listInfinite: getGetPostsInfiniteQueryKey,
-    list: getGetPostsQueryKey,
-    detail: getGetPostByIdQueryKey,
+    list: getGetMyPostsQueryKey,
+    detail: getGetMyPostByIdQueryKey,
+    adminPostReviewQueue: getGetAdminPostReviewQueueQueryKey,
+    adminPost: getGetAdminPostByIdQueryKey,
   },
   propertyInquiry: {
     all: ["/api/v1/property-inquiries"] as const,
@@ -395,6 +404,13 @@ export const queryKeys = {
     list: getGetPublicListingsQueryKey,
     bySlug: getGetPublicListingBySlugQueryKey,
     media: getGetPublicListingMediaQueryKey,
+  },
+  publicPosts: {
+    all: ["/api/v1/public/posts"] as const,
+    lists: () => ["/api/v1/public/posts"] as const,
+    list: getGetPublicPostsQueryKey,
+    bySlug: getGetPublicPostBySlugQueryKey,
+    media: getGetPublicPostMediaQueryKey,
   },
   refreshTokenAuditLogs: {
     all: ["/api/v1/refresh-token-audit-logs"] as const,

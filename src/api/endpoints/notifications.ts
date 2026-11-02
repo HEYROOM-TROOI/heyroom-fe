@@ -19,22 +19,25 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  DeleteNotification200,
   ErrorResponse,
-  GetNotificationDevices200,
-  GetNotificationPreferences200,
+  GetNotificationHistoryParams,
   GetNotificationsParams,
-  MarkNotificationsAsRead200,
-  MarkNotificationsAsReadParams,
-  NotificationDeviceRegister,
+  GetPlatformNotificationHistoryParams,
+  NotificationCreateBody,
+  NotificationCreateResponse,
+  NotificationDeviceListResponse,
+  NotificationDeviceMutationResponse,
+  NotificationDeviceRegisterBody,
+  NotificationHistoryResponse,
   NotificationListResponse,
-  NotificationMutateBody,
-  NotificationPreferenceUpdate,
-  NotificationResponse,
-  RegisterNotificationDevice200,
-  UnreadCountResponse,
-  UnregisterNotificationDevice200,
-  UpdateNotificationPreferences200
+  NotificationPlatformCreateBody,
+  NotificationPlatformPreviewBody,
+  NotificationPlatformPreviewResponse,
+  NotificationPreferencesResponse,
+  NotificationPreferencesUpdateBody,
+  NotificationReadAllResponse,
+  NotificationReadResponse,
+  NotificationUnreadCountResponse
 } from '../models';
 
 import { mainInstance } from '../mutator/custom-instance';
@@ -44,8 +47,7 @@ import { mainInstance } from '../mutator/custom-instance';
 
 
 /**
- * Returns paginated notifications for the authenticated user, including unread count.
- * @summary Get notifications of current user
+ * @summary Inbox of the current user's receipts, newest first
  */
 export const getNotifications = (
     params?: GetNotificationsParams,
@@ -117,7 +119,7 @@ export function useGetNotifications<TData = Awaited<ReturnType<typeof getNotific
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get notifications of current user
+ * @summary Inbox of the current user's receipts, newest first
  */
 
 export function useGetNotifications<TData = Awaited<ReturnType<typeof getNotifications>>, TError = ErrorResponse>(
@@ -138,18 +140,18 @@ export function useGetNotifications<TData = Awaited<ReturnType<typeof getNotific
 
 
 /**
- * @summary Create and send notification
+ * @summary Create a notification campaign for Owner/Staff within their property scope
  */
 export const createNotification = (
-    notificationMutateBody: NotificationMutateBody,
+    notificationCreateBody: NotificationCreateBody,
  signal?: AbortSignal
 ) => {
       
       
-      return mainInstance<NotificationResponse>(
+      return mainInstance<NotificationCreateResponse>(
       {url: `/api/v1/notifications`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: notificationMutateBody, signal
+      data: notificationCreateBody, signal
     },
       );
     }
@@ -157,8 +159,8 @@ export const createNotification = (
 
 
 export const getCreateNotificationMutationOptions = <TError = ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createNotification>>, TError,{data: NotificationMutateBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof createNotification>>, TError,{data: NotificationMutateBody}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createNotification>>, TError,{data: NotificationCreateBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof createNotification>>, TError,{data: NotificationCreateBody}, TContext> => {
 
 const mutationKey = ['createNotification'];
 const {mutation: mutationOptions} = options ?
@@ -170,7 +172,7 @@ const {mutation: mutationOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createNotification>>, {data: NotificationMutateBody}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createNotification>>, {data: NotificationCreateBody}> = (props) => {
           const {data} = props ?? {};
 
           return  createNotification(data,)
@@ -182,18 +184,18 @@ const {mutation: mutationOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type CreateNotificationMutationResult = NonNullable<Awaited<ReturnType<typeof createNotification>>>
-    export type CreateNotificationMutationBody = NotificationMutateBody
+    export type CreateNotificationMutationBody = NotificationCreateBody
     export type CreateNotificationMutationError = ErrorResponse
 
     /**
- * @summary Create and send notification
+ * @summary Create a notification campaign for Owner/Staff within their property scope
  */
 export const useCreateNotification = <TError = ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createNotification>>, TError,{data: NotificationMutateBody}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createNotification>>, TError,{data: NotificationCreateBody}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createNotification>>,
         TError,
-        {data: NotificationMutateBody},
+        {data: NotificationCreateBody},
         TContext
       > => {
 
@@ -202,161 +204,7 @@ export const useCreateNotification = <TError = ErrorResponse,
       return useMutation(mutationOptions, queryClient);
     }
     /**
- * @summary Get notification by ID
- */
-export const getNotificationById = (
-    id: string,
- signal?: AbortSignal
-) => {
-      
-      
-      return mainInstance<NotificationResponse>(
-      {url: `/api/v1/notifications/${id}`, method: 'GET', signal
-    },
-      );
-    }
-  
-
-
-
-export const getGetNotificationByIdQueryKey = (id?: string,) => {
-    return [
-    `/api/v1/notifications/${id}`
-    ] as const;
-    }
-
-    
-export const getGetNotificationByIdQueryOptions = <TData = Awaited<ReturnType<typeof getNotificationById>>, TError = ErrorResponse>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationById>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetNotificationByIdQueryKey(id);
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNotificationById>>> = ({ signal }) => getNotificationById(id, signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNotificationById>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetNotificationByIdQueryResult = NonNullable<Awaited<ReturnType<typeof getNotificationById>>>
-export type GetNotificationByIdQueryError = ErrorResponse
-
-
-export function useGetNotificationById<TData = Awaited<ReturnType<typeof getNotificationById>>, TError = ErrorResponse>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationById>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getNotificationById>>,
-          TError,
-          Awaited<ReturnType<typeof getNotificationById>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetNotificationById<TData = Awaited<ReturnType<typeof getNotificationById>>, TError = ErrorResponse>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationById>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getNotificationById>>,
-          TError,
-          Awaited<ReturnType<typeof getNotificationById>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetNotificationById<TData = Awaited<ReturnType<typeof getNotificationById>>, TError = ErrorResponse>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationById>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get notification by ID
- */
-
-export function useGetNotificationById<TData = Awaited<ReturnType<typeof getNotificationById>>, TError = ErrorResponse>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationById>>, TError, TData>>, }
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getGetNotificationByIdQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
-
-  return query;
-}
-
-
-
-
-/**
- * @summary Delete notification
- */
-export const deleteNotification = (
-    id: string,
- ) => {
-      
-      
-      return mainInstance<DeleteNotification200>(
-      {url: `/api/v1/notifications/${id}`, method: 'DELETE'
-    },
-      );
-    }
-  
-
-
-export const getDeleteNotificationMutationOptions = <TError = ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteNotification>>, TError,{id: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof deleteNotification>>, TError,{id: string}, TContext> => {
-
-const mutationKey = ['deleteNotification'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteNotification>>, {id: string}> = (props) => {
-          const {id} = props ?? {};
-
-          return  deleteNotification(id,)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type DeleteNotificationMutationResult = NonNullable<Awaited<ReturnType<typeof deleteNotification>>>
-    
-    export type DeleteNotificationMutationError = ErrorResponse
-
-    /**
- * @summary Delete notification
- */
-export const useDeleteNotification = <TError = ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteNotification>>, TError,{id: string}, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof deleteNotification>>,
-        TError,
-        {id: string},
-        TContext
-      > => {
-
-      const mutationOptions = getDeleteNotificationMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
- * Get the number of unread notifications for the current user
- * @summary Get unread notification count
+ * @summary Unread in-app count for the current user
  */
 export const getUnreadNotificationCount = (
     
@@ -364,7 +212,7 @@ export const getUnreadNotificationCount = (
 ) => {
       
       
-      return mainInstance<UnreadCountResponse>(
+      return mainInstance<NotificationUnreadCountResponse>(
       {url: `/api/v1/notifications/unread-count`, method: 'GET', signal
     },
       );
@@ -427,7 +275,7 @@ export function useGetUnreadNotificationCount<TData = Awaited<ReturnType<typeof 
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get unread notification count
+ * @summary Unread in-app count for the current user
  */
 
 export function useGetUnreadNotificationCount<TData = Awaited<ReturnType<typeof getUnreadNotificationCount>>, TError = ErrorResponse>(
@@ -448,17 +296,140 @@ export function useGetUnreadNotificationCount<TData = Awaited<ReturnType<typeof 
 
 
 /**
- * Subscribe to real-time notifications using Server-Sent Events
- * @summary Subscribe to notifications via SSE
+ * @summary Mark one of the current user receipts as read (idempotent)
  */
-export const subscribeToNotifications = (
+export const markNotificationRead = (
+    receiptId: string,
+ ) => {
+      
+      
+      return mainInstance<NotificationReadResponse>(
+      {url: `/api/v1/notifications/${receiptId}/read`, method: 'PATCH'
+    },
+      );
+    }
+  
+
+
+export const getMarkNotificationReadMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markNotificationRead>>, TError,{receiptId: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof markNotificationRead>>, TError,{receiptId: string}, TContext> => {
+
+const mutationKey = ['markNotificationRead'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof markNotificationRead>>, {receiptId: string}> = (props) => {
+          const {receiptId} = props ?? {};
+
+          return  markNotificationRead(receiptId,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarkNotificationReadMutationResult = NonNullable<Awaited<ReturnType<typeof markNotificationRead>>>
+    
+    export type MarkNotificationReadMutationError = ErrorResponse
+
+    /**
+ * @summary Mark one of the current user receipts as read (idempotent)
+ */
+export const useMarkNotificationRead = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markNotificationRead>>, TError,{receiptId: string}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof markNotificationRead>>,
+        TError,
+        {receiptId: string},
+        TContext
+      > => {
+
+      const mutationOptions = getMarkNotificationReadMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary Mark every unread receipt of the current user as read
+ */
+export const markAllNotificationsRead = (
     
  signal?: AbortSignal
 ) => {
       
       
-      return mainInstance<string>(
-      {url: `/api/v1/notifications/subscribe`, method: 'GET', signal
+      return mainInstance<NotificationReadAllResponse>(
+      {url: `/api/v1/notifications/read-all`, method: 'POST', signal
+    },
+      );
+    }
+  
+
+
+export const getMarkAllNotificationsReadMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markAllNotificationsRead>>, TError,void, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof markAllNotificationsRead>>, TError,void, TContext> => {
+
+const mutationKey = ['markAllNotificationsRead'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof markAllNotificationsRead>>, void> = () => {
+          
+
+          return  markAllNotificationsRead()
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarkAllNotificationsReadMutationResult = NonNullable<Awaited<ReturnType<typeof markAllNotificationsRead>>>
+    
+    export type MarkAllNotificationsReadMutationError = ErrorResponse
+
+    /**
+ * @summary Mark every unread receipt of the current user as read
+ */
+export const useMarkAllNotificationsRead = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markAllNotificationsRead>>, TError,void, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof markAllNotificationsRead>>,
+        TError,
+        void,
+        TContext
+      > => {
+
+      const mutationOptions = getMarkAllNotificationsReadMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary Campaign history within the actor property scope (Owner/Staff/Admin)
+ */
+export const getNotificationHistory = (
+    params?: GetNotificationHistoryParams,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mainInstance<NotificationHistoryResponse>(
+      {url: `/api/v1/notifications/history`, method: 'GET',
+        params, signal
     },
       );
     }
@@ -466,69 +437,69 @@ export const subscribeToNotifications = (
 
 
 
-export const getSubscribeToNotificationsQueryKey = () => {
+export const getGetNotificationHistoryQueryKey = (params?: GetNotificationHistoryParams,) => {
     return [
-    `/api/v1/notifications/subscribe`
+    `/api/v1/notifications/history`, ...(params ? [params]: [])
     ] as const;
     }
 
     
-export const getSubscribeToNotificationsQueryOptions = <TData = Awaited<ReturnType<typeof subscribeToNotifications>>, TError = ErrorResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof subscribeToNotifications>>, TError, TData>>, }
+export const getGetNotificationHistoryQueryOptions = <TData = Awaited<ReturnType<typeof getNotificationHistory>>, TError = ErrorResponse>(params?: GetNotificationHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationHistory>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getSubscribeToNotificationsQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetNotificationHistoryQueryKey(params);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof subscribeToNotifications>>> = ({ signal }) => subscribeToNotifications(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNotificationHistory>>> = ({ signal }) => getNotificationHistory(params, signal);
 
       
 
       
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof subscribeToNotifications>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNotificationHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type SubscribeToNotificationsQueryResult = NonNullable<Awaited<ReturnType<typeof subscribeToNotifications>>>
-export type SubscribeToNotificationsQueryError = ErrorResponse
+export type GetNotificationHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getNotificationHistory>>>
+export type GetNotificationHistoryQueryError = ErrorResponse
 
 
-export function useSubscribeToNotifications<TData = Awaited<ReturnType<typeof subscribeToNotifications>>, TError = ErrorResponse>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof subscribeToNotifications>>, TError, TData>> & Pick<
+export function useGetNotificationHistory<TData = Awaited<ReturnType<typeof getNotificationHistory>>, TError = ErrorResponse>(
+ params: undefined |  GetNotificationHistoryParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationHistory>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof subscribeToNotifications>>,
+          Awaited<ReturnType<typeof getNotificationHistory>>,
           TError,
-          Awaited<ReturnType<typeof subscribeToNotifications>>
+          Awaited<ReturnType<typeof getNotificationHistory>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSubscribeToNotifications<TData = Awaited<ReturnType<typeof subscribeToNotifications>>, TError = ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof subscribeToNotifications>>, TError, TData>> & Pick<
+export function useGetNotificationHistory<TData = Awaited<ReturnType<typeof getNotificationHistory>>, TError = ErrorResponse>(
+ params?: GetNotificationHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationHistory>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof subscribeToNotifications>>,
+          Awaited<ReturnType<typeof getNotificationHistory>>,
           TError,
-          Awaited<ReturnType<typeof subscribeToNotifications>>
+          Awaited<ReturnType<typeof getNotificationHistory>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSubscribeToNotifications<TData = Awaited<ReturnType<typeof subscribeToNotifications>>, TError = ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof subscribeToNotifications>>, TError, TData>>, }
+export function useGetNotificationHistory<TData = Awaited<ReturnType<typeof getNotificationHistory>>, TError = ErrorResponse>(
+ params?: GetNotificationHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationHistory>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Subscribe to notifications via SSE
+ * @summary Campaign history within the actor property scope (Owner/Staff/Admin)
  */
 
-export function useSubscribeToNotifications<TData = Awaited<ReturnType<typeof subscribeToNotifications>>, TError = ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof subscribeToNotifications>>, TError, TData>>, }
+export function useGetNotificationHistory<TData = Awaited<ReturnType<typeof getNotificationHistory>>, TError = ErrorResponse>(
+ params?: GetNotificationHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationHistory>>, TError, TData>>, }
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getSubscribeToNotificationsQueryOptions(options)
+  const queryOptions = getGetNotificationHistoryQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -541,122 +512,27 @@ export function useSubscribeToNotifications<TData = Awaited<ReturnType<typeof su
 
 
 /**
- * Get notification preferences for the current user
- * @summary Get notification preferences
+ * @summary Cancel a scheduled campaign before delivery starts
  */
-export const getNotificationPreferences = (
-    
+export const cancelNotification = (
+    campaignId: string,
  signal?: AbortSignal
 ) => {
       
       
-      return mainInstance<GetNotificationPreferences200>(
-      {url: `/api/v1/notifications/preferences`, method: 'GET', signal
+      return mainInstance<NotificationCreateResponse>(
+      {url: `/api/v1/notifications/${campaignId}/cancel`, method: 'POST', signal
     },
       );
     }
   
 
 
+export const getCancelNotificationMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelNotification>>, TError,{campaignId: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cancelNotification>>, TError,{campaignId: string}, TContext> => {
 
-export const getGetNotificationPreferencesQueryKey = () => {
-    return [
-    `/api/v1/notifications/preferences`
-    ] as const;
-    }
-
-    
-export const getGetNotificationPreferencesQueryOptions = <TData = Awaited<ReturnType<typeof getNotificationPreferences>>, TError = ErrorResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationPreferences>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetNotificationPreferencesQueryKey();
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNotificationPreferences>>> = ({ signal }) => getNotificationPreferences(signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNotificationPreferences>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetNotificationPreferencesQueryResult = NonNullable<Awaited<ReturnType<typeof getNotificationPreferences>>>
-export type GetNotificationPreferencesQueryError = ErrorResponse
-
-
-export function useGetNotificationPreferences<TData = Awaited<ReturnType<typeof getNotificationPreferences>>, TError = ErrorResponse>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationPreferences>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getNotificationPreferences>>,
-          TError,
-          Awaited<ReturnType<typeof getNotificationPreferences>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetNotificationPreferences<TData = Awaited<ReturnType<typeof getNotificationPreferences>>, TError = ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationPreferences>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getNotificationPreferences>>,
-          TError,
-          Awaited<ReturnType<typeof getNotificationPreferences>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetNotificationPreferences<TData = Awaited<ReturnType<typeof getNotificationPreferences>>, TError = ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationPreferences>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get notification preferences
- */
-
-export function useGetNotificationPreferences<TData = Awaited<ReturnType<typeof getNotificationPreferences>>, TError = ErrorResponse>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationPreferences>>, TError, TData>>, }
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getGetNotificationPreferencesQueryOptions(options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
-
-  return query;
-}
-
-
-
-
-/**
- * Update notification preferences for the current user
- * @summary Update notification preferences
- */
-export const updateNotificationPreferences = (
-    notificationPreferenceUpdate: NotificationPreferenceUpdate,
- ) => {
-      
-      
-      return mainInstance<UpdateNotificationPreferences200>(
-      {url: `/api/v1/notifications/preferences`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: notificationPreferenceUpdate
-    },
-      );
-    }
-  
-
-
-export const getUpdateNotificationPreferencesMutationOptions = <TError = ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateNotificationPreferences>>, TError,{data: NotificationPreferenceUpdate}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof updateNotificationPreferences>>, TError,{data: NotificationPreferenceUpdate}, TContext> => {
-
-const mutationKey = ['updateNotificationPreferences'];
+const mutationKey = ['cancelNotification'];
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -666,10 +542,10 @@ const {mutation: mutationOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateNotificationPreferences>>, {data: NotificationPreferenceUpdate}> = (props) => {
-          const {data} = props ?? {};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelNotification>>, {campaignId: string}> = (props) => {
+          const {campaignId} = props ?? {};
 
-          return  updateNotificationPreferences(data,)
+          return  cancelNotification(campaignId,)
         }
 
         
@@ -677,91 +553,28 @@ const {mutation: mutationOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type UpdateNotificationPreferencesMutationResult = NonNullable<Awaited<ReturnType<typeof updateNotificationPreferences>>>
-    export type UpdateNotificationPreferencesMutationBody = NotificationPreferenceUpdate
-    export type UpdateNotificationPreferencesMutationError = ErrorResponse
-
-    /**
- * @summary Update notification preferences
- */
-export const useUpdateNotificationPreferences = <TError = ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateNotificationPreferences>>, TError,{data: NotificationPreferenceUpdate}, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof updateNotificationPreferences>>,
-        TError,
-        {data: NotificationPreferenceUpdate},
-        TContext
-      > => {
-
-      const mutationOptions = getUpdateNotificationPreferencesMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
- * @summary Mark notifications as read
- */
-export const markNotificationsAsRead = (
-    params?: MarkNotificationsAsReadParams,
- ) => {
-      
-      
-      return mainInstance<MarkNotificationsAsRead200>(
-      {url: `/api/v1/notifications/mark-as-read`, method: 'PUT',
-        params
-    },
-      );
-    }
-  
-
-
-export const getMarkNotificationsAsReadMutationOptions = <TError = ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markNotificationsAsRead>>, TError,{params?: MarkNotificationsAsReadParams}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof markNotificationsAsRead>>, TError,{params?: MarkNotificationsAsReadParams}, TContext> => {
-
-const mutationKey = ['markNotificationsAsRead'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof markNotificationsAsRead>>, {params?: MarkNotificationsAsReadParams}> = (props) => {
-          const {params} = props ?? {};
-
-          return  markNotificationsAsRead(params,)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type MarkNotificationsAsReadMutationResult = NonNullable<Awaited<ReturnType<typeof markNotificationsAsRead>>>
+    export type CancelNotificationMutationResult = NonNullable<Awaited<ReturnType<typeof cancelNotification>>>
     
-    export type MarkNotificationsAsReadMutationError = ErrorResponse
+    export type CancelNotificationMutationError = ErrorResponse
 
     /**
- * @summary Mark notifications as read
+ * @summary Cancel a scheduled campaign before delivery starts
  */
-export const useMarkNotificationsAsRead = <TError = ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markNotificationsAsRead>>, TError,{params?: MarkNotificationsAsReadParams}, TContext>, }
+export const useCancelNotification = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelNotification>>, TError,{campaignId: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof markNotificationsAsRead>>,
+        Awaited<ReturnType<typeof cancelNotification>>,
         TError,
-        {params?: MarkNotificationsAsReadParams},
+        {campaignId: string},
         TContext
       > => {
 
-      const mutationOptions = getMarkNotificationsAsReadMutationOptions(options);
+      const mutationOptions = getCancelNotificationMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
     }
     /**
- * Get list of active notification devices for the current user
- * @summary Get user notification devices
+ * @summary Push devices registered by the current user
  */
 export const getNotificationDevices = (
     
@@ -769,7 +582,7 @@ export const getNotificationDevices = (
 ) => {
       
       
-      return mainInstance<GetNotificationDevices200>(
+      return mainInstance<NotificationDeviceListResponse>(
       {url: `/api/v1/notifications/devices`, method: 'GET', signal
     },
       );
@@ -832,7 +645,7 @@ export function useGetNotificationDevices<TData = Awaited<ReturnType<typeof getN
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get user notification devices
+ * @summary Push devices registered by the current user
  */
 
 export function useGetNotificationDevices<TData = Awaited<ReturnType<typeof getNotificationDevices>>, TError = ErrorResponse>(
@@ -853,19 +666,18 @@ export function useGetNotificationDevices<TData = Awaited<ReturnType<typeof getN
 
 
 /**
- * Register a new device for push notifications
- * @summary Register notification device
+ * @summary Register the current device/push subscription for the current user (idempotent upsert)
  */
 export const registerNotificationDevice = (
-    notificationDeviceRegister: NotificationDeviceRegister,
+    notificationDeviceRegisterBody: NotificationDeviceRegisterBody,
  signal?: AbortSignal
 ) => {
       
       
-      return mainInstance<RegisterNotificationDevice200>(
+      return mainInstance<NotificationDeviceMutationResponse>(
       {url: `/api/v1/notifications/devices`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: notificationDeviceRegister, signal
+      data: notificationDeviceRegisterBody, signal
     },
       );
     }
@@ -873,8 +685,8 @@ export const registerNotificationDevice = (
 
 
 export const getRegisterNotificationDeviceMutationOptions = <TError = ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerNotificationDevice>>, TError,{data: NotificationDeviceRegister}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof registerNotificationDevice>>, TError,{data: NotificationDeviceRegister}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerNotificationDevice>>, TError,{data: NotificationDeviceRegisterBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof registerNotificationDevice>>, TError,{data: NotificationDeviceRegisterBody}, TContext> => {
 
 const mutationKey = ['registerNotificationDevice'];
 const {mutation: mutationOptions} = options ?
@@ -886,7 +698,7 @@ const {mutation: mutationOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof registerNotificationDevice>>, {data: NotificationDeviceRegister}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof registerNotificationDevice>>, {data: NotificationDeviceRegisterBody}> = (props) => {
           const {data} = props ?? {};
 
           return  registerNotificationDevice(data,)
@@ -898,18 +710,18 @@ const {mutation: mutationOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type RegisterNotificationDeviceMutationResult = NonNullable<Awaited<ReturnType<typeof registerNotificationDevice>>>
-    export type RegisterNotificationDeviceMutationBody = NotificationDeviceRegister
+    export type RegisterNotificationDeviceMutationBody = NotificationDeviceRegisterBody
     export type RegisterNotificationDeviceMutationError = ErrorResponse
 
     /**
- * @summary Register notification device
+ * @summary Register the current device/push subscription for the current user (idempotent upsert)
  */
 export const useRegisterNotificationDevice = <TError = ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerNotificationDevice>>, TError,{data: NotificationDeviceRegister}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerNotificationDevice>>, TError,{data: NotificationDeviceRegisterBody}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof registerNotificationDevice>>,
         TError,
-        {data: NotificationDeviceRegister},
+        {data: NotificationDeviceRegisterBody},
         TContext
       > => {
 
@@ -918,16 +730,15 @@ export const useRegisterNotificationDevice = <TError = ErrorResponse,
       return useMutation(mutationOptions, queryClient);
     }
     /**
- * Deactivate a notification device for the current user
- * @summary Remove notification device
+ * @summary Deactivate one of the current user registered devices (idempotent)
  */
 export const unregisterNotificationDevice = (
-    id: string,
+    deviceId: string,
  ) => {
       
       
-      return mainInstance<UnregisterNotificationDevice200>(
-      {url: `/api/v1/notifications/devices/${id}`, method: 'DELETE'
+      return mainInstance<NotificationDeviceMutationResponse>(
+      {url: `/api/v1/notifications/devices/${deviceId}`, method: 'DELETE'
     },
       );
     }
@@ -935,8 +746,8 @@ export const unregisterNotificationDevice = (
 
 
 export const getUnregisterNotificationDeviceMutationOptions = <TError = ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unregisterNotificationDevice>>, TError,{id: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof unregisterNotificationDevice>>, TError,{id: string}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unregisterNotificationDevice>>, TError,{deviceId: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof unregisterNotificationDevice>>, TError,{deviceId: string}, TContext> => {
 
 const mutationKey = ['unregisterNotificationDevice'];
 const {mutation: mutationOptions} = options ?
@@ -948,10 +759,10 @@ const {mutation: mutationOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unregisterNotificationDevice>>, {id: string}> = (props) => {
-          const {id} = props ?? {};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unregisterNotificationDevice>>, {deviceId: string}> = (props) => {
+          const {deviceId} = props ?? {};
 
-          return  unregisterNotificationDevice(id,)
+          return  unregisterNotificationDevice(deviceId,)
         }
 
         
@@ -964,18 +775,456 @@ const {mutation: mutationOptions} = options ?
     export type UnregisterNotificationDeviceMutationError = ErrorResponse
 
     /**
- * @summary Remove notification device
+ * @summary Deactivate one of the current user registered devices (idempotent)
  */
 export const useUnregisterNotificationDevice = <TError = ErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unregisterNotificationDevice>>, TError,{id: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unregisterNotificationDevice>>, TError,{deviceId: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof unregisterNotificationDevice>>,
         TError,
-        {id: string},
+        {deviceId: string},
         TContext
       > => {
 
       const mutationOptions = getUnregisterNotificationDeviceMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary Notification preferences of the current user (defaults filled in)
+ */
+export const getNotificationPreferences = (
+    
+ signal?: AbortSignal
+) => {
+      
+      
+      return mainInstance<NotificationPreferencesResponse>(
+      {url: `/api/v1/notifications/preferences`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+
+
+export const getGetNotificationPreferencesQueryKey = () => {
+    return [
+    `/api/v1/notifications/preferences`
+    ] as const;
+    }
+
+    
+export const getGetNotificationPreferencesQueryOptions = <TData = Awaited<ReturnType<typeof getNotificationPreferences>>, TError = ErrorResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationPreferences>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetNotificationPreferencesQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNotificationPreferences>>> = ({ signal }) => getNotificationPreferences(signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNotificationPreferences>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetNotificationPreferencesQueryResult = NonNullable<Awaited<ReturnType<typeof getNotificationPreferences>>>
+export type GetNotificationPreferencesQueryError = ErrorResponse
+
+
+export function useGetNotificationPreferences<TData = Awaited<ReturnType<typeof getNotificationPreferences>>, TError = ErrorResponse>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationPreferences>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getNotificationPreferences>>,
+          TError,
+          Awaited<ReturnType<typeof getNotificationPreferences>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetNotificationPreferences<TData = Awaited<ReturnType<typeof getNotificationPreferences>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationPreferences>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getNotificationPreferences>>,
+          TError,
+          Awaited<ReturnType<typeof getNotificationPreferences>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetNotificationPreferences<TData = Awaited<ReturnType<typeof getNotificationPreferences>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationPreferences>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Notification preferences of the current user (defaults filled in)
+ */
+
+export function useGetNotificationPreferences<TData = Awaited<ReturnType<typeof getNotificationPreferences>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationPreferences>>, TError, TData>>, }
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetNotificationPreferencesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Update push preferences of the current user (in-app always on)
+ */
+export const updateNotificationPreferences = (
+    notificationPreferencesUpdateBody: NotificationPreferencesUpdateBody,
+ ) => {
+      
+      
+      return mainInstance<NotificationPreferencesResponse>(
+      {url: `/api/v1/notifications/preferences`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: notificationPreferencesUpdateBody
+    },
+      );
+    }
+  
+
+
+export const getUpdateNotificationPreferencesMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateNotificationPreferences>>, TError,{data: NotificationPreferencesUpdateBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof updateNotificationPreferences>>, TError,{data: NotificationPreferencesUpdateBody}, TContext> => {
+
+const mutationKey = ['updateNotificationPreferences'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateNotificationPreferences>>, {data: NotificationPreferencesUpdateBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateNotificationPreferences(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateNotificationPreferencesMutationResult = NonNullable<Awaited<ReturnType<typeof updateNotificationPreferences>>>
+    export type UpdateNotificationPreferencesMutationBody = NotificationPreferencesUpdateBody
+    export type UpdateNotificationPreferencesMutationError = ErrorResponse
+
+    /**
+ * @summary Update push preferences of the current user (in-app always on)
+ */
+export const useUpdateNotificationPreferences = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateNotificationPreferences>>, TError,{data: NotificationPreferencesUpdateBody}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateNotificationPreferences>>,
+        TError,
+        {data: NotificationPreferencesUpdateBody},
+        TContext
+      > => {
+
+      const mutationOptions = getUpdateNotificationPreferencesMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary Count active accounts per role cohort for a platform broadcast (Admin only)
+ */
+export const previewPlatformNotificationAudience = (
+    notificationPlatformPreviewBody: NotificationPlatformPreviewBody,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mainInstance<NotificationPlatformPreviewResponse>(
+      {url: `/api/v1/admin/notifications/platform/preview`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: notificationPlatformPreviewBody, signal
+    },
+      );
+    }
+  
+
+
+export const getPreviewPlatformNotificationAudienceMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewPlatformNotificationAudience>>, TError,{data: NotificationPlatformPreviewBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof previewPlatformNotificationAudience>>, TError,{data: NotificationPlatformPreviewBody}, TContext> => {
+
+const mutationKey = ['previewPlatformNotificationAudience'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof previewPlatformNotificationAudience>>, {data: NotificationPlatformPreviewBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  previewPlatformNotificationAudience(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PreviewPlatformNotificationAudienceMutationResult = NonNullable<Awaited<ReturnType<typeof previewPlatformNotificationAudience>>>
+    export type PreviewPlatformNotificationAudienceMutationBody = NotificationPlatformPreviewBody
+    export type PreviewPlatformNotificationAudienceMutationError = ErrorResponse
+
+    /**
+ * @summary Count active accounts per role cohort for a platform broadcast (Admin only)
+ */
+export const usePreviewPlatformNotificationAudience = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewPlatformNotificationAudience>>, TError,{data: NotificationPlatformPreviewBody}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof previewPlatformNotificationAudience>>,
+        TError,
+        {data: NotificationPlatformPreviewBody},
+        TContext
+      > => {
+
+      const mutationOptions = getPreviewPlatformNotificationAudienceMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary Create a platform campaign for role cohorts (Admin only)
+ */
+export const createPlatformNotification = (
+    notificationPlatformCreateBody: NotificationPlatformCreateBody,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mainInstance<NotificationCreateResponse>(
+      {url: `/api/v1/admin/notifications/platform`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: notificationPlatformCreateBody, signal
+    },
+      );
+    }
+  
+
+
+export const getCreatePlatformNotificationMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPlatformNotification>>, TError,{data: NotificationPlatformCreateBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof createPlatformNotification>>, TError,{data: NotificationPlatformCreateBody}, TContext> => {
+
+const mutationKey = ['createPlatformNotification'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPlatformNotification>>, {data: NotificationPlatformCreateBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createPlatformNotification(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreatePlatformNotificationMutationResult = NonNullable<Awaited<ReturnType<typeof createPlatformNotification>>>
+    export type CreatePlatformNotificationMutationBody = NotificationPlatformCreateBody
+    export type CreatePlatformNotificationMutationError = ErrorResponse
+
+    /**
+ * @summary Create a platform campaign for role cohorts (Admin only)
+ */
+export const useCreatePlatformNotification = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPlatformNotification>>, TError,{data: NotificationPlatformCreateBody}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createPlatformNotification>>,
+        TError,
+        {data: NotificationPlatformCreateBody},
+        TContext
+      > => {
+
+      const mutationOptions = getCreatePlatformNotificationMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary Platform campaign history (Admin only; never mixed with property history)
+ */
+export const getPlatformNotificationHistory = (
+    params?: GetPlatformNotificationHistoryParams,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mainInstance<NotificationHistoryResponse>(
+      {url: `/api/v1/admin/notifications/platform/history`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+  
+
+
+
+export const getGetPlatformNotificationHistoryQueryKey = (params?: GetPlatformNotificationHistoryParams,) => {
+    return [
+    `/api/v1/admin/notifications/platform/history`, ...(params ? [params]: [])
+    ] as const;
+    }
+
+    
+export const getGetPlatformNotificationHistoryQueryOptions = <TData = Awaited<ReturnType<typeof getPlatformNotificationHistory>>, TError = ErrorResponse>(params?: GetPlatformNotificationHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformNotificationHistory>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPlatformNotificationHistoryQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlatformNotificationHistory>>> = ({ signal }) => getPlatformNotificationHistory(params, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlatformNotificationHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPlatformNotificationHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getPlatformNotificationHistory>>>
+export type GetPlatformNotificationHistoryQueryError = ErrorResponse
+
+
+export function useGetPlatformNotificationHistory<TData = Awaited<ReturnType<typeof getPlatformNotificationHistory>>, TError = ErrorResponse>(
+ params: undefined |  GetPlatformNotificationHistoryParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformNotificationHistory>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPlatformNotificationHistory>>,
+          TError,
+          Awaited<ReturnType<typeof getPlatformNotificationHistory>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPlatformNotificationHistory<TData = Awaited<ReturnType<typeof getPlatformNotificationHistory>>, TError = ErrorResponse>(
+ params?: GetPlatformNotificationHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformNotificationHistory>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPlatformNotificationHistory>>,
+          TError,
+          Awaited<ReturnType<typeof getPlatformNotificationHistory>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPlatformNotificationHistory<TData = Awaited<ReturnType<typeof getPlatformNotificationHistory>>, TError = ErrorResponse>(
+ params?: GetPlatformNotificationHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformNotificationHistory>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Platform campaign history (Admin only; never mixed with property history)
+ */
+
+export function useGetPlatformNotificationHistory<TData = Awaited<ReturnType<typeof getPlatformNotificationHistory>>, TError = ErrorResponse>(
+ params?: GetPlatformNotificationHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformNotificationHistory>>, TError, TData>>, }
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPlatformNotificationHistoryQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Cancel a scheduled platform campaign before delivery starts (Admin only)
+ */
+export const cancelPlatformNotification = (
+    campaignId: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mainInstance<NotificationCreateResponse>(
+      {url: `/api/v1/admin/notifications/platform/${campaignId}/cancel`, method: 'POST', signal
+    },
+      );
+    }
+  
+
+
+export const getCancelPlatformNotificationMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelPlatformNotification>>, TError,{campaignId: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cancelPlatformNotification>>, TError,{campaignId: string}, TContext> => {
+
+const mutationKey = ['cancelPlatformNotification'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelPlatformNotification>>, {campaignId: string}> = (props) => {
+          const {campaignId} = props ?? {};
+
+          return  cancelPlatformNotification(campaignId,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CancelPlatformNotificationMutationResult = NonNullable<Awaited<ReturnType<typeof cancelPlatformNotification>>>
+    
+    export type CancelPlatformNotificationMutationError = ErrorResponse
+
+    /**
+ * @summary Cancel a scheduled platform campaign before delivery starts (Admin only)
+ */
+export const useCancelPlatformNotification = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelPlatformNotification>>, TError,{campaignId: string}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cancelPlatformNotification>>,
+        TError,
+        {campaignId: string},
+        TContext
+      > => {
+
+      const mutationOptions = getCancelPlatformNotificationMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
     }

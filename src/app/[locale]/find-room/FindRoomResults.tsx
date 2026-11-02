@@ -298,11 +298,13 @@ export function FindRoomResults({
             <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-slate-950">
               {t("publishedListingsTitle")}
             </h2>
-            <p className="mt-2 text-sm text-slate-600" aria-live="polite">
-              {listingsQuery.isFetching && result
-                ? t("updatingResults")
-                : t("resultsCount", { count: result?.count ?? 0 })}
-            </p>
+            {!listingsQuery.isError && (
+              <p className="mt-2 text-sm text-slate-600" aria-live="polite">
+                {listingsQuery.isFetching
+                  ? t("updatingResults")
+                  : t("resultsCount", { count: result?.count ?? 0 })}
+              </p>
+            )}
           </div>
           <Link
             href="/owner-application"

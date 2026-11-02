@@ -1,16 +1,18 @@
 "use client";
 
-import { Bell, LogOut, Settings, UserRound } from "lucide-react";
+import { LayoutDashboard, LogOut, Settings, UserRound } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Avatar } from "@/components/ui/avatar";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { NotificationBell } from "@/components/layout/notification-bell";
 import { useAuthStore } from "@/lib/stores";
 import { useInvalidate } from "@/lib/query/invalidate";
 import { useLogout } from "@api/endpoints/authentication";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useRouter, usePathname } from "@/i18n/navigation";
 import { workspaceFromPath, workspaceHref } from "@/lib/auth/workspace-routes";
+import { ROLE_DASHBOARD_ROUTES, type UserRole } from "@/lib/types/user";
 
 export function Header() {
   const router = useRouter();
@@ -18,6 +20,7 @@ export function Header() {
   const t = useTranslations("navigation.header");
   const { user, clearAuth } = useAuthStore();
   const workspace = workspaceFromPath(pathname) ?? user?.primaryRole ?? user?.role;
+  const workspaces = (user?.dashboardCapabilities ?? []) as UserRole[];
   const logoutMutation = useLogout();
   const invalidate = useInvalidate();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -61,24 +64,8 @@ export function Header() {
       <div className="flex items-center gap-3">
         <LanguageSwitcher variant="dark" />
 
-        {/* Notification */}
-        <button
-          aria-label={t("notifications")}
-          className="relative flex h-10 w-10 items-center justify-center rounded-lg border transition-colors"
-          style={{ color: "var(--text-muted)", borderColor: "var(--border)" }}
-          onMouseEnter={(e) => {
-            (e.currentTarget as HTMLElement).style.background = "var(--surface-subtle)";
-          }}
-          onMouseLeave={(e) => {
-            (e.currentTarget as HTMLElement).style.background = "transparent";
-          }}
-        >
-          <Bell className="h-5 w-5" />
-          <span
-            className="absolute top-2 right-2 h-2 w-2 rounded-full"
-            style={{ background: "var(--danger)" }}
-          />
-        </button>
+        {/* Notification (Task 43): unread badge + inbox + web-push opt-in */}
+        <NotificationBell />
 
         {/* User Dropdown */}
         <DropdownMenu.Root>
@@ -122,6 +109,49 @@ export function Header() {
                 className="my-1 h-px"
                 style={{ background: "var(--border-subtle)" }}
               />
+              {/* Task 45 §13.3: quick workspace switcher. Entries mirror the
+                  server-computed dashboardCapabilities — the Tenant entry only
+                  appears when the backend confirms a qualifying tenancy, and
+                  switching never changes the signed-in user identity. */}
+              {workspaces.length > 0 && (
+                <>
+                  <DropdownMenu.Label
+                    className="px-3 py-1.5 text-[11px] font-semibold tracking-wider uppercase"
+                    style={{ color: "var(--text-muted)" }}
+                  >
+                    {t("workspaces")}
+                  </DropdownMenu.Label>
+                  {workspaces.map((role) => {
+                    const current = role === workspace;
+                    return (
+                      <DropdownMenu.Item
+                        key={role}
+                        className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors outline-none"
+                        style={{ color: current ? "var(--primary)" : "var(--text-secondary)" }}
+                        onSelect={() => router.push(ROLE_DASHBOARD_ROUTES[role])}
+                      >
+                        <LayoutDashboard
+                          className="h-4 w-4"
+                          style={{ color: "var(--text-muted)" }}
+                        />
+                        {t(`workspaceRoles.${role}`)}
+                        {current && (
+                          <span
+                            className="ml-auto text-[11px]"
+                            style={{ color: "var(--text-muted)" }}
+                          >
+                            {t("workspaceCurrent")}
+                          </span>
+                        )}
+                      </DropdownMenu.Item>
+                    );
+                  })}
+                  <DropdownMenu.Separator
+                    className="my-1 h-px"
+                    style={{ background: "var(--border-subtle)" }}
+                  />
+                </>
+              )}
               <DropdownMenu.Item
                 className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors outline-none"
                 style={{ color: "var(--text-secondary)" }}

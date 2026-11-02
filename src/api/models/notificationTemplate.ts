@@ -1,26 +1,19 @@
 /* eslint-disable */
-import type { NotificationTemplateType } from './notificationTemplateType';
-import type { NotificationTemplateChannel } from './notificationTemplateChannel';
 import type { NotificationTemplateStatus } from './notificationTemplateStatus';
 
 export interface NotificationTemplate {
   id: string;
   code: string;
   name: string;
-  type: NotificationTemplateType;
-  channel: NotificationTemplateChannel;
-  content: string;
+  type: string;
+  channel: string;
   /** @nullable */
   subject: string | null;
-  /** @nullable */
-  description: string | null;
-  /** @nullable */
-  variables: string[] | null;
+  content: string;
+  variables: string[];
   status: NotificationTemplateStatus;
   /** @nullable */
-  created_by: string | null;
-  /** @nullable */
-  updated_by: string | null;
+  description: string | null;
   created_at: string;
   updated_at: string;
 }

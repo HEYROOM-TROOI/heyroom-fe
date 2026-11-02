@@ -1,10 +1,11 @@
 /* eslint-disable */
-import type { NotificationListData } from './notificationListData';
+import type { NotificationListResponseData } from './notificationListResponseData';
 import type { Error } from './error';
 
 export interface NotificationListResponse {
   success: boolean;
-  data?: NotificationListData;
+  /** @nullable */
+  data?: NotificationListResponseData;
   /** @nullable */
   trace_id: string | null;
   timestamp: string;

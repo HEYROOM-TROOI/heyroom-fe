@@ -2,7 +2,8 @@
   "root": {
     "title": "Notifications",
     "description": "Send notifications to residents through multiple channels",
-    "sendAction": "Send notification"
+    "sendAction": "Send notification",
+    "inboxDescription": "Your notification inbox and push preferences"
   },
   "quickLinks": {
     "create": {
@@ -16,12 +17,17 @@
     "templates": {
       "title": "Notification templates",
       "description": "Manage reusable content templates"
+    },
+    "platform": {
+      "title": "Platform notifications",
+      "description": "Send per role cohort platform-wide (Admin)"
     }
   },
   "recent": {
     "title": "Recent notifications",
     "viewAll": "View all",
-    "empty": "No notifications yet"
+    "empty": "No notifications yet",
+    "loading": "Loading..."
   },
   "channel": {
     "in_app": "In-app",
@@ -32,7 +38,7 @@
   },
   "create": {
     "title": "Send notification",
-    "description": "Create and send notifications to residents",
+    "description": "Create and send a notification to residents within your properties",
     "cancel": "Cancel",
     "sendNowButton": "Send now",
     "contentTitle": "Notification content",
@@ -46,17 +52,25 @@
     "target": {
       "all": {
         "label": "All residents",
-        "description": "Send to every current resident"
+        "description": "Send to every eligible resident of the property"
       },
       "building": {
         "label": "By building",
-        "description": "Send to residents of one building"
+        "description": "Send to residents living in one building"
       },
       "apartment": {
         "label": "By apartment",
         "description": "Send to residents of a specific apartment"
       },
       "tenant": {
+        "label": "Individual",
+        "description": "Send directly to one resident"
+      },
+      "room": {
+        "label": "By room",
+        "description": "Send to residents of one room"
+      },
+      "individual": {
         "label": "Individual",
         "description": "Send directly to one resident"
       }
@@ -98,7 +112,44 @@
     "errorNoBuilding": "Please select a building",
     "errorNoApartment": "Please select an apartment",
     "errorNoResident": "Please select a resident",
-    "apiError": "An error occurred while sending the notification"
+    "apiError": "An error occurred while sending the notification",
+    "reset": "Reset",
+    "contentSection": "Content / Audience / Channels / Schedule",
+    "typeLabel": "Notification type",
+    "type": {
+      "announcement": "Announcement",
+      "reminder": "Reminder",
+      "billing": "Billing",
+      "payment": "Payment",
+      "contract": "Contract",
+      "incident": "Incident",
+      "system_alert": "System alert",
+      "security_alert": "Security alert"
+    },
+    "audienceSection": "Recipients",
+    "propertyLabel": "Property *",
+    "propertyPlaceholder": "Select a property",
+    "buildingLabel": "Building *",
+    "buildingPlaceholder": "Select a building",
+    "roomLabel": "Room *",
+    "roomPlaceholder": "Select a room",
+    "residentLabel": "Resident *",
+    "residentPlaceholder": "Select a resident",
+    "channelSection": "Channels",
+    "channelUnsupported": "Not supported yet",
+    "scheduleLabel": "Schedule",
+    "scheduleNow": "Send now",
+    "scheduleLater": "Schedule for later",
+    "scheduleTimeLabel": "Send at",
+    "scheduleTimezone": "Vietnam time +07",
+    "priorityLabel": "Priority",
+    "deliveryHint": "In-app arrives in the inbox immediately. Push is queued through OneSignal to devices with notifications enabled; push errors never affect the In-app inbox.",
+    "sending": "Sending...",
+    "submit": "Send notification",
+    "successToastWithCount": "Notification created for {count} recipient(s)",
+    "broadcastConfirmTitle": "Send to all residents?",
+    "broadcastConfirmDescription": "This notification will be sent to every eligible resident of the selected property. Continue?",
+    "broadcastConfirmSubmit": "Send to everyone"
   },
   "history": {
     "title": "Notification history",
@@ -124,13 +175,31 @@
       "read": "Read",
       "failed": "Failed",
       "time": "Time",
-      "status": "Status"
+      "status": "Status",
+      "recipients": "recipients",
+      "actions": "Actions"
     },
     "status": {
       "sent": "Sent",
       "scheduled": "Scheduled",
-      "failed": "Failed"
-    }
+      "failed": "Failed",
+      "all": "All statuses",
+      "queued": "Queued",
+      "cancelled": "Cancelled"
+    },
+    "loadError": "Could not load the delivery history",
+    "empty": "No notification campaigns with the current filter",
+    "audience": {
+      "all": "Whole property",
+      "building": "By building",
+      "room": "By room",
+      "individual": "Individual"
+    },
+    "cancelAction": "Cancel",
+    "cancelSuccessToast": "Campaign cancelled",
+    "cancelErrorToast": "Could not cancel the campaign",
+    "cancelConfirmTitle": "Cancel this campaign?",
+    "cancelConfirmDescription": "“{title}” will no longer be sent if delivery has not started."
   },
   "templates": {
     "title": "Notification templates",
@@ -192,7 +261,15 @@
         "SYSTEM_ALERT": "System alert",
         "TRANSACTIONAL": "Transactional",
         "REMINDER": "Reminder",
-        "ANNOUNCEMENT": "General announcement"
+        "ANNOUNCEMENT": "General announcement",
+        "announcement": "Announcement",
+        "reminder": "Reminder",
+        "billing": "Billing",
+        "payment": "Payment",
+        "contract": "Contract",
+        "incident": "Incident",
+        "system_alert": "System alert",
+        "security_alert": "Security alert"
       },
       "channel": {
         "SMS": "SMS",
@@ -201,7 +278,9 @@
         "ZALO_OA": "Zalo OA",
         "APP_PUSH": "App Push",
         "IN_APP": "In App",
-        "WEB_PUSH": "Web Push"
+        "WEB_PUSH": "Web Push",
+        "in_app": "In-app",
+        "push": "Push"
       },
       "status": {
         "ACTIVE": "Active",
@@ -213,5 +292,64 @@
       "createApiError": "An error occurred while creating the template",
       "updateApiError": "An error occurred while updating the template"
     }
+  },
+  "bell": {
+    "openAria": "Open notifications",
+    "title": "Notifications",
+    "markAll": "Mark all read",
+    "markAllError": "Could not mark notifications as read",
+    "enablePush": "Enable push notifications",
+    "pushEnabled": "Push notifications enabled",
+    "pushDenied": "Notification permission not granted",
+    "pushHowToEnable": "Re-enable push notifications",
+    "pushDeniedHint": "Notifications are blocked in this browser. Re-allow them from the site settings.",
+    "pushNotConfigured": "Push notifications are not configured",
+    "pushSubscriptionPending": "Browser permission granted but the subscription is not ready — try again shortly",
+    "pushRegisterFailed": "Device registration with the server failed — push may not arrive; try again"
+  },
+  "platform": {
+    "description": "Platform notifications per role cohort — separate from the Owner sending area",
+    "composerTitle": "Compose platform notification",
+    "rolesLabel": "Recipient cohorts",
+    "rolesHint": "Pick one or more role cohorts. Eligible counts are confirmed server-side on preview.",
+    "adminRoleHint": "Unchecked by default to avoid self-sending to admins; select only to notify operators explicitly",
+    "role": {
+      "owner": "Owners",
+      "staff": "Staff",
+      "tenant": "Tenants",
+      "admin": "Admins"
+    },
+    "previewAction": "Preview audience",
+    "previewing": "Counting...",
+    "previewError": "Could not preview the audience",
+    "previewTitle": "Eligible accounts: {count}",
+    "previewEmpty": "No eligible accounts in the selected cohorts",
+    "successToastWithCount": "Platform campaign created for {count} recipients",
+    "apiError": "Could not send the platform notification",
+    "cancelToast": "Campaign cancelled",
+    "historyTitle": "Platform notification history",
+    "broadcastConfirmTitle": "Send platform broadcast?",
+    "broadcastConfirmDescription": "This creates in-app receipts for {count} eligible accounts and queues push for registered devices.",
+    "broadcastConfirmSubmit": "Confirm send",
+    "deliveryHint": "In-app is written to inboxes immediately; push counts as sent only when OneSignal accepts it for a registered device. Unsupported channels cannot be selected."
+  },
+  "settings": {
+    "title": "Push settings",
+    "browserPermission": "Browser permission",
+    "sdkSubscription": "OneSignal subscription",
+    "backendRegistration": "Backend device registration",
+    "state": {
+      "granted": "Granted",
+      "denied": "Blocked",
+      "default": "Not asked",
+      "active": "Connected",
+      "missing": "Missing"
+    },
+    "enableAction": "Enable / retry",
+    "enabling": "Enabling...",
+    "savedToast": "Push preferences saved",
+    "saveError": "Could not save preferences",
+    "categoriesTitle": "Push categories",
+    "inAppAlwaysOn": "In-app is always on for your account; the options below apply to the push channel only."
   }
 }

@@ -1,30 +1,17 @@
 /* eslint-disable */
-import type { GetNotificationsSortOrder } from './getNotificationsSortOrder';
+import type { GetNotificationsUnreadOnly } from './getNotificationsUnreadOnly';
 
 export type GetNotificationsParams = {
 /**
- * filter, visit https://www.npmjs.com/package/sequelize-api-paginate for syntax
- */
-filters?: string;
-/**
- * sortField, visit https://www.npmjs.com/package/sequelize-api-paginate for syntax
- */
-sortField?: string;
-/**
- * sort order, visit https://www.npmjs.com/package/sequelize-api-paginate for syntax
- */
-sortOrder?: GetNotificationsSortOrder;
-/**
- * page, visit https://www.npmjs.com/package/sequelize-api-paginate for syntax
  * @minimum 0
  * @exclusiveMinimum
  */
 page?: number;
 /**
- * pageSize, visit https://www.npmjs.com/package/sequelize-api-paginate for syntax
  * @minimum 0
- * @maximum 100
+ * @maximum 50
  * @exclusiveMinimum
  */
 pageSize?: number;
+unread_only?: GetNotificationsUnreadOnly;
 };

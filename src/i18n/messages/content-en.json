@@ -1,130 +1,108 @@
 {
   "posts": {
     "list": {
-      "title": "Posts",
-      "description": "Manage posts with the features available here. A post saved here is not yet published to the public HeyRoom homepage/blog.",
-      "createButton": "Create post",
-      "searchPlaceholder": "Search post titles...",
-      "loading": "Loading list...",
-      "loadError": "Failed to load the post list.",
-      "empty": "No posts found"
-    },
-    "table": {
-      "title": "Title",
-      "author": "Author",
-      "scope": "Scope",
-      "status": "Status",
-      "time": "Time"
+      "title": "My articles",
+      "description": "Draft, submit and track moderation feedback. Articles go public only after admin approval.",
+      "createButton": "New article",
+      "searchPlaceholder": "Search by title...",
+      "loading": "Loading articles...",
+      "loadError": "Failed to load articles.",
+      "empty": "No articles yet. Write your first one."
     },
     "filter": {
       "all": "All",
-      "published": "Published",
-      "draft": "Draft",
-      "archived": "Unpublished"
+      "DRAFT": "Drafts",
+      "PENDING_REVIEW": "Pending review",
+      "CHANGES_REQUESTED": "Changes requested",
+      "PUBLISHED": "Published",
+      "REJECTED": "Rejected",
+      "ARCHIVED": "Archived"
     },
     "status": {
-      "published": "Published",
-      "draft": "Draft",
-      "archived": "Unpublished",
-      "unknown": "Unknown"
+      "DRAFT": "Draft",
+      "PENDING_REVIEW": "Pending review",
+      "CHANGES_REQUESTED": "Changes requested",
+      "PUBLISHED": "Published",
+      "REJECTED": "Rejected",
+      "ARCHIVED": "Archived"
     },
-    "scope": {
-      "all": "All",
-      "building": "By building",
-      "room": "By room",
-      "unknown": "Unknown",
-      "allBuildingsOption": "All buildings",
-      "unnamed": "Unnamed",
-      "sectionTitle": "Display scope",
-      "buildingLabel": "Building",
-      "roomLabel": "Rooms",
-      "buildingsError": "Failed to load the building list.",
-      "allBuildingsHint": "This post will be shown to all buildings.",
-      "roomsLoading": "Loading rooms...",
-      "roomsError": "Failed to load the room list.",
-      "roomsEmptyEdit": "This building has no rooms yet, or the rooms API has not returned data.",
-      "roomsEmptyCreate": "This building has no rooms yet.",
-      "roomsSelected": "{count} rooms selected"
+    "statusHint": {
+      "DRAFT": "Only you can see this draft. Submit it for review to get it published.",
+      "PENDING_REVIEW": "Waiting for admin review. You cannot edit until there is a response.",
+      "CHANGES_REQUESTED": "The admin requested changes — see the note below, then edit and resubmit.",
+      "PUBLISHED": "This article is public. New edits wait for review; the live version stays untouched.",
+      "REJECTED": "Rejected — check the reason, edit the content and resubmit.",
+      "ARCHIVED": "Archived and no longer shown publicly."
+    },
+    "category": {
+      "NEWS": "News",
+      "RENTAL_SKILL": "Renting skills",
+      "EXPERIENCE": "Experiences"
+    },
+    "table": {
+      "title": "Title",
+      "category": "Topic",
+      "status": "Status",
+      "updated": "Updated",
+      "reviewNote": "Moderation feedback",
+      "noNote": "—",
+      "actions": "Actions"
     },
     "actions": {
-      "back": "Back",
       "edit": "Edit",
-      "delete": "Delete",
-      "archive": "Unpublish",
-      "saveDraft": "Save draft",
-      "publishNow": "Publish now",
-      "updateAndPublish": "Update & Publish",
-      "cancel": "Cancel"
-    },
-    "dialog": {
-      "deleteTitle": "Delete post",
-      "deleteDescription": "Are you sure you want to delete this post?"
-    },
-    "messages": {
-      "deleteFailed": "Failed to delete the post",
-      "archiveFailed": "Failed to unpublish the post"
-    },
-    "detail": {
-      "title": "Post details",
-      "idLabel": "ID: {id}",
-      "loading": "Loading...",
-      "loadError": "Failed to load the post",
-      "attachments": "Attachments",
-      "attachmentAlt": "Post image",
-      "noAttachments": "This post has no attached images",
-      "untitled": "Untitled",
-      "scopeLabel": "Scope: {scope}",
-      "sidebarStatus": "Status",
-      "sidebarAuthor": "Author",
-      "sidebarScope": "Scope",
-      "sidebarPublishedAt": "Published at"
+      "submit": "Submit for review",
+      "archive": "Archive",
+      "cancel": "Cancel",
+      "submitConfirmTitle": "Send this article for review?",
+      "submitConfirmBody": "The article will be queued for admin moderation. You cannot edit it while it waits.",
+      "archiveConfirmTitle": "Archive this article?",
+      "archiveConfirmBody": "It will no longer be shown publicly on HeyRoom.",
+      "submitSuccess": "Submitted for review.",
+      "archiveSuccess": "Article archived.",
+      "updateSuccess": "Changes saved.",
+      "createSuccess": "Draft created.",
+      "viewPublic": "View public article"
     },
     "form": {
-      "editTitle": "Edit post",
-      "createTitle": "Create a new post",
-      "createDescription": "The post will appear on the resident board in the mobile app",
-      "loading": "Loading post data...",
-      "titleRequired": "Title is required",
-      "contentRequired": "Content is required",
-      "scopeRequiredEdit": "Please select a specific building or room when setting the post to private",
-      "scopeRequiredCreate": "Please select a building or room when making the post private",
-      "updateSuccess": "Post updated successfully",
-      "updateFailedWithMessage": "Update failed:\n{message}",
-      "saveDraftFailedWithMessage": "Failed to save draft:\n{message}",
-      "publishFailedWithMessage": "Failed to publish:\n{message}",
-      "unknownError": "Unknown error",
-      "errorLine": "{field}: {message}",
-      "errorFieldFallback": "Data",
-      "errorInvalidFallback": "Invalid",
+      "newTitle": "New article",
+      "editTitle": "Edit article",
+      "title": "Title",
+      "titlePlaceholder": "e.g. Room viewing checklist",
+      "category": "Topic",
+      "locale": "Language",
+      "locale_vi": "Tiếng Việt",
+      "locale_en": "English",
+      "excerpt": "Excerpt",
+      "excerptPlaceholder": "One or two sentences shown in the list...",
+      "content": "Content",
+      "contentPlaceholder": "Article body. Use a blank line for paragraphs, start lines with \"- \" for bullets and **bold** for emphasis.",
+      "authorDisplayName": "Display name",
+      "authorDisplayNamePlaceholder": "Leave empty to use your account name",
+      "seoTitle": "SEO title (optional)",
+      "seoDescription": "SEO description (optional)",
+      "cover": "Cover image",
+      "coverHint": "JPG/PNG/WebP image shown with the published article.",
+      "coverUploading": "Uploading...",
+      "coverRemove": "Remove image",
+      "saveDraft": "Save draft",
+      "saveChanges": "Save changes",
+      "submitForReview": "Save and submit",
       "saving": "Saving...",
-      "updating": "Updating...",
-      "contentSectionTitle": "Post content",
-      "titleLabel": "Title *",
-      "titlePlaceholder": "Enter the post title...",
-      "contentLabel": "Content *",
-      "contentPlaceholder": "Enter the post content..."
+      "revisionNotice": "This article is public. Your changes will be saved as a revision awaiting review — the live version stays until an admin approves.",
+      "publishedViewSlug": "Public URL"
     },
-    "image": {
-      "title": "Attachments",
-      "uploadButton": "Upload image",
-      "dragHint": "Drag and drop an image here or click to upload",
-      "formatHint": "PNG, JPG, up to 5MB per image",
-      "removeTitle": "Remove image",
-      "altFallback": "Post image",
-      "selectImage": "Please choose an image file",
-      "tooLarge": "Image must not exceed 5MB",
-      "uploadFailed": "Image upload failed: {message}"
-    },
-    "properties": {
-      "title": "Post properties",
-      "visibility": "Access level",
-      "public": "Public",
-      "private": "Private",
-      "publicHint": "Anyone can see this post",
-      "privateHint": "Only signed-in users can see it",
-      "featuredCheckbox": "Featured, pin to top",
-      "featuredTitle": "Featured post",
-      "featuredHint": "Turn on to push the post to the top of the list"
+    "review": {
+      "noteTitle": "Admin feedback",
+      "noNote": "No feedback yet.",
+      "pendingRevisionTitle": "Revision awaiting review",
+      "noPendingRevision": "No revision is pending.",
+      "revisionNumber": "Revision {number}",
+      "submittedAt": "Submitted at",
+      "reviewedAt": "Reviewed at",
+      "decision": "Decision",
+      "decision_REQUEST_CHANGES": "Changes requested",
+      "decision_REJECTED": "Rejected",
+      "decision_APPROVED": "Approved"
     }
   },
   "propertyInquiries": {
@@ -341,6 +319,55 @@
       "active": "On",
       "inactive": "Off",
       "hiddenValuesNote": "Configuration values are hidden here. This screen only inventories status; there is no editing form per business schema yet."
+    }
+  },
+  "postsAdmin": {
+    "list": {
+      "title": "Article moderation",
+      "description": "The queue holds first submissions and revisions of published articles. Approve to publish, or request changes/reject with a reason.",
+      "loading": "Loading queue...",
+      "loadError": "Failed to load the review queue.",
+      "empty": "Nothing is waiting for review.",
+      "refresh": "Refresh"
+    },
+    "filter": {
+      "all": "All topics",
+      "NEWS": "News",
+      "RENTAL_SKILL": "Renting skills",
+      "EXPERIENCE": "Experiences"
+    },
+    "table": {
+      "title": "Title",
+      "author": "Author",
+      "category": "Topic",
+      "submittedAt": "Submitted",
+      "kind": "Type",
+      "kind_new": "First submission",
+      "kind_revision": "Revision of published post",
+      "status": "Status",
+      "actions": "Actions",
+      "view": "Open"
+    },
+    "detail": {
+      "candidateTitle": "Submitted content",
+      "currentTitle": "Currently published version",
+      "excerpt": "Excerpt",
+      "category": "Topic",
+      "reasonLabel": "Reason (required for request changes / reject)",
+      "reasonPlaceholder": "Explain what needs to change, or why it is rejected...",
+      "approve": "Approve and publish",
+      "requestChanges": "Request changes",
+      "reject": "Reject",
+      "cancel": "Close",
+      "approveConfirmTitle": "Approve and publish this article?",
+      "approveConfirmBody": "The submitted content will become the public version immediately.",
+      "approveConfirmBodyRevision": "The revision will replace the currently published version.",
+      "approveSuccess": "Approved and published.",
+      "requestChangesSuccess": "Changes requested.",
+      "rejectSuccess": "Article rejected.",
+      "nothingToReview": "This post has nothing waiting for review.",
+      "archive": "Archive (remove from public)",
+      "archiveSuccess": "Article archived."
     }
   }
 }

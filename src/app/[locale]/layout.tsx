@@ -6,10 +6,11 @@ import { NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing, isAppLocale, type AppLocale } from "@/i18n/routing";
 import { ToastLocaleSync } from "@/components/i18n/toast-locale-sync";
+import siteUrl from "@/lib/configs/site-url";
 import "@/lib/styles/globals.css";
 import { Providers } from "@/providers";
 
-const SITE_URL = "https://heyroom-dev.meucorp.com";
+const SITE_URL = siteUrl;
 const SEO_IMAGE = `${SITE_URL}/ThumnailSeo.png`;
 
 export function generateStaticParams() {

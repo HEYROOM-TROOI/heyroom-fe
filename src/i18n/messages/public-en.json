@@ -2,8 +2,8 @@
   "header": {
     "findRoom": "Find a room",
     "services": "Services",
-    "blog": "Guides",
-    "about": "About HeyRoom",
+    "blog": "Articles",
+    "about": "About",
     "login": "Log in",
     "manageProperties": "Manage properties",
     "forLandlords": "For landlords",
@@ -161,46 +161,51 @@
     }
   },
   "blog": {
-    "metaTitle": "Rental guides",
-    "metaDescription": "Useful questions and checks to go through before viewing and renting a room.",
-    "backHome": "Home",
-    "pageTitle": "Guides to make your room viewing clearer.",
-    "pageIntro": "A few practical tips to prepare before meeting a landlord. Confirm the price, room condition and specific terms directly with the renting side.",
-    "tocAria": "Guide table of contents",
-    "readyCta": "Ready to browse the sample spaces on HeyRoom?",
-    "viewListings": "View listings",
-    "guides": {
-      "checklist": {
-        "title": "Room viewing checklist",
-        "intro": "Take time to check the things that can affect daily living.",
-        "points": [
-          "Open the windows and check the light and airflow.",
-          "Try the door locks, taps, power sockets and the appliances being handed over.",
-          "Look at the walkways, parking area and shared living spaces.",
-          "Ask how to report issues and how quickly the landlord usually responds."
-        ]
-      },
-      "fees": {
-        "title": "Ask about every fee",
-        "intro": "Ask the landlord to list every fee so both sides know them before agreeing.",
-        "points": [
-          "Rent, deposit and the monthly payment date.",
-          "How electricity, water, internet, parking and other services are charged.",
-          "Which fees are per person, per room or based on usage.",
-          "How meter readings are recorded and what happens if figures need checking."
-        ]
-      },
-      "meeting": {
-        "title": "Prepare the meeting with the landlord",
-        "intro": "Viewing in person helps you check the room and discuss rental terms with the person in charge.",
-        "points": [
-          "Message ahead with your expected time and wait for the landlord to confirm.",
-          "Confirm the address, who you will meet and the contact phone number.",
-          "Note any open questions to raise on site.",
-          "Only agree to a deposit after viewing the room and understanding all the terms."
-        ]
-      }
-    }
+    "metaTitle": "Articles — HeyRoom",
+    "metaDescription": "HeyRoom news, renting skills and shared experiences — every article is reviewed before publication.",
+    "pageTitle": "Articles",
+    "pageIntro": "Product news, renting skills and shared experiences. Every article is reviewed before it goes public.",
+    "filterAria": "Filter by topic",
+    "empty": "No articles in this topic yet.",
+    "loadError": "Could not load articles. Please try again later.",
+    "noCover": "No cover image",
+    "minutes": "min read",
+    "paginationAria": "Article pagination",
+    "navLabel": "Articles",
+    "metaNotFound": "Article not found",
+    "breadcrumbAria": "Breadcrumb",
+    "updatedAt": "updated",
+    "readyCta": "Ready to browse the spaces listed on HeyRoom?",
+    "viewListings": "Browse listings",
+    "category": {
+      "all": "All",
+      "NEWS": "News",
+      "RENTAL_SKILL": "Renting skills",
+      "EXPERIENCE": "Experiences"
+    },
+    "backHome": "Back to blog",
+    "featuredHeading": "Featured stories",
+    "feedEmpty": "No articles to show here yet.",
+    "ownerCtaTitle": "Are you a landlord?",
+    "ownerCtaBody": "Register to get approved and share your property-management experience.",
+    "ownerCtaConfirmedTitle": "Share your experience",
+    "ownerCtaConfirmedBody": "Write a new article in My articles and submit it for review.",
+    "searchLabel": "Search articles",
+    "searchPlaceholder": "Search articles by keyword...",
+    "searchSubmit": "Search",
+    "sidebarAria": "Blog extras",
+    "sidebarTopicsAria": "Blog topics",
+    "sidebarTopicsTitle": "Topics",
+    "sidebarFindRoomTitle": "Start finding a room",
+    "sidebarFindRoomBody": "Browse rooms listed on HeyRoom and book a viewing directly.",
+    "topicNavAria": "Browse by topic",
+    "viewAll": "View all",
+    "kicker": "HeyRoom · Articles",
+    "retry": "Try again",
+    "clearFilters": "Clear filters",
+    "searchResultsHeading": "Search results",
+    "feedHeading": "Latest updates",
+    "relatedHeading": "More in this topic"
   },
   "privacy": {
     "metaTitle": "Privacy Policy",
@@ -345,13 +350,14 @@
     "tagline": "Find the right home and connect your rental journey with management tools built for landlords.",
     "exploreTitle": "Explore",
     "findRoom": "Find a room",
-    "guides": "Rental guides",
+    "guides": "Articles",
     "services": "HeyRoom services",
     "accountTitle": "Account",
     "forLandlords": "For landlords",
     "login": "Log in",
     "privacy": "Privacy policy",
-    "copyright": "© 2026 HeyRoom · Room search and rental property management platform."
+    "copyright": "© 2026 HeyRoom · Room search and rental property management platform.",
+    "about": "About"
   },
   "homeSearch": {
     "cityHcm": "Ho Chi Minh City",
@@ -518,5 +524,48 @@
     "formEyebrow": "CONTACT",
     "formTitle": "Send a rental request",
     "formIntro": "Pick a room and leave your contact details for the landlord to accept. You do not need to upload identity documents at this step."
+  },
+  "about": {
+    "metaTitle": "About — HeyRoom",
+    "metaDescription": "HeyRoom helps renters view and book rooms, and helps landlords manage rooms, contracts, invoices and residents in one place.",
+    "pageTitle": "HeyRoom — room rentals and property management",
+    "pageIntro": "HeyRoom connects renters with landlords and supports daily room operations: listings, viewing requests, contracts, invoices and payments.",
+    "forTenantsTitle": "For renters",
+    "forTenantsBody": "Search rooms by area, browse photos and clear pricing, book a viewing directly with the landlord, and follow your contract and bills after moving in.",
+    "forTenantsCta": "Find a room",
+    "forOwnersTitle": "For landlords",
+    "forOwnersBody": "Register as a landlord, publish rooms with real photos, receive and respond to rental requests, manage contracts from templates, issue invoices and confirm payments.",
+    "forOwnersCta": "Register as landlord",
+    "featuresTitle": "What HeyRoom supports",
+    "features": {
+      "properties": {
+        "title": "Property management",
+        "body": "Organise rentals by property, building and room; room status follows the contract lifecycle."
+      },
+      "listings": {
+        "title": "Public listings",
+        "body": "Publish rooms to the Find a room page with photos, prices and descriptions, controlled from your dashboard."
+      },
+      "inquiries": {
+        "title": "Viewing and rental requests",
+        "body": "Interested renters send requests from the room page; landlords approve, note and track progress."
+      },
+      "contracts": {
+        "title": "Rental contracts",
+        "body": "Create contracts from templates, send them to tenants for confirmation and follow the whole lifecycle."
+      },
+      "billing": {
+        "title": "Invoices and payments",
+        "body": "Issue bills per period, receive tenant payment reports and confirm them to reconcile balances."
+      },
+      "audit": {
+        "title": "Logs and security",
+        "body": "Important actions are recorded in audit logs; sessions and permissions are managed centrally."
+      }
+    },
+    "articlesTitle": "Articles section",
+    "articlesBody": "We publish product news, renting skills and real-world experiences. Every article is reviewed before publication.",
+    "articlesCta": "Read articles",
+    "privacyCta": "Privacy policy"
   }
 }

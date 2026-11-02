@@ -16,10 +16,17 @@ import {
 import { useDebounce } from "@/lib/hooks/use-debounce";
 import { toast } from "@/lib/utils/toast";
 import { useInvalidate } from "@/lib/query";
+import { useAuthStore } from "@/lib/stores";
 import type { NotificationTemplate } from "@/api/models";
 
 export default function NotificationTemplatesPage() {
   const t = useTranslations("notifications");
+  // Task 45 §4.1: templates are SYSTEM templates — Admin manages them;
+  // Owner/Staff get a read-only catalogue to reference in campaigns.
+  const canManage = useAuthStore(
+    (state) =>
+      state.user?.primaryRole === "admin" || Boolean(state.user?.roles?.includes("admin")),
+  );
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [formOpen, setFormOpen] = useState(false);
@@ -30,24 +37,17 @@ export default function NotificationTemplatesPage() {
   const debouncedSearch = useDebounce(search, 500);
   const invalidate = useInvalidate();
 
-  const filters = useMemo(() => {
-    if (!debouncedSearch) return undefined;
-    return `name|code@=${debouncedSearch}`;
-  }, [debouncedSearch]);
-
   const { data, isLoading } = useGetNotificationTemplates({
     page,
     pageSize: 20,
-    sortOrder: "desc",
-    sortField: "created_at",
-    filters,
+    ...(debouncedSearch ? { search: debouncedSearch } : {}),
   });
 
   const deleteMutation = useDeleteNotificationTemplate({
     mutation: {
       onSuccess: async (_data, vars) => {
         toast.success(t("templates.deleteSuccessToast"));
-        invalidate.removeDetail("notificationTemplates", vars.id);
+        invalidate.removeDetail("notificationTemplates", vars.templateId);
         await invalidate.resource("notificationTemplates");
       },
       onError: (error: unknown) => {
@@ -83,7 +83,7 @@ export default function NotificationTemplatesPage() {
 
   const handleConfirmDelete = () => {
     if (!deletingItem) return;
-    deleteMutation.mutate({ id: deletingItem.id });
+    deleteMutation.mutate({ templateId: deletingItem.id });
     setConfirmOpen(false);
     setDeletingItem(null);
   };
@@ -99,9 +99,11 @@ export default function NotificationTemplatesPage() {
         title={t("templates.title")}
         description={t("templates.description")}
         actions={
-          <Button leftIcon={<Plus className="h-4 w-4" />} onClick={handleCreate}>
-            {t("templates.createAction")}
-          </Button>
+          canManage ? (
+            <Button leftIcon={<Plus className="h-4 w-4" />} onClick={handleCreate}>
+              {t("templates.createAction")}
+            </Button>
+          ) : undefined
         }
       />
 
@@ -136,9 +138,9 @@ export default function NotificationTemplatesPage() {
             <TemplateCard
               key={tpl.id}
               template={tpl}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
-              onDuplicate={handleDuplicate}
+              onEdit={canManage ? handleEdit : undefined}
+              onDelete={canManage ? handleDelete : undefined}
+              onDuplicate={canManage ? handleDuplicate : undefined}
             />
           ))}
         </div>

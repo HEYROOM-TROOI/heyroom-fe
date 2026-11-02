@@ -45,30 +45,38 @@ export function TemplateCard({ template, onEdit, onDelete, onDuplicate }: Props)
             </span>
           </div>
           <div className="flex shrink-0 gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              title={t("templates.card.duplicate")}
-              onClick={() => onDuplicate?.(template)}
-            >
-              <Copy className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              title={t("templates.card.edit")}
-              onClick={() => onEdit?.(template)}
-            >
-              <Pencil className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              title={t("templates.card.delete")}
-              onClick={() => onDelete?.(template)}
-            >
-              <Trash2 className="h-3.5 w-3.5 text-red-400" />
-            </Button>
+            {/* Task 45 §4.1: system templates are Admin-managed; without the
+                handlers the card renders read-only for Owner/Staff. */}
+            {onDuplicate && (
+              <Button
+                variant="ghost"
+                size="sm"
+                title={t("templates.card.duplicate")}
+                onClick={() => onDuplicate?.(template)}
+              >
+                <Copy className="h-3.5 w-3.5" />
+              </Button>
+            )}
+            {onEdit && (
+              <Button
+                variant="ghost"
+                size="sm"
+                title={t("templates.card.edit")}
+                onClick={() => onEdit?.(template)}
+              >
+                <Pencil className="h-3.5 w-3.5" />
+              </Button>
+            )}
+            {onDelete && (
+              <Button
+                variant="ghost"
+                size="sm"
+                title={t("templates.card.delete")}
+                onClick={() => onDelete?.(template)}
+              >
+                <Trash2 className="h-3.5 w-3.5 text-red-400" />
+              </Button>
+            )}
           </div>
         </div>
         <p className="text-sm font-medium text-gray-700">{template.subject || "—"}</p>

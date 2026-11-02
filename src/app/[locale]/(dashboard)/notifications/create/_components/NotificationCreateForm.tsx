@@ -1,428 +1,536 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { useTranslations } from "next-intl";
-import { Link, useRouter } from "@/i18n/navigation";
-import { ArrowLeft, Send, Users, Building2, Home } from "lucide-react";
+import { useMemo, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Users, Building2, DoorOpen, UserRound, Info, Send } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/utils/toast";
 import { useInvalidate } from "@/lib/query";
 import { useCreateNotification } from "@/api/endpoints/notifications";
-import { useGetBuildings } from "@/api/endpoints/buildings";
-import { useGetApartments } from "@/api/endpoints/apartments";
+import { useGetProperties } from "@/api/endpoints/property";
+import { useGetPropertyBuildings } from "@/api/endpoints/property";
+import { useGetRooms } from "@/api/endpoints/rooms";
 import { useGetResidents } from "@/api/endpoints/residents";
-import type { NotificationMutateBody } from "@/api/models";
+import {
+  createNotificationSchema,
+  type CreateNotificationFormValues,
+  type NotificationFormLocale,
+} from "@/lib/validations/notification";
 
-type TargetType = "all" | "building" | "apartment" | "tenant";
+/** Task 43 §3.2: only in_app + push are active; the rest render disabled. */
+const CHANNELS = [
+  { id: "in_app", active: true },
+  { id: "push", active: true },
+  { id: "email", active: false },
+  { id: "sms", active: false },
+  { id: "zalo", active: false },
+] as const;
 
-const TARGET_ICONS: Record<TargetType, React.ElementType> = {
-  all: Users,
-  building: Building2,
-  apartment: Home,
-  tenant: Users,
-};
+const AUDIENCE_TYPES = [
+  { id: "all", icon: Users },
+  { id: "building", icon: Building2 },
+  { id: "room", icon: DoorOpen },
+  { id: "individual", icon: UserRound },
+] as const;
 
-const TARGET_IDS: TargetType[] = ["all", "building", "apartment", "tenant"];
-
-const CHANNEL_IDS = ["in_app", "push", "email", "sms"] as const;
+const TYPE_IDS = [
+  "announcement",
+  "reminder",
+  "billing",
+  "payment",
+  "contract",
+  "incident",
+  "system_alert",
+  "security_alert",
+] as const;
 
 export function NotificationCreateForm() {
   const t = useTranslations("notifications");
   const router = useRouter();
   const invalidate = useInvalidate();
+  const locale = useLocale() as NotificationFormLocale;
 
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
-  const [deepLink, setDeepLink] = useState("");
-  const [target, setTarget] = useState<TargetType>("all");
-  const [channels, setChannels] = useState<string[]>(["in_app", "push"]);
-  const [selectedBuildingId, setSelectedBuildingId] = useState("");
-  const [selectedApartmentId, setSelectedApartmentId] = useState("");
-  const [selectedResidentId, setSelectedResidentId] = useState("");
-  const [scheduleMode, setScheduleMode] = useState<"now" | "schedule">("now");
-  const [scheduledAt, setScheduledAt] = useState("");
-  const [priority, setPriority] = useState("normal");
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [pendingValues, setPendingValues] = useState<CreateNotificationFormValues | null>(
+    null,
+  );
 
-  const { data: buildingsData } = useGetBuildings({
-    page: 1,
-    pageSize: 100,
-    filters: "deleted_at==null",
-    sortOrder: "asc",
-    sortField: "name",
-  });
-
-  const { data: apartmentsData } = useGetApartments({
-    page: 1,
-    pageSize: 100,
-    filters: selectedBuildingId
-      ? `deleted_at==null,building_id==${selectedBuildingId}`
-      : "deleted_at==null",
-    sortOrder: "asc",
-    sortField: "name",
-  });
-
-  const { data: residentsData } = useGetResidents({
-    page: 1,
-    pageSize: 100,
-    filters: "deleted_at==null",
-    sortOrder: "asc",
-    sortField: "full_name",
-  });
-
-  const buildingOptions = useMemo(() => {
-    const rows = buildingsData?.data?.rows ?? [];
-    return rows.map((b) => ({ value: b.id, label: b.name }));
-  }, [buildingsData]);
-
-  const apartmentOptions = useMemo(() => {
-    const rows = apartmentsData?.data?.rows ?? [];
-    return rows.map((a) => ({ value: a.id, label: a.name }));
-  }, [apartmentsData]);
-
-  const residentOptions = useMemo(() => {
-    const rows = residentsData?.data?.rows ?? [];
-    return rows
-      .filter((r) => r.user_id != null)
-      .map((r) => ({
-        value: r.user_id!,
-        label: r.full_name,
-      }));
-  }, [residentsData]);
-
-  const toggleChannel = (id: string) =>
-    setChannels((prev) => (prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]));
-
-  const targetOptions = TARGET_IDS.map((id) => ({
-    value: id,
-    icon: TARGET_ICONS[id],
-    label: t(`create.target.${id}.label`),
-    description: t(`create.target.${id}.description`),
-  }));
-
-  const channelOptions = CHANNEL_IDS.map((id) => ({
-    id,
-    label: t(`create.channels.${id}.label`),
-    description: t(`create.channels.${id}.description`),
-  }));
-
-  const createNotificationMutation = useCreateNotification({
-    mutation: {
-      onSuccess: async () => {
-        toast.success(t("create.successToast"));
-        await invalidate.resource("notifications");
-        router.push("/notifications");
-      },
-      onError: (error: unknown) => {
-        toast.apiError(error, t("create.apiError"));
-      },
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<CreateNotificationFormValues>({
+    resolver: zodResolver(createNotificationSchema(locale)),
+    defaultValues: {
+      title: "",
+      body: "",
+      type: "announcement",
+      property_id: "",
+      audience_type: "all",
+      building_id: undefined,
+      room_id: undefined,
+      resident_id: undefined,
+      channels: { in_app: true, push: true },
+      schedule_mode: "now",
+      scheduled_at: "",
+      priority: "normal",
+      deep_link: "",
     },
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const propertyId = watch("property_id");
+  const audienceType = watch("audience_type");
+  const scheduleMode = watch("schedule_mode");
+  const channels = watch("channels");
 
-    if (!title.trim() || !body.trim()) {
-      toast.error(t("create.errorTitleBody"));
-      return;
-    }
+  const { data: propertiesData } = useGetProperties({
+    page: 1,
+    pageSize: 100,
+    filters: "deleted_at==null",
+    sortOrder: "asc",
+    sortField: "name",
+  });
+  const { data: buildingsData } = useGetPropertyBuildings(propertyId, undefined, {
+    query: { enabled: Boolean(propertyId) },
+  });
+  const { data: roomsData } = useGetRooms(
+    {
+      page: 1,
+      pageSize: 200,
+      filters: "deleted_at==null",
+      sortOrder: "asc",
+      sortField: "name",
+    },
+    { query: { enabled: audienceType === "room" } },
+  );
+  const { data: residentsData } = useGetResidents(
+    {
+      page: 1,
+      pageSize: 200,
+      filters: "deleted_at==null",
+      sortOrder: "asc",
+      sortField: "full_name",
+    },
+    { query: { enabled: audienceType === "individual" } },
+  );
 
-    if (channels.length === 0) {
-      toast.error(t("create.errorNoChannel"));
-      return;
-    }
+  const propertyOptions = useMemo(
+    () => (propertiesData?.data?.rows ?? []).map((p) => ({ value: p.id, label: p.name })),
+    [propertiesData],
+  );
+  const buildingOptions = useMemo(
+    () => (buildingsData?.data?.rows ?? []).map((b) => ({ value: b.id, label: b.name })),
+    [buildingsData],
+  );
+  const roomOptions = useMemo(
+    () =>
+      (roomsData?.data?.rows ?? [])
+        .filter((r) => r.property_id === propertyId)
+        .map((r) => ({ value: r.id, label: r.name })),
+    [roomsData, propertyId],
+  );
+  const residentOptions = useMemo(
+    () =>
+      (residentsData?.data?.rows ?? [])
+        .filter(
+          (r) =>
+            r.user_id &&
+            r.property_access?.some(
+              (access) => access.property_id === propertyId && access.status === "ACTIVE",
+            ),
+        )
+        .map((r) => ({ value: r.id, label: r.full_name })),
+    [residentsData, propertyId],
+  );
 
-    if (target === "building" && !selectedBuildingId) {
-      toast.error(t("create.errorNoBuilding"));
-      return;
-    }
+  const createMutation = useCreateNotification({
+    mutation: {
+      onSuccess: async (result) => {
+        toast.success(
+          t("create.successToastWithCount", { count: result.data?.recipient_count ?? 0 }),
+        );
+        await invalidate.resource("notifications");
+        router.push("/notifications/history");
+      },
+      onError: (error: unknown) => toast.apiError(error, t("create.apiError")),
+    },
+  });
 
-    if (target === "apartment" && !selectedApartmentId) {
-      toast.error(t("create.errorNoApartment"));
-      return;
-    }
-
-    if (target === "tenant" && !selectedResidentId) {
-      toast.error(t("create.errorNoResident"));
-      return;
-    }
-
-    const data: Record<string, unknown> = {};
-    if (deepLink.trim()) data.deep_link = deepLink.trim();
-    if (target === "building") data.building_id = selectedBuildingId;
-    if (target === "apartment") data.apartment_id = selectedApartmentId;
-
-    const payload: NotificationMutateBody = {
-      title: title.trim(),
-      body: body.trim(),
-      type: "system_alert",
-      channel: channels[0] as NotificationMutateBody["channel"],
-      data: data,
-      priority: priority === "high" ? 1 : 0,
-      scheduled_at: scheduleMode === "schedule" && scheduledAt ? scheduledAt : null,
+  const buildPayload = (values: CreateNotificationFormValues) => {
+    const channelList: Array<"in_app" | "push"> = [];
+    if (values.channels.in_app) channelList.push("in_app");
+    if (values.channels.push) channelList.push("push");
+    const audience: Record<string, unknown> = {
+      type: values.audience_type,
+      property_id: values.property_id,
     };
-
-    if (target === "tenant" && selectedResidentId) {
-      payload.user_id = selectedResidentId;
-    }
-
-    createNotificationMutation.mutate({ data: payload });
+    if (values.audience_type === "building") audience.building_id = values.building_id;
+    if (values.audience_type === "room") audience.room_id = values.room_id;
+    if (values.audience_type === "individual") audience.resident_id = values.resident_id;
+    return {
+      title: values.title.trim(),
+      body: values.body.trim(),
+      type: values.type,
+      channels: channelList,
+      audience,
+      ...(values.schedule_mode === "schedule" && values.scheduled_at
+        ? { scheduled_at: new Date(`${values.scheduled_at}:00+07:00`).toISOString() }
+        : {}),
+      priority: values.priority,
+      ...(values.deep_link?.trim() ? { deep_link: values.deep_link.trim() } : {}),
+    };
   };
 
-  const isSubmitting = createNotificationMutation.isPending;
+  const onSubmit = (values: CreateNotificationFormValues) => {
+    if (values.audience_type === "all") {
+      // Task 43 §7.1: property-wide broadcast needs a final confirmation step.
+      setPendingValues(values);
+      setConfirmOpen(true);
+      return;
+    }
+    createMutation.mutate({ data: buildPayload(values) as never });
+  };
+
+  const onConfirmBroadcast = () => {
+    if (!pendingValues) return;
+    setConfirmOpen(false);
+    createMutation.mutate({ data: buildPayload(pendingValues) as never });
+    setPendingValues(null);
+  };
+
+  const errorText = (message?: string) =>
+    message ? (
+      <p className="mt-1 text-xs" style={{ color: "var(--danger)" }}>
+        {message}
+      </p>
+    ) : null;
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <PageHeader
         title={t("create.title")}
         description={t("create.description")}
         actions={
-          <div className="flex gap-2">
-            <Link href="/notifications">
-              <Button variant="outline" leftIcon={<ArrowLeft className="h-4 w-4" />}>
-                {t("create.cancel")}
-              </Button>
-            </Link>
-            <Button
-              type="submit"
-              leftIcon={<Send className="h-4 w-4" />}
-              loading={isSubmitting}
-            >
-              {t("create.sendNowButton")}
-            </Button>
-          </div>
+          <Button variant="outline" onClick={() => reset()}>
+            {t("create.reset")}
+          </Button>
         }
       />
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <div className="flex flex-col gap-6 xl:col-span-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("create.contentTitle")}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-col gap-4">
-                <div className="flex gap-2">
-                  <div className="flex-1">
-                    <Input
-                      label={t("create.titleLabel")}
-                      placeholder={t("create.titlePlaceholder")}
-                      value={title}
-                      onChange={(e) => setTitle(e.target.value)}
-                      required
-                    />
-                  </div>
-                </div>
-                <Textarea
-                  label={t("create.bodyLabel")}
-                  placeholder={t("create.bodyPlaceholder")}
-                  rows={5}
-                  value={body}
-                  onChange={(e) => setBody(e.target.value)}
-                  required
-                />
-                <Input
-                  label={t("create.deepLinkLabel")}
-                  placeholder={t("create.deepLinkPlaceholder")}
-                  value={deepLink}
-                  onChange={(e) => setDeepLink(e.target.value)}
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("create.targetTitle")}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="mb-4 grid grid-cols-2 gap-3">
-                {targetOptions.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => setTarget(opt.value)}
-                    className={cn(
-                      "flex items-start gap-3 rounded-lg border p-3 text-left transition-colors",
-                      target === opt.value
-                        ? "border-blue-500 bg-blue-50"
-                        : "border-gray-200 hover:bg-gray-50",
-                    )}
-                  >
-                    <opt.icon
-                      className={cn(
-                        "mt-0.5 h-4 w-4 shrink-0",
-                        target === opt.value ? "text-blue-600" : "text-gray-400",
-                      )}
-                    />
-                    <div>
-                      <p
-                        className={cn(
-                          "text-sm font-medium",
-                          target === opt.value ? "text-blue-700" : "text-gray-900",
-                        )}
-                      >
-                        {opt.label}
-                      </p>
-                      <p className="mt-0.5 text-xs text-gray-500">{opt.description}</p>
-                    </div>
-                  </button>
-                ))}
-              </div>
-
-              {target === "building" && (
-                <Select
-                  label={t("create.selectBuilding")}
-                  options={buildingOptions}
-                  value={selectedBuildingId}
-                  onChange={(e) => setSelectedBuildingId(e.target.value)}
-                />
-              )}
-              {target === "apartment" && (
-                <div className="grid grid-cols-2 gap-3">
-                  <Select
-                    label={t("create.buildingSelect")}
-                    options={buildingOptions}
-                    value={selectedBuildingId}
-                    onChange={(e) => {
-                      setSelectedBuildingId(e.target.value);
-                      setSelectedApartmentId("");
-                    }}
-                  />
-                  <Select
-                    label={t("create.apartmentSelect")}
-                    options={apartmentOptions}
-                    value={selectedApartmentId}
-                    onChange={(e) => setSelectedApartmentId(e.target.value)}
-                  />
-                </div>
-              )}
-              {target === "tenant" && (
-                <Select
-                  label={t("create.selectResident")}
-                  options={residentOptions}
-                  value={selectedResidentId}
-                  onChange={(e) => setSelectedResidentId(e.target.value)}
-                />
-              )}
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="flex flex-col gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("create.channelsTitle")}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-col gap-3">
-                {channelOptions.map((ch) => (
-                  <button
-                    key={ch.id}
-                    type="button"
-                    onClick={() => toggleChannel(ch.id)}
-                    className={cn(
-                      "flex items-center gap-3 rounded-lg border p-3 text-left",
-                      channels.includes(ch.id)
-                        ? "border-blue-500 bg-blue-50"
-                        : "border-gray-200",
-                    )}
-                  >
-                    <div
-                      className={cn(
-                        "flex h-5 w-5 shrink-0 items-center justify-center rounded border-2",
-                        channels.includes(ch.id)
-                          ? "border-blue-600 bg-blue-600"
-                          : "border-gray-300",
-                      )}
-                    >
-                      {channels.includes(ch.id) && (
-                        <svg className="h-3 w-3 text-white" viewBox="0 0 12 12" fill="none">
-                          <path
-                            d="M2 6l3 3 5-5"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      )}
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-gray-900">{ch.label}</p>
-                      <p className="text-xs text-gray-500">{ch.description}</p>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("create.scheduleTitle")}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-col gap-3">
-                <div className="flex items-center gap-2">
-                  <input
-                    type="radio"
-                    id="send-now"
-                    name="schedule"
-                    checked={scheduleMode === "now"}
-                    onChange={() => setScheduleMode("now")}
-                    className="h-4 w-4"
-                  />
-                  <label htmlFor="send-now" className="text-sm text-gray-700">
-                    {t("create.sendNowOption")}
-                  </label>
-                </div>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="radio"
-                    id="send-schedule"
-                    name="schedule"
-                    checked={scheduleMode === "schedule"}
-                    onChange={() => setScheduleMode("schedule")}
-                    className="h-4 w-4"
-                  />
-                  <label htmlFor="send-schedule" className="text-sm text-gray-700">
-                    {t("create.scheduleOption")}
-                  </label>
-                </div>
-                {scheduleMode === "schedule" && (
-                  <Input
-                    type="datetime-local"
-                    value={scheduledAt}
-                    onChange={(e) => setScheduledAt(e.target.value)}
-                  />
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("create.priorityTitle")}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Select
-                options={[
-                  { value: "normal", label: t("create.priority.normal") },
-                  { value: "high", label: t("create.priority.high") },
-                ]}
-                value={priority}
-                onChange={(e) => setPriority(e.target.value)}
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("create.contentSection")}</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <div>
+              <label className="mb-1.5 block text-sm font-medium" htmlFor="notif-title">
+                {t("create.titleLabel")} *
+              </label>
+              <Input
+                id="notif-title"
+                placeholder={t("create.titlePlaceholder")}
+                {...register("title")}
               />
-            </CardContent>
-          </Card>
+              {errorText(errors.title?.message)}
+            </div>
+            <div>
+              <label className="mb-1.5 block text-sm font-medium" htmlFor="notif-body">
+                {t("create.bodyLabel")} *
+              </label>
+              <Textarea
+                id="notif-body"
+                rows={4}
+                placeholder={t("create.bodyPlaceholder")}
+                {...register("body")}
+              />
+              {errorText(errors.body?.message)}
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div>
+                <label className="mb-1.5 block text-sm font-medium">
+                  {t("create.typeLabel")}
+                </label>
+                <Select
+                  value={watch("type")}
+                  onValueChange={(value) =>
+                    setValue("type", value as CreateNotificationFormValues["type"])
+                  }
+                  options={TYPE_IDS.map((id) => ({
+                    value: id,
+                    label: t(`create.type.${id}`),
+                  }))}
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-sm font-medium" htmlFor="notif-deeplink">
+                  {t("create.deepLinkLabel")}
+                </label>
+                <Input id="notif-deeplink" placeholder="/bills" {...register("deep_link")} />
+                {errorText(errors.deep_link?.message)}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("create.audienceSection")}</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <div>
+              <label className="mb-1.5 block text-sm font-medium">
+                {t("create.propertyLabel")} *
+              </label>
+              <Select
+                value={propertyId}
+                onValueChange={(value) => {
+                  setValue("property_id", value, { shouldValidate: true });
+                  setValue("building_id", undefined);
+                  setValue("room_id", undefined);
+                  setValue("resident_id", undefined);
+                }}
+                placeholder={t("create.propertyPlaceholder")}
+                options={propertyOptions}
+              />
+              {errorText(errors.property_id?.message)}
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {AUDIENCE_TYPES.map(({ id, icon: Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={audienceType === id}
+                  onClick={() => {
+                    setValue("audience_type", id, { shouldValidate: true });
+                    setValue("building_id", undefined);
+                    setValue("room_id", undefined);
+                    setValue("resident_id", undefined);
+                  }}
+                  className={cn(
+                    "flex items-center gap-3 rounded-xl border p-3 text-left transition-colors",
+                    audienceType === id && "ring-2",
+                  )}
+                  style={{
+                    borderColor: audienceType === id ? "var(--primary)" : "var(--border)",
+                  }}
+                >
+                  <Icon className="h-5 w-5 shrink-0" />
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium">
+                      {t(`create.target.${id}.label`)}
+                    </span>
+                    <span
+                      className="block truncate text-xs"
+                      style={{ color: "var(--text-muted)" }}
+                    >
+                      {t(`create.target.${id}.description`)}
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            {audienceType === "building" && (
+              <div>
+                <label className="mb-1.5 block text-sm font-medium">
+                  {t("create.buildingLabel")} *
+                </label>
+                <Select
+                  value={watch("building_id") ?? ""}
+                  onValueChange={(value) =>
+                    setValue("building_id", value, { shouldValidate: true })
+                  }
+                  placeholder={t("create.buildingPlaceholder")}
+                  options={buildingOptions}
+                />
+                {errorText(errors.building_id?.message)}
+              </div>
+            )}
+            {audienceType === "room" && (
+              <div>
+                <label className="mb-1.5 block text-sm font-medium">
+                  {t("create.roomLabel")} *
+                </label>
+                <Select
+                  value={watch("room_id") ?? ""}
+                  onValueChange={(value) =>
+                    setValue("room_id", value, { shouldValidate: true })
+                  }
+                  placeholder={t("create.roomPlaceholder")}
+                  options={roomOptions}
+                />
+                {errorText(errors.room_id?.message)}
+              </div>
+            )}
+            {audienceType === "individual" && (
+              <div>
+                <label className="mb-1.5 block text-sm font-medium">
+                  {t("create.residentLabel")} *
+                </label>
+                <Select
+                  value={watch("resident_id") ?? ""}
+                  onValueChange={(value) =>
+                    setValue("resident_id", value, { shouldValidate: true })
+                  }
+                  placeholder={t("create.residentPlaceholder")}
+                  options={residentOptions}
+                />
+                {errorText(errors.resident_id?.message)}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("create.channelSection")}</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {CHANNELS.map((channel) => {
+                const activeChannel =
+                  channel.active && (channel.id === "in_app" || channel.id === "push");
+                const checked = activeChannel && channels[channel.id as "in_app" | "push"];
+                return (
+                  <label
+                    key={channel.id}
+                    className={cn(
+                      "flex items-center justify-between gap-3 rounded-xl border p-3",
+                      !activeChannel && "cursor-not-allowed opacity-50",
+                    )}
+                    style={{ borderColor: "var(--border)" }}
+                    title={activeChannel ? undefined : t("create.channelUnsupported")}
+                  >
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium">
+                        {t(`channel.${channel.id}`)}
+                      </span>
+                      {!activeChannel && (
+                        <span className="block text-xs" style={{ color: "var(--text-muted)" }}>
+                          {t("create.channelUnsupported")}
+                        </span>
+                      )}
+                    </span>
+                    <input
+                      type="checkbox"
+                      className="h-4 w-4"
+                      checked={checked}
+                      disabled={!activeChannel}
+                      aria-disabled={!activeChannel}
+                      onChange={(event) =>
+                        setValue(
+                          `channels.${channel.id as "in_app" | "push"}` as const,
+                          event.target.checked,
+                          {
+                            shouldValidate: true,
+                          },
+                        )
+                      }
+                    />
+                  </label>
+                );
+              })}
+            </div>
+            {errorText(errors.channels?.message as string | undefined)}
+
+            <div className="grid gap-4 md:grid-cols-2">
+              <div>
+                <label className="mb-1.5 block text-sm font-medium">
+                  {t("create.scheduleLabel")}
+                </label>
+                <Select
+                  value={scheduleMode}
+                  onValueChange={(value) =>
+                    setValue("schedule_mode", value as "now" | "schedule")
+                  }
+                  options={[
+                    { value: "now", label: t("create.scheduleNow") },
+                    { value: "schedule", label: t("create.scheduleLater") },
+                  ]}
+                />
+              </div>
+              {scheduleMode === "schedule" && (
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium" htmlFor="notif-schedule">
+                    {t("create.scheduleTimeLabel")} ({t("create.scheduleTimezone")})
+                  </label>
+                  <Input
+                    id="notif-schedule"
+                    type="datetime-local"
+                    {...register("scheduled_at")}
+                  />
+                  {errorText(errors.scheduled_at?.message)}
+                </div>
+              )}
+              <div>
+                <label className="mb-1.5 block text-sm font-medium">
+                  {t("create.priorityLabel")}
+                </label>
+                <Select
+                  value={watch("priority")}
+                  onValueChange={(value) => setValue("priority", value as "normal" | "high")}
+                  options={[
+                    { value: "normal", label: t("create.priority.normal") },
+                    { value: "high", label: t("create.priority.high") },
+                  ]}
+                />
+              </div>
+            </div>
+
+            <div
+              className="flex items-start gap-2 rounded-lg p-3 text-xs"
+              style={{ background: "var(--surface-subtle)", color: "var(--text-muted)" }}
+            >
+              <Info className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{t("create.deliveryHint")}</span>
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="flex items-center justify-end gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => router.push("/notifications")}
+          >
+            {t("create.cancel")}
+          </Button>
+          <Button
+            type="submit"
+            leftIcon={<Send className="h-4 w-4" />}
+            disabled={isSubmitting || createMutation.isPending}
+          >
+            {createMutation.isPending ? t("create.sending") : t("create.submit")}
+          </Button>
         </div>
-      </div>
-    </form>
+      </form>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title={t("create.broadcastConfirmTitle")}
+        description={t("create.broadcastConfirmDescription")}
+        confirmLabel={t("create.broadcastConfirmSubmit")}
+        cancelLabel={t("create.cancel")}
+        variant="warning"
+        isLoading={createMutation.isPending}
+        onConfirm={onConfirmBroadcast}
+      />
+    </div>
   );
 }

@@ -1,22 +1,17 @@
 /* eslint-disable */
 import {
-  useInfiniteQuery,
   useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
-  DefinedUseInfiniteQueryResult,
   DefinedUseQueryResult,
-  InfiniteData,
   MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
-  UseInfiniteQueryOptions,
-  UseInfiniteQueryResult,
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
@@ -24,12 +19,17 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  DeletePost200,
-  GetPostsParams,
-  PostCreateBody,
-  PostListResponse,
-  PostResponse,
-  PostUpdateBody
+  AdminPostReviewBody,
+  AdminReviewQueueResponse,
+  ErrorResponse,
+  GetAdminPostReviewQueueParams,
+  GetMyPostsParams,
+  PostDetailResponse,
+  PostMineListResponse,
+  PostMutationResponse,
+  PostPatchBody,
+  PostReviewDecisionResponse,
+  PostWriteBody
 } from '../models';
 
 import { mainInstance } from '../mutator/custom-instance';
@@ -39,15 +39,15 @@ import { mainInstance } from '../mutator/custom-instance';
 
 
 /**
- * @summary Get posts (role-filtered)
+ * @summary List the current owner’s own posts with moderation state
  */
-export const getPosts = (
-    params?: GetPostsParams,
+export const getMyPosts = (
+    params?: GetMyPostsParams,
  signal?: AbortSignal
 ) => {
       
       
-      return mainInstance<PostListResponse>(
+      return mainInstance<PostMineListResponse>(
       {url: `/api/v1/posts`, method: 'GET',
         params, signal
     },
@@ -57,142 +57,69 @@ export const getPosts = (
 
 
 
-export const getGetPostsInfiniteQueryKey = (params?: GetPostsParams,) => {
-    return [
-    'infinite', `/api/v1/posts`, ...(params ? [params]: [])
-    ] as const;
-    }
-
-export const getGetPostsQueryKey = (params?: GetPostsParams,) => {
+export const getGetMyPostsQueryKey = (params?: GetMyPostsParams,) => {
     return [
     `/api/v1/posts`, ...(params ? [params]: [])
     ] as const;
     }
 
     
-export const getGetPostsInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof getPosts>>, GetPostsParams['page']>, TError = void>(params?: GetPostsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getPosts>>, TError, TData, QueryKey, GetPostsParams['page']>>, }
+export const getGetMyPostsQueryOptions = <TData = Awaited<ReturnType<typeof getMyPosts>>, TError = ErrorResponse>(params?: GetMyPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyPosts>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetPostsInfiniteQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetMyPostsQueryKey(params);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPosts>>, QueryKey, GetPostsParams['page']> = ({ signal, pageParam }) => getPosts({...params, 'page': pageParam || params?.['page']}, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyPosts>>> = ({ signal }) => getMyPosts(params, signal);
 
       
 
       
 
-   return  { queryKey, queryFn, ...queryOptions} as UseInfiniteQueryOptions<Awaited<ReturnType<typeof getPosts>>, TError, TData, QueryKey, GetPostsParams['page']> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyPosts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type GetPostsInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof getPosts>>>
-export type GetPostsInfiniteQueryError = void
+export type GetMyPostsQueryResult = NonNullable<Awaited<ReturnType<typeof getMyPosts>>>
+export type GetMyPostsQueryError = ErrorResponse
 
 
-export function useGetPostsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getPosts>>, GetPostsParams['page']>, TError = void>(
- params: undefined |  GetPostsParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getPosts>>, TError, TData, QueryKey, GetPostsParams['page']>> & Pick<
+export function useGetMyPosts<TData = Awaited<ReturnType<typeof getMyPosts>>, TError = ErrorResponse>(
+ params: undefined |  GetMyPostsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyPosts>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getPosts>>,
+          Awaited<ReturnType<typeof getMyPosts>>,
           TError,
-          Awaited<ReturnType<typeof getPosts>>, QueryKey
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetPostsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getPosts>>, GetPostsParams['page']>, TError = void>(
- params?: GetPostsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getPosts>>, TError, TData, QueryKey, GetPostsParams['page']>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getPosts>>,
-          TError,
-          Awaited<ReturnType<typeof getPosts>>, QueryKey
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetPostsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getPosts>>, GetPostsParams['page']>, TError = void>(
- params?: GetPostsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getPosts>>, TError, TData, QueryKey, GetPostsParams['page']>>, }
- , queryClient?: QueryClient
-  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get posts (role-filtered)
- */
-
-export function useGetPostsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getPosts>>, GetPostsParams['page']>, TError = void>(
- params?: GetPostsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getPosts>>, TError, TData, QueryKey, GetPostsParams['page']>>, }
- , queryClient?: QueryClient 
- ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getGetPostsInfiniteQueryOptions(params,options)
-
-  const query = useInfiniteQuery(queryOptions, queryClient) as  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
-
-  return query;
-}
-
-
-
-
-export const getGetPostsQueryOptions = <TData = Awaited<ReturnType<typeof getPosts>>, TError = void>(params?: GetPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPosts>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetPostsQueryKey(params);
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPosts>>> = ({ signal }) => getPosts(params, signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPosts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetPostsQueryResult = NonNullable<Awaited<ReturnType<typeof getPosts>>>
-export type GetPostsQueryError = void
-
-
-export function useGetPosts<TData = Awaited<ReturnType<typeof getPosts>>, TError = void>(
- params: undefined |  GetPostsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPosts>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getPosts>>,
-          TError,
-          Awaited<ReturnType<typeof getPosts>>
+          Awaited<ReturnType<typeof getMyPosts>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetPosts<TData = Awaited<ReturnType<typeof getPosts>>, TError = void>(
- params?: GetPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPosts>>, TError, TData>> & Pick<
+export function useGetMyPosts<TData = Awaited<ReturnType<typeof getMyPosts>>, TError = ErrorResponse>(
+ params?: GetMyPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyPosts>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getPosts>>,
+          Awaited<ReturnType<typeof getMyPosts>>,
           TError,
-          Awaited<ReturnType<typeof getPosts>>
+          Awaited<ReturnType<typeof getMyPosts>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetPosts<TData = Awaited<ReturnType<typeof getPosts>>, TError = void>(
- params?: GetPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPosts>>, TError, TData>>, }
+export function useGetMyPosts<TData = Awaited<ReturnType<typeof getMyPosts>>, TError = ErrorResponse>(
+ params?: GetMyPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyPosts>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get posts (role-filtered)
+ * @summary List the current owner’s own posts with moderation state
  */
 
-export function useGetPosts<TData = Awaited<ReturnType<typeof getPosts>>, TError = void>(
- params?: GetPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPosts>>, TError, TData>>, }
+export function useGetMyPosts<TData = Awaited<ReturnType<typeof getMyPosts>>, TError = ErrorResponse>(
+ params?: GetMyPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyPosts>>, TError, TData>>, }
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetPostsQueryOptions(params,options)
+  const queryOptions = getGetMyPostsQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -205,29 +132,29 @@ export function useGetPosts<TData = Awaited<ReturnType<typeof getPosts>>, TError
 
 
 /**
- * @summary Create a post (admin only)
+ * @summary Create a new editorial draft (never publishes directly)
  */
-export const createPost = (
-    postCreateBody: PostCreateBody,
+export const createPostDraft = (
+    postWriteBody: PostWriteBody,
  signal?: AbortSignal
 ) => {
       
       
-      return mainInstance<PostResponse>(
+      return mainInstance<PostMutationResponse>(
       {url: `/api/v1/posts`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: postCreateBody, signal
+      data: postWriteBody, signal
     },
       );
     }
   
 
 
-export const getCreatePostMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPost>>, TError,{data: PostCreateBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof createPost>>, TError,{data: PostCreateBody}, TContext> => {
+export const getCreatePostDraftMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPostDraft>>, TError,{data: PostWriteBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof createPostDraft>>, TError,{data: PostWriteBody}, TContext> => {
 
-const mutationKey = ['createPost'];
+const mutationKey = ['createPostDraft'];
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -237,10 +164,10 @@ const {mutation: mutationOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPost>>, {data: PostCreateBody}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPostDraft>>, {data: PostWriteBody}> = (props) => {
           const {data} = props ?? {};
 
-          return  createPost(data,)
+          return  createPostDraft(data,)
         }
 
         
@@ -248,36 +175,36 @@ const {mutation: mutationOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type CreatePostMutationResult = NonNullable<Awaited<ReturnType<typeof createPost>>>
-    export type CreatePostMutationBody = PostCreateBody
-    export type CreatePostMutationError = void
+    export type CreatePostDraftMutationResult = NonNullable<Awaited<ReturnType<typeof createPostDraft>>>
+    export type CreatePostDraftMutationBody = PostWriteBody
+    export type CreatePostDraftMutationError = ErrorResponse
 
     /**
- * @summary Create a post (admin only)
+ * @summary Create a new editorial draft (never publishes directly)
  */
-export const useCreatePost = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPost>>, TError,{data: PostCreateBody}, TContext>, }
+export const useCreatePostDraft = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPostDraft>>, TError,{data: PostWriteBody}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof createPost>>,
+        Awaited<ReturnType<typeof createPostDraft>>,
         TError,
-        {data: PostCreateBody},
+        {data: PostWriteBody},
         TContext
       > => {
 
-      const mutationOptions = getCreatePostMutationOptions(options);
+      const mutationOptions = getCreatePostDraftMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
     }
     /**
- * @summary Get post detail
+ * @summary Read one own post including moderation feedback and pending revision
  */
-export const getPostById = (
+export const getMyPostById = (
     id: string,
  signal?: AbortSignal
 ) => {
       
       
-      return mainInstance<PostResponse>(
+      return mainInstance<PostDetailResponse>(
       {url: `/api/v1/posts/${id}`, method: 'GET', signal
     },
       );
@@ -286,69 +213,69 @@ export const getPostById = (
 
 
 
-export const getGetPostByIdQueryKey = (id?: string,) => {
+export const getGetMyPostByIdQueryKey = (id?: string,) => {
     return [
     `/api/v1/posts/${id}`
     ] as const;
     }
 
     
-export const getGetPostByIdQueryOptions = <TData = Awaited<ReturnType<typeof getPostById>>, TError = void>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPostById>>, TError, TData>>, }
+export const getGetMyPostByIdQueryOptions = <TData = Awaited<ReturnType<typeof getMyPostById>>, TError = ErrorResponse>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyPostById>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetPostByIdQueryKey(id);
+  const queryKey =  queryOptions?.queryKey ?? getGetMyPostByIdQueryKey(id);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPostById>>> = ({ signal }) => getPostById(id, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyPostById>>> = ({ signal }) => getMyPostById(id, signal);
 
       
 
       
 
-   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPostById>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyPostById>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type GetPostByIdQueryResult = NonNullable<Awaited<ReturnType<typeof getPostById>>>
-export type GetPostByIdQueryError = void
+export type GetMyPostByIdQueryResult = NonNullable<Awaited<ReturnType<typeof getMyPostById>>>
+export type GetMyPostByIdQueryError = ErrorResponse
 
 
-export function useGetPostById<TData = Awaited<ReturnType<typeof getPostById>>, TError = void>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPostById>>, TError, TData>> & Pick<
+export function useGetMyPostById<TData = Awaited<ReturnType<typeof getMyPostById>>, TError = ErrorResponse>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyPostById>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getPostById>>,
+          Awaited<ReturnType<typeof getMyPostById>>,
           TError,
-          Awaited<ReturnType<typeof getPostById>>
+          Awaited<ReturnType<typeof getMyPostById>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetPostById<TData = Awaited<ReturnType<typeof getPostById>>, TError = void>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPostById>>, TError, TData>> & Pick<
+export function useGetMyPostById<TData = Awaited<ReturnType<typeof getMyPostById>>, TError = ErrorResponse>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyPostById>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getPostById>>,
+          Awaited<ReturnType<typeof getMyPostById>>,
           TError,
-          Awaited<ReturnType<typeof getPostById>>
+          Awaited<ReturnType<typeof getMyPostById>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetPostById<TData = Awaited<ReturnType<typeof getPostById>>, TError = void>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPostById>>, TError, TData>>, }
+export function useGetMyPostById<TData = Awaited<ReturnType<typeof getMyPostById>>, TError = ErrorResponse>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyPostById>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get post detail
+ * @summary Read one own post including moderation feedback and pending revision
  */
 
-export function useGetPostById<TData = Awaited<ReturnType<typeof getPostById>>, TError = void>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPostById>>, TError, TData>>, }
+export function useGetMyPostById<TData = Awaited<ReturnType<typeof getMyPostById>>, TError = ErrorResponse>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyPostById>>, TError, TData>>, }
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetPostByIdQueryOptions(id,options)
+  const queryOptions = getGetMyPostByIdQueryOptions(id,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -361,29 +288,29 @@ export function useGetPostById<TData = Awaited<ReturnType<typeof getPostById>>, 
 
 
 /**
- * @summary Update a post (admin only)
+ * @summary Edit a draft/changes-requested/rejected post in place, or stage a new revision for a published post
  */
-export const updatePost = (
+export const updateMyPost = (
     id: string,
-    postUpdateBody: PostUpdateBody,
+    postPatchBody: PostPatchBody,
  ) => {
       
       
-      return mainInstance<PostResponse>(
-      {url: `/api/v1/posts/${id}`, method: 'PUT',
+      return mainInstance<PostMutationResponse>(
+      {url: `/api/v1/posts/${id}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
-      data: postUpdateBody
+      data: postPatchBody
     },
       );
     }
   
 
 
-export const getUpdatePostMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePost>>, TError,{id: string;data: PostUpdateBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof updatePost>>, TError,{id: string;data: PostUpdateBody}, TContext> => {
+export const getUpdateMyPostMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMyPost>>, TError,{id: string;data: PostPatchBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof updateMyPost>>, TError,{id: string;data: PostPatchBody}, TContext> => {
 
-const mutationKey = ['updatePost'];
+const mutationKey = ['updateMyPost'];
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -393,10 +320,10 @@ const {mutation: mutationOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePost>>, {id: string;data: PostUpdateBody}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMyPost>>, {id: string;data: PostPatchBody}> = (props) => {
           const {id,data} = props ?? {};
 
-          return  updatePost(id,data,)
+          return  updateMyPost(id,data,)
         }
 
         
@@ -404,47 +331,48 @@ const {mutation: mutationOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type UpdatePostMutationResult = NonNullable<Awaited<ReturnType<typeof updatePost>>>
-    export type UpdatePostMutationBody = PostUpdateBody
-    export type UpdatePostMutationError = void
+    export type UpdateMyPostMutationResult = NonNullable<Awaited<ReturnType<typeof updateMyPost>>>
+    export type UpdateMyPostMutationBody = PostPatchBody
+    export type UpdateMyPostMutationError = ErrorResponse
 
     /**
- * @summary Update a post (admin only)
+ * @summary Edit a draft/changes-requested/rejected post in place, or stage a new revision for a published post
  */
-export const useUpdatePost = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePost>>, TError,{id: string;data: PostUpdateBody}, TContext>, }
+export const useUpdateMyPost = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMyPost>>, TError,{id: string;data: PostPatchBody}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof updatePost>>,
+        Awaited<ReturnType<typeof updateMyPost>>,
         TError,
-        {id: string;data: PostUpdateBody},
+        {id: string;data: PostPatchBody},
         TContext
       > => {
 
-      const mutationOptions = getUpdatePostMutationOptions(options);
+      const mutationOptions = getUpdateMyPostMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
     }
     /**
- * @summary Soft-delete a post (admin only)
+ * @summary Send a draft or a new revision into the moderation queue
  */
-export const deletePost = (
+export const submitMyPost = (
     id: string,
- ) => {
+ signal?: AbortSignal
+) => {
       
       
-      return mainInstance<DeletePost200>(
-      {url: `/api/v1/posts/${id}`, method: 'DELETE'
+      return mainInstance<PostMutationResponse>(
+      {url: `/api/v1/posts/${id}/submit`, method: 'POST', signal
     },
       );
     }
   
 
 
-export const getDeletePostMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePost>>, TError,{id: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof deletePost>>, TError,{id: string}, TContext> => {
+export const getSubmitMyPostMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitMyPost>>, TError,{id: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof submitMyPost>>, TError,{id: string}, TContext> => {
 
-const mutationKey = ['deletePost'];
+const mutationKey = ['submitMyPost'];
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -454,10 +382,10 @@ const {mutation: mutationOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deletePost>>, {id: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitMyPost>>, {id: string}> = (props) => {
           const {id} = props ?? {};
 
-          return  deletePost(id,)
+          return  submitMyPost(id,)
         }
 
         
@@ -465,23 +393,397 @@ const {mutation: mutationOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type DeletePostMutationResult = NonNullable<Awaited<ReturnType<typeof deletePost>>>
+    export type SubmitMyPostMutationResult = NonNullable<Awaited<ReturnType<typeof submitMyPost>>>
     
-    export type DeletePostMutationError = void
+    export type SubmitMyPostMutationError = ErrorResponse
 
     /**
- * @summary Soft-delete a post (admin only)
+ * @summary Send a draft or a new revision into the moderation queue
  */
-export const useDeletePost = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePost>>, TError,{id: string}, TContext>, }
+export const useSubmitMyPost = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitMyPost>>, TError,{id: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof deletePost>>,
+        Awaited<ReturnType<typeof submitMyPost>>,
         TError,
         {id: string},
         TContext
       > => {
 
-      const mutationOptions = getDeletePostMutationOptions(options);
+      const mutationOptions = getSubmitMyPostMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary Take an own published post out of the public site
+ */
+export const archiveMyPost = (
+    id: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mainInstance<PostMutationResponse>(
+      {url: `/api/v1/posts/${id}/archive`, method: 'POST', signal
+    },
+      );
+    }
+  
+
+
+export const getArchiveMyPostMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof archiveMyPost>>, TError,{id: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof archiveMyPost>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['archiveMyPost'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof archiveMyPost>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  archiveMyPost(id,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ArchiveMyPostMutationResult = NonNullable<Awaited<ReturnType<typeof archiveMyPost>>>
+    
+    export type ArchiveMyPostMutationError = ErrorResponse
+
+    /**
+ * @summary Take an own published post out of the public site
+ */
+export const useArchiveMyPost = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof archiveMyPost>>, TError,{id: string}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof archiveMyPost>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+
+      const mutationOptions = getArchiveMyPostMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary List posts and revisions waiting for moderation
+ */
+export const getAdminPostReviewQueue = (
+    params?: GetAdminPostReviewQueueParams,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mainInstance<AdminReviewQueueResponse>(
+      {url: `/api/v1/admin/posts/review-queue`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+  
+
+
+
+export const getGetAdminPostReviewQueueQueryKey = (params?: GetAdminPostReviewQueueParams,) => {
+    return [
+    `/api/v1/admin/posts/review-queue`, ...(params ? [params]: [])
+    ] as const;
+    }
+
+    
+export const getGetAdminPostReviewQueueQueryOptions = <TData = Awaited<ReturnType<typeof getAdminPostReviewQueue>>, TError = ErrorResponse>(params?: GetAdminPostReviewQueueParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminPostReviewQueue>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminPostReviewQueueQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminPostReviewQueue>>> = ({ signal }) => getAdminPostReviewQueue(params, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminPostReviewQueue>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAdminPostReviewQueueQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminPostReviewQueue>>>
+export type GetAdminPostReviewQueueQueryError = ErrorResponse
+
+
+export function useGetAdminPostReviewQueue<TData = Awaited<ReturnType<typeof getAdminPostReviewQueue>>, TError = ErrorResponse>(
+ params: undefined |  GetAdminPostReviewQueueParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminPostReviewQueue>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminPostReviewQueue>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminPostReviewQueue>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminPostReviewQueue<TData = Awaited<ReturnType<typeof getAdminPostReviewQueue>>, TError = ErrorResponse>(
+ params?: GetAdminPostReviewQueueParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminPostReviewQueue>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminPostReviewQueue>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminPostReviewQueue>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminPostReviewQueue<TData = Awaited<ReturnType<typeof getAdminPostReviewQueue>>, TError = ErrorResponse>(
+ params?: GetAdminPostReviewQueueParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminPostReviewQueue>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List posts and revisions waiting for moderation
+ */
+
+export function useGetAdminPostReviewQueue<TData = Awaited<ReturnType<typeof getAdminPostReviewQueue>>, TError = ErrorResponse>(
+ params?: GetAdminPostReviewQueueParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminPostReviewQueue>>, TError, TData>>, }
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAdminPostReviewQueueQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Read one post as an admin, including the pending revision for comparison
+ */
+export const getAdminPostById = (
+    id: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mainInstance<PostDetailResponse>(
+      {url: `/api/v1/admin/posts/${id}`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+
+
+export const getGetAdminPostByIdQueryKey = (id?: string,) => {
+    return [
+    `/api/v1/admin/posts/${id}`
+    ] as const;
+    }
+
+    
+export const getGetAdminPostByIdQueryOptions = <TData = Awaited<ReturnType<typeof getAdminPostById>>, TError = ErrorResponse>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminPostById>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminPostByIdQueryKey(id);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminPostById>>> = ({ signal }) => getAdminPostById(id, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminPostById>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAdminPostByIdQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminPostById>>>
+export type GetAdminPostByIdQueryError = ErrorResponse
+
+
+export function useGetAdminPostById<TData = Awaited<ReturnType<typeof getAdminPostById>>, TError = ErrorResponse>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminPostById>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminPostById>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminPostById>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminPostById<TData = Awaited<ReturnType<typeof getAdminPostById>>, TError = ErrorResponse>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminPostById>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminPostById>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminPostById>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminPostById<TData = Awaited<ReturnType<typeof getAdminPostById>>, TError = ErrorResponse>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminPostById>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Read one post as an admin, including the pending revision for comparison
+ */
+
+export function useGetAdminPostById<TData = Awaited<ReturnType<typeof getAdminPostById>>, TError = ErrorResponse>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminPostById>>, TError, TData>>, }
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAdminPostByIdQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Approve, request changes or reject the pending submission
+ */
+export const reviewAdminPost = (
+    id: string,
+    adminPostReviewBody: AdminPostReviewBody,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mainInstance<PostReviewDecisionResponse>(
+      {url: `/api/v1/admin/posts/${id}/review`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: adminPostReviewBody, signal
+    },
+      );
+    }
+  
+
+
+export const getReviewAdminPostMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewAdminPost>>, TError,{id: string;data: AdminPostReviewBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof reviewAdminPost>>, TError,{id: string;data: AdminPostReviewBody}, TContext> => {
+
+const mutationKey = ['reviewAdminPost'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewAdminPost>>, {id: string;data: AdminPostReviewBody}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  reviewAdminPost(id,data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewAdminPostMutationResult = NonNullable<Awaited<ReturnType<typeof reviewAdminPost>>>
+    export type ReviewAdminPostMutationBody = AdminPostReviewBody
+    export type ReviewAdminPostMutationError = ErrorResponse
+
+    /**
+ * @summary Approve, request changes or reject the pending submission
+ */
+export const useReviewAdminPost = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewAdminPost>>, TError,{id: string;data: AdminPostReviewBody}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reviewAdminPost>>,
+        TError,
+        {id: string;data: AdminPostReviewBody},
+        TContext
+      > => {
+
+      const mutationOptions = getReviewAdminPostMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary Unpublish any post (removed from public API, pages and sitemap)
+ */
+export const archiveAdminPost = (
+    id: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mainInstance<PostReviewDecisionResponse>(
+      {url: `/api/v1/admin/posts/${id}/archive`, method: 'POST', signal
+    },
+      );
+    }
+  
+
+
+export const getArchiveAdminPostMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof archiveAdminPost>>, TError,{id: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof archiveAdminPost>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['archiveAdminPost'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof archiveAdminPost>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  archiveAdminPost(id,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ArchiveAdminPostMutationResult = NonNullable<Awaited<ReturnType<typeof archiveAdminPost>>>
+    
+    export type ArchiveAdminPostMutationError = ErrorResponse
+
+    /**
+ * @summary Unpublish any post (removed from public API, pages and sitemap)
+ */
+export const useArchiveAdminPost = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof archiveAdminPost>>, TError,{id: string}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof archiveAdminPost>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+
+      const mutationOptions = getArchiveAdminPostMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
     }

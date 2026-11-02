@@ -161,7 +161,7 @@ export function PublicSiteHeader() {
     { href: "/find-room", label: t("findRoom") },
     { href: "/#dich-vu", label: t("services") },
     { href: "/blog", label: t("blog") },
-    { href: "/#gioi-thieu", label: t("about") },
+    { href: "/about", label: t("about") },
   ];
 
   const handleLoginNavigation = () => {

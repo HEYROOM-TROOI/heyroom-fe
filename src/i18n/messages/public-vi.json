@@ -2,8 +2,8 @@
   "header": {
     "findRoom": "Tìm trọ",
     "services": "Dịch vụ",
-    "blog": "Cẩm nang",
-    "about": "Về HeyRoom",
+    "blog": "Bài viết",
+    "about": "Giới thiệu",
     "login": "Đăng nhập",
     "manageProperties": "Quản lý nhà trọ",
     "forLandlords": "Dành cho chủ trọ",
@@ -161,46 +161,51 @@
     }
   },
   "blog": {
-    "metaTitle": "Cẩm nang thuê trọ",
-    "metaDescription": "Các câu hỏi và bước kiểm tra hữu ích trước khi đến xem và thuê phòng.",
-    "backHome": "Trang chủ",
-    "pageTitle": "Cẩm nang để buổi xem trọ rõ ràng hơn.",
-    "pageIntro": "Một vài gợi ý thực tế để bạn chuẩn bị trước khi gặp chủ trọ. Hãy xác nhận giá, tình trạng phòng và điều kiện cụ thể trực tiếp với bên cho thuê.",
-    "tocAria": "Mục lục cẩm nang",
-    "readyCta": "Sẵn sàng xem các không gian minh hoạ trên HeyRoom?",
-    "viewListings": "Xem danh sách",
-    "guides": {
-      "checklist": {
-        "title": "Checklist xem phòng",
-        "intro": "Dành thời gian kiểm tra những điều có thể ảnh hưởng đến sinh hoạt hằng ngày.",
-        "points": [
-          "Mở cửa sổ, kiểm tra ánh sáng và luồng thông gió.",
-          "Thử khoá cửa, vòi nước, ổ cắm và các thiết bị được bàn giao.",
-          "Quan sát lối đi, khu vực để xe và không gian dùng chung.",
-          "Hỏi cách báo sự cố và thời gian chủ trọ thường hỗ trợ."
-        ]
-      },
-      "fees": {
-        "title": "Hỏi rõ các khoản phí",
-        "intro": "Đề nghị chủ trọ liệt kê các khoản để hai bên cùng nắm trước khi thống nhất.",
-        "points": [
-          "Tiền thuê, tiền đặt cọc và ngày thanh toán hằng tháng.",
-          "Cách tính điện, nước, internet, giữ xe và dịch vụ khác.",
-          "Khoản nào tính theo người, theo phòng hoặc theo mức sử dụng.",
-          "Cách ghi nhận chỉ số công tơ và xử lý khi cần đối chiếu."
-        ]
-      },
-      "meeting": {
-        "title": "Chuẩn bị buổi gặp chủ trọ",
-        "intro": "Xem trực tiếp giúp bạn kiểm tra phòng và trao đổi điều kiện thuê với đúng người phụ trách.",
-        "points": [
-          "Nhắn trước thời gian dự kiến và chờ chủ trọ xác nhận.",
-          "Xác nhận địa chỉ, người sẽ gặp và số điện thoại liên hệ.",
-          "Ghi lại câu hỏi còn thiếu để trao đổi tại chỗ.",
-          "Chỉ thống nhất đặt cọc sau khi đã xem phòng và hiểu rõ các điều khoản."
-        ]
-      }
-    }
+    "metaTitle": "Bài viết — HeyRoom",
+    "metaDescription": "Tin tức HeyRoom, kỹ năng thuê trọ và chia sẻ kinh nghiệm — nội dung đã qua kiểm duyệt trước khi công khai.",
+    "pageTitle": "Bài viết",
+    "pageIntro": "Tin tức sản phẩm, kỹ năng thuê trọ và chia sẻ kinh nghiệm. Mọi bài viết đều được kiểm duyệt trước khi công khai.",
+    "filterAria": "Lọc theo chủ đề",
+    "empty": "Chưa có bài viết nào trong chủ đề này.",
+    "loadError": "Không tải được danh sách bài viết. Vui lòng thử lại sau.",
+    "noCover": "Chưa có ảnh bìa",
+    "minutes": "phút đọc",
+    "paginationAria": "Phân trang bài viết",
+    "navLabel": "Bài viết",
+    "metaNotFound": "Không tìm thấy bài viết",
+    "breadcrumbAria": "Đường dẫn",
+    "updatedAt": "cập nhật",
+    "readyCta": "Sẵn sàng xem các không gian đang rao trên HeyRoom?",
+    "viewListings": "Xem danh sách trọ",
+    "category": {
+      "all": "Tất cả",
+      "NEWS": "Tin tức",
+      "RENTAL_SKILL": "Kỹ năng thuê trọ",
+      "EXPERIENCE": "Chia sẻ kinh nghiệm"
+    },
+    "backHome": "Về trang blog",
+    "featuredHeading": "Bài nổi bật",
+    "feedEmpty": "Chưa có bài viết nào để hiển thị ở đây.",
+    "ownerCtaTitle": "Bạn là Chủ trọ?",
+    "ownerCtaBody": "Đăng ký để được cấp quyền chia sẻ kinh nghiệm quản lý trọ trên Bài viết.",
+    "ownerCtaConfirmedTitle": "Chia sẻ kinh nghiệm của bạn",
+    "ownerCtaConfirmedBody": "Soạn bài mới trong mục Bài viết của tôi và gửi biên tập duyệt.",
+    "searchLabel": "Tìm bài viết",
+    "searchPlaceholder": "Tìm bài viết theo từ khóa...",
+    "searchSubmit": "Tìm",
+    "sidebarAria": "Tiện ích blog",
+    "sidebarTopicsAria": "Chuyên mục blog",
+    "sidebarTopicsTitle": "Chuyên mục",
+    "sidebarFindRoomTitle": "Bắt đầu tìm trọ",
+    "sidebarFindRoomBody": "Xem các phòng đang rao trên HeyRoom và đặt lịch xem trực tiếp.",
+    "topicNavAria": "Điều hướng theo chủ đề",
+    "viewAll": "Xem tất cả",
+    "kicker": "Trọ Ơi · Bài viết",
+    "retry": "Thử lại",
+    "clearFilters": "Xóa bộ lọc",
+    "searchResultsHeading": "Kết quả tìm kiếm",
+    "feedHeading": "Mới cập nhật",
+    "relatedHeading": "Bài cùng chủ đề"
   },
   "privacy": {
     "metaTitle": "Chính sách quyền riêng tư",
@@ -345,13 +350,14 @@
     "tagline": "Tìm nơi ở phù hợp và kết nối hành trình thuê với công cụ quản lý dành cho chủ trọ.",
     "exploreTitle": "Khám phá",
     "findRoom": "Tìm trọ",
-    "guides": "Cẩm nang thuê trọ",
+    "guides": "Bài viết",
     "services": "Dịch vụ HeyRoom",
     "accountTitle": "Tài khoản",
     "forLandlords": "Dành cho chủ trọ",
     "login": "Đăng nhập",
     "privacy": "Chính sách bảo mật",
-    "copyright": "© 2026 HeyRoom · Nền tảng tìm trọ và quản lý nhà cho thuê."
+    "copyright": "© 2026 HeyRoom · Nền tảng tìm trọ và quản lý nhà cho thuê.",
+    "about": "Giới thiệu"
   },
   "homeSearch": {
     "cityHcm": "TP. Hồ Chí Minh",
@@ -518,5 +524,48 @@
     "formEyebrow": "LIÊN HỆ",
     "formTitle": "Gửi yêu cầu thuê phòng",
     "formIntro": "Chọn phòng và để lại thông tin liên hệ để chủ nhà tiếp nhận. Bạn chưa cần tải giấy tờ tùy thân ở bước này."
+  },
+  "about": {
+    "metaTitle": "Giới thiệu — Trọ Ơi · HeyRoom",
+    "metaDescription": "HeyRoom (Trọ Ơi) giúp người tìm trọ xem và đặt lịch phòng trọ, giúp chủ trọ quản lý phòng, hợp đồng, hóa đơn và cư dân trong một nơi.",
+    "pageTitle": "Trọ Ơi — phần mềm quản lý trọ và tìm phòng",
+    "pageIntro": "HeyRoom kết nối người tìm trọ với chủ trọ và hỗ trợ vận hành phòng trọ hằng ngày: rao phòng, nhận yêu cầu xem phòng, ký hợp đồng, theo dõi hóa đơn và thanh toán.",
+    "forTenantsTitle": "Cho người tìm trọ",
+    "forTenantsBody": "Tìm phòng theo khu vực, xem ảnh và giá minh bạch, đặt lịch xem phòng trực tiếp với chủ trọ và theo dõi hợp đồng, hóa đơn của mình sau khi thuê.",
+    "forTenantsCta": "Tìm phòng ngay",
+    "forOwnersTitle": "Cho chủ trọ",
+    "forOwnersBody": "Đăng ký tài khoản chủ trọ, rao phòng với ảnh thật, nhận và phản hồi yêu cầu thuê, quản lý hợp đồng theo mẫu, xuất hóa đơn và xác nhận thanh toán.",
+    "forOwnersCta": "Đăng ký chủ trọ",
+    "featuresTitle": "HeyRoom hỗ trợ những gì",
+    "features": {
+      "properties": {
+        "title": "Quản lý nơi cho thuê",
+        "body": "Tổ chức theo nơi cho thuê, tòa nhà và phòng; tình trạng phòng cập nhật theo vòng đời hợp đồng."
+      },
+      "listings": {
+        "title": "Rao phòng công khai",
+        "body": "Đăng phòng lên trang Tìm trọ với ảnh, giá và mô tả; kiểm soát bài rao trong dashboard."
+      },
+      "inquiries": {
+        "title": "Nhận yêu cầu thuê, xem phòng",
+        "body": "Khách quan tâm gửi yêu cầu qua trang phòng; chủ trọ duyệt, ghi chú và theo dõi tiến trình."
+      },
+      "contracts": {
+        "title": "Hợp đồng thuê",
+        "body": "Tạo hợp đồng theo mẫu, gửi khách thuê xác nhận và theo dõi vòng đời từ dự thảo đến kết thúc."
+      },
+      "billing": {
+        "title": "Hóa đơn và thanh toán",
+        "body": "Tạo hóa đơn theo kỳ, nhận báo thanh toán từ khách thuê và xác nhận để đối trừ dư nợ."
+      },
+      "audit": {
+        "title": "Nhật ký và bảo mật",
+        "body": "Thao tác quan trọng được ghi nhật ký kiểm toán; phiên đăng nhập và quyền được quản lý tập trung."
+      }
+    },
+    "articlesTitle": "Khu vực Bài viết",
+    "articlesBody": "Chúng tôi đăng tin tức sản phẩm, kỹ năng thuê trọ và chia sẻ kinh nghiệm thực tế. Mọi bài viết đều được kiểm duyệt trước khi công khai.",
+    "articlesCta": "Đọc bài viết",
+    "privacyCta": "Chính sách quyền riêng tư"
   }
 }

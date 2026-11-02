@@ -209,8 +209,8 @@ function useNavItems() {
           href: "/property-inquiries",
           icon: MessageCircle,
         },
-        { label: t("postsAdmin"), href: "/posts", icon: Megaphone },
-        { label: t("platformNotifications"), href: "/notifications", icon: Bell },
+        { label: t("postsAdmin"), href: "/post-reviews", icon: Megaphone },
+        { label: t("platformNotifications"), href: "/platform-notifications", icon: Bell },
         { label: t("incidentsShort"), href: "/incidents", icon: AlertTriangle },
         { label: t("incidentTypes"), href: "/incident-types", icon: AlertTriangle },
         { label: t("technicianBoard"), href: "/technician-board", icon: Wrench },
@@ -490,6 +490,8 @@ export function Sidebar() {
     tenant: {
       titleKey: "workspace.tenant.title",
       descriptionKey: "workspace.tenant.description",
+      href: "/dashboard",
+      actionKey: "workspace.tenant.action",
     },
   };
   const activeWorkspace = role ? workspaceInfo[role] : null;

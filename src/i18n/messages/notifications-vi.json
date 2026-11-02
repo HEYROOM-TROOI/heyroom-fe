@@ -2,7 +2,8 @@
   "root": {
     "title": "Thông báo",
     "description": "Gửi thông báo tới cư dân theo nhiều hình thức",
-    "sendAction": "Gửi thông báo"
+    "sendAction": "Gửi thông báo",
+    "inboxDescription": "Hộp thư thông báo của bạn và tuỳ chọn nhận Push"
   },
   "quickLinks": {
     "create": {
@@ -16,12 +17,17 @@
     "templates": {
       "title": "Mẫu thông báo",
       "description": "Quản lý các mẫu nội dung dùng lại nhanh"
+    },
+    "platform": {
+      "title": "Thông báo nền tảng",
+      "description": "Gửi theo nhóm vai trò toàn hệ thống (Admin)"
     }
   },
   "recent": {
     "title": "Thông báo gần đây",
     "viewAll": "Xem tất cả",
-    "empty": "Chưa có thông báo nào"
+    "empty": "Chưa có thông báo nào",
+    "loading": "Đang tải..."
   },
   "channel": {
     "in_app": "In-app",
@@ -32,7 +38,7 @@
   },
   "create": {
     "title": "Gửi thông báo",
-    "description": "Tạo và gửi thông báo tới cư dân",
+    "description": "Tạo và gửi thông báo tới cư dân trong phạm vi khu nhà của bạn",
     "cancel": "Hủy",
     "sendNowButton": "Gửi ngay",
     "contentTitle": "Nội dung thông báo",
@@ -46,17 +52,25 @@
     "target": {
       "all": {
         "label": "Tất cả cư dân",
-        "description": "Gửi cho mọi cư dân đang ở"
+        "description": "Gửi cho mọi cư dân đủ điều kiện trong khu nhà"
       },
       "building": {
         "label": "Theo tòa nhà",
-        "description": "Gửi cho cư dân một tòa nhà"
+        "description": "Gửi cho cư dân đang ở các phòng của một tòa nhà"
       },
       "apartment": {
         "label": "Theo căn hộ",
         "description": "Gửi cho cư dân một căn hộ cụ thể"
       },
       "tenant": {
+        "label": "Cá nhân",
+        "description": "Gửi trực tiếp cho một cư dân"
+      },
+      "room": {
+        "label": "Theo phòng",
+        "description": "Gửi cho cư dân đang ở một phòng cụ thể"
+      },
+      "individual": {
         "label": "Cá nhân",
         "description": "Gửi trực tiếp cho một cư dân"
       }
@@ -98,7 +112,44 @@
     "errorNoBuilding": "Vui lòng chọn tòa nhà",
     "errorNoApartment": "Vui lòng chọn căn hộ",
     "errorNoResident": "Vui lòng chọn cư dân",
-    "apiError": "Có lỗi xảy ra khi gửi thông báo"
+    "apiError": "Có lỗi xảy ra khi gửi thông báo",
+    "reset": "Làm lại",
+    "contentSection": "Nội dung",
+    "typeLabel": "Loại thông báo",
+    "type": {
+      "announcement": "Thông báo chung",
+      "reminder": "Nhắc nhở",
+      "billing": "Hóa đơn",
+      "payment": "Thanh toán",
+      "contract": "Hợp đồng",
+      "incident": "Sự cố",
+      "system_alert": "Cảnh báo hệ thống",
+      "security_alert": "Cảnh báo bảo mật"
+    },
+    "audienceSection": "Đối tượng nhận",
+    "propertyLabel": "Khu nhà *",
+    "propertyPlaceholder": "Chọn khu nhà",
+    "buildingLabel": "Tòa nhà *",
+    "buildingPlaceholder": "Chọn tòa nhà",
+    "roomLabel": "Phòng *",
+    "roomPlaceholder": "Chọn phòng",
+    "residentLabel": "Cư dân *",
+    "residentPlaceholder": "Chọn cư dân",
+    "channelSection": "Kênh gửi",
+    "channelUnsupported": "Chưa hỗ trợ",
+    "scheduleLabel": "Thời gian gửi",
+    "scheduleNow": "Gửi ngay",
+    "scheduleLater": "Hẹn giờ gửi",
+    "scheduleTimeLabel": "Thời điểm gửi",
+    "scheduleTimezone": "giờ Việt Nam +07",
+    "priorityLabel": "Mức ưu tiên",
+    "deliveryHint": "In-app hiển thị ngay trong hộp thư. Push được xếp gửi qua OneSignal tới thiết bị đã bật thông báo; lỗi đẩy không ảnh hưởng hộp thư In-app.",
+    "sending": "Đang gửi...",
+    "submit": "Gửi thông báo",
+    "successToastWithCount": "Đã tạo thông báo cho {count} người nhận",
+    "broadcastConfirmTitle": "Gửi cho toàn bộ cư dân?",
+    "broadcastConfirmDescription": "Thông báo sẽ được gửi tới mọi cư dân đủ điều kiện trong khu nhà đã chọn. Bạn muốn tiếp tục?",
+    "broadcastConfirmSubmit": "Gửi cho tất cả"
   },
   "history": {
     "title": "Lịch sử thông báo",
@@ -124,13 +175,31 @@
       "read": "Đã đọc",
       "failed": "Lỗi",
       "time": "Thời gian",
-      "status": "Trạng thái"
+      "status": "Trạng thái",
+      "recipients": "người nhận",
+      "actions": "Thao tác"
     },
     "status": {
       "sent": "Đã gửi",
       "scheduled": "Lên lịch",
-      "failed": "Lỗi"
-    }
+      "failed": "Lỗi",
+      "all": "Tất cả trạng thái",
+      "queued": "Chờ gửi",
+      "cancelled": "Đã hủy"
+    },
+    "loadError": "Không tải được lịch sử gửi",
+    "empty": "Chưa có chiến dịch thông báo nào",
+    "audience": {
+      "all": "Toàn khu nhà",
+      "building": "Theo tòa nhà",
+      "room": "Theo phòng",
+      "individual": "Cá nhân"
+    },
+    "cancelAction": "Hủy gửi",
+    "cancelSuccessToast": "Đã hủy chiến dịch",
+    "cancelErrorToast": "Không hủy được chiến dịch",
+    "cancelConfirmTitle": "Hủy chiến dịch này?",
+    "cancelConfirmDescription": "Thông báo “{title}” sẽ không được gửi nữa nếu chưa bắt đầu gửi."
   },
   "templates": {
     "title": "Mẫu thông báo",
@@ -192,7 +261,15 @@
         "SYSTEM_ALERT": "Cảnh báo hệ thống",
         "TRANSACTIONAL": "Giao dịch",
         "REMINDER": "Nhắc nhở",
-        "ANNOUNCEMENT": "Thông báo chung"
+        "ANNOUNCEMENT": "Thông báo chung",
+        "announcement": "Thông báo chung",
+        "reminder": "Nhắc nhở",
+        "billing": "Hóa đơn",
+        "payment": "Thanh toán",
+        "contract": "Hợp đồng",
+        "incident": "Sự cố",
+        "system_alert": "Cảnh báo hệ thống",
+        "security_alert": "Cảnh báo bảo mật"
       },
       "channel": {
         "SMS": "SMS",
@@ -201,7 +278,9 @@
         "ZALO_OA": "Zalo OA",
         "APP_PUSH": "App Push",
         "IN_APP": "In App",
-        "WEB_PUSH": "Web Push"
+        "WEB_PUSH": "Web Push",
+        "in_app": "In-app",
+        "push": "Push"
       },
       "status": {
         "ACTIVE": "Đang hoạt động",
@@ -213,5 +292,64 @@
       "createApiError": "Có lỗi khi tạo mẫu",
       "updateApiError": "Có lỗi khi cập nhật mẫu"
     }
+  },
+  "bell": {
+    "openAria": "Mở hộp thông báo",
+    "title": "Thông báo",
+    "markAll": "Đọc tất cả",
+    "markAllError": "Không đọc được thông báo",
+    "enablePush": "Bật thông báo đẩy",
+    "pushEnabled": "Đã bật thông báo đẩy",
+    "pushDenied": "Bạn chưa cấp quyền thông báo",
+    "pushHowToEnable": "Bật lại thông báo đẩy",
+    "pushDeniedHint": "Quyền thông báo đang bị chặn trong trình duyệt. Mở cài đặt trang web để cấp lại.",
+    "pushNotConfigured": "Chưa cấu hình thông báo đẩy",
+    "pushSubscriptionPending": "Đã cấp quyền trình duyệt nhưng subscription chưa tạo — thử lại sau vài giây",
+    "pushRegisterFailed": "Chưa đăng ký được thiết bị với máy chủ — Push có thể chưa nhận; thử lại"
+  },
+  "platform": {
+    "description": "Thông báo nền tảng gửi theo nhóm vai trò — tách khỏi khu vực gửi của Chủ trọ",
+    "composerTitle": "Soạn thông báo nền tảng",
+    "rolesLabel": "Nhóm người nhận",
+    "rolesHint": "Chọn một hoặc nhiều nhóm vai trò. Số người đủ điều kiện sẽ được xác nhận phía server khi xem trước.",
+    "adminRoleHint": "Mặc định không chọn để tránh tự gửi cho Admin; chỉ chọn khi rõ ràng muốn gửi cho người vận hành",
+    "role": {
+      "owner": "Chủ trọ",
+      "staff": "Nhân viên",
+      "tenant": "Người thuê",
+      "admin": "Admin"
+    },
+    "previewAction": "Xem trước số người nhận",
+    "previewing": "Đang đếm...",
+    "previewError": "Không xem trước được số người nhận",
+    "previewTitle": "Số người đủ điều kiện: {count}",
+    "previewEmpty": "Không có tài khoản nào đủ điều kiện trong các nhóm đã chọn",
+    "successToastWithCount": "Đã tạo chiến dịch nền tảng cho {count} người nhận",
+    "apiError": "Không gửi được thông báo nền tảng",
+    "cancelToast": "Đã hủy chiến dịch",
+    "historyTitle": "Lịch sử thông báo nền tảng",
+    "broadcastConfirmTitle": "Gửi broadcast nền tảng?",
+    "broadcastConfirmDescription": "Thông báo sẽ tạo receipt In-app cho {count} tài khoản đủ điều kiện và xếp Push cho thiết bị đã đăng ký.",
+    "broadcastConfirmSubmit": "Xác nhận gửi",
+    "deliveryHint": "In-app lưu vào hộp thư ngay; Push chỉ tính đã gửi khi OneSignal chấp nhận và thiết bị đã đăng ký. Không chọn được kênh chưa hỗ trợ."
+  },
+  "settings": {
+    "title": "Cài đặt nhận Push",
+    "browserPermission": "Quyền trình duyệt",
+    "sdkSubscription": "Subscription OneSignal",
+    "backendRegistration": "Đăng ký thiết bị trên máy chủ",
+    "state": {
+      "granted": "Đã cấp",
+      "denied": "Bị chặn",
+      "default": "Chưa chọn",
+      "active": "Đã kết nối",
+      "missing": "Chưa có"
+    },
+    "enableAction": "Bật / thử lại",
+    "enabling": "Đang bật...",
+    "savedToast": "Đã lưu tùy chọn nhận Push",
+    "saveError": "Không lưu được tùy chọn",
+    "categoriesTitle": "Loại thông báo Push",
+    "inAppAlwaysOn": "In-app luôn bật cho tài khoản của bạn; các tùy chọn dưới chỉ áp dụng cho kênh Push."
   }
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { LocateFixed } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -25,7 +25,6 @@ export function PropertyLocationPicker({
   onChange,
 }: PropertyLocationPickerProps) {
   const t = useTranslations("common");
-  const requestedInitialLocation = useRef(false);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState("");
 
@@ -52,13 +51,6 @@ export function PropertyLocationPicker({
       { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 },
     );
   }, [disabled, onChange, t]);
-
-  useEffect(() => {
-    if (disabled || latitude != null || longitude != null || requestedInitialLocation.current)
-      return;
-    requestedInitialLocation.current = true;
-    locateUser();
-  }, [disabled, latitude, locateUser, longitude]);
 
   return (
     <div className="space-y-3">

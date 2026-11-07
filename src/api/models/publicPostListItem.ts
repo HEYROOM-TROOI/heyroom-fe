@@ -16,6 +16,8 @@ export interface PublicPostListItem {
   cover: PublicPostCover;
   published_at: string;
   updated_at: string;
+  /** @nullable */
+  content_modified_at: string | null;
   /**
    * @minimum 0
    * @exclusiveMinimum

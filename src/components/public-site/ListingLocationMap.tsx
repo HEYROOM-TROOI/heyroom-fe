@@ -3,8 +3,11 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ExternalLink } from "lucide-react";
-import { MapContainer, Popup, TileLayer, useMapEvents } from "react-leaflet";
+import { MapContainer, Popup, useMapEvents } from "react-leaflet";
 import { PublicListingMarker } from "@/components/public-site/PublicListingMarker";
+import { formatPublicListingAddress } from "@/lib/public-listing-location";
+import { getGoogleMapsSearchUrl, hasVietmapTilemapKey } from "@/lib/maps/map-links";
+import { VietmapVectorLayer } from "@/components/maps/VietmapVectorLayer";
 import type { PublicProperty } from "@/lib/api/public-marketplace";
 import "leaflet/dist/leaflet.css";
 
@@ -20,28 +23,38 @@ function ZoomLevel({ onChange }: { onChange: (zoom: number) => void }) {
 export default function ListingLocationMap({ listing }: { listing: PublicProperty }) {
   const t = useTranslations("public.locationMap");
   const [zoom, setZoom] = useState(17);
+  const [mapUnavailable, setMapUnavailable] = useState(!hasVietmapTilemapKey);
 
   if (listing.latitude == null || listing.longitude == null) return null;
 
   const position: [number, number] = [listing.latitude, listing.longitude];
-  const address = [listing.address_line, listing.ward, listing.district, listing.city]
-    .filter(Boolean)
-    .join(", ");
+  const address = formatPublicListingAddress(
+    listing.address_line,
+    listing.ward,
+    listing.district,
+    listing.city,
+  );
 
   return (
     <div>
-      <div className="overflow-hidden border border-slate-200">
+      <div className="relative overflow-hidden border border-slate-200">
         <MapContainer
           center={position}
           zoom={17}
+          minZoom={1}
           scrollWheelZoom
           zoomAnimation
           markerZoomAnimation
+          maxBounds={[
+            [180, -Infinity],
+            [-180, Infinity],
+          ]}
+          maxBoundsViscosity={1}
           className="h-80 w-full bg-[#f1eee7]"
         >
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          <VietmapVectorLayer
+            onTileError={() => setMapUnavailable(true)}
+            onTileLoad={() => setMapUnavailable(false)}
           />
           <ZoomLevel onChange={setZoom} />
           <PublicListingMarker
@@ -58,14 +71,22 @@ export default function ListingLocationMap({ listing }: { listing: PublicPropert
             </Popup>
           </PublicListingMarker>
         </MapContainer>
+        {mapUnavailable ? (
+          <div
+            className="pointer-events-none absolute inset-x-3 top-3 z-[1000] rounded-md bg-white/95 px-3 py-2 text-center text-xs text-amber-800 shadow"
+            role="status"
+          >
+            {t("mapUnavailable")}
+          </div>
+        ) : null}
       </div>
       <a
-        href={`https://www.openstreetmap.org/?mlat=${listing.latitude}&mlon=${listing.longitude}#map=17/${listing.latitude}/${listing.longitude}`}
+        href={getGoogleMapsSearchUrl(listing.latitude, listing.longitude)}
         target="_blank"
         rel="noreferrer"
         className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-[#123b70] underline underline-offset-4"
       >
-        {t("openInOsm")} <ExternalLink className="size-3.5" />
+        {t("openInGoogleMaps")} <ExternalLink className="size-3.5" />
       </a>
     </div>
   );

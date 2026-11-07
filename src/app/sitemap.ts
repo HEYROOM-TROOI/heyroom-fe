@@ -5,6 +5,9 @@ import siteUrl from "@/lib/configs/site-url";
 import type { PublicPostListResponse } from "@/api/models/publicPostListResponse";
 
 const SITE_URL = siteUrl;
+const SITEMAP_PAGE_SIZE = 50;
+// Hard stop so a backend pagination bug can never hang the build.
+const MAX_PAGES = 100;
 
 /** Public, indexable routes — each emitted once per locale (FE-I18N-01 §5.4). */
 const PUBLIC_PATHS = [
@@ -18,25 +21,40 @@ const PUBLIC_PATHS = [
 
 interface SitemapPost {
   slug: string;
-  updated_at: string;
+  locale: "vi" | "en";
+  lastModified: string;
 }
 
-/** Published editorial posts only — drafts and pending posts never enter the sitemap. */
+/**
+ * Published editorial posts only — drafts and pending posts never enter the
+ * sitemap. All pages are walked (Task 47 §7): a site with more posts than one
+ * 50-row page must still list every public article.
+ */
 async function fetchPublishedPosts(): Promise<SitemapPost[]> {
+  const posts: SitemapPost[] = [];
   try {
-    const response = await fetch(
-      `${baseConfig.backendDomain}/api/v1/public/posts?page=1&pageSize=50`,
-      {
-        next: { revalidate: 300 },
-      },
-    );
-    if (!response.ok) return [];
-    const payload = (await response.json()) as PublicPostListResponse;
-    if (!payload.success || !payload.data) return [];
-    return payload.data.rows.map((row) => ({ slug: row.slug, updated_at: row.updated_at }));
+    for (let page = 1; page <= MAX_PAGES; page++) {
+      const response = await fetch(
+        `${baseConfig.backendDomain}/api/v1/public/posts?page=${page}&pageSize=${SITEMAP_PAGE_SIZE}`,
+        { next: { revalidate: 300 } },
+      );
+      if (!response.ok) break;
+      const payload = (await response.json()) as PublicPostListResponse;
+      if (!payload.success || !payload.data) break;
+      posts.push(
+        ...payload.data.rows.map((row) => ({
+          slug: row.slug,
+          locale: row.locale,
+          // dateModified follows the approved public content, not workflow bumps.
+          lastModified: row.content_modified_at || row.updated_at,
+        })),
+      );
+      if (posts.length >= payload.data.count) break;
+    }
   } catch {
-    return [];
+    return posts;
   }
+  return posts;
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -56,10 +74,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   );
 
   const postEntries: MetadataRoute.Sitemap = posts.map((post) => ({
-    // Editorial posts are Vietnamese-first; no hreflang alternates until a real
-    // translation exists (task 44 §7: hreflang only joins equivalent versions).
-    url: `${SITE_URL}/${routing.defaultLocale}/blog/${post.slug}`,
-    lastModified: new Date(post.updated_at),
+    // Only index a post at the URL matching its approved language.
+    url: SITE_URL + "/" + post.locale + "/blog/" + post.slug,
+    lastModified: new Date(post.lastModified),
     changeFrequency: "monthly" as const,
     priority: 0.6,
   }));

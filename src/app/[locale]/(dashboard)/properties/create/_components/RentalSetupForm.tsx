@@ -15,7 +15,10 @@ import { FormattedNumberInput } from "@/components/ui/formatted-number-input";
 import { Input } from "@/components/ui/input";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { PropertyLocationPicker } from "@/components/properties/PropertyLocationPicker";
+import { VietmapAddressSearch } from "@/components/maps/VietmapAddressSearch";
+import type { VietmapPlace } from "@/lib/api/vietmap-address";
 import { useAddressKitCommunes, useAddressKitProvinces } from "@/lib/hooks/use-address-kit";
+import { matchAddressOption } from "@/lib/maps/address-options";
 import { useInvalidate } from "@/lib/query";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/utils/toast";
@@ -120,24 +123,30 @@ export function RentalSetupForm() {
   const floorCount = useWatch({ control, name: "floorCount" });
   const roomCountsByFloor = useWatch({ control, name: "roomCountsByFloor" });
   const roomCount = useWatch({ control, name: "roomCount" });
+  const city = useWatch({ control, name: "city" });
+  const ward = useWatch({ control, name: "ward" });
   const latitude = useWatch({ control, name: "latitude" });
   const longitude = useWatch({ control, name: "longitude" });
-  const provinceOptions = useMemo(
-    () =>
-      (provincesQuery.data ?? []).map((province) => ({
-        value: province.code,
-        label: province.name,
-      })),
-    [provincesQuery.data],
-  );
-  const communeOptions = useMemo(
-    () =>
-      (communesQuery.data ?? []).map((commune) => ({
-        value: commune.code,
-        label: commune.name,
-      })),
-    [communesQuery.data],
-  );
+  const provinceOptions = useMemo(() => {
+    const options = (provincesQuery.data ?? []).map((province) => ({
+      value: province.code,
+      label: province.name,
+    }));
+    if (city && !matchAddressOption(provincesQuery.data ?? [], city)) {
+      options.push({ value: `custom:${city}`, label: city });
+    }
+    return options;
+  }, [city, provincesQuery.data]);
+  const communeOptions = useMemo(() => {
+    const options = (communesQuery.data ?? []).map((commune) => ({
+      value: commune.code,
+      label: commune.name,
+    }));
+    if (ward && !matchAddressOption(communesQuery.data ?? [], ward)) {
+      options.push({ value: `custom:${ward}`, label: ward });
+    }
+    return options;
+  }, [communesQuery.data, ward]);
 
   const chooseModel = (model: RentalSetupType) => {
     setSelectedModel(model);
@@ -296,6 +305,36 @@ export function RentalSetupForm() {
             error={errors.name?.message}
             {...register("name")}
           />
+          <VietmapAddressSearch
+            focus={{ latitude, longitude }}
+            onPlaceSelected={(place: VietmapPlace) => {
+              const province = matchAddressOption(provincesQuery.data ?? [], place.city);
+              const wardOption =
+                province?.code === provinceCode
+                  ? matchAddressOption(communesQuery.data ?? [], place.ward)
+                  : undefined;
+              setProvinceCode(province?.code ?? "");
+              setCommuneCode(wardOption?.code ?? "");
+              setValue("addressLine", place.address_line, {
+                shouldDirty: true,
+                shouldTouch: true,
+                shouldValidate: true,
+              });
+              setValue("city", province?.name ?? place.city, {
+                shouldDirty: true,
+                shouldTouch: true,
+                shouldValidate: true,
+              });
+              setValue("district", place.district ?? "", { shouldDirty: true });
+              setValue("ward", wardOption?.name ?? place.ward ?? "", {
+                shouldDirty: true,
+                shouldTouch: true,
+                shouldValidate: true,
+              });
+              setValue("latitude", place.latitude, { shouldDirty: true });
+              setValue("longitude", place.longitude, { shouldDirty: true });
+            }}
+          />
           <Controller
             control={control}
             name="city"
@@ -304,8 +343,26 @@ export function RentalSetupForm() {
                 label={t("form.provinceLabel")}
                 required
                 options={provinceOptions}
-                value={provinceCode}
+                value={
+                  provinceCode ||
+                  (city
+                    ? (matchAddressOption(provincesQuery.data ?? [], city)?.code ??
+                      `custom:${city}`)
+                    : "")
+                }
                 onValueChange={(value) => {
+                  if (value.startsWith("custom:")) {
+                    setProvinceCode("");
+                    setCommuneCode("");
+                    setValue("city", value.slice("custom:".length), {
+                      shouldDirty: true,
+                      shouldTouch: true,
+                      shouldValidate: true,
+                    });
+                    setValue("district", "", { shouldDirty: true });
+                    setValue("ward", "", { shouldValidate: true });
+                    return;
+                  }
                   const province = provincesQuery.data?.find((item) => item.code === value);
                   setProvinceCode(value);
                   setCommuneCode("");
@@ -336,8 +393,23 @@ export function RentalSetupForm() {
                 label={t("form.wardLabel")}
                 required
                 options={communeOptions}
-                value={communeCode}
+                value={
+                  communeCode ||
+                  (ward
+                    ? (matchAddressOption(communesQuery.data ?? [], ward)?.code ??
+                      `custom:${ward}`)
+                    : "")
+                }
                 onValueChange={(value) => {
+                  if (value.startsWith("custom:")) {
+                    setCommuneCode("");
+                    setValue("ward", value.slice("custom:".length), {
+                      shouldDirty: true,
+                      shouldTouch: true,
+                      shouldValidate: true,
+                    });
+                    return;
+                  }
                   const commune = communesQuery.data?.find((item) => item.code === value);
                   setCommuneCode(value);
                   setValue("ward", commune?.name ?? "", {

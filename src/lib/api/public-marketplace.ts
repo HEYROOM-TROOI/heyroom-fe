@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { mainInstance } from "@/api/mutator/custom-instance";
+import { getPublicListingRecommendations } from "@/api/endpoints/public-listing";
 import type { PropertyInquiry } from "@/api/models/propertyInquiry";
 import type { PropertyInquiryStatus } from "@/api/models/propertyInquiryStatus";
 import type { PropertyInquiryType } from "@/api/models/propertyInquiryType";
@@ -7,6 +8,7 @@ import type { PublicListingMedia } from "@/api/models/publicListingMedia";
 import type { PublicPropertyInquiryCreateBody } from "@/api/models/publicPropertyInquiryCreateBody";
 import type { PublicPropertyInquiryReceiptData } from "@/api/models/publicPropertyInquiryReceiptData";
 import type { PublicPropertyListing } from "@/api/models/publicPropertyListing";
+import type { PublicListingRecommendationsBody } from "@/api/models/publicListingRecommendationsBody";
 import type { PublicPropertyRoom } from "@/api/models/publicPropertyRoom";
 import baseConfig from "@configs/base";
 
@@ -35,6 +37,19 @@ export interface PropertyInquiryPage {
 
 const keys = {
   publicProperties: (filters: PublicListingFilters) => ["public-properties", filters] as const,
+  publicRecommendations: (filters: PublicListingRecommendationsBody) =>
+    ["public-listing-recommendations", filters] as const,
+  publicMapProperties: (filters: PublicListingFilters) =>
+    [
+      "public-map-properties",
+      filters.q?.trim() ?? "",
+      filters.city?.trim() ?? "",
+      filters.district?.trim() ?? "",
+      filters.ward?.trim() ?? "",
+      filters.property_type ?? "",
+      filters.min_rent ?? null,
+      filters.max_rent ?? null,
+    ] as const,
   publicProperty: (id: string) => ["public-property", id] as const,
   ownerInquiries: (status?: InquiryStatus) => ["property-inquiries", status ?? ""] as const,
   myInquiries: (page: number, pageSize: number) =>
@@ -75,6 +90,45 @@ export async function listPublicListings(filters: PublicListingFilters = {}) {
   });
 }
 
+export function usePublicListingRecommendations(input: PublicListingRecommendationsBody) {
+  return useQuery({
+    queryKey: keys.publicRecommendations(input),
+    queryFn: ({ signal }) => getPublicListingRecommendations(input, signal),
+    staleTime: 30_000,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+  });
+}
+
+async function listAllPublicListings(filters: PublicListingFilters = {}) {
+  const pageSize = 50;
+  const firstPage = await listPublicListings({ ...filters, page: 1, pageSize });
+  const firstData = firstPage.data;
+  if (!firstData || firstData.count <= firstData.rows.length) return firstPage;
+
+  const pageCount = Math.ceil(firstData.count / pageSize);
+  const remainingPages = await Promise.all(
+    Array.from({ length: pageCount - 1 }, (_, index) =>
+      listPublicListings({ ...filters, page: index + 2, pageSize }),
+    ),
+  );
+  const remainingRows = remainingPages.flatMap((response, index) => {
+    if (!response.data) {
+      throw new Error(`Public listing map response for page ${index + 2} is empty`);
+    }
+    return response.data.rows;
+  });
+
+  return {
+    ...firstPage,
+    data: {
+      ...firstData,
+      rows: [...firstData.rows, ...remainingRows],
+      pageSize: firstData.count,
+    },
+  };
+}
+
 export async function getPublicListing(slug: string) {
   return mainInstance<ApiEnvelope<PublicProperty>>({
     url: `/api/v1/public/listings/${encodeURIComponent(slug)}`,
@@ -104,6 +158,15 @@ export function usePublicListings(
           refetchOnMount: "always" as const,
         }
       : {}),
+  });
+}
+
+export function usePublicListingsForMap(filters: PublicListingFilters, enabled: boolean) {
+  return useQuery({
+    queryKey: keys.publicMapProperties(filters),
+    queryFn: () => listAllPublicListings(filters),
+    enabled,
+    staleTime: 30_000,
   });
 }
 

@@ -22,6 +22,7 @@ import {
 } from "@/lib/api/public-marketplace";
 import { sortPublicListingRooms } from "@/lib/public-listing-room";
 import { useFormat } from "@/lib/i18n/use-format";
+import { formatPublicListingAddress } from "@/lib/public-listing-location";
 import { Link } from "@/i18n/navigation";
 
 const ListingInquiryForm = dynamic(
@@ -118,9 +119,12 @@ export function LiveListingDetail({
               </h1>
               <p className="mt-3 flex items-center gap-2 text-sm text-slate-600">
                 <MapPin className="size-4 shrink-0" />
-                {listing.address_line}, {listing.district ? `${listing.district}, ` : ""}
-                {listing.city}
-                {listing.ward ? `, ${listing.ward}` : ""}
+                {formatPublicListingAddress(
+                  listing.address_line,
+                  listing.ward,
+                  listing.district,
+                  listing.city,
+                )}
               </p>
             </div>
             <div className="md:text-right">
@@ -138,10 +142,7 @@ export function LiveListingDetail({
           </div>
 
           {listing.media.length ? (
-            <section
-              aria-label={t("mediaAria")}
-              className="mt-6 grid gap-2 md:grid-cols-[1.6fr_1fr]"
-            >
+            <section aria-label={t("mediaAria")} className="mt-6">
               {(() => {
                 const ordered = [...listing.media].sort(
                   (a, b) => Number(b.is_cover) - Number(a.is_cover),
@@ -149,7 +150,9 @@ export function LiveListingDetail({
                 const cover = ordered[0];
                 const rest = ordered.slice(1, 4);
                 return (
-                  <>
+                  <div
+                    className={`grid gap-2 ${rest.length ? "md:grid-cols-[1.6fr_1fr]" : ""}`}
+                  >
                     <div className="relative min-h-[280px] overflow-hidden bg-[#e9e2d6] md:min-h-[430px]">
                       {cover.mime_type.startsWith("video/") ? (
                         <video
@@ -171,43 +174,50 @@ export function LiveListingDetail({
                         />
                       )}
                     </div>
-                    <div className="grid grid-cols-3 gap-2 md:grid-cols-1 md:grid-rows-3">
-                      {rest.map((media, index) => (
-                        <div
-                          key={media.id}
-                          className="relative min-h-24 overflow-hidden bg-[#e9e2d6] md:min-h-0"
-                        >
-                          {media.mime_type.startsWith("video/") ? (
-                            <video
-                              src={publicListingMediaUrl(media.url)}
-                              controls
-                              preload="metadata"
-                              className="h-full w-full object-cover"
-                              aria-label={t("videoIndexAlt", {
-                                index: index + 2,
-                                title: listing.title,
-                              })}
-                            />
-                          ) : (
-                            <Image
-                              src={publicListingMediaUrl(media.url)}
-                              alt={t("imageIndexAlt", {
-                                index: index + 2,
-                                title: listing.title,
-                              })}
-                              fill
-                              unoptimized
-                              sizes="(min-width: 768px) 40vw, 33vw"
-                              className="object-cover"
-                            />
-                          )}
-                        </div>
-                      ))}
-                      {Array.from({ length: Math.max(0, 3 - rest.length) }, (_, index) => (
-                        <div key={`empty-${index}`} className="hidden bg-[#f1eee7] md:block" />
-                      ))}
-                    </div>
-                  </>
+                    {rest.length > 0 && (
+                      <div
+                        className={`grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-1 ${
+                          rest.length === 1
+                            ? "md:grid-rows-1"
+                            : rest.length === 2
+                              ? "md:grid-rows-2"
+                              : "md:grid-rows-3"
+                        }`}
+                      >
+                        {rest.map((media, index) => (
+                          <div
+                            key={media.id}
+                            className="relative min-h-24 overflow-hidden bg-[#e9e2d6] md:min-h-0"
+                          >
+                            {media.mime_type.startsWith("video/") ? (
+                              <video
+                                src={publicListingMediaUrl(media.url)}
+                                controls
+                                preload="metadata"
+                                className="h-full w-full object-cover"
+                                aria-label={t("videoIndexAlt", {
+                                  index: index + 2,
+                                  title: listing.title,
+                                })}
+                              />
+                            ) : (
+                              <Image
+                                src={publicListingMediaUrl(media.url)}
+                                alt={t("imageIndexAlt", {
+                                  index: index + 2,
+                                  title: listing.title,
+                                })}
+                                fill
+                                unoptimized
+                                sizes="(min-width: 768px) 40vw, 33vw"
+                                className="object-cover"
+                              />
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 );
               })()}
             </section>
@@ -282,8 +292,12 @@ export function LiveListingDetail({
               <section className="border-t border-[#e8e2d8] pt-8">
                 <h2 className="text-xl font-semibold">{t("locationTitle")}</h2>
                 <p className="mt-2 text-sm leading-6 text-slate-600">
-                  {listing.address_line}, {listing.district ? `${listing.district}, ` : ""}
-                  {listing.city}
+                  {formatPublicListingAddress(
+                    listing.address_line,
+                    listing.ward,
+                    listing.district,
+                    listing.city,
+                  )}
                 </p>
                 <div className="mt-4">
                   {listing.latitude !== null && listing.longitude !== null ? (

@@ -14,6 +14,7 @@ import { useFavoriteStatuses } from "@/lib/api/favorites";
 import { useAuthStore } from "@/lib/stores";
 import {
   usePublicListings,
+  usePublicListingsForMap,
   type PublicListingFilters,
   type PublicPropertyPage,
   type PublicProperty,
@@ -75,6 +76,7 @@ export function FindRoomResults({
   const result = listingsQuery.data?.data;
   const listings = result?.rows ?? [];
   const pageCount = Math.max(1, Math.ceil((result?.count ?? 0) / PAGE_SIZE));
+  const mapListingsQuery = usePublicListingsForMap(apiFilters, mapOpen);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isHydrated = useAuthStore((state) => state.isHydrated);
   const favoriteStatuses = useFavoriteStatuses(
@@ -286,7 +288,13 @@ export function FindRoomResults({
       </section>
 
       {mapOpen && (
-        <ListingMap listings={listings} highlightedListingId={highlightedListingId} />
+        <ListingMap
+          listings={mapListingsQuery.data?.data?.rows ?? []}
+          highlightedListingId={highlightedListingId}
+          isLoading={mapListingsQuery.isPending}
+          isError={mapListingsQuery.isError}
+          onRetry={() => void mapListingsQuery.refetch()}
+        />
       )}
 
       <section className="mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:px-10 lg:py-14">

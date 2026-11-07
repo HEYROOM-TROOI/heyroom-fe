@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutDashboard, LogOut, Settings, UserRound } from "lucide-react";
+import { LayoutDashboard, LogOut, Menu, Settings, UserRound } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Avatar } from "@/components/ui/avatar";
@@ -14,10 +14,11 @@ import { useRouter, usePathname } from "@/i18n/navigation";
 import { workspaceFromPath, workspaceHref } from "@/lib/auth/workspace-routes";
 import { ROLE_DASHBOARD_ROUTES, type UserRole } from "@/lib/types/user";
 
-export function Header() {
+export function Header({ onMenuClick }: { onMenuClick: () => void }) {
   const router = useRouter();
   const pathname = usePathname();
   const t = useTranslations("navigation.header");
+  const tNavigation = useTranslations("navigation");
   const { user, clearAuth } = useAuthStore();
   const workspace = workspaceFromPath(pathname) ?? user?.primaryRole ?? user?.role;
   const workspaces = (user?.dashboardCapabilities ?? []) as UserRole[];
@@ -51,18 +52,27 @@ export function Header() {
 
   return (
     <header
-      className="sticky top-0 z-50 flex h-16 items-center justify-between border-b px-6"
+      className="sticky top-0 z-50 flex h-16 items-center justify-between border-b px-3 sm:px-6"
       style={{
         borderColor: "var(--border)",
         background: "var(--surface)",
       }}
     >
       {/* Left: Toggle + Search */}
-      <div className="flex items-center gap-4"></div>
+      <div className="flex items-center gap-4">
+        <button
+          type="button"
+          onClick={onMenuClick}
+          className="flex size-9 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-subtle)] lg:hidden"
+          aria-label={tNavigation("sidebar.expandAria")}
+        >
+          <Menu className="size-5" aria-hidden="true" />
+        </button>
+      </div>
 
       {/* Right: Actions */}
       <div className="flex items-center gap-3">
-        <LanguageSwitcher variant="dark" />
+        <LanguageSwitcher variant="light" />
 
         {/* Notification (Task 43): unread badge + inbox + web-push opt-in */}
         <NotificationBell />

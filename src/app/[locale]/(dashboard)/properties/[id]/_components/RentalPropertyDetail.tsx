@@ -28,7 +28,9 @@ import { Spinner } from "@/components/ui";
 import { useFormat } from "@/lib/i18n/use-format";
 import { useInvalidate } from "@/lib/query";
 import { invalidateRentalPropertyData } from "@/lib/api/property-trash";
+import { canMutateProperty } from "@/lib/auth/property-access";
 import { rentalExperienceFor } from "@/lib/rental-property";
+import { useAuthStore } from "@/lib/stores";
 import { toast } from "@/lib/utils/toast";
 
 type PropertyStatus = "ACTIVE" | "INACTIVE" | "ARCHIVED";
@@ -67,6 +69,7 @@ export function RentalPropertyDetail({ propertyId }: { propertyId: string }) {
   const t = useTranslations("properties.properties");
   const router = useRouter();
   const queryClient = useQueryClient();
+  const user = useAuthStore((state) => state.user);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const propertyQuery = useGetPropertyById(propertyId);
   const roomsQuery = useGetRooms({
@@ -132,6 +135,7 @@ export function RentalPropertyDetail({ propertyId }: { propertyId: string }) {
   const address = [property.address_line, property.ward, property.district, property.city]
     .filter(Boolean)
     .join(", ");
+  const canManageProperty = canMutateProperty(user, property);
 
   return (
     <div className="space-y-6">
@@ -161,20 +165,22 @@ export function RentalPropertyDetail({ propertyId }: { propertyId: string }) {
             {address}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="danger"
-            leftIcon={<Trash2 className="size-4" />}
-            onClick={() => setDeleteOpen(true)}
-          >
-            {t("detail.deleteButton")}
-          </Button>
-          <Link href={`/properties/${propertyId}/edit`}>
-            <Button variant="outline" leftIcon={<Edit className="size-4" />}>
-              {t("detail.editButton")}
+        {canManageProperty ? (
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="danger"
+              leftIcon={<Trash2 className="size-4" />}
+              onClick={() => setDeleteOpen(true)}
+            >
+              {t("detail.deleteButton")}
             </Button>
-          </Link>
-        </div>
+            <Link href={`/properties/${propertyId}/edit`}>
+              <Button variant="outline" leftIcon={<Edit className="size-4" />}>
+                {t("detail.editButton")}
+              </Button>
+            </Link>
+          </div>
+        ) : null}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -241,26 +247,33 @@ export function RentalPropertyDetail({ propertyId }: { propertyId: string }) {
       </Card>
 
       {experience === "WHOLE_HOUSE" ? (
-        <WholeHouseSection propertyId={propertyId} room={rooms[0]} />
+        <WholeHouseSection
+          propertyId={propertyId}
+          room={rooms[0]}
+          canManage={canManageProperty}
+        />
       ) : (
         <RoomRentalSection
           propertyId={propertyId}
           propertyType={property.property_type}
           buildings={buildings}
           rooms={rooms}
+          canManage={canManageProperty}
         />
       )}
-      <ConfirmDialog
-        open={deleteOpen}
-        onOpenChange={setDeleteOpen}
-        variant="delete"
-        title={t("detail.deleteTitle")}
-        description={t("detail.deleteDescription", { name: property.name })}
-        confirmLabel={t("detail.deleteConfirm")}
-        cancelLabel={t("common.cancel")}
-        isLoading={deletePropertyMutation.isPending}
-        onConfirm={() => deletePropertyMutation.mutate({ id: propertyId })}
-      />
+      {canManageProperty ? (
+        <ConfirmDialog
+          open={deleteOpen}
+          onOpenChange={setDeleteOpen}
+          variant="delete"
+          title={t("detail.deleteTitle")}
+          description={t("detail.deleteDescription", { name: property.name })}
+          confirmLabel={t("detail.deleteConfirm")}
+          cancelLabel={t("common.cancel")}
+          isLoading={deletePropertyMutation.isPending}
+          onConfirm={() => deletePropertyMutation.mutate({ id: propertyId })}
+        />
+      ) : null}
     </div>
   );
 }
@@ -268,9 +281,11 @@ export function RentalPropertyDetail({ propertyId }: { propertyId: string }) {
 function WholeHouseSection({
   propertyId,
   room,
+  canManage,
 }: {
   propertyId: string;
   room: RoomResponseData | undefined;
+  canManage: boolean;
 }) {
   const t = useTranslations("properties.properties");
   const fmt = useFormat();
@@ -281,20 +296,22 @@ function WholeHouseSection({
           <CardTitle>{t("detail.wholeHouseTitle")}</CardTitle>
           <p className="mt-1 text-sm text-slate-500">{t("detail.wholeHouseNote")}</p>
         </div>
-        <Link
-          href={
-            room
-              ? `/rooms/${room.id}/edit?propertyId=${propertyId}`
-              : `/properties/${propertyId}/rooms/create`
-          }
-        >
-          <Button
-            variant={room ? "outline" : "primary"}
-            leftIcon={room ? <Edit className="size-4" /> : <Plus className="size-4" />}
+        {canManage ? (
+          <Link
+            href={
+              room
+                ? `/rooms/${room.id}/edit?propertyId=${propertyId}`
+                : `/properties/${propertyId}/rooms/create`
+            }
           >
-            {room ? t("detail.editRentalInfo") : t("detail.setupRentalInfo")}
-          </Button>
-        </Link>
+            <Button
+              variant={room ? "outline" : "primary"}
+              leftIcon={room ? <Edit className="size-4" /> : <Plus className="size-4" />}
+            >
+              {room ? t("detail.editRentalInfo") : t("detail.setupRentalInfo")}
+            </Button>
+          </Link>
+        ) : null}
       </CardHeader>
       <CardContent>
         {room ? (
@@ -339,11 +356,13 @@ function RoomRentalSection({
   propertyType,
   buildings,
   rooms,
+  canManage,
 }: {
   propertyId: string;
   propertyType: PropertyType;
   buildings: BuildingResponseData[];
   rooms: RoomResponseData[];
+  canManage: boolean;
 }) {
   const t = useTranslations("properties.properties");
   const locale = useLocale();
@@ -417,13 +436,15 @@ function RoomRentalSection({
             </CardTitle>
             <p className="mt-1 text-sm text-slate-500">{t("detail.roomsHint")}</p>
           </div>
-          <Link
-            href={`/properties/${propertyId}/rooms/create${buildings[0]?.id ? `?buildingId=${buildings[0].id}` : ""}`}
-          >
-            <Button size="sm" leftIcon={<Plus className="size-4" />}>
-              {t("detail.addRoom")}
-            </Button>
-          </Link>
+          {canManage ? (
+            <Link
+              href={`/properties/${propertyId}/rooms/create${buildings[0]?.id ? `?buildingId=${buildings[0].id}` : ""}`}
+            >
+              <Button size="sm" leftIcon={<Plus className="size-4" />}>
+                {t("detail.addRoom")}
+              </Button>
+            </Link>
+          ) : null}
         </CardHeader>
         <CardContent>
           {rooms.length ? (
@@ -441,12 +462,14 @@ function RoomRentalSection({
                           count: floorRooms.length,
                         })}
                       </h3>
-                      <Link
-                        href={`/properties/${propertyId}/rooms/create?buildingId=${buildings[0]?.id ?? ""}&floor=${floor}`}
-                        className="text-sm font-medium text-[#9a4b11] hover:underline"
-                      >
-                        {t("detail.addRoomToFloor")}
-                      </Link>
+                      {canManage ? (
+                        <Link
+                          href={`/properties/${propertyId}/rooms/create?buildingId=${buildings[0]?.id ?? ""}&floor=${floor}`}
+                          className="text-sm font-medium text-[#9a4b11] hover:underline"
+                        >
+                          {t("detail.addRoomToFloor")}
+                        </Link>
+                      ) : null}
                     </div>
                   ) : null}
                   <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
@@ -483,16 +506,18 @@ function RoomRentalSection({
                           <Badge variant={room.status === "VACANT" ? "success" : "secondary"}>
                             {t(`labels.roomStatus.${room.status as RoomStatus}`)}
                           </Badge>
-                          <Button
-                            type="button"
-                            size="icon"
-                            variant="ghost"
-                            aria-label={t("detail.deleteRoomAria", { name: room.name })}
-                            className="pointer-events-auto relative z-10"
-                            onClick={() => setRoomToDelete(room)}
-                          >
-                            <Trash2 className="size-4 text-red-600" />
-                          </Button>
+                          {canManage ? (
+                            <Button
+                              type="button"
+                              size="icon"
+                              variant="ghost"
+                              aria-label={t("detail.deleteRoomAria", { name: room.name })}
+                              className="pointer-events-auto relative z-10"
+                              onClick={() => setRoomToDelete(room)}
+                            >
+                              <Trash2 className="size-4 text-red-600" />
+                            </Button>
+                          ) : null}
                         </div>
                       </div>
                     ))}
@@ -507,20 +532,22 @@ function RoomRentalSection({
           )}
         </CardContent>
       </Card>
-      <ConfirmDialog
-        open={Boolean(roomToDelete)}
-        onOpenChange={(open) => {
-          if (!open) setRoomToDelete(null);
-        }}
-        variant="delete"
-        title={t("detail.deleteRoomTitle")}
-        description={t("detail.deleteRoomDescription", { name: roomToDelete?.name ?? "" })}
-        cancelLabel={t("common.cancel")}
-        isLoading={deleteMutation.isPending}
-        onConfirm={() => {
-          if (roomToDelete) deleteMutation.mutate({ id: roomToDelete.id });
-        }}
-      />
+      {canManage ? (
+        <ConfirmDialog
+          open={Boolean(roomToDelete)}
+          onOpenChange={(open) => {
+            if (!open) setRoomToDelete(null);
+          }}
+          variant="delete"
+          title={t("detail.deleteRoomTitle")}
+          description={t("detail.deleteRoomDescription", { name: roomToDelete?.name ?? "" })}
+          cancelLabel={t("common.cancel")}
+          isLoading={deleteMutation.isPending}
+          onConfirm={() => {
+            if (roomToDelete) deleteMutation.mutate({ id: roomToDelete.id });
+          }}
+        />
+      ) : null}
     </div>
   );
 }

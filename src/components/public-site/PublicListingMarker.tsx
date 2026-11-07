@@ -38,9 +38,10 @@ export function PublicListingMarker({
   const tooltipRef = useRef<LeafletTooltip | null>(null);
 
   useEffect(() => {
-    const markerDot = markerRef.current
-      ?.getElement()
-      ?.querySelector<HTMLElement>("[data-listing-marker-dot]");
+    const markerElement = markerRef.current?.getElement();
+    markerElement?.setAttribute("aria-label", label);
+    markerElement?.setAttribute("title", label);
+    const markerDot = markerElement?.querySelector<HTMLElement>("[data-listing-marker-dot]");
 
     if (!markerDot) return;
 
@@ -57,13 +58,15 @@ export function PublicListingMarker({
       ? "0 8px 20px rgba(18,59,112,.2)"
       : "0 1px 4px rgba(15,23,42,.12)";
     tooltipElement.style.transition = "box-shadow .2s ease";
-  }, [active, showLabel]);
+  }, [active, label, showLabel]);
 
   return (
     <Marker
       ref={markerRef}
       position={position}
       icon={listingMarkerIcon}
+      title={label}
+      alt={label}
       eventHandlers={eventHandlers}
       zIndexOffset={active ? 1000 : 0}
       keyboard

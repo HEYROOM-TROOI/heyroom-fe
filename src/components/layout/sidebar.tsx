@@ -11,7 +11,6 @@ import {
   Bell,
   ShieldCheck,
   ChevronDown,
-  BedDouble,
   Wrench,
   ReceiptText,
   Settings,
@@ -453,13 +452,16 @@ function NavItemRow({
   );
 }
 
-export function Sidebar() {
+export function Sidebar({
+  mobileOpen,
+  onMobileClose,
+}: {
+  mobileOpen: boolean;
+  onMobileClose: () => void;
+}) {
   const pathname = usePathname();
-  // Narrow screens start with the icon rail so the workspace content keeps a
-  // usable width; users can still expand the full navigation manually.
-  const [collapsed, setCollapsed] = useState(
-    () => typeof window !== "undefined" && window.innerWidth < 1024,
-  );
+  // Mobile uses a full-width drawer; desktop can collapse to the icon rail.
+  const [collapsed, setCollapsed] = useState(false);
   const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
   const user = useAuthStore((state) => state.user);
   const role = workspaceFromPath(pathname) ?? user?.primaryRole ?? user?.role;
@@ -534,120 +536,143 @@ export function Sidebar() {
   };
 
   return (
-    <aside
-      className="flex h-full shrink-0 flex-col transition-all duration-300"
-      style={{
-        width: collapsed ? "90px" : "290px",
-        background: "var(--navy)",
-        borderRight: "1px solid var(--navy-border)",
-      }}
-    >
-      {/* Header */}
-      <div className="flex h-16 shrink-0 items-center px-5">
-        {collapsed ? (
-          <button
-            onClick={() => setCollapsed(false)}
-            className="flex w-full items-center justify-center transition-colors"
-            style={{ color: "var(--text-secondary)" }}
-            title={t("sidebar.expand")}
-            aria-label={t("sidebar.expandAria")}
-            onMouseEnter={(e) =>
-              ((e.currentTarget as HTMLElement).style.color = "var(--primary)")
-            }
-            onMouseLeave={(e) =>
-              ((e.currentTarget as HTMLElement).style.color = "var(--text-secondary)")
-            }
-          >
-            <div
-              className="flex h-9 w-9 items-center justify-center rounded-xl"
-              style={{ background: "var(--gradient-brand)" }}
-            >
-              <BedDouble className="h-5 w-5 text-white" />
-            </div>
-          </button>
-        ) : (
-          <div className="flex flex-1 items-center gap-2.5">
-            <div
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-              style={{
-                background: "var(--gradient-brand)",
-                boxShadow: "0 2px 8px rgba(70,95,255,0.3)",
-              }}
-            >
-              <BedDouble className="h-5 w-5 text-white" />
-            </div>
-            <span
-              className="flex-1 truncate text-lg font-bold"
-              style={{ color: "var(--text-primary)" }}
-            >
-              HeyRoom
-            </span>
-            <button
-              onClick={() => setCollapsed(true)}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors"
-              style={{ color: "var(--text-muted)", borderColor: "var(--border)" }}
-              title={t("sidebar.collapse")}
-              aria-label={t("sidebar.collapseAria")}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.background = "var(--surface-subtle)";
-                (e.currentTarget as HTMLElement).style.color = "var(--text-secondary)";
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.background = "transparent";
-                (e.currentTarget as HTMLElement).style.color = "var(--text-muted)";
-              }}
-            >
-              <PanelLeftClose className="h-4 w-4" />
-            </button>
-          </div>
+    <>
+      {mobileOpen && (
+        <button
+          type="button"
+          aria-label={t("sidebar.collapseAria")}
+          onClick={onMobileClose}
+          className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-[1px] lg:hidden"
+        />
+      )}
+      <aside
+        className={cn(
+          "fixed inset-y-0 left-0 z-[60] flex h-full w-[290px] shrink-0 flex-col transition-all duration-300 lg:static lg:inset-auto lg:z-auto lg:translate-x-0",
+          mobileOpen
+            ? "pointer-events-auto visible translate-x-0"
+            : "pointer-events-none invisible -translate-x-full lg:pointer-events-auto lg:visible lg:translate-x-0",
+          collapsed ? "lg:w-[90px]" : "lg:w-[290px]",
         )}
-      </div>
-
-      {/* Nav */}
-      <nav className="flex-1 overflow-y-auto px-3 py-2">
-        <div className="flex flex-col gap-1">
-          {visibleNavItems.map((item, idx) => (
-            <NavItemRow
-              key={idx}
-              item={item}
-              collapsed={collapsed}
-              openSubmenu={openSubmenu}
-              onToggleSubmenu={handleToggleSubmenu}
-            />
-          ))}
-        </div>
-      </nav>
-
-      {/* Workspace context */}
-      {!collapsed && activeWorkspace && (
-        <div className="mx-3 mb-4 rounded-2xl bg-[var(--surface-subtle)] px-4 py-5 text-center">
-          <h3
-            className="mb-1.5 text-sm font-semibold"
-            style={{ color: "var(--text-primary)" }}
-          >
-            {t(activeWorkspace.titleKey)}
-          </h3>
-          <p className="mb-3 text-xs" style={{ color: "var(--text-muted)" }}>
-            {t(activeWorkspace.descriptionKey)}
-          </p>
-          {activeWorkspace.href && activeWorkspace.actionKey && (
-            <Link
-              href={workspaceHref(role!, activeWorkspace.href)}
-              className="flex items-center justify-center rounded-lg px-3 py-2.5 text-sm font-medium text-white transition-colors"
-              style={{ background: "var(--primary)" }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.background = "var(--primary-hover)";
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.background = "var(--primary)";
-              }}
+        style={{
+          background: "var(--navy)",
+          borderRight: "1px solid var(--navy-border)",
+        }}
+      >
+        {/* Header */}
+        <div className="flex h-16 shrink-0 items-center px-5">
+          {collapsed ? (
+            <button
+              onClick={() => setCollapsed(false)}
+              className="flex w-full items-center justify-center transition-colors"
+              style={{ color: "var(--text-secondary)" }}
+              title={t("sidebar.expand")}
+              aria-label={t("sidebar.expandAria")}
+              onMouseEnter={(e) =>
+                ((e.currentTarget as HTMLElement).style.color = "var(--primary)")
+              }
+              onMouseLeave={(e) =>
+                ((e.currentTarget as HTMLElement).style.color = "var(--text-secondary)")
+              }
             >
-              {role === "admin" && <Settings className="mr-2 h-4 w-4" />}
-              {t(activeWorkspace.actionKey)}
-            </Link>
+              <div
+                className="flex h-9 w-9 items-center justify-center rounded-xl"
+                style={{ background: "var(--gradient-brand)" }}
+              >
+                <Building2 className="h-5 w-5 text-white" />
+              </div>
+            </button>
+          ) : (
+            <div className="flex flex-1 items-center gap-2.5">
+              <div
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+                style={{
+                  background: "var(--gradient-brand)",
+                  boxShadow: "0 2px 8px rgba(70,95,255,0.3)",
+                }}
+              >
+                <Building2 className="h-5 w-5 text-white" />
+              </div>
+              <span
+                className="flex-1 truncate text-lg font-bold"
+                style={{ color: "var(--text-primary)" }}
+              >
+                HeyRoom
+              </span>
+              <button
+                onClick={() => {
+                  if (window.innerWidth < 1024) onMobileClose();
+                  else setCollapsed(true);
+                }}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors"
+                style={{ color: "var(--text-muted)", borderColor: "var(--border)" }}
+                title={t("sidebar.collapse")}
+                aria-label={t("sidebar.collapseAria")}
+                onMouseEnter={(e) => {
+                  (e.currentTarget as HTMLElement).style.background = "var(--surface-subtle)";
+                  (e.currentTarget as HTMLElement).style.color = "var(--text-secondary)";
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLElement).style.background = "transparent";
+                  (e.currentTarget as HTMLElement).style.color = "var(--text-muted)";
+                }}
+              >
+                <PanelLeftClose className="h-4 w-4" />
+              </button>
+            </div>
           )}
         </div>
-      )}
-    </aside>
+
+        {/* Nav */}
+        <nav
+          className="flex-1 overflow-y-auto px-3 py-2"
+          onClick={(event) => {
+            if ((event.target as HTMLElement).closest("a")) onMobileClose();
+          }}
+        >
+          <div className="flex flex-col gap-1">
+            {visibleNavItems.map((item, idx) => (
+              <NavItemRow
+                key={idx}
+                item={item}
+                collapsed={collapsed}
+                openSubmenu={openSubmenu}
+                onToggleSubmenu={handleToggleSubmenu}
+              />
+            ))}
+          </div>
+        </nav>
+
+        {/* Workspace context */}
+        {!collapsed && activeWorkspace && (
+          <div className="mx-3 mb-4 rounded-2xl bg-[var(--surface-subtle)] px-4 py-5 text-center">
+            <h3
+              className="mb-1.5 text-sm font-semibold"
+              style={{ color: "var(--text-primary)" }}
+            >
+              {t(activeWorkspace.titleKey)}
+            </h3>
+            <p className="mb-3 text-xs" style={{ color: "var(--text-muted)" }}>
+              {t(activeWorkspace.descriptionKey)}
+            </p>
+            {activeWorkspace.href && activeWorkspace.actionKey && (
+              <Link
+                href={workspaceHref(role!, activeWorkspace.href)}
+                className="flex items-center justify-center rounded-lg px-3 py-2.5 text-sm font-medium text-white transition-colors"
+                style={{ background: "var(--primary)" }}
+                onMouseEnter={(e) => {
+                  (e.currentTarget as HTMLElement).style.background = "var(--primary-hover)";
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLElement).style.background = "var(--primary)";
+                }}
+              >
+                {role === "admin" && <Settings className="mr-2 h-4 w-4" />}
+                {t(activeWorkspace.actionKey)}
+              </Link>
+            )}
+          </div>
+        )}
+      </aside>
+    </>
   );
 }

@@ -55,6 +55,7 @@
     "roleOwner": "Landlord",
     "roleTenant": "Tenant",
     "roleTechnician": "Maintenance staff",
+    "roleTechnicianDescription": "Receive work and update progress within the assigned scope.",
     "servicesTitle": "One dependable place to run a whole property.",
     "servicesDescription": "No more switching between messages, spreadsheets and notes. HeyRoom creates one clear workflow so you know what is happening and what comes next.",
     "featureOverviewTitle": "A clear overview",
@@ -141,9 +142,13 @@
       "subtitle": "Select a result to see its exact location.",
       "roomsAvailable": "{count, plural, one {# room} other {# rooms}} accepting requests",
       "viewDetails": "View details",
-      "openMapExternal": "Open map",
+      "openMapExternal": "Open in Google Maps",
+      "mapUnavailable": "The map layer could not load. Please try again later.",
+      "loadingResults": "Loading all matching locations…",
+      "loadError": "Could not load the locations. Please try again.",
+      "retry": "Try again",
       "emptyPreview": "Hover over or select a location for a quick preview.",
-      "noCoordinates": "Listings on this page do not have public coordinates yet.",
+      "noCoordinates": "Matching listings do not have public coordinates yet.",
       "markerGroupLabel": "{name} · {count} listings"
     },
     "price": {
@@ -183,7 +188,7 @@
       "RENTAL_SKILL": "Renting skills",
       "EXPERIENCE": "Experiences"
     },
-    "backHome": "Back to blog",
+    "backHome": "Back to home",
     "featuredHeading": "Featured stories",
     "feedEmpty": "No articles to show here yet.",
     "ownerCtaTitle": "Are you a landlord?",
@@ -205,7 +210,8 @@
     "clearFilters": "Clear filters",
     "searchResultsHeading": "Search results",
     "feedHeading": "Latest updates",
-    "relatedHeading": "More in this topic"
+    "relatedHeading": "More in this topic",
+    "nextUpHeading": "Read next"
   },
   "privacy": {
     "metaTitle": "Privacy Policy",
@@ -408,7 +414,32 @@
     "imageAlt": "Photo of {title}",
     "noImage": "No photo yet",
     "roomsAvailable": "{count, plural, one {# room} other {# rooms}} accepting requests",
-    "viewDetails": "View details"
+    "viewDetails": "View details",
+    "locationLabel": "Area to explore",
+    "allCities": "All provinces / cities",
+    "useCurrentLocation": "Use current location",
+    "clearLocation": "Clear current location",
+    "locating": "Finding your location…",
+    "nearbyMode": "Listings are ordered by distance from your selected location.",
+    "cityMode": "Recently published listings in {city}; not sorted by distance.",
+    "latestMode": "Recently published listings on HeyRoom.",
+    "locationDenied": "Location access was not allowed. You can choose a province / city to browse listings.",
+    "locationUnavailable": "Your device could not find a location. Choose a province / city to browse listings.",
+    "emptyAreaHint": "There are no matching listings in this area yet. Choose another province / city or browse all listings.",
+    "expandDetails": "Quick view",
+    "closeDetails": "Close quick view",
+    "detailsAria": "Quick details for {title}",
+    "previousImage": "Previous photo",
+    "nextImage": "Next photo",
+    "imageCounter": "Photo {current} of {total}",
+    "descriptionFallback": "View the listing page for room details and rental terms.",
+    "availableFrom": "Available from {date}",
+    "roomDetails": "Rooms accepting requests",
+    "roomCapacity": "Up to {count} people",
+    "roomArea": "{area} m²",
+    "roomRent": "{price} / month",
+    "moreRooms": "and {count} more rooms",
+    "month": "month"
   },
   "listingCard": {
     "propertyTypeDorm": "Room",
@@ -472,7 +503,8 @@
     "submit": "Preview request"
   },
   "locationMap": {
-    "openInOsm": "Open location in OpenStreetMap"
+    "openInGoogleMaps": "Open in Google Maps",
+    "mapUnavailable": "The map layer could not load. Please try again later."
   },
   "listingDetail": {
     "metaNotFound": "Listing not found · HeyRoom",
@@ -526,45 +558,87 @@
     "formIntro": "Pick a room and leave your contact details for the landlord to accept. You do not need to upload identity documents at this step."
   },
   "about": {
-    "metaTitle": "About — HeyRoom",
-    "metaDescription": "HeyRoom helps renters view and book rooms, and helps landlords manage rooms, contracts, invoices and residents in one place.",
-    "pageTitle": "HeyRoom — room rentals and property management",
-    "pageIntro": "HeyRoom connects renters with landlords and supports daily room operations: listings, viewing requests, contracts, invoices and payments.",
-    "forTenantsTitle": "For renters",
-    "forTenantsBody": "Search rooms by area, browse photos and clear pricing, book a viewing directly with the landlord, and follow your contract and bills after moving in.",
+    "metaTitle": "About the room-finding and rental management platform",
+    "metaDescription": "HeyRoom connects renters with landlords and supports room listings, rental requests, tenancy records and rent statements in one platform.",
+    "heroEyebrow": "ROOM FINDING & RENTAL MANAGEMENT",
+    "pageTitle": "Find a place that fits. Manage rentals with more clarity.",
+    "pageIntro": "HeyRoom connects people looking for a room with landlords, while helping landlords organise listings, rental requests and day-to-day rental work in one platform.",
+    "heroRentersCta": "Explore rooms",
+    "heroOwnersCta": "For landlords",
+    "heroNote": "A request starts a conversation. It does not reserve a room or replace direct confirmation.",
+    "heroImageAlt": "Illustration of a landlord using HeyRoom on a laptop in a workspace.",
+    "heroImageCaption": "An illustrative view of rental management work with HeyRoom.",
+    "storyEyebrow": "A MORE CONNECTED RENTAL JOURNEY",
+    "storyTitle": "Room discovery and rental operations, in one flow.",
+    "storyBody": "Finding a place starts with a room listing and continues through conversations, rental records and recurring charges. HeyRoom is designed to help renters and landlords follow related steps in one online workspace, with access based on their roles.",
+    "storyLink": "See how HeyRoom supports the rental journey",
+    "audiencesEyebrow": "TWO GROUPS OF USERS",
+    "audiencesTitle": "Useful tools for each side of the rental journey.",
+    "rentersLabel": "RENTERS",
+    "ownersLabel": "LANDLORDS",
+    "forTenantsTitle": "Learn about a room before deciding",
+    "forTenantsBody": "Browse public room listings, read their descriptions and posted costs, then send a request for the landlord to receive. You can talk directly and view the room before deciding to rent.",
+    "forTenantsPoint1": "Review the photos, description and posted price details.",
+    "forTenantsPoint2": "Send a viewing or rental request from a room page.",
+    "forTenantsPoint3": "Discuss rental terms and timing directly with the landlord.",
     "forTenantsCta": "Find a room",
-    "forOwnersTitle": "For landlords",
-    "forOwnersBody": "Register as a landlord, publish rooms with real photos, receive and respond to rental requests, manage contracts from templates, issue invoices and confirm payments.",
-    "forOwnersCta": "Register as landlord",
-    "featuresTitle": "What HeyRoom supports",
-    "features": {
-      "properties": {
-        "title": "Property management",
-        "body": "Organise rentals by property, building and room; room status follows the contract lifecycle."
+    "forOwnersTitle": "Keep rental work organised in one place",
+    "forOwnersBody": "Organise rental properties, publish room listings and receive enquiries. Once a tenancy begins, landlords can follow rental records, statements and payment reports according to their assigned access.",
+    "forOwnersPoint1": "Manage rental properties, buildings, rooms and listings.",
+    "forOwnersPoint2": "Receive requests, add notes and update their progress.",
+    "forOwnersPoint3": "Follow contract records, rent statements and payment reports.",
+    "forOwnersCta": "Learn about HeyRoom for landlords",
+    "journeyEyebrow": "FROM LISTING TO TENANCY",
+    "journeyTitle": "A journey with clear steps along the way.",
+    "journeyIntro": "HeyRoom helps record information and related work at each stage. Renters and landlords still discuss and confirm rental terms with each other.",
+    "journey": {
+      "discover": {
+        "title": "Explore room listings",
+        "body": "Renters browse public listings, photos, descriptions and price details posted by landlords."
       },
-      "listings": {
-        "title": "Public listings",
-        "body": "Publish rooms to the Find a room page with photos, prices and descriptions, controlled from your dashboard."
+      "request": {
+        "title": "Send an enquiry",
+        "body": "Renters send a viewing or rental request for the landlord to receive and follow up on."
       },
-      "inquiries": {
-        "title": "Viewing and rental requests",
-        "body": "Interested renters send requests from the room page; landlords approve, note and track progress."
+      "meet": {
+        "title": "Discuss and complete rental records",
+        "body": "Both sides discuss terms, arrange a viewing and complete rental records through the current process."
       },
-      "contracts": {
-        "title": "Rental contracts",
-        "body": "Create contracts from templates, send them to tenants for confirmation and follow the whole lifecycle."
-      },
-      "billing": {
-        "title": "Invoices and payments",
-        "body": "Issue bills per period, receive tenant payment reports and confirm them to reconcile balances."
-      },
-      "audit": {
-        "title": "Logs and security",
-        "body": "Important actions are recorded in audit logs; sessions and permissions are managed centrally."
+      "manage": {
+        "title": "Follow the tenancy",
+        "body": "Landlords manage tenancy status, periodic statements and payment reports that need confirmation."
       }
     },
-    "articlesTitle": "Articles section",
-    "articlesBody": "We publish product news, renting skills and real-world experiences. Every article is reviewed before publication.",
+    "journeyNote": "A request through HeyRoom is not a reservation and does not automatically hold a room. Contract records follow the current paper-based process; the landlord or authorised staff manually confirms payment reports.",
+    "capabilitiesEyebrow": "CURRENT CAPABILITIES",
+    "featuresTitle": "Focused on the work that matters.",
+    "featuresIntro": "HeyRoom supports room discovery and rental operations within the product's current capabilities, from property information to tenancy records and rent tracking.",
+    "features": {
+      "properties": {
+        "title": "Rental properties, buildings and rooms",
+        "body": "Organise rental spaces by property structure and follow room details and status through the tenancy process."
+      },
+      "listingsAndInquiries": {
+        "title": "Room listings and rental requests",
+        "body": "Publish eligible room listings publicly and receive, note and update requests from interested renters."
+      },
+      "rentalRecords": {
+        "title": "Rental records for the current process",
+        "body": "Follow contract details and status. The current version uses digitised paper records; it does not provide electronic signing."
+      },
+      "billing": {
+        "title": "Rent statements and payment reports",
+        "body": "Create periodic statements, receive tenant transfer reports and let an authorised landlord or staff member confirm them manually. Internal statements are not tax e-invoices."
+      },
+      "operations": {
+        "title": "Access roles and activity logs",
+        "body": "Access is assigned by role, and supported actions are recorded in system logs."
+      }
+    },
+    "closingEyebrow": "START WITH WHAT YOU NEED",
+    "closingTitle": "Looking for a room or managing rentals?",
+    "closingBody": "Choose a path to explore HeyRoom and the tools currently available.",
+    "furtherReading": "Learn more:",
     "articlesCta": "Read articles",
     "privacyCta": "Privacy policy"
   }

@@ -2,28 +2,10 @@
 
 import { useTranslations } from "next-intl";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+// Pure helper lives in a server-safe module so the blog index (RSC) can use it.
+import { paginationItems } from "./pagination-items";
 
-/**
- * Page items with ellipsis: always shows first and last page, the current
- * page with its two neighbours, and "…" where a gap was collapsed.
- */
-export function paginationItems(page: number, pageCount: number): Array<number | "ellipsis"> {
-  if (pageCount <= 7) {
-    return Array.from({ length: pageCount }, (_, index) => index + 1);
-  }
-  const wanted = new Set<number>([1, pageCount, page - 1, page, page + 1]);
-  const pages = [...wanted]
-    .filter((item) => item >= 1 && item <= pageCount)
-    .sort((a, b) => a - b);
-  const items: Array<number | "ellipsis"> = [];
-  let previous = 0;
-  for (const item of pages) {
-    if (item - previous > 1) items.push("ellipsis");
-    items.push(item);
-    previous = item;
-  }
-  return items;
-}
+export { paginationItems };
 
 export function PublicPagination({
   page,

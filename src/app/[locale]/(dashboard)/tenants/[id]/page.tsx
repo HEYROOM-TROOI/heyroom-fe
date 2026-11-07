@@ -29,7 +29,7 @@ import {
   useResidentDocuments,
   useResidentStays,
 } from "@/lib/api/resident-domain";
-import { uploadFile } from "@/api/endpoints/files";
+import { uploadMultipleFiles } from "@/api/endpoints/files";
 import { useQueryClient } from "@tanstack/react-query";
 import { useQuery } from "@tanstack/react-query";
 import { useGetRooms } from "@/api/endpoints/room";
@@ -149,12 +149,12 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
     }
     setIsUploading(true);
     try {
-      const uploaded = await uploadFile({
-        file: selectedFile,
+      const uploaded = await uploadMultipleFiles({
+        files: [selectedFile],
         title: documentName || selectedFile.name,
         is_library: false,
       });
-      const fileId = uploaded.data?.id;
+      const fileId = uploaded.data?.[0]?.id;
       if (!fileId) throw new Error(t("detail.uploadErrors.noFileId"));
       await createResidentDocument(id, {
         property_id: propertyId,

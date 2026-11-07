@@ -29,3 +29,6 @@ export * from "./bill";
 
 // Notification Template
 export * from "./notification-template";
+
+// Post editor (Task 47 — editorial images)
+export * from "./post-editor";

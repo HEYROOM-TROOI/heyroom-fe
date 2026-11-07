@@ -21,6 +21,8 @@ import type {
 import type {
   ErrorResponse,
   GetPublicListingsParams,
+  PublicListingRecommendationsBody,
+  PublicListingRecommendationsResponse,
   PublicPropertyDetailResponse,
   PublicPropertyInquiryCreateBody,
   PublicPropertyInquiryReceipt,
@@ -127,6 +129,70 @@ export function useGetPublicListings<TData = Awaited<ReturnType<typeof getPublic
 
 
 /**
+ * @summary Recommend published listings by distance and optional city
+ */
+export const getPublicListingRecommendations = (
+    publicListingRecommendationsBody: PublicListingRecommendationsBody,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mainInstance<PublicListingRecommendationsResponse>(
+      {url: `/api/v1/public/listings/recommendations`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: publicListingRecommendationsBody, signal
+    },
+      );
+    }
+  
+
+
+export const getGetPublicListingRecommendationsMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getPublicListingRecommendations>>, TError,{data: PublicListingRecommendationsBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof getPublicListingRecommendations>>, TError,{data: PublicListingRecommendationsBody}, TContext> => {
+
+const mutationKey = ['getPublicListingRecommendations'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getPublicListingRecommendations>>, {data: PublicListingRecommendationsBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  getPublicListingRecommendations(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GetPublicListingRecommendationsMutationResult = NonNullable<Awaited<ReturnType<typeof getPublicListingRecommendations>>>
+    export type GetPublicListingRecommendationsMutationBody = PublicListingRecommendationsBody
+    export type GetPublicListingRecommendationsMutationError = ErrorResponse
+
+    /**
+ * @summary Recommend published listings by distance and optional city
+ */
+export const useGetPublicListingRecommendations = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getPublicListingRecommendations>>, TError,{data: PublicListingRecommendationsBody}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof getPublicListingRecommendations>>,
+        TError,
+        {data: PublicListingRecommendationsBody},
+        TContext
+      > => {
+
+      const mutationOptions = getGetPublicListingRecommendationsMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
  * @summary Get a published listing and its public media
  */
 export const getPublicListingBySlug = (

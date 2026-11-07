@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -12,8 +13,12 @@ import { SearchableSelect } from "@/components/ui/searchable-select";
 import { Select } from "@/components/ui/select";
 import { Spinner } from "@/components/ui";
 import { PropertyLocationPicker } from "@/components/properties/PropertyLocationPicker";
+import { VietmapAddressSearch } from "@/components/maps/VietmapAddressSearch";
 import { useAddressKitCommunes, useAddressKitProvinces } from "@/lib/hooks/use-address-kit";
+import { matchAddressOption } from "@/lib/maps/address-options";
 import { useInvalidate } from "@/lib/query";
+import { canMutateProperty } from "@/lib/auth/property-access";
+import { useAuthStore } from "@/lib/stores";
 import { toast } from "@/lib/utils/toast";
 import {
   createPropertyEditSchema,
@@ -28,9 +33,35 @@ export function PropertyEditForm({
   propertyId: string;
   mode?: "view" | "edit";
 }) {
-  const { data, isLoading } = useGetPropertyById(propertyId);
+  const router = useRouter();
+  const user = useAuthStore((state) => state.user);
+  const { data, isLoading, isError } = useGetPropertyById(propertyId);
   const property = data?.data;
-  if (isLoading || !property)
+  const roles = user ? (user.roles?.length ? user.roles : [user.role]) : [];
+  const hasOwnerRole = roles.includes("owner");
+  const hasAdminRole = roles.includes("admin");
+  const canEdit = canMutateProperty(user, property);
+
+  useEffect(() => {
+    if (!user) return;
+    if (!hasOwnerRole) {
+      router.replace(hasAdminRole ? `/properties/${propertyId}` : "/properties");
+    } else if (!isLoading && ((property && !canEdit) || (!property && isError))) {
+      router.replace(hasAdminRole ? `/properties/${propertyId}` : "/properties");
+    }
+  }, [
+    canEdit,
+    hasAdminRole,
+    hasOwnerRole,
+    isError,
+    isLoading,
+    property,
+    propertyId,
+    router,
+    user,
+  ]);
+
+  if (isLoading || !user || !property || !canEdit)
     return (
       <div className="py-12">
         <Spinner />
@@ -89,10 +120,16 @@ function PropertyEditFormContent({
     value: province.code,
     label: province.name,
   }));
+  if (city && !matchAddressOption(provincesQuery.data ?? [], city)) {
+    provinceOptions.push({ value: `custom:${city}`, label: city });
+  }
   const communeOptions = (communesQuery.data ?? []).map((commune) => ({
     value: commune.code,
     label: commune.name,
   }));
+  if (ward && !matchAddressOption(communesQuery.data ?? [], ward)) {
+    communeOptions.push({ value: `custom:${ward}`, label: ward });
+  }
   const mutation = useUpdateProperty({
     mutation: {
       onSuccess: async () => {
@@ -138,6 +175,35 @@ function PropertyEditFormContent({
             disabled={readOnly}
             {...register("name")}
           />
+          <VietmapAddressSearch
+            focus={{ latitude, longitude }}
+            disabled={readOnly}
+            onPlaceSelected={(place) => {
+              const province = matchAddressOption(provincesQuery.data ?? [], place.city);
+              const wardOption =
+                province?.code === provinceCode
+                  ? matchAddressOption(communesQuery.data ?? [], place.ward)
+                  : undefined;
+              setValue("addressLine", place.address_line, {
+                shouldDirty: true,
+                shouldTouch: true,
+                shouldValidate: true,
+              });
+              setValue("city", province?.name ?? place.city, {
+                shouldDirty: true,
+                shouldTouch: true,
+                shouldValidate: true,
+              });
+              setValue("district", place.district ?? "", { shouldDirty: true });
+              setValue("ward", wardOption?.name ?? place.ward ?? "", {
+                shouldDirty: true,
+                shouldTouch: true,
+                shouldValidate: true,
+              });
+              setValue("latitude", place.latitude, { shouldDirty: true });
+              setValue("longitude", place.longitude, { shouldDirty: true });
+            }}
+          />
           <Controller
             control={control}
             name="city"
@@ -146,8 +212,24 @@ function PropertyEditFormContent({
                 label={t("form.provinceLabel")}
                 required
                 options={provinceOptions}
-                value={provinceCode}
+                value={
+                  provinceCode ||
+                  (city
+                    ? (matchAddressOption(provincesQuery.data ?? [], city)?.code ??
+                      `custom:${city}`)
+                    : "")
+                }
                 onValueChange={(value) => {
+                  if (value.startsWith("custom:")) {
+                    setValue("city", value.slice("custom:".length), {
+                      shouldDirty: true,
+                      shouldTouch: true,
+                      shouldValidate: true,
+                    });
+                    setValue("district", "", { shouldDirty: true });
+                    setValue("ward", "", { shouldDirty: true });
+                    return;
+                  }
                   const province = provincesQuery.data?.find((item) => item.code === value);
                   setValue("city", province?.name ?? "", {
                     shouldDirty: true,
@@ -174,8 +256,22 @@ function PropertyEditFormContent({
               <SearchableSelect
                 label={t("form.wardLabel")}
                 options={communeOptions}
-                value={communeCode}
+                value={
+                  communeCode ||
+                  (ward
+                    ? (matchAddressOption(communesQuery.data ?? [], ward)?.code ??
+                      `custom:${ward}`)
+                    : "")
+                }
                 onValueChange={(value) => {
+                  if (value.startsWith("custom:")) {
+                    setValue("ward", value.slice("custom:".length), {
+                      shouldDirty: true,
+                      shouldTouch: true,
+                      shouldValidate: true,
+                    });
+                    return;
+                  }
                   const commune = communesQuery.data?.find((item) => item.code === value);
                   setValue("ward", commune?.name ?? "", {
                     shouldDirty: true,

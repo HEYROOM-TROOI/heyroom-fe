@@ -22,6 +22,7 @@ import { Link } from "@/i18n/navigation";
 import { PublicSiteFooter } from "@/components/public-site/PublicSiteFooter";
 import { PublicSiteHeader } from "@/components/public-site/PublicSiteHeader";
 import { FeaturedPublicListings } from "@/components/public-site/FeaturedPublicListings";
+import { HomeRentalsMap } from "@/components/public-site/HomeRentalsMap";
 import { HomeSearchForm } from "@/components/public-site/HomeSearchForm";
 
 export default function RootPage() {
@@ -90,6 +91,11 @@ export default function RootPage() {
       title: t("moduleAdminTitle"),
       state: t("moduleAdminState"),
     },
+    {
+      icon: Wrench,
+      title: t("roleTechnician"),
+      state: t("roleTechnicianDescription"),
+    },
   ];
 
   const features = [
@@ -109,8 +115,6 @@ export default function RootPage() {
       description: t("featureIncidentDescription"),
     },
   ];
-
-  const roleGrid = [t("roleGuest"), t("roleOwner"), t("roleTenant"), t("roleTechnician")];
 
   const blogTeasers = [
     {
@@ -206,83 +210,80 @@ export default function RootPage() {
         </div>
       </section>
 
-      <section id="gioi-thieu" className="bg-[#ede7dc]">
-        <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[0.75fr_1.25fr] lg:px-10 lg:py-28">
-          <div>
-            <h2 className="mt-4 text-3xl leading-tight font-semibold tracking-[-0.035em] sm:text-4xl">
-              {t("aboutTitle")}
-            </h2>
-            <p className="mt-5 max-w-sm text-sm leading-6 text-slate-600">
-              {t("aboutDescription")}
-            </p>
-            <Link
-              href="/find-room"
-              className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#123b70] hover:text-[#b85e15]"
-            >
-              {t("heroCta")} <ArrowRight className="size-4" />
-            </Link>
-          </div>
-          <div className="grid gap-px overflow-hidden border border-[#d8cfc0] bg-[#d8cfc0] sm:grid-cols-2">
-            {modules.map(({ icon: Icon, title, state }) => (
-              <article key={title} className="bg-[#f8f5ef] p-7">
-                <Icon className="size-6 text-[#e88022]" />
-                <h3 className="mt-12 text-xl font-semibold">{title}</h3>
-                <p className="mt-3 text-sm text-slate-600">{state}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+      <section
+        id="dich-vu"
+        aria-labelledby="home-services-heading"
+        className="scroll-mt-20 border-y border-[#d9e4ea] bg-[#f0f5f8]"
+      >
+        <span id="gioi-thieu" className="relative -top-20 block h-0" aria-hidden="true" />
+        <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-16 lg:px-10 lg:py-20">
+          <div className="grid items-center gap-9 lg:grid-cols-[0.88fr_1.12fr] lg:gap-12">
+            <div>
+              <h2
+                id="home-services-heading"
+                className="max-w-xl text-3xl leading-tight font-semibold tracking-[-0.04em] text-slate-950 sm:text-4xl"
+              >
+                {t("aboutTitle")}
+              </h2>
+              <p className="mt-4 max-w-xl text-sm leading-6 text-slate-600">
+                {t("aboutDescription")}
+              </p>
 
-      <section className="border-y border-[#e8e2d8] bg-white">
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[0.95fr_1.05fr] lg:px-10 lg:py-28">
-          <div className="relative min-h-96 overflow-hidden">
-            <Image
-              src="/landing/community.jpg"
-              alt={t("imageCommunityAlt")}
-              fill
-              sizes="(min-width: 1024px) 48vw, 100vw"
-              className="object-cover"
-            />
-          </div>
-          <div className="flex flex-col justify-center">
-            <LayoutDashboard className="size-6 text-[#e88022]" />
-            <h2 className="mt-8 text-3xl leading-tight font-semibold tracking-[-0.035em] sm:text-4xl">
-              {t("rolesTitle")}
-            </h2>
-            <p className="mt-5 max-w-lg text-sm leading-7 text-slate-600">
-              {t("rolesDescription")}
-            </p>
-            <div className="mt-8 grid grid-cols-2 gap-4 text-sm">
-              {roleGrid.map((role) => (
-                <p key={role} className="border-t border-slate-300 pt-3 font-semibold">
-                  {role}
+              <div className="mt-7">
+                <h3 className="text-lg font-semibold tracking-[-0.025em] text-slate-950">
+                  {t("rolesTitle")}
+                </h3>
+                <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">
+                  {t("rolesDescription")}
                 </p>
-              ))}
+              </div>
+
+              <div className="mt-5 grid gap-x-5 gap-y-4 sm:grid-cols-2">
+                {modules.map(({ icon: Icon, title, state }) => (
+                  <article key={title} className="flex gap-3 border-t border-[#d8cfc0] pt-3">
+                    <Icon
+                      className="mt-0.5 size-4 shrink-0 text-[#b85e15]"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <h4 className="text-sm font-semibold text-slate-900">{title}</h4>
+                      <p className="mt-1 text-xs leading-5 text-slate-600">{state}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+
+            <HomeRentalsMap />
+          </div>
+
+          <div className="mt-10 border-t border-[#d8cfc0] pt-8 lg:mt-12">
+            <div className="grid gap-7 lg:grid-cols-[0.82fr_1.18fr] lg:items-start lg:gap-10">
+              <div>
+                <h3 className="text-xl leading-tight font-semibold tracking-[-0.03em] text-slate-950 sm:text-2xl">
+                  {t("servicesTitle")}
+                </h3>
+                <p className="mt-3 max-w-lg text-sm leading-6 text-slate-600">
+                  {t("servicesDescription")}
+                </p>
+              </div>
+              <div className="grid gap-5 sm:grid-cols-3 sm:gap-6">
+                {features.map(({ icon: FeatureIcon, title, description }) => (
+                  <article key={title} className="border-t border-[#d8cfc0] pt-4">
+                    <FeatureIcon
+                      className="size-5 text-[#b85e15]"
+                      strokeWidth={1.7}
+                      aria-hidden="true"
+                    />
+                    <h4 className="mt-4 text-sm font-semibold tracking-[-0.01em] text-slate-950">
+                      {title}
+                    </h4>
+                    <p className="mt-2 text-xs leading-5 text-slate-600">{description}</p>
+                  </article>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section id="dich-vu" className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
-        <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-end">
-          <h2 className="max-w-md text-3xl leading-tight font-semibold tracking-[-0.035em] sm:text-4xl">
-            {t("servicesTitle")}
-          </h2>
-          <p className="max-w-xl text-base leading-7 text-slate-600">
-            {t("servicesDescription")}
-          </p>
-        </div>
-        <div className="mt-12 grid gap-px overflow-hidden border border-[#e8e2d8] bg-[#e8e2d8] md:grid-cols-3">
-          {features.map(({ icon: FeatureIcon, title, description }) => {
-            return (
-              <article key={title} className="bg-[#fbfaf7] p-7 sm:p-8">
-                <FeatureIcon className="size-6 text-[#e88022]" strokeWidth={1.7} />
-                <h3 className="mt-10 text-xl font-semibold tracking-[-0.02em]">{title}</h3>
-                <p className="mt-3 text-sm leading-6 text-slate-600">{description}</p>
-              </article>
-            );
-          })}
         </div>
       </section>
 

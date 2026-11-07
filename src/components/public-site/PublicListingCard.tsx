@@ -6,6 +6,7 @@ import { MapPin } from "lucide-react";
 import { FavoriteHeartButton } from "@/components/public-site/FavoriteHeartButton";
 import { publicListingMediaUrl, type PublicProperty } from "@/lib/api/public-marketplace";
 import { formatPublicListingRentRange } from "@/lib/public-listing-price";
+import { formatPublicListingAddress } from "@/lib/public-listing-location";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 
@@ -89,8 +90,7 @@ export function PublicListingCard({
         <span className="flex items-center gap-x-1.5 text-sm text-slate-500">
           <MapPin className="mb-0.5 size-4 shrink-0" aria-hidden="true" />
           <span className="truncate">
-            {listing.address_line}, {listing.ward ? `${listing.ward}, ` : ""}
-            {listing.city}
+            {formatPublicListingAddress(listing.address_line, listing.ward, listing.city)}
           </span>
         </span>
         <span className="w-14 border-b border-slate-200" aria-hidden="true" />

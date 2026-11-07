@@ -23,9 +23,106 @@ import {
   type EditorialCategory,
   type PostModerationStatus,
 } from "../posts/_types";
-import { PostContent } from "@/components/public-site/PostContent";
+import { PostContent, type PostContentMedia } from "@/components/public-site/PostContent";
 
 type CategoryFilter = "" | EditorialCategory;
+
+/**
+ * Map a candidate/public media snapshot to renderer entries. The dashboard
+ * previews images through the authenticated file endpoint, never the public
+ * media route, so pending candidates stay invisible to guests.
+ */
+function toPreviewMedia(list: unknown): PostContentMedia[] {
+  if (!Array.isArray(list)) return [];
+  return list
+    .map((entry) => {
+      const media = entry as Record<string, unknown>;
+      const fileId = String(media.file_id ?? "");
+      if (!fileId) return null;
+      return {
+        file_id: fileId,
+        url: `/api/v1/files/${encodeURIComponent(fileId)}/content`,
+        alt_text: String(media.alt_text ?? ""),
+        caption: (media.caption as string | null) ?? null,
+        credit: (media.credit as string | null) ?? null,
+      };
+    })
+    .filter((entry): entry is PostContentMedia => entry !== null);
+}
+
+/** One image row: thumbnail + the metadata Admin reviews (source/license included). */
+function MediaMetadataList({
+  media,
+  cover,
+  title,
+  emptyLabel,
+}: {
+  media: Array<Record<string, unknown>>;
+  cover: Record<string, unknown> | null;
+  title: string;
+  emptyLabel: string;
+}) {
+  const coverFileId = cover ? String(cover.file_id ?? "") : "";
+  const rows = [
+    ...(coverFileId
+      ? [
+          {
+            key: `cover-${coverFileId}`,
+            fileId: coverFileId,
+            alt: String(cover?.alt_text ?? ""),
+            caption: (cover?.caption as string | null) ?? null,
+            source: (cover?.source_url as string | null) ?? null,
+            credit: (cover?.credit as string | null) ?? null,
+            license: (cover?.license_info as string | null) ?? null,
+            label: "Cover",
+          },
+        ]
+      : []),
+    ...media.map((entry, index) => ({
+      key: String(entry.file_id ?? index),
+      fileId: String(entry.file_id ?? ""),
+      alt: String(entry.alt_text ?? ""),
+      caption: (entry.caption as string | null) ?? null,
+      source: (entry.source_url as string | null) ?? null,
+      credit: (entry.credit as string | null) ?? null,
+      license: (entry.license_info as string | null) ?? null,
+      label: `#${index + 1}`,
+    })),
+  ];
+  return (
+    <div className="mt-3 flex flex-col gap-2">
+      <p className="text-xs font-semibold text-gray-700">{title}</p>
+      {rows.length === 0 ? (
+        <p className="text-xs text-gray-500">{emptyLabel}</p>
+      ) : (
+        rows.map((row) => (
+          <div key={row.key} className="flex items-start gap-3 rounded-lg bg-white p-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`/api/v1/files/${encodeURIComponent(row.fileId)}/content`}
+              alt={row.alt || row.fileId}
+              className="size-14 shrink-0 rounded-md bg-gray-100 object-cover"
+            />
+            <div className="min-w-0 text-xs text-gray-600">
+              <p className="font-medium text-gray-800">
+                {row.label} · {row.fileId.slice(0, 8)}…
+              </p>
+              <p className="mt-0.5">alt: {row.alt || "—"}</p>
+              {row.caption && <p className="mt-0.5">caption: {row.caption}</p>}
+              {(row.source || row.credit || row.license) && (
+                <p className="mt-0.5 truncate">
+                  {row.source && <span className="mr-2">source: {row.source}</span>}
+                  {row.credit && <span className="mr-2">credit: {row.credit}</span>}
+                  {row.license && <span>license: {row.license}</span>}
+                </p>
+              )}
+            </div>
+          </div>
+        ))
+      )}
+    </div>
+  );
+}
 
 interface QueueRow {
   id: string;
@@ -258,15 +355,49 @@ export default function PostReviewsPage() {
                       </p>
                     ) : null}
                     <div className="mt-3 max-h-72 overflow-y-auto">
-                      <PostContent content={String(candidate.content ?? "")} />
+                      <PostContent
+                        content={String(candidate.content ?? "")}
+                        media={toPreviewMedia(candidate.body_media)}
+                      />
                     </div>
+                    <MediaMetadataList
+                      title={t("detail.mediaHeading")}
+                      emptyLabel={t("detail.noImages")}
+                      cover={{
+                        file_id: candidate.cover_file_id ?? "",
+                        alt_text: candidate.cover_alt_text ?? "",
+                        caption: candidate.cover_caption ?? null,
+                        source_url: candidate.cover_source_url ?? null,
+                        credit: candidate.cover_credit ?? null,
+                        license_info: candidate.cover_license_info ?? null,
+                      }}
+                      media={Array.isArray(candidate.body_media) ? candidate.body_media : []}
+                    />
                   </>
                 ) : (
                   <>
                     <p className="mt-1 text-xs text-gray-500">{t("table.kind_new")}</p>
                     <div className="mt-3 max-h-72 overflow-y-auto">
-                      <PostContent content={String(detailRow.content ?? "")} />
+                      <PostContent
+                        content={String(detailRow.content ?? "")}
+                        media={toPreviewMedia(detailRow.body_images)}
+                      />
                     </div>
+                    <MediaMetadataList
+                      title={t("detail.mediaHeading")}
+                      emptyLabel={t("detail.noImages")}
+                      cover={{
+                        file_id:
+                          (detailRow.cover as { file_id?: string } | null | undefined)
+                            ?.file_id ?? "",
+                        alt_text: detailRow.cover_alt_text ?? "",
+                        caption: detailRow.cover_caption ?? null,
+                        source_url: detailRow.cover_source_url ?? null,
+                        credit: detailRow.cover_credit ?? null,
+                        license_info: detailRow.cover_license_info ?? null,
+                      }}
+                      media={Array.isArray(detailRow.body_images) ? detailRow.body_images : []}
+                    />
                   </>
                 )}
               </section>
@@ -277,8 +408,26 @@ export default function PostReviewsPage() {
                     {t("detail.currentTitle")}
                   </h3>
                   <div className="mt-3 max-h-60 overflow-y-auto opacity-80">
-                    <PostContent content={String(detailRow.content ?? "")} />
+                    <PostContent
+                      content={String(detailRow.content ?? "")}
+                      media={toPreviewMedia(detailRow.body_media)}
+                    />
                   </div>
+                  <MediaMetadataList
+                    title={t("detail.mediaHeading")}
+                    emptyLabel={t("detail.noImages")}
+                    cover={{
+                      file_id:
+                        (detailRow.cover as { file_id?: string } | null | undefined)
+                          ?.file_id ?? "",
+                      alt_text: detailRow.cover_alt_text ?? "",
+                      caption: detailRow.cover_caption ?? null,
+                      source_url: detailRow.cover_source_url ?? null,
+                      credit: detailRow.cover_credit ?? null,
+                      license_info: detailRow.cover_license_info ?? null,
+                    }}
+                    media={Array.isArray(detailRow.body_media) ? detailRow.body_media : []}
+                  />
                 </section>
               )}
 

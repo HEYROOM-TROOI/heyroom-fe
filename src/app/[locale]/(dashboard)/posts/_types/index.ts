@@ -1,4 +1,5 @@
 import type { BadgeVariant } from "@/components/ui/badge";
+import type { PostFormSchemaValues } from "@/lib/validations/post-editor";
 
 /**
  * Moderation statuses mirror the backend `PostModerationStatus` contract.
@@ -81,14 +82,22 @@ export interface PostsTableProps {
   busyId: string | null;
 }
 
-export interface PostFormValues {
-  title: string;
-  editorial_category: EditorialCategory;
-  locale: "vi" | "en";
-  excerpt: string;
-  content: string;
-  author_display_name: string;
-  seo_title: string;
-  seo_description: string;
-  cover_file_id: string | null;
+/**
+ * UI-side shape of the post editor form (Task 47). Mirrors `PostFormSchemaValues`
+ * from `@/lib/validations/post-editor` — the form is RHF + Zod per Engineering
+ * Rules B.1/B.2, so this alias keeps page code readable.
+ */
+export type PostFormValues = PostFormSchemaValues;
+
+/** Body-image row as returned by the owner post DTO working set. */
+export interface PostFormMediaRow {
+  id: string;
+  file_id: string;
+  mime_type: string;
+  url: string;
+  alt_text: string;
+  caption: string | null;
+  source_url: string | null;
+  credit: string | null;
+  license_info: string | null;
 }

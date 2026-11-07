@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { PublicSiteFooter } from "@/components/public-site/PublicSiteFooter";
 import { PublicSiteHeader } from "@/components/public-site/PublicSiteHeader";
-import { paginationItems } from "@/components/public-site/PublicPagination";
+import { paginationItems } from "@/components/public-site/pagination-items";
 import { BlogTopicNav, type BlogTopic } from "@/components/blog/BlogTopicNav";
 import { BlogSearchForm } from "@/components/blog/BlogSearchForm";
 import { BlogFeaturedCluster } from "@/components/blog/BlogFeaturedCluster";
@@ -88,7 +88,10 @@ export default async function BlogIndexPage({
     mode === "full" ? (["NEWS", "RENTAL_SKILL", "EXPERIENCE"] as const) : [];
   const shownIds = new Set<string>();
   if (mode !== "compact" && mainList) {
-    const shownCount = mode === "full" ? 4 : 1; // lead + up to 3 secondary
+    // Everything the featured cluster renders (lead + secondary) must be
+    // excluded from the feed below, or the cluster's last secondary story is
+    // repeated as the first feed row.
+    const shownCount = mode === "full" ? 4 : 3; // lead + up to 3 (full) / 2 (topic) secondary
     for (const post of mainList.rows.slice(0, shownCount)) shownIds.add(post.id);
   }
   const sectionLists = await Promise.all(

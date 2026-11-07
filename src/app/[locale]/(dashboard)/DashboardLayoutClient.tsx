@@ -29,6 +29,7 @@ export default function DashboardLayoutClient({
   const [sessionState, setSessionState] = useState<
     "checking" | "authenticated" | "unauthenticated"
   >("checking");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [verifiedCapabilities, setVerifiedCapabilities] = useState<UserRole[]>([]);
   const [verifiedRoles, setVerifiedRoles] = useState<UserRole[]>([]);
 
@@ -86,9 +87,9 @@ export default function DashboardLayoutClient({
 
   return (
     <div className="flex h-screen w-screen overflow-hidden">
-      <Sidebar />
+      <Sidebar mobileOpen={mobileMenuOpen} onMobileClose={() => setMobileMenuOpen(false)} />
       <div className="flex h-full w-full flex-col overflow-hidden">
-        <Header />
+        <Header onMenuClick={() => setMobileMenuOpen(true)} />
         <main
           className="h-full flex-1 overflow-y-auto p-4 md:p-6"
           style={{ background: "var(--canvas)" }}

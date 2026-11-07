@@ -271,13 +271,14 @@
     },
     "locationPicker": {
       "mapTitle": "Vị trí trên bản đồ",
-      "mapHint": "Kéo bản đồ để ghim chính xác nơi cho thuê. Tọa độ là điểm nằm giữa bản đồ.",
+      "mapHint": "Chọn gợi ý địa chỉ hoặc kéo bản đồ để ghim vị trí. Bạn có thể dùng nút vị trí hiện tại khi cần.",
       "currentLocation": "Vị trí hiện tại",
       "latitude": "Vĩ độ: {value}",
       "longitude": "Kinh độ: {value}",
       "notSet": "Chưa chọn",
       "geolocationUnsupported": "Trình duyệt không hỗ trợ lấy vị trí.",
-      "geolocationFailed": "Không lấy được vị trí hiện tại. Bạn có thể kéo bản đồ để chọn."
+      "geolocationFailed": "Không lấy được vị trí hiện tại. Bạn có thể kéo bản đồ để chọn.",
+      "mapUnavailable": "Không tải được lớp bản đồ. Vui lòng kiểm tra cấu hình key hoặc kết nối mạng."
     }
   }
 }

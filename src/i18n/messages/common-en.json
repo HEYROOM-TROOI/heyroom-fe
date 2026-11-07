@@ -271,13 +271,14 @@
     },
     "locationPicker": {
       "mapTitle": "Location on map",
-      "mapHint": "Drag the map to pin the exact rental location. The coordinates are the point at the center of the map.",
+      "mapHint": "Choose an address suggestion or drag the map to pin a location. Use the current-location button when needed.",
       "currentLocation": "Current location",
       "latitude": "Latitude: {value}",
       "longitude": "Longitude: {value}",
       "notSet": "Not set",
       "geolocationUnsupported": "Your browser does not support geolocation.",
-      "geolocationFailed": "Could not get your current location. You can drag the map to pick a spot instead."
+      "geolocationFailed": "Could not get your current location. You can drag the map to pick a spot instead.",
+      "mapUnavailable": "The map layer could not load. Check the map key configuration or network connection."
     }
   }
 }

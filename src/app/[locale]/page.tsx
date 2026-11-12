@@ -5,12 +5,10 @@ import {
   ArrowRight,
   Building2,
   Check,
-  CreditCard,
   FileSignature,
   Home,
   KeyRound,
   LayoutDashboard,
-  MessageCircle,
   ReceiptText,
   Search,
   ShieldCheck,
@@ -95,45 +93,6 @@ export default function RootPage() {
       icon: Wrench,
       title: t("roleTechnician"),
       state: t("roleTechnicianDescription"),
-    },
-  ];
-
-  const features = [
-    {
-      icon: Building2,
-      title: t("featureOverviewTitle"),
-      description: t("featureOverviewDescription"),
-    },
-    {
-      icon: CreditCard,
-      title: t("featureBillingTitle"),
-      description: t("featureBillingDescription"),
-    },
-    {
-      icon: Wrench,
-      title: t("featureIncidentTitle"),
-      description: t("featureIncidentDescription"),
-    },
-  ];
-
-  const blogTeasers = [
-    {
-      title: t("blogChecklistTitle"),
-      text: t("blogChecklistText"),
-      icon: Home,
-      id: "checklist-xem-phong",
-    },
-    {
-      title: t("blogFeesTitle"),
-      text: t("blogFeesText"),
-      icon: ReceiptText,
-      id: "chi-phi-thue",
-    },
-    {
-      title: t("blogMeetingTitle"),
-      text: t("blogMeetingText"),
-      icon: MessageCircle,
-      id: "buoi-gap",
     },
   ];
 
@@ -256,34 +215,28 @@ export default function RootPage() {
 
             <HomeRentalsMap />
           </div>
+        </div>
+      </section>
 
-          <div className="mt-10 border-t border-[#d8cfc0] pt-8 lg:mt-12">
-            <div className="grid gap-7 lg:grid-cols-[0.82fr_1.18fr] lg:items-start lg:gap-10">
-              <div>
-                <h3 className="text-xl leading-tight font-semibold tracking-[-0.03em] text-slate-950 sm:text-2xl">
-                  {t("servicesTitle")}
-                </h3>
-                <p className="mt-3 max-w-lg text-sm leading-6 text-slate-600">
-                  {t("servicesDescription")}
-                </p>
-              </div>
-              <div className="grid gap-5 sm:grid-cols-3 sm:gap-6">
-                {features.map(({ icon: FeatureIcon, title, description }) => (
-                  <article key={title} className="border-t border-[#d8cfc0] pt-4">
-                    <FeatureIcon
-                      className="size-5 text-[#b85e15]"
-                      strokeWidth={1.7}
-                      aria-hidden="true"
-                    />
-                    <h4 className="mt-4 text-sm font-semibold tracking-[-0.01em] text-slate-950">
-                      {title}
-                    </h4>
-                    <p className="mt-2 text-xs leading-5 text-slate-600">{description}</p>
-                  </article>
-                ))}
-              </div>
+      <section id="phong-trong" className="border-y border-[#e8e2d8] bg-white">
+        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
+          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div>
+              <h2 className="text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">
+                {t("showcaseTitle")}
+              </h2>
+              <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600">
+                {t("showcaseDescription")}
+              </p>
             </div>
+            <Link
+              href="/find-room"
+              className="text-sm font-semibold text-[#123b70] hover:text-[#b85e15]"
+            >
+              {t("openFindRoom")} <ArrowRight className="ml-1 inline size-4" />
+            </Link>
           </div>
+          <FeaturedPublicListings />
         </div>
       </section>
 
@@ -351,67 +304,6 @@ export default function RootPage() {
             </li>
           ))}
         </ol>
-      </section>
-
-      <section id="cam-nang" className="border-y border-[#e8e2d8] bg-[#f1eee7]">
-        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10 lg:py-24">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 className="max-w-2xl text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">
-                {t("blogSectionTitle")}
-              </h2>
-              <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600">
-                {t("blogSectionDescription")}
-              </p>
-            </div>
-            <Link
-              href="/blog"
-              className="text-sm font-semibold text-[#123b70] hover:text-[#b85e15]"
-            >
-              {t("viewGuides")} <ArrowRight className="ml-1 inline size-4" />
-            </Link>
-          </div>
-          <div className="mt-9 grid gap-6 md:grid-cols-3">
-            {blogTeasers.map(({ title, text, icon: Icon, id }) => (
-              <Link
-                key={id}
-                href={`/blog#${id}`}
-                className="group border-t border-slate-400 pt-5"
-              >
-                <Icon className="size-5 text-[#b85e15]" />
-                <h3 className="mt-5 text-lg font-semibold text-slate-950 group-hover:text-[#123b70]">
-                  {title}
-                </h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>
-                <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#123b70]">
-                  {t("readGuide")} <ArrowRight className="size-4" />
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="phong-trong" className="border-y border-[#e8e2d8] bg-white">
-        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
-          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-            <div>
-              <h2 className="text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">
-                {t("showcaseTitle")}
-              </h2>
-              <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600">
-                {t("showcaseDescription")}
-              </p>
-            </div>
-            <Link
-              href="/find-room"
-              className="text-sm font-semibold text-[#123b70] hover:text-[#b85e15]"
-            >
-              {t("openFindRoom")} <ArrowRight className="ml-1 inline size-4" />
-            </Link>
-          </div>
-          <FeaturedPublicListings />
-        </div>
       </section>
 
       <section

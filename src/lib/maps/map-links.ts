@@ -1,18 +1,18 @@
-const VIETMAP_STYLE_URL = "https://maps.vietmap.vn/maps/styles/lm/style.json";
+export function getTrackAsiaStyleUrl(): string | undefined {
+  const key = process.env.NEXT_PUBLIC_TRACKASIA_MAP_KEY?.trim();
+  if (!key) return undefined;
 
-export function getVietmapVectorStyleUrl(
-  apiKey = process.env.NEXT_PUBLIC_VIETMAP_TILEMAP_KEY?.trim() ?? "",
-): string | null {
-  if (!apiKey) return null;
-
-  return `${VIETMAP_STYLE_URL}?${new URLSearchParams({ apikey: apiKey }).toString()}`;
+  const url = new URL("https://maps.track-asia.com/styles/v2/streets.json");
+  url.searchParams.set("key", key);
+  return url.toString();
 }
 
-export const hasVietmapTilemapKey = Boolean(
-  process.env.NEXT_PUBLIC_VIETMAP_TILEMAP_KEY?.trim(),
-);
-
-export function getGoogleMapsSearchUrl(latitude: number, longitude: number): string {
-  const query = new URLSearchParams({ query: `${latitude},${longitude}` });
-  return `https://www.google.com/maps/search/?api=1&${query.toString()}`;
+export function getTrackAsiaLocationUrl(latitude: number, longitude: number): string {
+  const url = new URL("https://maps.track-asia.com/embed/");
+  url.search = new URLSearchParams({
+    lat: String(latitude),
+    lng: String(longitude),
+    zoom: "17",
+  }).toString();
+  return url.toString();
 }

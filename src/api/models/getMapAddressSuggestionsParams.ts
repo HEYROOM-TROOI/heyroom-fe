@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-export type GetVietmapAddressSuggestionsParams = {
+export type GetMapAddressSuggestionsParams = {
 /**
  * Address text; at least 2 characters.
  * @minLength 2

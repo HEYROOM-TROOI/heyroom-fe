@@ -6,19 +6,19 @@ import { LoaderCircle, MapPin, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import {
-  getVietmapAddressPlace,
-  getVietmapAddressSuggestions,
-  type VietmapPlace,
-} from "@/lib/api/vietmap-address";
+  getMapAddressPlace,
+  getMapAddressSuggestions,
+  type MapAddressPlace,
+} from "@/lib/api/map-address";
 
-export function VietmapAddressSearch({
+export function MapAddressSearch({
   focus,
   disabled = false,
   onPlaceSelected,
 }: {
   focus?: { latitude?: number | null; longitude?: number | null };
   disabled?: boolean;
-  onPlaceSelected: (place: VietmapPlace) => void;
+  onPlaceSelected: (place: MapAddressPlace) => void;
 }) {
   const t = useTranslations("properties.properties.form");
   const inputId = useId();
@@ -37,13 +37,13 @@ export function VietmapAddressSearch({
   const focusLongitude = focus?.longitude;
   const suggestions = useQuery({
     queryKey: [
-      "vietmap-address-suggestions",
+      "map-address-suggestions",
       debouncedValue,
       focusLatitude ?? null,
       focusLongitude ?? null,
     ],
     queryFn: async ({ signal }) => {
-      const response = await getVietmapAddressSuggestions(
+      const response = await getMapAddressSuggestions(
         {
           text: debouncedValue,
           ...(focusLatitude != null && focusLongitude != null
@@ -67,7 +67,7 @@ export function VietmapAddressSearch({
     setValue(display);
 
     try {
-      const response = await getVietmapAddressPlace(refId);
+      const response = await getMapAddressPlace(refId);
       if (!response.success || !response.data) throw new Error("Address details unavailable");
       onPlaceSelected(response.data);
     } catch {

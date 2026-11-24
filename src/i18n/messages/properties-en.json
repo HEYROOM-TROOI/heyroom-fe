@@ -137,7 +137,7 @@
       "namePlaceholder": "e.g. An Nhien Guest House",
       "codeNote": "The property code and technical ID are generated automatically after creation.",
       "addressLabel": "Address *",
-      "addressSearchLabel": "Find an address on the map (VIETMAP)",
+      "addressSearchLabel": "Find an address on the map",
       "addressSearchPlaceholder": "Enter a house number, street, or place...",
       "addressSearchLoading": "Searching addresses...",
       "addressSearchUnavailable": "Address suggestions are unavailable. You can still enter the address manually.",

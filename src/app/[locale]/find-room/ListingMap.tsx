@@ -7,7 +7,7 @@ import { ExternalLink, MapPin } from "lucide-react";
 import type { PublicProperty } from "@/lib/api/public-marketplace";
 import { propertyTypeLabel } from "@/lib/rental-property";
 import { formatPublicListingRentRange } from "@/lib/public-listing-price";
-import { getGoogleMapsSearchUrl } from "@/lib/maps/map-links";
+import { getTrackAsiaLocationUrl } from "@/lib/maps/map-links";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 
@@ -124,7 +124,7 @@ export function ListingMap({
                       {t("viewDetails")}
                     </Link>
                     <a
-                      href={getGoogleMapsSearchUrl(
+                      href={getTrackAsiaLocationUrl(
                         Number(preview.latitude),
                         Number(preview.longitude),
                       )}

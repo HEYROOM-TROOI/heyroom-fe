@@ -13,7 +13,7 @@ import { SearchableSelect } from "@/components/ui/searchable-select";
 import { Select } from "@/components/ui/select";
 import { Spinner } from "@/components/ui";
 import { PropertyLocationPicker } from "@/components/properties/PropertyLocationPicker";
-import { VietmapAddressSearch } from "@/components/maps/VietmapAddressSearch";
+import { MapAddressSearch } from "@/components/maps/MapAddressSearch";
 import { useAddressKitCommunes, useAddressKitProvinces } from "@/lib/hooks/use-address-kit";
 import { matchAddressOption } from "@/lib/maps/address-options";
 import { useInvalidate } from "@/lib/query";
@@ -175,7 +175,7 @@ function PropertyEditFormContent({
             disabled={readOnly}
             {...register("name")}
           />
-          <VietmapAddressSearch
+          <MapAddressSearch
             focus={{ latitude, longitude }}
             disabled={readOnly}
             onPlaceSelected={(place) => {

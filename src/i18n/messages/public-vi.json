@@ -142,7 +142,7 @@
       "subtitle": "Chọn một kết quả để xem đúng vị trí.",
       "roomsAvailable": "{count} phòng đang nhận yêu cầu",
       "viewDetails": "Xem chi tiết",
-      "openMapExternal": "Mở bằng Google Maps",
+      "openMapExternal": "Mở bằng TrackAsia",
       "mapUnavailable": "Không tải được lớp bản đồ. Vui lòng thử lại sau.",
       "loadingResults": "Đang tải tất cả vị trí phù hợp…",
       "loadError": "Không tải được các vị trí. Hãy thử lại.",
@@ -503,7 +503,8 @@
     "submit": "Xem trước yêu cầu"
   },
   "locationMap": {
-    "openInGoogleMaps": "Mở bằng Google Maps",
+    "openInTrackAsia": "Mở bằng TrackAsia",
+    "buildings3D": "Tòa nhà 3D",
     "mapUnavailable": "Không tải được lớp bản đồ. Vui lòng thử lại sau."
   },
   "listingDetail": {

@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-export interface VietmapSuggestion {
+export interface MapAddressSuggestion {
   ref_id: string;
   display: string;
 }

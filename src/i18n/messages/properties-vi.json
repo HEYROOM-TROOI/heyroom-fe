@@ -137,7 +137,7 @@
       "namePlaceholder": "Ví dụ: Nhà trọ An Nhiên",
       "codeNote": "Mã tài sản và ID kỹ thuật sẽ được hệ thống tự sinh sau khi tạo.",
       "addressLabel": "Địa chỉ *",
-      "addressSearchLabel": "Tìm địa chỉ trên bản đồ (VIETMAP)",
+      "addressSearchLabel": "Tìm địa chỉ trên bản đồ",
       "addressSearchPlaceholder": "Nhập số nhà, tên đường hoặc địa điểm...",
       "addressSearchLoading": "Đang tìm địa chỉ...",
       "addressSearchUnavailable": "Không tìm được gợi ý địa chỉ. Bạn vẫn có thể nhập địa chỉ thủ công.",

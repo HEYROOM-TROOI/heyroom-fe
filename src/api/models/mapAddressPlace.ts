@@ -3,7 +3,7 @@
 /**
  * @nullable
  */
-export type VietmapPlace = {
+export type MapAddressPlace = {
   ref_id: string;
   display: string;
   address_line: string;

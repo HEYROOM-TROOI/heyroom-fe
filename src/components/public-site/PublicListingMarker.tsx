@@ -1,88 +1,81 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
-import {
-  divIcon,
-  type LeafletEventHandlerFnMap,
-  type LatLngExpression,
-  type Marker as LeafletMarker,
-  type Tooltip as LeafletTooltip,
-} from "leaflet";
-import { Marker, Tooltip } from "react-leaflet";
-
-const listingMarkerIcon = divIcon({
-  className: "heyroom-listing-marker",
-  html: '<span data-listing-marker-dot aria-hidden="true" style="display:block;width:20px;height:20px;border-radius:9999px;background:#b85e15;border:3px solid #fff7ed;box-shadow:0 2px 8px rgba(15,23,42,.28);transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease"></span>',
-  iconSize: [20, 20],
-  iconAnchor: [10, 10],
-  popupAnchor: [0, -12],
-  tooltipAnchor: [0, -12],
-});
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { Marker, Popup } from "trackasia-gl";
+import { useTrackAsiaMap } from "@/components/maps/TrackAsiaCanvas";
 
 export function PublicListingMarker({
-  position,
+  position: [longitude, latitude],
   label,
   active = false,
   showLabel = true,
-  eventHandlers,
+  onMouseEnter,
+  onMouseLeave,
+  onSelect,
   children,
 }: {
-  position: LatLngExpression;
+  position: [number, number];
   label: string;
   active?: boolean;
   showLabel?: boolean;
-  eventHandlers?: LeafletEventHandlerFnMap;
+  onMouseEnter?: (popup: Popup) => void;
+  onMouseLeave?: (popup: Popup) => void;
+  onSelect?: () => void;
   children?: ReactNode;
 }) {
-  const markerRef = useRef<LeafletMarker | null>(null);
-  const tooltipRef = useRef<LeafletTooltip | null>(null);
+  const map = useTrackAsiaMap();
+  const [element] = useState(() => document.createElement("div"));
+  const [content] = useState(() => document.createElement("div"));
+  const [popup] = useState(() => new Popup({ offset: 14 }).setDOMContent(content));
+
+  const markerRef = useRef<Marker | null>(null);
 
   useEffect(() => {
-    const markerElement = markerRef.current?.getElement();
-    markerElement?.setAttribute("aria-label", label);
-    markerElement?.setAttribute("title", label);
-    const markerDot = markerElement?.querySelector<HTMLElement>("[data-listing-marker-dot]");
+    const marker = new Marker({ element }).setLngLat([longitude, latitude]).addTo(map);
+    markerRef.current = marker;
+    popup.setLngLat([longitude, latitude]);
+    return () => {
+      popup.remove();
+      marker.remove();
+      markerRef.current = null;
+    };
+  }, [element, latitude, longitude, map, popup]);
 
-    if (!markerDot) return;
-
-    markerDot.style.backgroundColor = active ? "#123b70" : "#b85e15";
-    markerDot.style.borderColor = active ? "#dbeafe" : "#fff7ed";
-    markerDot.style.boxShadow = active
-      ? "0 6px 18px rgba(18,59,112,.45)"
-      : "0 2px 8px rgba(15,23,42,.28)";
-    const tooltipElement = tooltipRef.current?.getElement();
-    if (!tooltipElement) return;
-
-    tooltipElement.style.zIndex = active ? "1000" : "0";
-    tooltipElement.style.boxShadow = active
-      ? "0 8px 20px rgba(18,59,112,.2)"
-      : "0 1px 4px rgba(15,23,42,.12)";
-    tooltipElement.style.transition = "box-shadow .2s ease";
-  }, [active, label, showLabel]);
+  useEffect(() => {
+    markerRef.current?.getElement().style.setProperty("z-index", active ? "2" : "1");
+  }, [active, latitude, longitude, map]);
 
   return (
-    <Marker
-      ref={markerRef}
-      position={position}
-      icon={listingMarkerIcon}
-      title={label}
-      alt={label}
-      eventHandlers={eventHandlers}
-      zIndexOffset={active ? 1000 : 0}
-      keyboard
-    >
-      {showLabel && (
-        <Tooltip ref={tooltipRef} permanent direction="top" offset={[0, -8]} opacity={1}>
-          <span
-            className={`transition-colors duration-200 ${
-              active ? "font-bold text-[#123b70]" : "font-medium text-slate-700"
-            }`}
-          >
-            {label}
-          </span>
-        </Tooltip>
+    <>
+      {createPortal(
+        <button
+          type="button"
+          title={label}
+          aria-label={label}
+          data-listing-marker-dot
+          className={`relative block size-5 rounded-full border-[3px] shadow-md ${active ? "border-blue-100 bg-[#123b70]" : "border-orange-50 bg-[#b85e15]"}`}
+          onMouseEnter={() => {
+            if (!onMouseEnter) return;
+            onMouseEnter(popup);
+            if (!popup.isOpen()) popup.addTo(map);
+          }}
+          onMouseLeave={() => onMouseLeave?.(popup)}
+          onClick={(event) => {
+            event.stopPropagation();
+            onSelect?.();
+            popup.addTo(map);
+          }}
+        >
+          {showLabel && (
+            <span className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded bg-white px-2 py-1 text-xs font-semibold whitespace-nowrap text-slate-700 shadow">
+              {label}
+            </span>
+          )}
+        </button>,
+        element,
       )}
-      {children}
-    </Marker>
+      {createPortal(children, content)}
+    </>
   );
 }

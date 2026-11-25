@@ -1,10 +1,10 @@
 /* eslint-disable */
-import type { VietmapAutocompleteData } from './vietmapAutocompleteData';
+import type { MapAddressAutocompleteData } from './mapAddressAutocompleteData';
 import type { Error } from './error';
 
-export interface VietmapAutocompleteResponse {
+export interface MapAddressAutocompleteResponse {
   success: boolean;
-  data?: VietmapAutocompleteData;
+  data?: MapAddressAutocompleteData;
   /** @nullable */
   trace_id: string | null;
   timestamp: string;

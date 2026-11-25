@@ -15,8 +15,8 @@ import { FormattedNumberInput } from "@/components/ui/formatted-number-input";
 import { Input } from "@/components/ui/input";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { PropertyLocationPicker } from "@/components/properties/PropertyLocationPicker";
-import { VietmapAddressSearch } from "@/components/maps/VietmapAddressSearch";
-import type { VietmapPlace } from "@/lib/api/vietmap-address";
+import { MapAddressSearch } from "@/components/maps/MapAddressSearch";
+import type { MapAddressPlace } from "@/lib/api/map-address";
 import { useAddressKitCommunes, useAddressKitProvinces } from "@/lib/hooks/use-address-kit";
 import { matchAddressOption } from "@/lib/maps/address-options";
 import { useInvalidate } from "@/lib/query";
@@ -305,9 +305,9 @@ export function RentalSetupForm() {
             error={errors.name?.message}
             {...register("name")}
           />
-          <VietmapAddressSearch
+          <MapAddressSearch
             focus={{ latitude, longitude }}
-            onPlaceSelected={(place: VietmapPlace) => {
+            onPlaceSelected={(place: MapAddressPlace) => {
               const province = matchAddressOption(provincesQuery.data ?? [], place.city);
               const wardOption =
                 province?.code === provinceCode

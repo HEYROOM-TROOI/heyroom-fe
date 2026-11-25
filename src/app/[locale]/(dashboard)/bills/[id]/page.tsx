@@ -94,9 +94,10 @@ export default function BillDetailPage({ params }: { params: Promise<{ id: strin
   const pathname = usePathname();
   const queryClient = useQueryClient();
   const user = useAuthStore((state) => state.user);
-  const canManage = Boolean(
-    user?.roles?.some((role) => ["admin", "owner", "staff"].includes(role)),
-  );
+  const isSupportAdmin = user?.roles?.includes("admin");
+  const canManage =
+    !isSupportAdmin &&
+    Boolean(user?.roles?.some((role) => role === "owner" || role === "staff"));
   const [draftEditor, setDraftEditor] = useState<DraftEditorState | null>(null);
   const [paymentAmountOverride, setPaymentAmountOverride] = useState<{
     billId: string;
@@ -314,12 +315,18 @@ export default function BillDetailPage({ params }: { params: Promise<{ id: strin
           value={fmt.vnd(billingNumber(bill.total_amount))}
         />
         <Stat
-          label={canManage ? t("billDetail.statPaidIn") : t("billDetail.statPaidOut")}
+          label={
+            isSupportAdmin || canManage
+              ? t("billDetail.statPaidIn")
+              : t("billDetail.statPaidOut")
+          }
           value={fmt.vnd(paid)}
         />
         <Stat
           label={
-            canManage ? t("billDetail.statRemainingIn") : t("billDetail.statRemainingOut")
+            isSupportAdmin || canManage
+              ? t("billDetail.statRemainingIn")
+              : t("billDetail.statRemainingOut")
           }
           value={fmt.vnd(remaining)}
         />
@@ -651,7 +658,8 @@ export default function BillDetailPage({ params }: { params: Promise<{ id: strin
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">
-          {bill.status !== "DRAFT" &&
+          {!isSupportAdmin &&
+            bill.status !== "DRAFT" &&
             bill.status !== "PAID" &&
             bill.status !== "CANCELLED" && (
               <Card>
@@ -803,7 +811,9 @@ export default function BillDetailPage({ params }: { params: Promise<{ id: strin
               />
               <Info
                 label={
-                  canManage ? t("billDetail.pendingTxManage") : t("billDetail.pendingTxTenant")
+                  isSupportAdmin || canManage
+                    ? t("billDetail.pendingTxManage")
+                    : t("billDetail.pendingTxTenant")
                 }
                 value={`${pendingPayments.length}`}
               />

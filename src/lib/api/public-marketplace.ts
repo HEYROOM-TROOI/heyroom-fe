@@ -1,4 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { mainInstance } from "@/api/mutator/custom-instance";
 import { getPublicListingRecommendations } from "@/api/endpoints/public-listing";
 import type { PropertyInquiry } from "@/api/models/propertyInquiry";
@@ -11,6 +17,10 @@ import type { PublicPropertyListing } from "@/api/models/publicPropertyListing";
 import type { PublicListingRecommendationsBody } from "@/api/models/publicListingRecommendationsBody";
 import type { PublicPropertyRoom } from "@/api/models/publicPropertyRoom";
 import baseConfig from "@configs/base";
+import {
+  INITIAL_LISTING_BATCH_SIZE,
+  NEXT_LISTING_BATCH_SIZE,
+} from "@/lib/public-listing-pagination";
 
 export interface ApiEnvelope<T> {
   success: boolean;
@@ -47,8 +57,11 @@ const keys = {
       filters.district?.trim() ?? "",
       filters.ward?.trim() ?? "",
       filters.property_type ?? "",
+      filters.property_types ?? "",
       filters.min_rent ?? null,
       filters.max_rent ?? null,
+      filters.min_area ?? null,
+      filters.max_area ?? null,
     ] as const,
   publicProperty: (id: string) => ["public-property", id] as const,
   ownerInquiries: (status?: InquiryStatus) => ["property-inquiries", status ?? ""] as const,
@@ -62,21 +75,30 @@ export interface PublicListingFilters {
   district?: string;
   ward?: string;
   property_type?: PublicProperty["property_type"];
+  property_types?: string;
   min_rent?: number;
   max_rent?: number;
+  min_area?: number;
+  max_area?: number;
   page?: number;
   pageSize?: number;
+  offset?: number;
 }
 
 export function publicListingMediaUrl(url: string): string {
   return new URL(url, baseConfig.backendDomain).toString();
 }
 
-export async function listPublicListings(filters: PublicListingFilters = {}) {
+export async function listPublicListings(
+  filters: PublicListingFilters = {},
+  signal?: AbortSignal,
+) {
   return mainInstance<ApiEnvelope<PublicPropertyPage>>({
     url: "/api/v1/public/listings",
     method: "GET",
+    signal,
     params: {
+      offset: filters.offset,
       page: filters.page ?? 1,
       pageSize: filters.pageSize ?? 12,
       ...(filters.q?.trim() ? { q: filters.q.trim() } : {}),
@@ -84,8 +106,11 @@ export async function listPublicListings(filters: PublicListingFilters = {}) {
       ...(filters.district?.trim() ? { district: filters.district.trim() } : {}),
       ...(filters.ward?.trim() ? { ward: filters.ward.trim() } : {}),
       ...(filters.property_type ? { property_type: filters.property_type } : {}),
+      ...(filters.property_types ? { property_types: filters.property_types } : {}),
       ...(filters.min_rent !== undefined ? { min_rent: filters.min_rent } : {}),
       ...(filters.max_rent !== undefined ? { max_rent: filters.max_rent } : {}),
+      ...(filters.min_area !== undefined ? { min_area: filters.min_area } : {}),
+      ...(filters.max_area !== undefined ? { max_area: filters.max_area } : {}),
     },
   });
 }
@@ -149,6 +174,7 @@ export function usePublicListings(
   initialPage?: PublicPropertyPage,
 ) {
   return useQuery({
+    placeholderData: keepPreviousData,
     queryKey: keys.publicProperties(filters),
     queryFn: () => listPublicListings(filters),
     ...(initialPage
@@ -161,8 +187,40 @@ export function usePublicListings(
   });
 }
 
+export function useInfinitePublicListings(
+  filters: PublicListingFilters,
+  initialPage?: PublicPropertyPage,
+) {
+  return useInfiniteQuery({
+    queryKey: ["public-listings-feed", filters],
+    initialPageParam: 0,
+    initialData: initialPage ? { pages: [initialPage], pageParams: [0] } : undefined,
+    staleTime: 30_000,
+    refetchOnMount: false,
+    refetchOnReconnect: false,
+    placeholderData: keepPreviousData,
+    queryFn: async ({ pageParam: offset, signal }) => {
+      const response = await listPublicListings(
+        {
+          ...filters,
+          offset,
+          pageSize: offset === 0 ? INITIAL_LISTING_BATCH_SIZE : NEXT_LISTING_BATCH_SIZE,
+        },
+        signal,
+      );
+      if (!response.data) throw new Error("Missing public listings data");
+      return response.data;
+    },
+    getNextPageParam: (lastPage, _pages, offset) => {
+      const nextOffset = offset + lastPage.rows.length;
+      return lastPage.rows.length && nextOffset < lastPage.count ? nextOffset : undefined;
+    },
+  });
+}
+
 export function usePublicListingsForMap(filters: PublicListingFilters, enabled: boolean) {
   return useQuery({
+    placeholderData: keepPreviousData,
     queryKey: keys.publicMapProperties(filters),
     queryFn: () => listAllPublicListings(filters),
     enabled,

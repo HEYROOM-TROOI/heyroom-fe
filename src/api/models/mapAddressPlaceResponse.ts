@@ -1,10 +1,10 @@
 /* eslint-disable */
-import type { VietmapPlace } from './vietmapPlace';
+import type { MapAddressPlace } from './mapAddressPlace';
 import type { Error } from './error';
 
-export interface VietmapPlaceResponse {
+export interface MapAddressPlaceResponse {
   success: boolean;
-  data?: VietmapPlace;
+  data?: MapAddressPlace;
   /** @nullable */
   trace_id: string | null;
   timestamp: string;

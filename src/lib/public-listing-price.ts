@@ -23,16 +23,25 @@ export function publicListingRentRange(listing: PublicProperty) {
   };
 }
 
+export function formatPublicListingRentParts(
+  listing: PublicProperty,
+  locale: AppLocale = "vi",
+) {
+  const range = publicListingRentRange(listing);
+  if (!range) return { amount: LABELS[locale].contact, unit: null };
+
+  const format = new Intl.NumberFormat(localeTag(locale)).format;
+  const amount =
+    range.minimum === range.maximum
+      ? format(range.minimum)
+      : `${format(range.minimum)} – ${format(range.maximum)}`;
+  return { amount, unit: LABELS[locale].perMonth };
+}
+
 export function formatPublicListingRentRange(
   listing: PublicProperty,
   locale: AppLocale = "vi",
 ): string {
-  const range = publicListingRentRange(listing);
-  if (!range) return LABELS[locale].contact;
-
-  const format = (value: number) => new Intl.NumberFormat(localeTag(locale)).format(value);
-  const perMonth = LABELS[locale].perMonth;
-  return range.minimum === range.maximum
-    ? `${format(range.minimum)} ${perMonth}`
-    : `${format(range.minimum)} – ${format(range.maximum)} ${perMonth}`;
+  const { amount, unit } = formatPublicListingRentParts(listing, locale);
+  return unit ? `${amount} ${unit}` : amount;
 }

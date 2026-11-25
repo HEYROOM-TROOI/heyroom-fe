@@ -84,8 +84,8 @@ import {
   getGetIncidentByIdQueryKey,
 } from "@/api/endpoints/incidents";
 import {
-  getGetVietmapAddressSuggestionsQueryKey,
-  getGetVietmapAddressPlaceQueryKey,
+  getGetMapAddressSuggestionsQueryKey,
+  getGetMapAddressPlaceQueryKey,
 } from "@/api/endpoints/maps";
 import {
   getGetNotificationTemplatesQueryKey,
@@ -336,10 +336,10 @@ export const queryKeys = {
     detail: getGetIncidentByIdQueryKey,
   },
   maps: {
-    all: ["/api/v1/maps/vietmap/place"] as const,
-    lists: () => ["/api/v1/maps/vietmap/place"] as const,
-    vietmapAddressSuggestions: getGetVietmapAddressSuggestionsQueryKey,
-    list: getGetVietmapAddressPlaceQueryKey,
+    all: ["/api/v1/maps/address/place"] as const,
+    lists: () => ["/api/v1/maps/address/place"] as const,
+    addressSuggestions: getGetMapAddressSuggestionsQueryKey,
+    list: getGetMapAddressPlaceQueryKey,
   },
   notificationTemplates: {
     all: ["/api/v1/notification-templates"] as const,

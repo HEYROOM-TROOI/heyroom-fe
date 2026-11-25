@@ -3,11 +3,15 @@
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { ExternalLink, MapPin } from "lucide-react";
+import { ExternalLink, MapPin, MapPinned, X } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useAddressKitProvinces } from "@/lib/hooks/use-address-kit";
+import { hasValidCoordinates } from "./listing-coordinates";
+import type { ProvinceBoundary } from "./PublicListingMapCanvas";
 import type { PublicProperty } from "@/lib/api/public-marketplace";
 import { propertyTypeLabel } from "@/lib/rental-property";
 import { formatPublicListingRentRange } from "@/lib/public-listing-price";
-import { getGoogleMapsSearchUrl } from "@/lib/maps/map-links";
+import { getTrackAsiaLocationUrl } from "@/lib/maps/map-links";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 
@@ -16,38 +20,46 @@ const PublicListingMapCanvas = dynamic(() => import("./PublicListingMapCanvas"),
   loading: () => <div className="h-full min-h-[360px] animate-pulse bg-[#f1eee7]" />,
 });
 
-function hasValidCoordinates(listing: PublicProperty): boolean {
-  return (
-    listing.latitude != null &&
-    listing.longitude != null &&
-    Number.isFinite(listing.latitude) &&
-    Number.isFinite(listing.longitude) &&
-    listing.latitude >= -90 &&
-    listing.latitude <= 90 &&
-    listing.longitude >= -180 &&
-    listing.longitude <= 180
-  );
-}
-
 export function ListingMap({
   listings,
   highlightedListingId,
   isLoading,
   isError,
   onRetry,
+  onClose,
 }: {
   listings: PublicProperty[];
   highlightedListingId?: string | null;
   isLoading: boolean;
   isError: boolean;
   onRetry: () => void;
+  onClose: () => void;
 }) {
   const router = useRouter();
   const t = useTranslations("public.findRoom.map");
+  const pageT = useTranslations("public.findRoom");
   const locale = useLocale() as AppLocale;
   const locatedListings = useMemo(() => listings.filter(hasValidCoordinates), [listings]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+
+  const [provinceCode, setProvinceCode] = useState("");
+  const provinces = useAddressKitProvinces();
+  const boundary = useQuery({
+    queryKey: ["province-boundary", provinceCode],
+    enabled: Boolean(provinceCode),
+    staleTime: Infinity,
+    queryFn: async ({ signal }): Promise<ProvinceBoundary> => {
+      const response = await fetch(
+        `/maps/provinces/${encodeURIComponent(provinceCode)}.geojson`,
+        {
+          signal,
+        },
+      );
+      if (!response.ok) throw new Error(`Boundary request failed (${response.status})`);
+      return response.json();
+    },
+  });
 
   const selected = locatedListings.find((listing) => listing.listing_id === selectedId);
   const effectiveSelectedId = selected?.listing_id ?? null;
@@ -61,10 +73,56 @@ export function ListingMap({
       className="border-b border-[#e8e2d8] bg-white"
     >
       <div className="w-full px-4 py-5 sm:px-6 lg:px-8">
-        <div className="mb-4">
-          <h2 className="font-semibold text-slate-900">{t("title")}</h2>
-          <p className="mt-1 text-sm text-slate-600">{t("subtitle")}</p>
+        <div className="mb-4 flex min-w-0 items-center gap-3 rounded-xl border border-[#e8e2d8] bg-[#fbfaf7] px-3 py-2 sm:px-4">
+          <label className="flex min-w-0 flex-1 items-center gap-2 text-sm font-semibold text-[#123b70] sm:flex-none">
+            <MapPinned className="hidden size-5 shrink-0 sm:block" aria-hidden="true" />
+            <span className="sr-only sm:not-sr-only">{t("provinceLabel")}</span>
+            <select
+              value={provinceCode}
+              onChange={(event) => {
+                setProvinceCode(event.target.value);
+                setSelectedId(null);
+                setHoveredId(null);
+              }}
+              disabled={!provinces.data}
+              className="h-10 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2 text-sm font-medium text-slate-900 focus-visible:outline-2 focus-visible:outline-[#123b70] sm:w-64"
+            >
+              <option value="">{t("allProvinces")}</option>
+              {provinces.data?.map((province) => (
+                <option key={province.code} value={province.code}>
+                  {province.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={pageT("hideMap")}
+            className="ml-auto inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-[#123b70] hover:bg-[#123b70]/5 focus-visible:outline-2 focus-visible:outline-[#123b70]"
+          >
+            <X className="size-5" aria-hidden="true" />
+            <span className="hidden sm:inline">{pageT("hideMap")}</span>
+          </button>
         </div>
+        {provinces.isError || boundary.isError ? (
+          <p className="mb-3 flex items-center gap-2 text-sm text-amber-900" role="status">
+            {provinces.isError ? t("provinceLoadError") : t("boundaryLoadError")}
+            <button
+              type="button"
+              className="font-semibold underline"
+              onClick={() =>
+                void (provinces.isError ? provinces.refetch() : boundary.refetch())
+              }
+            >
+              {t("retry")}
+            </button>
+          </p>
+        ) : provinceCode && boundary.isPending ? (
+          <p className="mb-3 text-sm text-slate-600" role="status">
+            {t("boundaryLoading")}
+          </p>
+        ) : null}
         <div className="grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(300px,3fr)]">
           <div className="h-[min(58svh,560px)] min-h-[360px] overflow-hidden border border-slate-200 lg:h-[min(80svh,820px)] lg:min-h-[520px]">
             {isLoading ? (
@@ -91,6 +149,7 @@ export function ListingMap({
             ) : (
               <PublicListingMapCanvas
                 listings={locatedListings}
+                boundary={boundary.data}
                 selectedId={effectiveSelectedId}
                 highlightedId={highlightedListingId ?? null}
                 onSelect={setSelectedId}
@@ -124,7 +183,7 @@ export function ListingMap({
                       {t("viewDetails")}
                     </Link>
                     <a
-                      href={getGoogleMapsSearchUrl(
+                      href={getTrackAsiaLocationUrl(
                         Number(preview.latitude),
                         Number(preview.longitude),
                       )}

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { BlogHeaderMenu } from "./BlogHeaderMenu";
 import { useTranslations } from "next-intl";
 import {
   ChevronDown,
@@ -158,6 +159,7 @@ export function PublicSiteHeader() {
     { href: "/#dich-vu", label: t("services") },
     { href: "/blog", label: t("blog") },
     { href: "/about", label: t("about") },
+    { href: "/contact", label: t("contact") },
   ];
 
   const handleLoginNavigation = () => {
@@ -185,11 +187,20 @@ export function PublicSiteHeader() {
         </Link>
 
         <div className="hidden items-center gap-8 text-base font-medium text-slate-700 lg:flex">
-          {links.map((link) => (
-            <Link key={link.href} href={link.href} className="transition hover:text-[#b85e15]">
-              {link.label}
-            </Link>
-          ))}
+          {links.map((link) =>
+            link.href === "/blog" ? (
+              <BlogHeaderMenu key={link.href} label={link.label} />
+            ) : (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={pathname === link.href ? "page" : undefined}
+                className="transition hover:text-[#b85e15] aria-[current=page]:text-[#123b70] aria-[current=page]:underline aria-[current=page]:underline-offset-8"
+              >
+                {link.label}
+              </Link>
+            ),
+          )}
         </div>
 
         <div className="hidden items-center gap-5 lg:flex">
@@ -225,16 +236,26 @@ export function PublicSiteHeader() {
           className="absolute inset-x-0 top-full border-b border-[#e8e2d8] bg-[#fbfaf7] px-5 py-4 shadow-lg lg:hidden"
         >
           <div className="mx-auto flex max-w-7xl flex-col gap-1">
-            {links.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMenuOpen(false)}
-                className="rounded-lg px-3 py-3 text-base font-medium text-slate-700 hover:bg-white"
-              >
-                {link.label}
-              </Link>
-            ))}
+            {links.map((link) =>
+              link.href === "/blog" ? (
+                <BlogHeaderMenu
+                  key={link.href}
+                  label={link.label}
+                  mobile
+                  onNavigate={() => setMenuOpen(false)}
+                />
+              ) : (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={pathname === link.href ? "page" : undefined}
+                  onClick={() => setMenuOpen(false)}
+                  className="rounded-lg px-3 py-3 text-base font-medium text-slate-700 hover:bg-white"
+                >
+                  {link.label}
+                </Link>
+              ),
+            )}
             <div className="mt-2 flex flex-col gap-2 border-t border-slate-200 pt-3">
               <LanguageSwitcher variant="minimal" />
               {isHydrated && isAuthenticated ? (

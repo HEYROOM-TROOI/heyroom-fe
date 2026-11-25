@@ -1,33 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ExternalLink } from "lucide-react";
-import { MapContainer, Popup, useMapEvents } from "react-leaflet";
-import { PublicListingMarker } from "@/components/public-site/PublicListingMarker";
+import { Map as TrackAsiaMap, Marker, NavigationControl, Popup } from "trackasia-gl";
 import { formatPublicListingAddress } from "@/lib/public-listing-location";
-import { getGoogleMapsSearchUrl, hasVietmapTilemapKey } from "@/lib/maps/map-links";
-import { VietmapVectorLayer } from "@/components/maps/VietmapVectorLayer";
 import type { PublicProperty } from "@/lib/api/public-marketplace";
-import "leaflet/dist/leaflet.css";
+import { getTrackAsiaLocationUrl, getTrackAsiaStyleUrl } from "@/lib/maps/map-links";
+import "trackasia-gl/dist/trackasia-gl.css";
 
-const LABEL_ZOOM_THRESHOLD = 13;
-
-function ZoomLevel({ onChange }: { onChange: (zoom: number) => void }) {
-  useMapEvents({
-    zoomend: (event) => onChange(event.target.getZoom()),
-  });
-  return null;
-}
+const style = getTrackAsiaStyleUrl();
 
 export default function ListingLocationMap({ listing }: { listing: PublicProperty }) {
   const t = useTranslations("public.locationMap");
-  const [zoom, setZoom] = useState(17);
-  const [mapUnavailable, setMapUnavailable] = useState(!hasVietmapTilemapKey);
-
-  if (listing.latitude == null || listing.longitude == null) return null;
-
-  const position: [number, number] = [listing.latitude, listing.longitude];
+  const container = useRef<HTMLDivElement>(null);
+  const map = useRef<TrackAsiaMap | null>(null);
+  const [ready, setReady] = useState(false);
+  const [unavailable, setUnavailable] = useState(!style);
+  const [is3D, setIs3D] = useState(false);
+  const { latitude, longitude, title } = listing;
   const address = formatPublicListingAddress(
     listing.address_line,
     listing.ward,
@@ -35,58 +26,142 @@ export default function ListingLocationMap({ listing }: { listing: PublicPropert
     listing.city,
   );
 
+  useEffect(() => {
+    if (!container.current || !style || latitude == null || longitude == null) return;
+    const position: [number, number] = [longitude, latitude];
+
+    let instance: TrackAsiaMap;
+    try {
+      instance = new TrackAsiaMap({
+        container: container.current,
+        style,
+        center: position,
+        zoom: 17,
+        minZoom: 1,
+        maxPitch: 60,
+      });
+    } catch {
+      const timer = window.setTimeout(() => setUnavailable(true), 0);
+      return () => window.clearTimeout(timer);
+    }
+    map.current = instance;
+    instance.addControl(new NavigationControl());
+
+    const content = document.createElement("div");
+    content.className = "min-w-48";
+    const heading = document.createElement("p");
+    heading.className = "font-semibold text-slate-900";
+    heading.textContent = title;
+    const location = document.createElement("p");
+    location.className = "mt-1 text-xs leading-5 text-slate-600";
+    location.textContent = address;
+    content.append(heading, location);
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className =
+      "size-5 rounded-full border-[3px] border-blue-100 bg-[#123b70] shadow-md";
+    button.setAttribute("aria-label", title);
+    button.title = title;
+    const popup = new Popup({ offset: 15 }).setDOMContent(content);
+    const marker = new Marker({ element: button })
+      .setLngLat(position)
+      .setPopup(popup)
+      .addTo(instance);
+    const resizeObserver = new ResizeObserver(() => instance.resize());
+    resizeObserver.observe(container.current);
+
+    instance.on("error", () => setUnavailable(true));
+    instance.on("idle", () => {
+      if (instance.isStyleLoaded() && instance.areTilesLoaded()) setUnavailable(false);
+    });
+    instance.on("load", () => {
+      setReady(Boolean(instance.getSource("base")));
+      setUnavailable(false);
+    });
+
+    return () => {
+      resizeObserver.disconnect();
+      marker.remove();
+      instance.remove();
+      map.current = null;
+      setReady(false);
+      setIs3D(false);
+    };
+  }, [address, latitude, longitude, title]);
+
+  if (latitude == null || longitude == null) return null;
+
+  function toggle3D() {
+    const instance = map.current;
+    if (!instance || latitude == null || longitude == null) return;
+    if (!instance.getLayer("heyroom-buildings-3d")) {
+      const labels = instance
+        .getStyle()
+        .layers.find((layer) => layer.type === "symbol" && layer.layout?.["text-field"]);
+      instance.addLayer(
+        {
+          id: "heyroom-buildings-3d",
+          type: "fill-extrusion",
+          source: "base",
+          "source-layer": "building",
+          minzoom: 15,
+          filter: ["all", ["has", "height"], ["!=", ["get", "hide_3d"], true]],
+          paint: {
+            "fill-extrusion-color": "#a3b6cd",
+            "fill-extrusion-height": ["to-number", ["get", "height"], 0],
+            "fill-extrusion-base": ["to-number", ["get", "min_height"], 0],
+            "fill-extrusion-opacity": 0.78,
+          },
+        },
+        labels?.id,
+      );
+    }
+    instance.setLayoutProperty(
+      "heyroom-buildings-3d",
+      "visibility",
+      is3D ? "none" : "visible",
+    );
+    instance.easeTo({
+      center: [longitude, latitude],
+      zoom: Math.max(instance.getZoom(), 16),
+      pitch: is3D ? 0 : 45,
+      bearing: is3D ? 0 : -17.6,
+    });
+    setIs3D(!is3D);
+  }
+
   return (
     <div>
       <div className="relative overflow-hidden border border-slate-200">
-        <MapContainer
-          center={position}
-          zoom={17}
-          minZoom={1}
-          scrollWheelZoom
-          zoomAnimation
-          markerZoomAnimation
-          maxBounds={[
-            [180, -Infinity],
-            [-180, Infinity],
-          ]}
-          maxBoundsViscosity={1}
-          className="h-80 w-full bg-[#f1eee7]"
-        >
-          <VietmapVectorLayer
-            onTileError={() => setMapUnavailable(true)}
-            onTileLoad={() => setMapUnavailable(false)}
-          />
-          <ZoomLevel onChange={setZoom} />
-          <PublicListingMarker
-            position={position}
-            label={listing.title}
-            active
-            showLabel={zoom >= LABEL_ZOOM_THRESHOLD}
+        <div ref={container} className="h-80 w-full bg-[#f1eee7]" />
+        {ready && !unavailable && (
+          <button
+            type="button"
+            aria-pressed={is3D}
+            onClick={toggle3D}
+            className="absolute top-3 left-3 rounded-md bg-white px-3 py-2 text-sm font-semibold text-[#123b70] shadow"
           >
-            <Popup>
-              <div className="min-w-52">
-                <p className="font-semibold text-slate-900">{listing.title}</p>
-                <p className="mt-1 text-xs leading-5 text-slate-600">{address}</p>
-              </div>
-            </Popup>
-          </PublicListingMarker>
-        </MapContainer>
-        {mapUnavailable ? (
+            {t("buildings3D")}
+          </button>
+        )}
+        {unavailable && (
           <div
-            className="pointer-events-none absolute inset-x-3 top-3 z-[1000] rounded-md bg-white/95 px-3 py-2 text-center text-xs text-amber-800 shadow"
+            className="pointer-events-none absolute inset-x-3 top-3 rounded-md bg-white/95 px-3 py-2 text-center text-xs text-amber-800 shadow"
             role="status"
           >
             {t("mapUnavailable")}
           </div>
-        ) : null}
+        )}
       </div>
+      <p className="mt-2 text-sm text-slate-600">{address}</p>
       <a
-        href={getGoogleMapsSearchUrl(listing.latitude, listing.longitude)}
+        href={getTrackAsiaLocationUrl(latitude, longitude)}
         target="_blank"
         rel="noreferrer"
         className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-[#123b70] underline underline-offset-4"
       >
-        {t("openInGoogleMaps")} <ExternalLink className="size-3.5" />
+        {t("openInTrackAsia")} <ExternalLink className="size-3.5" />
       </a>
     </div>
   );

@@ -89,19 +89,16 @@ export function PriceRangeFilter({
   }
 
   return (
-    <div className="md:col-span-2 xl:col-span-4">
-      <div className="flex items-center justify-between gap-3 text-sm font-semibold text-slate-700">
+    <div className="space-y-2 border-t border-[#eee9e0] pt-4">
+      <div className="space-y-1 text-sm font-semibold text-slate-800">
         <span>{t("rangeLabel")}</span>
-        <span className="text-sm font-semibold whitespace-nowrap text-[#123b70]">
+        <span className="block text-xs font-medium text-[#123b70] tabular-nums">
           {formatRent(range[0])} – {formatRent(range[1], true)}
         </span>
       </div>
       <div className="mt-1.5 grid grid-cols-2 gap-2">
-        <label className="relative block">
-          <span className="sr-only">{t("minAria")}</span>
-          <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-xs font-semibold text-slate-500">
-            {t("from")}
-          </span>
+        <label className="block space-y-1">
+          <span className="block text-xs font-medium text-slate-600">{t("from")} · ₫</span>
           <input
             type="text"
             inputMode="numeric"
@@ -110,17 +107,11 @@ export function PriceRangeFilter({
             onChange={(event) => changeMinimum(event.target.value)}
             placeholder="0"
             aria-label={t("minAria")}
-            className="h-11 w-full min-w-0 border border-slate-300 pr-7 pl-10 text-sm font-normal text-slate-900 tabular-nums outline-none placeholder:text-slate-400 focus:border-[#123b70] focus:ring-2 focus:ring-[#123b70]/20"
+            className="h-11 w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50/70 px-2 text-sm font-normal text-slate-900 tabular-nums outline-none placeholder:text-slate-400 focus:border-[#123b70] focus:ring-2 focus:ring-[#123b70]/20"
           />
-          <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs font-semibold text-slate-500">
-            ₫
-          </span>
         </label>
-        <label className="relative block">
-          <span className="sr-only">{t("maxAria")}</span>
-          <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-xs font-semibold text-slate-500">
-            {t("to")}
-          </span>
+        <label className="block space-y-1">
+          <span className="block text-xs font-medium text-slate-600">{t("to")} · ₫</span>
           <input
             type="text"
             inputMode="numeric"
@@ -133,11 +124,8 @@ export function PriceRangeFilter({
               }).format(RENT_RANGE_MAX),
             })}
             aria-label={t("maxAria")}
-            className="h-11 w-full min-w-0 border border-slate-300 pr-7 pl-12 text-sm font-normal text-slate-900 tabular-nums outline-none placeholder:text-slate-400 focus:border-[#123b70] focus:ring-2 focus:ring-[#123b70]/20"
+            className="h-11 w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50/70 px-2 text-sm font-normal text-slate-900 tabular-nums outline-none placeholder:text-slate-400 focus:border-[#123b70] focus:ring-2 focus:ring-[#123b70]/20"
           />
-          <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs font-semibold text-slate-500">
-            ₫
-          </span>
         </label>
       </div>
       <Slider.Root
@@ -174,8 +162,6 @@ export function PriceRangeFilter({
           </span>
         </Slider.Thumb>
       </Slider.Root>
-      <input type="hidden" name="minPrice" value={minPrice} readOnly />
-      <input type="hidden" name="maxPrice" value={maxPrice} readOnly />
     </div>
   );
 }

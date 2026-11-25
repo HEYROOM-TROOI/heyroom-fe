@@ -32,6 +32,7 @@ export default function BillsPage() {
   const canManage = Boolean(
     user?.roles?.some((role) => ["admin", "owner", "staff"].includes(role)),
   );
+  const canWrite = canManage && !user?.roles?.includes("admin");
   const [propertyId, setPropertyId] = useState("");
   const [status, setStatus] = useState("");
   const [period, setPeriod] = useState("");
@@ -122,7 +123,7 @@ export default function BillsPage() {
         }
         actions={
           <div className="flex flex-wrap gap-2">
-            {canManage && (
+            {canWrite && (
               <>
                 <Link href="/bills/settings">
                   <Button variant="outline" leftIcon={<Settings2 className="h-4 w-4" />}>

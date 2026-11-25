@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { mainInstance } from "@/api/mutator/custom-instance";
 import type { FavoriteListingItem } from "@/api/models/favoriteListingItem";
 import type { ApiEnvelope } from "@/lib/api/public-marketplace";
@@ -68,14 +68,25 @@ export async function removeFavoriteListing(listingId: string) {
   });
 }
 
-/** Batch heart flags for one result page — one request, never per-card. */
-export function useFavoriteStatuses(listingIds: string[], enabled: boolean) {
+function favoriteStatusOptions(listingIds: string[], enabled: boolean) {
   const idsKey = [...listingIds].sort().join(",");
-  return useQuery({
+  return {
     queryKey: keys.status(idsKey),
     queryFn: () => getFavoriteStatuses(listingIds),
     enabled: enabled && listingIds.length > 0,
     staleTime: 30_000,
+  };
+}
+
+/** Batch heart flags for one result page — one request, never per-card. */
+export function useFavoriteStatuses(listingIds: string[], enabled: boolean) {
+  return useQuery(favoriteStatusOptions(listingIds, enabled));
+}
+
+export function useFavoriteStatusBatches(batches: string[][], enabled: boolean) {
+  return useQueries({
+    queries: enabled ? batches.map((ids) => favoriteStatusOptions(ids, true)) : [],
+    combine: (results) => results.flatMap((result) => result.data?.data?.favorites ?? []),
   });
 }
 

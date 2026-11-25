@@ -4,7 +4,8 @@ import Link from "next/link";
 import { PublicSiteFooter } from "@/components/public-site/PublicSiteFooter";
 import { PublicSiteHeader } from "@/components/public-site/PublicSiteHeader";
 import { paginationItems } from "@/components/public-site/pagination-items";
-import { BlogTopicNav, type BlogTopic } from "@/components/blog/BlogTopicNav";
+import { BlogTopicNav } from "@/components/blog/BlogTopicNav";
+import type { BlogTopic } from "@/components/blog/blog-topics";
 import { BlogSearchForm } from "@/components/blog/BlogSearchForm";
 import { BlogFeaturedCluster } from "@/components/blog/BlogFeaturedCluster";
 import { LatestPostsFeed } from "@/components/blog/LatestPostsFeed";
@@ -137,29 +138,21 @@ export default async function BlogIndexPage({
       <PublicSiteHeader />
 
       {/* Zone 1 — page identity, topic navigation and search */}
-      <section className="border-b border-[#e8e2d8] bg-[#f1eee7]">
-        <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:px-10 lg:py-14">
-          <p className="text-xs font-semibold tracking-[0.18em] text-[#b85e15] uppercase">
-            {t("kicker")}
-          </p>
-          <div className="mt-3 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <h1 className="max-w-3xl text-4xl leading-tight font-semibold tracking-[-0.04em] text-slate-950 sm:text-5xl">
-                {t("pageTitle")}
-              </h1>
-              <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">
-                {t("pageIntro")}
-              </p>
+      <section className="border-b border-[#e8e2d8] bg-[#f5f1e9]">
+        <div className="mx-auto max-w-7xl px-5 py-5 sm:px-8 lg:px-10 lg:py-6">
+          <h1 className="text-3xl leading-tight font-semibold tracking-tight text-[#123b70] sm:text-4xl">
+            {t("pageTitle")}
+          </h1>
+          <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+            <div className="lg:shrink-0">
+              <BlogTopicNav active={topic} />
             </div>
             <BlogSearchForm activeCategory={topic} currentQuery={query} />
-          </div>
-          <div className="mt-8">
-            <BlogTopicNav active={topic} />
           </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:px-10 lg:py-12">
+      <div className="mx-auto max-w-7xl px-5 py-6 sm:px-8 lg:px-10 lg:py-8">
         {mainList === null ? (
           <div className="flex flex-col items-center gap-4 py-16 text-center">
             <p role="alert" className="text-sm text-slate-600">
@@ -189,7 +182,7 @@ export default async function BlogIndexPage({
             {/* Zone 2 — featured cluster (page 1, unfiltered: newest lead; or
                 topic view: newest story of the chosen topic) */}
             {mode !== "compact" && (
-              <div className="border-b border-[#e8e2d8] pb-10">
+              <div className="border-b border-[#e8e2d8] pb-8">
                 <BlogFeaturedCluster
                   lead={mainList.rows[0]}
                   secondary={
@@ -201,7 +194,7 @@ export default async function BlogIndexPage({
             )}
 
             {/* Zone 4 — latest feed + sidebar */}
-            <div className="grid gap-10 py-10 lg:grid-cols-12">
+            <div className="grid gap-8 py-8 lg:grid-cols-12">
               <div className="lg:col-span-8">
                 <h2 className="text-xl font-semibold tracking-[-0.02em] text-slate-950">
                   {mode === "compact"
@@ -256,7 +249,7 @@ export default async function BlogIndexPage({
             {/* Zone 5 — vertical category modules (page 1, unfiltered, only
                 when a topic still has unseen stories) */}
             {sections.length > 0 && (
-              <div className="flex flex-col gap-12 border-t border-[#e8e2d8] pt-12">
+              <div className="flex flex-col gap-8 border-t border-[#e8e2d8] pt-8">
                 {sections.map((section) => (
                   <EditorialSection
                     key={section.category}

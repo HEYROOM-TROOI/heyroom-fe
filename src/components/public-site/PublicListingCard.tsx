@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { MapPin } from "lucide-react";
 import { FavoriteHeartButton } from "@/components/public-site/FavoriteHeartButton";
 import { publicListingMediaUrl, type PublicProperty } from "@/lib/api/public-marketplace";
-import { formatPublicListingRentRange } from "@/lib/public-listing-price";
+import { formatPublicListingRentParts } from "@/lib/public-listing-price";
 import { formatPublicListingAddress } from "@/lib/public-listing-location";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
@@ -38,12 +38,14 @@ export function PublicListingCard({
   const cover =
     listing.media.find((media) => media.is_cover && media.mime_type.startsWith("image/")) ??
     listing.media.find((media) => media.mime_type.startsWith("image/"));
+  const rent = formatPublicListingRentParts(listing, locale);
   const detailUrl = `/find-room/listing/${encodeURIComponent(listing.slug)}`;
 
   return (
     <article
       onMouseEnter={() => onHoverChange?.(listing.listing_id)}
       onMouseLeave={() => onHoverChange?.(null)}
+      onFocus={() => onHoverChange?.(listing.listing_id)}
       className="group flex h-full flex-col"
     >
       <div className="relative">
@@ -73,7 +75,7 @@ export function PublicListingCard({
           listingId={listing.listing_id}
           listingTitle={listing.title}
           saved={saved}
-          className="absolute top-3 right-3"
+          className="absolute top-1.5 right-1.5"
         />
       </div>
       <Link
@@ -94,13 +96,31 @@ export function PublicListingCard({
           </span>
         </span>
         <span className="w-14 border-b border-slate-200" aria-hidden="true" />
-        <span className="flex items-center justify-between gap-2">
-          <span className="text-base font-semibold text-slate-900">
-            {formatPublicListingRentRange(listing, locale)}
+        <span className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+          <span className="min-w-0">
+            <span
+              className={
+                rent.unit
+                  ? "text-2xl leading-tight font-bold tracking-tight text-[#123b70] tabular-nums"
+                  : "text-base font-semibold text-[#123b70]"
+              }
+            >
+              {rent.amount}
+            </span>
+            {rent.unit && (
+              <>
+                {" "}
+                <span className="text-xs font-medium whitespace-nowrap text-slate-600">
+                  {rent.unit}
+                </span>
+              </>
+            )}
           </span>
-          <span className="text-sm text-slate-500">
-            {listing.rooms[0]?.area_m2 ? `${listing.rooms[0].area_m2} m²` : ""}
-          </span>
+          {listing.rooms[0]?.area_m2 ? (
+            <span className="text-sm whitespace-nowrap text-slate-500">
+              {listing.rooms[0].area_m2} m²
+            </span>
+          ) : null}
         </span>
       </Link>
     </article>

@@ -19,13 +19,13 @@ export async function BlogSearchForm({
       action={`/${locale}/blog`}
       method="get"
       role="search"
-      className="flex w-full max-w-md items-center gap-2"
+      className="flex w-full max-w-md min-w-0 items-center gap-2"
     >
       {activeCategory ? <input type="hidden" name="category" value={activeCategory} /> : null}
       <label htmlFor="blog-search" className="sr-only">
         {t("searchLabel")}
       </label>
-      <div className="relative flex-1">
+      <div className="relative min-w-0 flex-1">
         <Search
           className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400"
           aria-hidden="true"

@@ -85,13 +85,13 @@ export function FavoriteHeartButton({
           ? t("removeAria", { title: listingTitle ?? t("thisListing") })
           : t("saveAria", { title: listingTitle ?? t("thisListing") })
       }
-      className={`inline-flex size-11 items-center justify-center rounded-full bg-black/30 text-white transition hover:bg-black/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-wait disabled:opacity-70 ${className}`}
+      className={`isolate inline-flex size-11 items-center justify-center rounded-full text-white before:absolute before:size-8 before:rounded-full before:bg-black/50 before:transition-colors hover:before:bg-black/70 focus-visible:outline-2 focus-visible:outline-white disabled:cursor-wait disabled:opacity-70 ${className}`}
     >
       {isPending ? (
-        <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+        <Loader2 className="relative size-3.5 animate-spin" aria-hidden="true" />
       ) : (
         <Heart
-          className={`size-5 transition ${shown ? "fill-[#ff385c] text-[#ff385c]" : "text-white"}`}
+          className={`relative size-4 transition ${shown ? "fill-[#ff385c] text-[#ff385c]" : "text-white"}`}
           aria-hidden="true"
         />
       )}

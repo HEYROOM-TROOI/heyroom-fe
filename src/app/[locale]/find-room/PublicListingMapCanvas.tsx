@@ -14,6 +14,56 @@ import { Link, useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 
 const LABEL_ZOOM_THRESHOLD = 13;
+const BOUNDARY_SOURCE = "heyroom-province";
+const BOUNDARY_FILL = "heyroom-province-fill";
+const BOUNDARY_LINE = "heyroom-province-line";
+
+export type ProvinceBoundary = {
+  type: "Feature";
+  bbox: [number, number, number, number];
+  properties: Record<string, never>;
+  geometry:
+    | { type: "Polygon"; coordinates: number[][][] }
+    | { type: "MultiPolygon"; coordinates: number[][][][] };
+};
+
+function ProvinceOutline({ boundary }: { boundary?: ProvinceBoundary }) {
+  const map = useTrackAsiaMap();
+
+  useEffect(() => {
+    if (!boundary) return;
+    map.addSource(BOUNDARY_SOURCE, { type: "geojson", data: boundary });
+    const firstLabel = map.getStyle().layers.find((layer) => layer.type === "symbol")?.id;
+    map.addLayer(
+      {
+        id: BOUNDARY_FILL,
+        source: BOUNDARY_SOURCE,
+        type: "fill",
+        paint: { "fill-color": "#1685d4", "fill-opacity": 0.14 },
+      },
+      firstLabel,
+    );
+    map.addLayer(
+      {
+        id: BOUNDARY_LINE,
+        source: BOUNDARY_SOURCE,
+        type: "line",
+        layout: { "line-join": "round" },
+        paint: { "line-color": "#1262ac", "line-width": 2.5 },
+      },
+      firstLabel,
+    );
+    return () => {
+      // TrackAsiaCanvas can dispose the style before this effect is cleaned up.
+      if (!map.getStyle()) return;
+      if (map.getLayer(BOUNDARY_LINE)) map.removeLayer(BOUNDARY_LINE);
+      if (map.getLayer(BOUNDARY_FILL)) map.removeLayer(BOUNDARY_FILL);
+      if (map.getSource(BOUNDARY_SOURCE)) map.removeSource(BOUNDARY_SOURCE);
+    };
+  }, [boundary, map]);
+
+  return null;
+}
 
 function ZoomLevel({ onChange }: { onChange: (zoom: number) => void }) {
   const map = useTrackAsiaMap();
@@ -31,9 +81,11 @@ function ZoomLevel({ onChange }: { onChange: (zoom: number) => void }) {
 function MapViewport({
   listings,
   selected,
+  boundary,
 }: {
   listings: PublicProperty[];
   selected?: PublicProperty;
+  boundary?: ProvinceBoundary;
 }) {
   const map = useTrackAsiaMap();
   const coordinateKey = listings
@@ -43,6 +95,17 @@ function MapViewport({
   useEffect(() => {
     if (selected?.latitude != null && selected.longitude != null) {
       map.easeTo({ center: [selected.longitude, selected.latitude], zoom: 17 });
+      return;
+    }
+    if (boundary) {
+      const [west, south, east, north] = boundary.bbox;
+      map.fitBounds(
+        [
+          [west, south],
+          [east, north],
+        ],
+        { padding: 36, maxZoom: 12 },
+      );
       return;
     }
     const bounds = listings.map(
@@ -60,23 +123,25 @@ function MapViewport({
         animate: true,
       });
     }
-  }, [coordinateKey, listings, map, selected]);
+  }, [boundary, coordinateKey, listings, map, selected]);
 
   return null;
 }
 
 export default function PublicListingMapCanvas({
   listings,
+  boundary,
   selectedId,
   highlightedId,
   onSelect,
   onPreview,
 }: {
   listings: PublicProperty[];
+  boundary?: ProvinceBoundary;
   selectedId: string | null;
   highlightedId: string | null;
   onSelect: (listingId: string) => void;
-  onPreview: (listingId: string | null) => void;
+  onPreview?: (listingId: string | null) => void;
 }) {
   const router = useRouter();
   const t = useTranslations("public.findRoom.map");
@@ -96,7 +161,7 @@ export default function PublicListingMapCanvas({
     cancelPendingPopupClose();
     popupCloseTimerRef.current = window.setTimeout(() => {
       setHoveredMarkerKey((current) => (current === markerKey ? null : current));
-      onPreview(null);
+      onPreview?.(null);
       marker.remove();
       popupCloseTimerRef.current = null;
     }, 350);
@@ -137,7 +202,8 @@ export default function PublicListingMapCanvas({
         unavailableLabel={t("mapUnavailable")}
       >
         <ZoomLevel onChange={setZoom} />
-        <MapViewport listings={listings} selected={selected} />
+        <ProvinceOutline boundary={boundary} />
+        <MapViewport listings={listings} selected={selected} boundary={boundary} />
         {markerGroups.map((group) => {
           const listing = group[0];
           const markerKey = `${listing.latitude}:${listing.longitude}`;
@@ -164,7 +230,7 @@ export default function PublicListingMapCanvas({
                 if (activeMarkerRef.current !== popup) activeMarkerRef.current?.remove();
                 activeMarkerRef.current = popup;
                 setHoveredMarkerKey(markerKey);
-                onPreview(previewListing.listing_id);
+                onPreview?.(previewListing.listing_id);
               }}
               onMouseLeave={(popup) => {
                 schedulePopupClose(popup, markerKey);
@@ -183,7 +249,7 @@ export default function PublicListingMapCanvas({
                 onMouseEnter={() => {
                   cancelPendingPopupClose();
                   setHoveredMarkerKey(markerKey);
-                  onPreview(previewListing.listing_id);
+                  onPreview?.(previewListing.listing_id);
                 }}
                 onMouseLeave={() => {
                   if (activeMarkerRef.current) {

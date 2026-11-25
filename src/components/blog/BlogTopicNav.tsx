@@ -1,25 +1,7 @@
-import { Newspaper, Sparkles, Wrench } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 
-const TOPICS = [
-  { key: "", icon: Newspaper },
-  { key: "NEWS", icon: Newspaper },
-  { key: "RENTAL_SKILL", icon: Wrench },
-  { key: "EXPERIENCE", icon: Sparkles },
-] as const;
-
-export type BlogTopic = (typeof TOPICS)[number]["key"];
-
-export const BLOG_TOPICS = TOPICS;
-
-export function topicHref(topic: BlogTopic, page = 1): string {
-  const params = new URLSearchParams();
-  if (topic) params.set("category", topic);
-  if (page > 1) params.set("page", String(page));
-  const query = params.toString();
-  return query ? `/blog?${query}` : "/blog";
-}
+import { BLOG_TOPICS, topicHref, type BlogTopic } from "./blog-topics";
 
 /**
  * Category navigation for the blog (Zone 1). The selected topic is marked with
@@ -31,7 +13,7 @@ export async function BlogTopicNav({ active }: { active: BlogTopic }) {
   const t = await getTranslations("public.blog");
   return (
     <nav aria-label={t("topicNavAria")} className="flex flex-wrap gap-2">
-      {TOPICS.map(({ key, icon: Icon }) => (
+      {BLOG_TOPICS.map(({ key, icon: Icon }) => (
         <Link
           key={key || "all"}
           href={topicHref(key)}

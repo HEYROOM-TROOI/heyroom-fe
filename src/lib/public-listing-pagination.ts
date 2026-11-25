@@ -1,0 +1,2 @@
+export const INITIAL_LISTING_BATCH_SIZE = 15;
+export const NEXT_LISTING_BATCH_SIZE = 9;

@@ -1,7 +1,7 @@
 import { ArrowRight, Compass, Home } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { BLOG_TOPICS } from "./BlogTopicNav";
+import { BLOG_TOPICS } from "./blog-topics";
 import { BlogOwnerCta } from "./BlogOwnerCta";
 
 /**

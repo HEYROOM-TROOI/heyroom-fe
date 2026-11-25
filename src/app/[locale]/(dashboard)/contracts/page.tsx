@@ -192,8 +192,15 @@ function compareRooms(
   });
 }
 
-function localDateString(date = new Date()) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+function vietnamDateString(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return `${values.year}-${values.month}-${values.day}`;
 }
 
 function ContractActionCard({
@@ -238,7 +245,7 @@ function ContractActionCard({
   const [draftRent, setDraftRent] = useState<number>(Number(contract.monthly_rent));
   const [draftDeposit, setDraftDeposit] = useState<number>(Number(contract.deposit_amount));
   const [draftPaymentDay, setDraftPaymentDay] = useState(String(contract.payment_day));
-  const today = localDateString();
+  const today = vietnamDateString();
 
   const refresh = async () =>
     queryClient.invalidateQueries({ queryKey: ["/api/v1/contracts"] });
@@ -285,7 +292,7 @@ function ContractActionCard({
     mutationFn: () =>
       cancelContract(contract.id, {
         version: contract.version,
-        reason: cancelReason,
+        reason: cancelReason.trim(),
         ...(contract.signature_method === "EXTERNAL_ESIGN"
           ? { external_handoff_cancelled: externalHandoffCancelled }
           : {}),
@@ -630,6 +637,15 @@ function ContractActionCard({
               ? t("contracts.card.execution.uploading")
               : t("contracts.card.execution.submit")}
           </Button>
+        </div>
+      )}
+
+      {canManage &&
+        (contract.status === "PENDING_SIGNATURE" ||
+          (contract.status === "SIGNED" &&
+            contract.signature_method === "PAPER_SCAN" &&
+            Boolean(contract.signed_file_id) &&
+            contract.start_date > today)) && (
           <div className="mt-4 border-t border-slate-200 pt-4">
             <label className="block text-sm font-medium">
               {t("contracts.card.execution.cancelReason")}
@@ -666,8 +682,7 @@ function ContractActionCard({
               {t("contracts.card.execution.cancelButton")}
             </Button>
           </div>
-        </div>
-      )}
+        )}
 
       {contract.status === "SIGNED" && (
         <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -793,8 +808,8 @@ export default function ContractsPage() {
   const user = useAuthStore((state) => state.user);
   const roles = useAuthStore((state) => state.user?.roles ?? []);
   const isAdmin = roles.includes("admin");
-  const canManage = roles.includes("admin") || roles.includes("owner");
-  const canDownload = canManage || roles.includes("tenant");
+  const canManage = !isAdmin && roles.includes("owner");
+  const canDownload = isAdmin || canManage || roles.includes("tenant");
   const isTenantWorkspace = pathname.startsWith("/tenant/");
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<ContractStatus | "">("");
@@ -802,7 +817,7 @@ export default function ContractsPage() {
   const [roomId, setRoomId] = useState(() => searchParams.get("room_id") ?? "");
   const [residentId, setResidentId] = useState(() => searchParams.get("resident_id") ?? "");
   const [startDate, setStartDate] = useState(
-    () => searchParams.get("start_date") ?? localDateString(),
+    () => searchParams.get("start_date") ?? vietnamDateString(),
   );
   const [endDate, setEndDate] = useState("");
   const [monthlyRent, setMonthlyRent] = useState<number>();
@@ -821,7 +836,7 @@ export default function ContractsPage() {
   );
   const propertyDirectory = useGetProperties(
     { page: 1, pageSize: 100 },
-    { query: { enabled: canManage, staleTime: 60_000 } },
+    { query: { enabled: isAdmin || canManage, staleTime: 60_000 } },
   );
   const ownerDirectory = useGetOwnerDirectory(
     { page: 1, pageSize: 100 },
@@ -1212,7 +1227,7 @@ export default function ContractsPage() {
             {t("contracts.page.statusFilterLabel")}
           </p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-            {(canManage
+            {(isAdmin || canManage
               ? contractFilters
               : contractFilters.filter(
                   (item) => item.value !== "DRAFT" && item.value !== "ARCHIVED",

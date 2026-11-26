@@ -90,9 +90,11 @@ export function deleteAssistantConversation(conversationId: string) {
 
 export const fetchAiRequest = getAiChatRequest;
 
-export function useAiCapabilities(enabled: boolean) {
+// scope separates the anonymous capabilities response from the signed-in one —
+// they must not share a cache entry (anonymous answers carry no tools/quota).
+export function useAiCapabilities(enabled: boolean, scope = "") {
   return useQuery({
-    queryKey: assistantKeys.capabilities(),
+    queryKey: [...assistantKeys.capabilities(), scope],
     queryFn: ({ signal }) => getAiCapabilities(signal),
     enabled,
     staleTime: 30_000,

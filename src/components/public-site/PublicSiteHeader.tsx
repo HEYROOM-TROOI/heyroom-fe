@@ -21,6 +21,7 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { Avatar } from "@/components/ui/avatar";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { useAiCapabilities } from "@/lib/api/assistant";
+import { FloatingAssistant } from "@/components/assistant/FloatingAssistant";
 import { useLogout } from "@/api/endpoints/authentication";
 import { useAuthStore } from "@/lib/stores";
 import { ROLE_DASHBOARD_ROUTES, type UserRole } from "@/lib/types/user";
@@ -290,6 +291,7 @@ export function PublicSiteHeader() {
           </div>
         </div>
       )}
+      <FloatingAssistant />
     </header>
   );
 }

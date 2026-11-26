@@ -48,6 +48,15 @@
     "rentContact": "Contact",
     "view": "View listing"
   },
+  "fab": {
+    "open": "Open the find-room assistant",
+    "close": "Close assistant",
+    "panelAria": "Find-room assistant panel",
+    "fullScreen": "Open full screen",
+    "signInHint": "Sign in to ask the assistant.",
+    "signIn": "Sign in",
+    "signUp": "Sign up"
+  },
   "errors": {
     "generic": "Something went wrong. Please try again.",
     "quota": "You have used today's questions. Please come back tomorrow.",

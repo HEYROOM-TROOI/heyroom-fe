@@ -68,9 +68,11 @@ function toUi(message: AiHistoryMessage): UiMessage {
 export function AssistantChat({
   noticeAcked,
   onAckNotice,
+  compact = false,
 }: {
   noticeAcked: boolean;
   onAckNotice: () => void;
+  compact?: boolean;
 }) {
   const t = useTranslations("assistant");
   const queryClient = useQueryClient();
@@ -249,6 +251,7 @@ export function AssistantChat({
         (data) => {
           if (doneRef.current) return;
           doneRef.current = true;
+          if (data.conversation_id) setConversationId(data.conversation_id);
           if (data.status === "COMPLETED" && data.result) {
             clearPending();
             sendingRef.current = false;
@@ -283,6 +286,17 @@ export function AssistantChat({
         }
         if (doneRef.current) return;
         doneRef.current = true;
+        // The request row already holds the conversation the turn created —
+        // adopt it so a retry continues the same conversation (AI-111).
+        if (!conversationId) {
+          try {
+            const request = await fetchAiRequest(clientRequestId);
+            if (request?.data?.conversation_id)
+              setConversationId(request.data.conversation_id);
+          } catch {
+            // best-effort: the retry just opens a fresh conversation
+          }
+        }
         settleError(code, message);
       }
     },
@@ -308,9 +322,9 @@ export function AssistantChat({
       (data) => {
         if (doneRef.current) return;
         doneRef.current = true;
+        if (data.conversation_id) setConversationId(data.conversation_id);
         if (data.status === "COMPLETED") {
           clearPending();
-          if (data.result?.conversation_id) setConversationId(data.result.conversation_id);
           invalidateAll();
         } else {
           clearPending();
@@ -381,11 +395,19 @@ export function AssistantChat({
 
   return (
     <div className="flex flex-1 overflow-hidden" style={{ minHeight: 0 }}>
-      <aside className="hidden w-72 shrink-0 border-r border-[#e8e2d8] bg-[#fffefa] md:block">
+      <aside
+        className={
+          compact
+            ? "hidden"
+            : "hidden w-72 shrink-0 border-r border-[#e8e2d8] bg-[#fffefa] md:block"
+        }
+      >
         {listPanel}
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="border-b border-[#e8e2d8] bg-[#fffefa] md:hidden">
+        <div
+          className={`border-b border-[#e8e2d8] bg-[#fffefa] ${compact ? "" : "md:hidden"}`}
+        >
           <button
             type="button"
             onClick={() => setListOpen((open) => !open)}

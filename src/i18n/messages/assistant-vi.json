@@ -48,6 +48,15 @@
     "rentContact": "Liên hệ",
     "view": "Xem tin"
   },
+  "fab": {
+    "open": "Mở trợ lý tìm phòng",
+    "close": "Đóng trợ lý",
+    "panelAria": "Bảng trợ lý tìm phòng",
+    "fullScreen": "Mở toàn màn hình",
+    "signInHint": "Đăng nhập để hỏi trợ lý.",
+    "signIn": "Đăng nhập",
+    "signUp": "Đăng ký"
+  },
   "errors": {
     "generic": "Có lỗi xảy ra. Vui lòng thử lại.",
     "quota": "Bạn đã dùng hết lượt hỏi hôm nay. Quay lại vào ngày mai nhé.",

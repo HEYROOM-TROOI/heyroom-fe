@@ -23,7 +23,8 @@
       "dashboardTenant": "Không gian người thuê",
       "logout": "Đăng xuất",
       "accountAria": "Tài khoản {name}",
-      "fallbackName": "của bạn"
+      "fallbackName": "của bạn",
+      "assistant": "Trợ lý tìm phòng"
     }
   },
   "landing": {

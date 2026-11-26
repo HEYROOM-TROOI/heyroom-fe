@@ -11,6 +11,7 @@ import {
   LogOut,
   MessageCircle,
   Menu,
+  Sparkles,
   UserRound,
   X,
 } from "lucide-react";
@@ -19,6 +20,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { Avatar } from "@/components/ui/avatar";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { useAiCapabilities } from "@/lib/api/assistant";
 import { useLogout } from "@/api/endpoints/authentication";
 import { useAuthStore } from "@/lib/stores";
 import { ROLE_DASHBOARD_ROUTES, type UserRole } from "@/lib/types/user";
@@ -32,6 +34,10 @@ function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
   const logoutMutation = useLogout();
   const queryClient = useQueryClient();
   const capabilities = user?.dashboardCapabilities ?? [];
+  const isHydrated = useAuthStore((state) => state.isHydrated);
+  const assistantQuery = useAiCapabilities(isHydrated && !!user);
+  const assistantAvailable =
+    !!assistantQuery.data?.data?.enabled && (assistantQuery.data.data.tools?.length ?? 0) > 0;
 
   const dashboardLabels: Record<UserRole, string> = {
     admin: t("dashboardAdmin"),
@@ -98,6 +104,17 @@ function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
               <Heart className="size-4 text-slate-500" /> {t("favorites")}
             </Link>
           </DropdownMenu.Item>
+          {assistantAvailable && (
+            <DropdownMenu.Item asChild>
+              <Link
+                href="/assistant"
+                onClick={onNavigate}
+                className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition outline-none hover:bg-[#f5f1e9] focus:bg-[#f5f1e9]"
+              >
+                <Sparkles className="size-4 text-slate-500" /> {t("assistant")}
+              </Link>
+            </DropdownMenu.Item>
+          )}
           <DropdownMenu.Item asChild>
             <Link
               href="/account/contracts"

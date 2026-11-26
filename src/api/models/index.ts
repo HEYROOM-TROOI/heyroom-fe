@@ -572,6 +572,7 @@ export * from "./getPropertyInquiriesSortOrder";
 export * from "./getPropertyTrashParams";
 export * from "./getPublicListingsParams";
 export * from "./getPublicListingsPropertyType";
+export * from "./getPublicListingsSort";
 export * from "./getPublicListingsSortOrder";
 export * from "./getPublicPostsParams";
 export * from "./getRefreshTokenAuditLogsParams";

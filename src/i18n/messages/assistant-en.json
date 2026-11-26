@@ -1,6 +1,6 @@
 {
   "eyebrow": "HEYROOM ASSISTANT",
-  "title": "Find-room assistant",
+  "title": "HeyRoom AI Assistant",
   "quota": "Used {used}/{limit} today",
   "unavailable": {
     "title": "Assistant temporarily unavailable",
@@ -8,23 +8,12 @@
     "browse": "Browse vacant rooms"
   },
   "degraded": "Assistant temporarily unavailable",
-  "notice": {
-    "title": "Before you ask",
-    "body": "Your question is sent to an AI service after the system masks emails, phone numbers and ID numbers. The assistant only answers from public listing information. Conversations are kept for up to 90 days and you can delete them at any time.",
-    "ack": "I understand"
-  },
-  "greeting": "Hi! I can help you find a room. Where would you like to look, and what is your budget?",
+  "greeting": "Hi! I'm HeyRoom's AI assistant. I can answer your questions and help you manage smarter.",
   "suggestion0": "Find a room in Bien Hoa under 3 million",
   "suggestion1": "Rental rooms in Di An from 20m2",
   "suggestion2": "Dorms in Thu Duc",
   "suggestion3": "Whole-house rentals in Dong Nai",
-  "conversations": "Conversations",
   "newConversation": "New conversation",
-  "emptyConversations": "No conversations yet",
-  "untitled": "Conversation {date}",
-  "deleteConversation": "Delete conversation",
-  "deleteDescription": "This conversation will be deleted from your account.",
-  "toggleList": "Conversation list",
   "messagesAria": "Conversation messages",
   "inputAria": "Message content",
   "inputPlaceholder": "Ask about vacant rooms…",
@@ -52,10 +41,7 @@
     "open": "Open the find-room assistant",
     "close": "Close assistant",
     "panelAria": "Find-room assistant panel",
-    "fullScreen": "Open full screen",
-    "signInHint": "Sign in to ask the assistant.",
-    "signIn": "Sign in",
-    "signUp": "Sign up"
+    "fullScreen": "Open full screen"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -68,5 +54,6 @@
     "cancelled": "The request was cancelled.",
     "unknown": "Could not determine the previous request state. It may still be processing.",
     "retry": "Try again"
-  }
+  },
+  "footnote": "Answers are AI-generated and may be inaccurate. Do not enter personal information."
 }

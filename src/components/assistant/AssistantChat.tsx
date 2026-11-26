@@ -1,6 +1,6 @@
 "use client";
 
-import { List, SendHorizonal } from "lucide-react";
+import { MessageSquarePlus, SendHorizonal } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
@@ -16,13 +16,11 @@ import {
   useAiConversationMessages,
   useAiConversations,
 } from "@/lib/api/assistant";
-import { DataNotice } from "./DataNotice";
-import { ConversationList } from "./ConversationList";
 import { MessageItem, type UiMessage, type RefusalCode } from "./MessageItem";
 
 const PENDING_KEY = "heyroom.assistant.pending";
 const MAX_MESSAGE_LENGTH = 2000;
-const CONVERSATIONS_PARAMS = { page: 1, pageSize: 20 };
+const CURRENT_CONVERSATION_PARAMS = { page: 1, pageSize: 1 };
 const MESSAGES_PAGE_SIZE = 50;
 
 type PendingRef = { client_request_id: string; conversation_id: string | null };
@@ -65,26 +63,20 @@ function toUi(message: AiHistoryMessage): UiMessage {
   };
 }
 
-export function AssistantChat({
-  noticeAcked,
-  onAckNotice,
-  compact = false,
-}: {
-  noticeAcked: boolean;
-  onAckNotice: () => void;
-  compact?: boolean;
-}) {
+export function AssistantChat() {
   const t = useTranslations("assistant");
   const queryClient = useQueryClient();
   const [pending, setPending] = useState<PendingRef | null>(() => readPending());
   const [conversationId, setConversationId] = useState<string | null>(
     () => readPending()?.conversation_id ?? null,
   );
+  // After "new conversation" the previous id is deleted; stay empty until the
+  // next send instead of falling back to an older stored conversation.
+  const [freshStart, setFreshStart] = useState(false);
   const [draft, setDraft] = useState("");
   const [stage, setStage] = useState<AiRequestResponseDataStage | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
   const [optimistic, setOptimistic] = useState<UiMessage[]>([]);
-  const [listOpen, setListOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const sendingRef = useRef(false);
   const doneRef = useRef(false);
@@ -94,15 +86,17 @@ export function AssistantChat({
 
   const conversationsQuery = useAiConversations(
     true,
-    CONVERSATIONS_PARAMS.page,
-    CONVERSATIONS_PARAMS.pageSize,
+    CURRENT_CONVERSATION_PARAMS.page,
+    CURRENT_CONVERSATION_PARAMS.pageSize,
   );
+  // Single session: the current conversation is the caller's most recent one.
+  const latestConversationId = conversationsQuery.data?.data?.rows?.[0]?.id ?? null;
+  const activeConversationId = conversationId ?? (freshStart ? null : latestConversationId);
   const messagesQuery = useAiConversationMessages(
-    conversationId,
-    !!conversationId,
+    activeConversationId,
+    !!activeConversationId,
     MESSAGES_PAGE_SIZE,
   );
-  const conversations = conversationsQuery.data?.data?.rows ?? [];
   const fetchedMessages = (messagesQuery.data?.data?.rows ?? []).map(toUi);
   const messages = [...fetchedMessages, ...optimistic];
 
@@ -125,21 +119,24 @@ export function AssistantChat({
   const invalidateAll = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: assistantKeys.capabilities() });
     void queryClient.invalidateQueries({
-      queryKey: assistantKeys.conversations(CONVERSATIONS_PARAMS),
+      queryKey: assistantKeys.conversations(CURRENT_CONVERSATION_PARAMS),
     });
-    if (conversationId) {
+    if (activeConversationId) {
       void queryClient.invalidateQueries({
-        queryKey: assistantKeys.messages(conversationId, {
+        queryKey: assistantKeys.messages(activeConversationId, {
           page: 1,
           pageSize: MESSAGES_PAGE_SIZE,
         }),
       });
     }
-  }, [queryClient, conversationId]);
+  }, [queryClient, activeConversationId]);
 
   const applyResult = useCallback(
     (result: AiChatResult) => {
-      if (result?.conversation_id) setConversationId(result.conversation_id);
+      if (result?.conversation_id) {
+        setConversationId(result.conversation_id);
+        setFreshStart(false);
+      }
       setOptimistic([]);
       invalidateAll();
     },
@@ -231,7 +228,7 @@ export function AssistantChat({
       const clientRequestId = crypto.randomUUID();
       const pendingRef: PendingRef = {
         client_request_id: clientRequestId,
-        conversation_id: conversationId,
+        conversation_id: activeConversationId,
       };
       setPending(pendingRef);
       setStage("RECEIVED");
@@ -251,7 +248,10 @@ export function AssistantChat({
         (data) => {
           if (doneRef.current) return;
           doneRef.current = true;
-          if (data.conversation_id) setConversationId(data.conversation_id);
+          if (data.conversation_id) {
+            setConversationId(data.conversation_id);
+            setFreshStart(false);
+          }
           if (data.status === "COMPLETED" && data.result) {
             clearPending();
             sendingRef.current = false;
@@ -269,7 +269,7 @@ export function AssistantChat({
       try {
         const response = await postAssistantMessage({
           client_request_id: clientRequestId,
-          conversation_id: conversationId,
+          conversation_id: activeConversationId,
           message,
         });
         if (doneRef.current) return;
@@ -288,11 +288,13 @@ export function AssistantChat({
         doneRef.current = true;
         // The request row already holds the conversation the turn created —
         // adopt it so a retry continues the same conversation (AI-111).
-        if (!conversationId) {
+        if (!activeConversationId) {
           try {
             const request = await fetchAiRequest(clientRequestId);
-            if (request?.data?.conversation_id)
+            if (request?.data?.conversation_id) {
               setConversationId(request.data.conversation_id);
+              setFreshStart(false);
+            }
           } catch {
             // best-effort: the retry just opens a fresh conversation
           }
@@ -300,7 +302,7 @@ export function AssistantChat({
         settleError(code, message);
       }
     },
-    [applyResult, clearPending, conversationId, pending, poll, settleError, stopPolling],
+    [applyResult, clearPending, activeConversationId, pending, poll, settleError, stopPolling],
   );
 
   const cancelPending = useCallback(async () => {
@@ -322,7 +324,10 @@ export function AssistantChat({
       (data) => {
         if (doneRef.current) return;
         doneRef.current = true;
-        if (data.conversation_id) setConversationId(data.conversation_id);
+        if (data.conversation_id) {
+          setConversationId(data.conversation_id);
+          setFreshStart(false);
+        }
         if (data.status === "COMPLETED") {
           clearPending();
           invalidateAll();
@@ -349,178 +354,153 @@ export function AssistantChat({
 
   // The textarea is disabled while a request runs, so focus can only return once it settles.
   useEffect(() => {
-    if (!pending && noticeAcked) inputRef.current?.focus();
-  }, [pending, noticeAcked]);
+    if (!pending) inputRef.current?.focus();
+  }, [pending]);
 
-  const selectConversation = useCallback((id: string | null) => {
-    setConversationId(id);
-    setOptimistic([]);
-    setNotice(null);
-    setListOpen(false);
-  }, []);
-
-  const removeConversation = useCallback(
-    async (id: string) => {
-      setDeleting(true);
-      try {
-        await deleteAssistantConversation(id);
-        if (id === conversationId) selectConversation(null);
-        void queryClient.invalidateQueries({
-          queryKey: assistantKeys.conversations(CONVERSATIONS_PARAMS),
-        });
-      } catch (error) {
-        setNotice({
-          key: errorCode(error) === "FORBIDDEN" ? "errors.forbidden" : "errors.generic",
-        });
-      } finally {
-        setDeleting(false);
-      }
-    },
-    [conversationId, queryClient, selectConversation],
-  );
+  const startNewConversation = useCallback(async () => {
+    if (!activeConversationId) {
+      setConversationId(null);
+      setFreshStart(true);
+      setOptimistic([]);
+      setNotice(null);
+      return;
+    }
+    setDeleting(true);
+    try {
+      await deleteAssistantConversation(activeConversationId);
+      setConversationId(null);
+      setFreshStart(true);
+      setOptimistic([]);
+      setNotice(null);
+      void queryClient.invalidateQueries({
+        queryKey: assistantKeys.conversations(CURRENT_CONVERSATION_PARAMS),
+      });
+    } catch (error) {
+      setNotice({
+        key: errorCode(error) === "FORBIDDEN" ? "errors.forbidden" : "errors.generic",
+      });
+    } finally {
+      setDeleting(false);
+    }
+  }, [activeConversationId, queryClient]);
 
   const charCount = draft.length;
-  const canSend =
-    noticeAcked && !pending && draft.trim().length > 0 && charCount <= MAX_MESSAGE_LENGTH;
-  const listPanel = (
-    <ConversationList
-      conversations={conversations}
-      activeId={conversationId}
-      deleting={deleting}
-      onSelect={selectConversation}
-      onNew={() => selectConversation(null)}
-      onDelete={removeConversation}
-    />
-  );
+  const canSend = !pending && draft.trim().length > 0 && charCount <= MAX_MESSAGE_LENGTH;
 
   return (
-    <div className="flex flex-1 overflow-hidden" style={{ minHeight: 0 }}>
-      <aside
-        className={
-          compact
-            ? "hidden"
-            : "hidden w-72 shrink-0 border-r border-[#e8e2d8] bg-[#fffefa] md:block"
-        }
+    <div className="flex min-w-0 flex-1 flex-col" style={{ minHeight: 0 }}>
+      <div className="flex justify-end border-b border-[#f2ede4] bg-[#fffefa] px-3 py-1.5">
+        <button
+          type="button"
+          onClick={() => void startNewConversation()}
+          disabled={deleting || !!pending}
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-[#123b70] transition hover:bg-[#edf3fb] disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <MessageSquarePlus className="size-3.5" aria-hidden="true" />
+          {t("newConversation")}
+        </button>
+      </div>
+
+      <div
+        ref={scrollRef}
+        role="log"
+        aria-live="polite"
+        aria-label={t("messagesAria")}
+        className="flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-6"
       >
-        {listPanel}
-      </aside>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div
-          className={`border-b border-[#e8e2d8] bg-[#fffefa] ${compact ? "" : "md:hidden"}`}
-        >
-          <button
-            type="button"
-            onClick={() => setListOpen((open) => !open)}
-            aria-expanded={listOpen}
-            aria-label={t("toggleList")}
-            className="flex min-h-11 w-full items-center gap-2 px-4 text-sm font-semibold text-slate-700"
-          >
-            <List className="size-4" aria-hidden="true" /> {t("conversations")}
-          </button>
-          {listOpen && (
-            <div className="max-h-64 overflow-y-auto border-t border-[#f2ede4]">
-              {listPanel}
-            </div>
-          )}
-        </div>
-
-        <div
-          ref={scrollRef}
-          role="log"
-          aria-live="polite"
-          aria-label={t("messagesAria")}
-          className="flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-6"
-        >
-          {!noticeAcked && <DataNotice onAcknowledge={onAckNotice} />}
-          {messages.length === 0 && !pending && (
-            <div className="mx-auto max-w-md pt-6 text-center">
-              <p className="text-base font-medium text-slate-800">{t("greeting")}</p>
-              <div className="mt-5 flex flex-wrap justify-center gap-2">
-                {[0, 1, 2, 3].map((index) => (
-                  <button
-                    key={index}
-                    type="button"
-                    onClick={() => {
-                      setDraft(t(`suggestion${index}`));
-                      inputRef.current?.focus();
-                    }}
-                    className="min-h-11 rounded-full border border-[#e8e2d8] bg-[#fffefa] px-4 text-sm text-slate-700 transition hover:border-[#123b70] hover:text-[#123b70] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
-                  >
-                    {t(`suggestion${index}`)}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-          {messages.map((message) => (
-            <MessageItem key={message.id} message={message} />
-          ))}
-          {pending && (
-            <div className="flex items-center gap-3 text-sm text-slate-500" aria-live="polite">
-              <span
-                className="size-2 animate-pulse rounded-full bg-[#b85e15]"
-                aria-hidden="true"
-              />
-              <span>{t(STAGE_KEYS[stage ?? "THINKING"])}</span>
-              <button
-                type="button"
-                onClick={() => void cancelPending()}
-                className="min-h-11 rounded-full border border-slate-300 px-4 text-xs font-semibold text-slate-600 transition hover:border-[#9b3f31] hover:text-[#9b3f31]"
-              >
-                {t("cancel")}
-              </button>
-            </div>
-          )}
-          {notice && (
-            <div
-              role="alert"
-              className="flex flex-wrap items-center gap-3 border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
-            >
-              <span>{t(notice.key)}</span>
-              {notice.retryText && (
-                <button
-                  type="button"
-                  onClick={() => void send(notice.retryText!)}
-                  className="min-h-9 rounded-full bg-[#123b70] px-4 text-xs font-semibold text-white transition hover:bg-[#0e2f59]"
-                >
-                  {t("errors.retry")}
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-
-        <div className="sticky bottom-0 border-t border-[#e8e2d8] bg-[#fffefa] p-3 sm:p-4">
-          <div className="flex items-end gap-2">
-            <textarea
-              ref={inputRef}
-              value={draft}
-              aria-label={t("inputAria")}
-              placeholder={t("inputPlaceholder")}
-              rows={2}
-              maxLength={MAX_MESSAGE_LENGTH}
-              disabled={!noticeAcked || !!pending}
-              onChange={(event) => setDraft(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && !event.shiftKey) {
-                  event.preventDefault();
-                  void send(draft);
-                }
-              }}
-              className="min-h-12 flex-1 resize-none rounded-xl border border-[#e8e2d8] bg-white px-3.5 py-3 text-sm leading-6 text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-[#123b70] disabled:cursor-not-allowed disabled:bg-slate-50"
+        {messages.length === 0 && !pending && (
+          <div className="space-y-4">
+            <MessageItem
+              message={{ id: "greeting", role: "ASSISTANT", content: t("greeting") }}
             />
+            <div className="flex flex-wrap gap-2 pl-1">
+              {[0, 1, 2, 3].map((index) => (
+                <button
+                  key={index}
+                  type="button"
+                  onClick={() => {
+                    setDraft(t(`suggestion${index}`));
+                    inputRef.current?.focus();
+                  }}
+                  className="min-h-11 rounded-full border border-[#e8e2d8] bg-[#fffefa] px-4 text-sm text-slate-700 transition hover:border-[#123b70] hover:text-[#123b70] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
+                >
+                  {t(`suggestion${index}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {messages.map((message) => (
+          <MessageItem key={message.id} message={message} />
+        ))}
+        {pending && (
+          <div className="flex items-center gap-3 text-sm text-slate-500" aria-live="polite">
+            <span
+              className="size-2 animate-pulse rounded-full bg-[#b85e15]"
+              aria-hidden="true"
+            />
+            <span>{t(STAGE_KEYS[stage ?? "THINKING"])}</span>
             <button
               type="button"
-              onClick={() => void send(draft)}
-              disabled={!canSend}
-              aria-label={t("send")}
-              className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#123b70] px-5 text-sm font-semibold text-white transition hover:bg-[#0e2f59] disabled:cursor-not-allowed disabled:opacity-50"
+              onClick={() => void cancelPending()}
+              className="min-h-11 rounded-full border border-slate-300 px-4 text-xs font-semibold text-slate-600 transition hover:border-[#9b3f31] hover:text-[#9b3f31]"
             >
-              <SendHorizonal className="size-4" aria-hidden="true" />
-              <span className="hidden sm:inline">{t("send")}</span>
+              {t("cancel")}
             </button>
           </div>
-          <p className="mt-1.5 text-right text-[11px] text-slate-400">
+        )}
+        {notice && (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center gap-3 border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+          >
+            <span>{t(notice.key)}</span>
+            {notice.retryText && (
+              <button
+                type="button"
+                onClick={() => void send(notice.retryText!)}
+                className="min-h-9 rounded-full bg-[#123b70] px-4 text-xs font-semibold text-white transition hover:bg-[#0e2f59]"
+              >
+                {t("errors.retry")}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="sticky bottom-0 border-t border-[#e8e2d8] bg-[#fffefa] p-3 sm:p-4">
+        <div className="flex items-end gap-2">
+          <textarea
+            ref={inputRef}
+            value={draft}
+            aria-label={t("inputAria")}
+            placeholder={t("inputPlaceholder")}
+            rows={2}
+            maxLength={MAX_MESSAGE_LENGTH}
+            disabled={!!pending}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                void send(draft);
+              }
+            }}
+            className="min-h-12 flex-1 resize-none rounded-xl border border-[#e8e2d8] bg-white px-3.5 py-3 text-sm leading-6 text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-[#123b70] disabled:cursor-not-allowed disabled:bg-slate-50"
+          />
+          <button
+            type="button"
+            onClick={() => void send(draft)}
+            disabled={!canSend}
+            aria-label={t("send")}
+            className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#123b70] px-5 text-sm font-semibold text-white transition hover:bg-[#0e2f59] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <SendHorizonal className="size-4" aria-hidden="true" />
+            <span className="hidden sm:inline">{t("send")}</span>
+          </button>
+        </div>
+        <div className="mt-1.5 flex items-center justify-between gap-3">
+          <p className="text-[11px] text-slate-400">{t("footnote")}</p>
+          <p className="shrink-0 text-[11px] text-slate-400">
             {t("charCount", { count: charCount })}
           </p>
         </div>

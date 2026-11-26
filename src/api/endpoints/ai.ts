@@ -59,7 +59,7 @@ export const getGetAiCapabilitiesQueryKey = () => {
     }
 
     
-export const getGetAiCapabilitiesQueryOptions = <TData = Awaited<ReturnType<typeof getAiCapabilities>>, TError = ErrorResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAiCapabilities>>, TError, TData>>, }
+export const getGetAiCapabilitiesQueryOptions = <TData = Awaited<ReturnType<typeof getAiCapabilities>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAiCapabilities>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -78,10 +78,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type GetAiCapabilitiesQueryResult = NonNullable<Awaited<ReturnType<typeof getAiCapabilities>>>
-export type GetAiCapabilitiesQueryError = ErrorResponse
+export type GetAiCapabilitiesQueryError = unknown
 
 
-export function useGetAiCapabilities<TData = Awaited<ReturnType<typeof getAiCapabilities>>, TError = ErrorResponse>(
+export function useGetAiCapabilities<TData = Awaited<ReturnType<typeof getAiCapabilities>>, TError = unknown>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAiCapabilities>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAiCapabilities>>,
@@ -91,7 +91,7 @@ export function useGetAiCapabilities<TData = Awaited<ReturnType<typeof getAiCapa
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetAiCapabilities<TData = Awaited<ReturnType<typeof getAiCapabilities>>, TError = ErrorResponse>(
+export function useGetAiCapabilities<TData = Awaited<ReturnType<typeof getAiCapabilities>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAiCapabilities>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAiCapabilities>>,
@@ -101,12 +101,12 @@ export function useGetAiCapabilities<TData = Awaited<ReturnType<typeof getAiCapa
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetAiCapabilities<TData = Awaited<ReturnType<typeof getAiCapabilities>>, TError = ErrorResponse>(
+export function useGetAiCapabilities<TData = Awaited<ReturnType<typeof getAiCapabilities>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAiCapabilities>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
-export function useGetAiCapabilities<TData = Awaited<ReturnType<typeof getAiCapabilities>>, TError = ErrorResponse>(
+export function useGetAiCapabilities<TData = Awaited<ReturnType<typeof getAiCapabilities>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAiCapabilities>>, TError, TData>>, }
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {

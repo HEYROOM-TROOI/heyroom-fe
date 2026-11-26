@@ -1,49 +1,25 @@
 "use client";
 
 import { MessageCircleWarning } from "lucide-react";
-import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AssistantChat } from "@/components/assistant/AssistantChat";
-import { ASSISTANT_NOTICE_KEY } from "@/components/assistant/DataNotice";
 import { PublicSiteFooter } from "@/components/public-site/PublicSiteFooter";
 import { PublicSiteHeader } from "@/components/public-site/PublicSiteHeader";
-import { Link, useRouter } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import { useAiCapabilities } from "@/lib/api/assistant";
 import { useAuthStore } from "@/lib/stores";
 
 export default function AssistantPage() {
   const t = useTranslations("assistant");
-  const router = useRouter();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isHydrated = useAuthStore((state) => state.isHydrated);
-  const [noticeAcked, setNoticeAcked] = useState(() => {
-    try {
-      return (
-        typeof window !== "undefined" && localStorage.getItem(ASSISTANT_NOTICE_KEY) === "1"
-      );
-    } catch {
-      return false;
-    }
-  });
 
-  const capabilitiesQuery = useAiCapabilities(isHydrated && isAuthenticated);
+  const capabilitiesQuery = useAiCapabilities(
+    isHydrated,
+    isHydrated && isAuthenticated ? "user" : "guest",
+  );
   const capabilities = capabilitiesQuery.data?.data;
   const available = !!capabilities?.enabled && (capabilities.tools?.length ?? 0) > 0;
-
-  useEffect(() => {
-    if (isHydrated && !isAuthenticated) {
-      router.replace(`/login?returnTo=${encodeURIComponent("/assistant")}`);
-    }
-  }, [isAuthenticated, isHydrated, router]);
-
-  const ackNotice = () => {
-    try {
-      localStorage.setItem(ASSISTANT_NOTICE_KEY, "1");
-    } catch {
-      // localStorage unavailable — the notice reappears next visit.
-    }
-    setNoticeAcked(true);
-  };
 
   return (
     <main className="flex min-h-dvh flex-col bg-[#fbfaf7] text-slate-900">
@@ -78,7 +54,7 @@ export default function AssistantPage() {
           </div>
         )}
         <div className="mt-5 flex min-h-0 flex-1 flex-col border border-[#e8e2d8] bg-white sm:rounded-2xl">
-          {!isHydrated || !isAuthenticated || capabilitiesQuery.isLoading ? (
+          {!isHydrated || capabilitiesQuery.isLoading ? (
             <div className="flex flex-1 items-center justify-center p-10">
               <span
                 className="size-6 animate-pulse rounded-full bg-slate-200"
@@ -111,7 +87,7 @@ export default function AssistantPage() {
               </Link>
             </div>
           ) : (
-            <AssistantChat noticeAcked={noticeAcked} onAckNotice={ackNotice} />
+            <AssistantChat />
           )}
         </div>
       </section>

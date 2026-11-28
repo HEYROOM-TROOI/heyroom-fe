@@ -31,6 +31,10 @@ const catalogs = {
     vi: () => import("./messages/account-vi.json"),
     en: () => import("./messages/account-en.json"),
   },
+  assistant: {
+    vi: () => import("./messages/assistant-vi.json"),
+    en: () => import("./messages/assistant-en.json"),
+  },
   dashboard: {
     vi: () => import("./messages/dashboard-vi.json"),
     en: () => import("./messages/dashboard-en.json"),

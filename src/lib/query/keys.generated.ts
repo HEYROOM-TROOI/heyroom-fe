@@ -6,6 +6,7 @@ import {
   getGetActiveUsersQueryKey,
   getGetActiveUserByIdQueryKey,
 } from "@/api/endpoints/active-users";
+import { getGetAiCapabilitiesQueryKey, getGetAiChatRequestQueryKey } from "@/api/endpoints/ai";
 import {
   getGetApartmentsQueryKey,
   getGetApartmentByIdQueryKey,
@@ -213,6 +214,12 @@ export const queryKeys = {
     lists: () => ["/api/v1/active-users"] as const,
     list: getGetActiveUsersQueryKey,
     detail: getGetActiveUserByIdQueryKey,
+  },
+  ai: {
+    all: ["/api/v1/ai/capabilities"] as const,
+    lists: () => ["/api/v1/ai/capabilities"] as const,
+    list: getGetAiCapabilitiesQueryKey,
+    chatRequest: getGetAiChatRequestQueryKey,
   },
   apartments: {
     all: ["/api/v1/apartments"] as const,

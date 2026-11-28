@@ -218,13 +218,15 @@ export default function PublicListingMapCanvas({
               ? t("markerGroupLabel", { name: listing.name, count: group.length })
               : listing.title);
           const previewListing = linkedListing ?? listing;
+          const rentLabel = formatPublicListingRentRange(previewListing, locale);
           return (
             <PublicListingMarker
               key={markerKey}
               position={[listing.longitude as number, listing.latitude as number]}
               label={markerLabel}
+              visibleLabel={boundary ? rentLabel : markerLabel}
               active={active}
-              showLabel={zoom >= LABEL_ZOOM_THRESHOLD}
+              showLabel={Boolean(boundary) || zoom >= LABEL_ZOOM_THRESHOLD}
               onMouseEnter={(popup) => {
                 cancelPendingPopupClose();
                 if (activeMarkerRef.current !== popup) activeMarkerRef.current?.remove();
@@ -262,9 +264,7 @@ export default function PublicListingMapCanvas({
                   {propertyTypeLabel(previewListing.property_type, locale)} ·{" "}
                   {t("roomsAvailable", { count: previewListing.rooms.length })}
                 </p>
-                <p className="mt-2 text-sm font-semibold text-[#123b70]">
-                  {formatPublicListingRentRange(previewListing, locale)}
-                </p>
+                <p className="mt-2 text-sm font-semibold text-[#123b70]">{rentLabel}</p>
                 <Link
                   href={`/find-room/listing/${encodeURIComponent(previewListing.slug)}`}
                   className="mt-2 inline-block text-xs font-semibold text-[#123b70]"

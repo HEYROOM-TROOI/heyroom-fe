@@ -1,0 +1,57 @@
+{
+  "eyebrow": "HEYROOM ASSISTANT",
+  "title": "HeyRoom AI Assistant",
+  "quota": "Used {used}/{limit} today",
+  "unavailable": {
+    "title": "Assistant temporarily unavailable",
+    "description": "The find-room assistant is turned off. You can still browse every vacant room.",
+    "browse": "Browse vacant rooms"
+  },
+  "degraded": "Assistant temporarily unavailable",
+  "greeting": "Hi! I'm HeyRoom's AI assistant. I can answer your questions and help you manage smarter.",
+  "suggestion0": "Find a room in Bien Hoa under 3 million",
+  "suggestion1": "Rental rooms in Di An from 20m2",
+  "suggestion2": "Dorms in Thu Duc",
+  "suggestion3": "Whole-house rentals in Dong Nai",
+  "newConversation": "New conversation",
+  "messagesAria": "Conversation messages",
+  "inputAria": "Message content",
+  "inputPlaceholder": "Ask about vacant rooms…",
+  "send": "Send",
+  "cancel": "Cancel",
+  "stage": {
+    "received": "Receiving…",
+    "thinking": "Thinking…",
+    "toolRunning": "Searching rooms…",
+    "answering": "Writing the reply…"
+  },
+  "refusal": {
+    "OUT_OF_SCOPE": "I can only help with finding vacant rooms.",
+    "NO_DATA": "No matching rooms yet. Try widening your criteria, or browse all vacant rooms.",
+    "NOT_PERMITTED": "That request is beyond what the assistant may access.",
+    "NEEDS_CLARIFICATION": "Tell me a location, budget, or area you would like."
+  },
+  "card": {
+    "vacant": "{count} vacant rooms",
+    "rentContact": "Contact",
+    "view": "View listing"
+  },
+  "fab": {
+    "open": "Open the find-room assistant",
+    "close": "Close assistant",
+    "panelAria": "Find-room assistant panel",
+    "fullScreen": "Open full screen"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "quota": "You have used today's questions. Please come back tomorrow.",
+    "forbidden": "The action was rejected. Please reload the page and try again.",
+    "idReused": "Could not send the message (request id reused). Please send it again.",
+    "notFound": "This conversation no longer exists. A new one was started.",
+    "disabled": "The assistant is turned off. Please come back later.",
+    "upstream": "Could not reach the assistant. Please try again.",
+    "cancelled": "The request was cancelled.",
+    "unknown": "Could not determine the previous request state. It may still be processing.",
+    "retry": "Try again"
+  }
+}

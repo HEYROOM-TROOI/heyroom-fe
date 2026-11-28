@@ -23,7 +23,8 @@
       "dashboardTenant": "Tenant workspace",
       "logout": "Log out",
       "accountAria": "Account {name}",
-      "fallbackName": "yours"
+      "fallbackName": "yours",
+      "assistant": "Find-room assistant"
     }
   },
   "landing": {

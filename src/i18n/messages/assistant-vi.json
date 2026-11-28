@@ -1,0 +1,57 @@
+{
+  "eyebrow": "HEYROOM ASSISTANT",
+  "title": "Trợ lý ảo Heyroom",
+  "quota": "Đã dùng {used}/{limit} hôm nay",
+  "unavailable": {
+    "title": "Trợ lý tạm thời không khả dụng",
+    "description": "Trợ lý tìm phòng đang tắt. Bạn vẫn có thể duyệt toàn bộ phòng đang trống.",
+    "browse": "Xem phòng đang trống"
+  },
+  "degraded": "Trợ lý tạm thời không khả dụng",
+  "greeting": "Xin chào! Mình là trợ lý AI của HeyRoom. Mình có thể giúp bạn giải đáp thắc mắc và hỗ trợ quản lý thông minh.",
+  "suggestion0": "Tìm phòng ở Biên Hòa dưới 3 triệu",
+  "suggestion1": "Phòng trọ ở Dĩ An từ 20m2 trở lên",
+  "suggestion2": "Ký túc xá ở Thủ Đức",
+  "suggestion3": "Nhà nguyên căn ở Đồng Nai",
+  "newConversation": "Cuộc trò chuyện mới",
+  "messagesAria": "Tin nhắn hội thoại",
+  "inputAria": "Nội dung tin nhắn",
+  "inputPlaceholder": "Hỏi về phòng trống…",
+  "send": "Gửi",
+  "cancel": "Huỷ",
+  "stage": {
+    "received": "Đang tiếp nhận…",
+    "thinking": "Đang suy nghĩ…",
+    "toolRunning": "Đang tìm phòng…",
+    "answering": "Đang soạn trả lời…"
+  },
+  "refusal": {
+    "OUT_OF_SCOPE": "Mình chỉ hỗ trợ tìm phòng đang trống thôi nhé.",
+    "NO_DATA": "Chưa tìm thấy phòng phù hợp. Thử nới tiêu chí, hoặc xem tất cả phòng trống.",
+    "NOT_PERMITTED": "Yêu cầu này nằm ngoài quyền truy cập của trợ lý.",
+    "NEEDS_CLARIFICATION": "Bạn cho mình thêm vị trí, ngân sách hoặc diện tích mong muốn nhé."
+  },
+  "card": {
+    "vacant": "{count} phòng trống",
+    "rentContact": "Liên hệ",
+    "view": "Xem tin"
+  },
+  "fab": {
+    "open": "Mở trợ lý tìm phòng",
+    "close": "Đóng trợ lý",
+    "panelAria": "Bảng trợ lý tìm phòng",
+    "fullScreen": "Mở toàn màn hình"
+  },
+  "errors": {
+    "generic": "Có lỗi xảy ra. Vui lòng thử lại.",
+    "quota": "Bạn đã dùng hết lượt hỏi hôm nay. Quay lại vào ngày mai nhé.",
+    "forbidden": "Thao tác bị từ chối. Vui lòng tải lại trang và thử lại.",
+    "idReused": "Không gửi được tin nhắn (mã yêu cầu bị trùng). Hãy thử gửi lại nhé.",
+    "notFound": "Hội thoại không còn tồn tại. Đã mở hội thoại mới.",
+    "disabled": "Trợ lý đang tắt. Vui lòng quay lại sau.",
+    "upstream": "Không kết nối được trợ lý. Vui lòng thử lại.",
+    "cancelled": "Yêu cầu đã bị huỷ.",
+    "unknown": "Không xác định được trạng thái yêu cầu trước. Tin nhắn có thể vẫn đang xử lý.",
+    "retry": "Thử lại"
+  }
+}

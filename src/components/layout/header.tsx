@@ -1,12 +1,13 @@
 "use client";
 
-import { LayoutDashboard, LogOut, Menu, Settings, UserRound } from "lucide-react";
+import { LayoutDashboard, LogOut, Menu, Settings, Sparkles, UserRound } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Avatar } from "@/components/ui/avatar";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { useAuthStore } from "@/lib/stores";
+import { useAiCapabilities } from "@/lib/api/assistant";
 import { useInvalidate } from "@/lib/query/invalidate";
 import { useLogout } from "@api/endpoints/authentication";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
@@ -25,6 +26,10 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
   const logoutMutation = useLogout();
   const invalidate = useInvalidate();
   const inputRef = useRef<HTMLInputElement>(null);
+  const isHydrated = useAuthStore((state) => state.isHydrated);
+  const assistantQuery = useAiCapabilities(isHydrated && !!user);
+  const assistantAvailable =
+    !!assistantQuery.data?.data?.enabled && (assistantQuery.data.data.tools?.length ?? 0) > 0;
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -178,6 +183,16 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
                 )}
                 {workspace === "admin" ? t("systemSettings") : t("accountProfile")}
               </DropdownMenu.Item>
+              {assistantAvailable && (
+                <DropdownMenu.Item
+                  className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors outline-none"
+                  style={{ color: "var(--text-secondary)" }}
+                  onSelect={() => router.push("/assistant")}
+                >
+                  <Sparkles className="h-4 w-4" style={{ color: "var(--text-muted)" }} />
+                  {t("assistant")}
+                </DropdownMenu.Item>
+              )}
               <DropdownMenu.Item
                 className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors outline-none"
                 style={{ color: "var(--danger)" }}

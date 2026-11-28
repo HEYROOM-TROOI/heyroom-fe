@@ -1,6 +1,6 @@
 {
   "eyebrow": "HEYROOM ASSISTANT",
-  "title": "HeyRoom AI Assistant",
+  "title": "Trợ lý ảo Heyroom",
   "quota": "Đã dùng {used}/{limit} hôm nay",
   "unavailable": {
     "title": "Trợ lý tạm thời không khả dụng",
@@ -19,7 +19,6 @@
   "inputPlaceholder": "Hỏi về phòng trống…",
   "send": "Gửi",
   "cancel": "Huỷ",
-  "charCount": "{count}/2000",
   "stage": {
     "received": "Đang tiếp nhận…",
     "thinking": "Đang suy nghĩ…",
@@ -54,6 +53,5 @@
     "cancelled": "Yêu cầu đã bị huỷ.",
     "unknown": "Không xác định được trạng thái yêu cầu trước. Tin nhắn có thể vẫn đang xử lý.",
     "retry": "Thử lại"
-  },
-  "footnote": "Câu trả lời do AI tạo và có thể chưa chính xác. Không nhập thông tin cá nhân."
+  }
 }

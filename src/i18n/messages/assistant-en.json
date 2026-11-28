@@ -19,7 +19,6 @@
   "inputPlaceholder": "Ask about vacant rooms…",
   "send": "Send",
   "cancel": "Cancel",
-  "charCount": "{count}/2000",
   "stage": {
     "received": "Receiving…",
     "thinking": "Thinking…",
@@ -54,6 +53,5 @@
     "cancelled": "The request was cancelled.",
     "unknown": "Could not determine the previous request state. It may still be processing.",
     "retry": "Try again"
-  },
-  "footnote": "Answers are AI-generated and may be inaccurate. Do not enter personal information."
+  }
 }

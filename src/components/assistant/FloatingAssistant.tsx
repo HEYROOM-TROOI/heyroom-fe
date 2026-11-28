@@ -43,9 +43,9 @@ export function FloatingAssistant() {
         <Image
           src="/assistant/mascot.png"
           alt=""
-          width={64}
-          height={67}
-          className="size-16 drop-shadow-lg"
+          width={80}
+          height={83}
+          className="h-auto w-20 drop-shadow-lg"
         />
       </button>
     </DialogPrimitive.Trigger>
@@ -58,24 +58,27 @@ export function FloatingAssistant() {
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-slate-900/20 backdrop-blur-[2px] sm:bg-transparent sm:backdrop-blur-none" />
         <DialogPrimitive.Content
           aria-label={t("fab.panelAria")}
-          className="fixed inset-x-0 bottom-0 z-50 flex max-h-[80dvh] min-h-0 flex-col overflow-hidden rounded-t-2xl border border-[#e8e2d8] bg-white shadow-2xl focus:outline-none sm:inset-x-auto sm:right-6 sm:bottom-24 sm:h-[min(38rem,80dvh)] sm:w-[26rem] sm:rounded-2xl"
+          aria-describedby={undefined}
+          className="fixed inset-x-0 bottom-0 z-50 flex max-h-[80dvh] min-h-0 flex-col overflow-hidden rounded-t-2xl border border-[#e8e2d8] bg-white shadow-2xl focus:outline-none sm:inset-x-auto sm:right-6 sm:bottom-6 sm:h-[min(38rem,80dvh)] sm:w-[26rem] sm:rounded-2xl"
         >
-          <div className="flex items-center justify-between gap-3 border-b border-[#e8e2d8] bg-[#fffefa] px-4 py-3">
+          <div className="flex items-center justify-between gap-3 border-b border-[#e8e2d8] bg-[#fffefa] px-4 py-2">
             <DialogPrimitive.Title className="text-sm font-semibold text-slate-900">
               {t("title")}
             </DialogPrimitive.Title>
-            <div className="flex items-center gap-1">
+            <div className="flex shrink-0 items-center gap-1">
               {chatReady && (
                 <Link
                   href="/assistant"
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-[#123b70] transition hover:bg-[#edf3fb]"
+                  aria-label={t("fab.fullScreen")}
+                  title={t("fab.fullScreen")}
+                  className="inline-flex size-11 items-center justify-center rounded-full text-[#123b70] transition hover:bg-[#edf3fb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
                 >
-                  <Maximize2 className="size-3.5" aria-hidden="true" /> {t("fab.fullScreen")}
+                  <Maximize2 className="size-4" aria-hidden="true" />
                 </Link>
               )}
               <DialogPrimitive.Close
                 aria-label={t("fab.close")}
-                className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100"
+                className="inline-flex size-11 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100"
               >
                 <X className="size-4" aria-hidden="true" />
               </DialogPrimitive.Close>

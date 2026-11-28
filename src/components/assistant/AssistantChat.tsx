@@ -384,23 +384,10 @@ export function AssistantChat() {
     }
   }, [activeConversationId, queryClient]);
 
-  const charCount = draft.length;
-  const canSend = !pending && draft.trim().length > 0 && charCount <= MAX_MESSAGE_LENGTH;
+  const canSend = !pending && draft.trim().length > 0 && draft.length <= MAX_MESSAGE_LENGTH;
 
   return (
     <div className="flex min-w-0 flex-1 flex-col" style={{ minHeight: 0 }}>
-      <div className="flex justify-end border-b border-[#f2ede4] bg-[#fffefa] px-3 py-1.5">
-        <button
-          type="button"
-          onClick={() => void startNewConversation()}
-          disabled={deleting || !!pending}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-[#123b70] transition hover:bg-[#edf3fb] disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <MessageSquarePlus className="size-3.5" aria-hidden="true" />
-          {t("newConversation")}
-        </button>
-      </div>
-
       <div
         ref={scrollRef}
         role="log"
@@ -468,8 +455,21 @@ export function AssistantChat() {
         )}
       </div>
 
-      <div className="sticky bottom-0 border-t border-[#e8e2d8] bg-[#fffefa] p-3 sm:p-4">
-        <div className="flex items-end gap-2">
+      <div className="flex shrink-0 justify-end px-3 pb-2 sm:px-4">
+        <button
+          type="button"
+          aria-label={t("newConversation")}
+          title={t("newConversation")}
+          onClick={() => void startNewConversation()}
+          disabled={deleting || !!pending}
+          className="inline-flex h-11 w-12 items-center justify-center rounded-xl text-[#123b70] transition hover:bg-[#edf3fb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <MessageSquarePlus className="size-5" aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="sticky bottom-0 shrink-0 border-t border-[#e8e2d8] bg-[#fffefa] p-3 sm:p-4">
+        <div className="flex items-stretch gap-2">
           <textarea
             ref={inputRef}
             value={draft}
@@ -485,24 +485,18 @@ export function AssistantChat() {
                 void send(draft);
               }
             }}
-            className="min-h-12 flex-1 resize-none rounded-xl border border-[#e8e2d8] bg-white px-3.5 py-3 text-sm leading-6 text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-[#123b70] disabled:cursor-not-allowed disabled:bg-slate-50"
+            className="min-w-0 flex-1 resize-none rounded-xl border border-[#e8e2d8] bg-white px-3.5 py-2.5 text-sm leading-5 text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-[#123b70] disabled:cursor-not-allowed disabled:bg-slate-50"
           />
           <button
             type="button"
             onClick={() => void send(draft)}
             disabled={!canSend}
             aria-label={t("send")}
-            className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#123b70] px-5 text-sm font-semibold text-white transition hover:bg-[#0e2f59] disabled:cursor-not-allowed disabled:opacity-50"
+            title={t("send")}
+            className="inline-flex w-12 shrink-0 items-center justify-center rounded-xl bg-[#123b70] text-white transition hover:bg-[#0e2f59] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <SendHorizonal className="size-4" aria-hidden="true" />
-            <span className="hidden sm:inline">{t("send")}</span>
+            <SendHorizonal className="size-5" aria-hidden="true" />
           </button>
-        </div>
-        <div className="mt-1.5 flex items-center justify-between gap-3">
-          <p className="text-[11px] text-slate-400">{t("footnote")}</p>
-          <p className="shrink-0 text-[11px] text-slate-400">
-            {t("charCount", { count: charCount })}
-          </p>
         </div>
       </div>
     </div>

@@ -6,6 +6,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
+  Bookmark,
   Building2,
   DoorOpen,
   Edit,
@@ -131,6 +132,7 @@ export function RentalPropertyDetail({ propertyId }: { propertyId: string }) {
   const experience = rentalExperienceFor(property.property_type, totalRooms, totalBuildings);
   const vacantRooms = rooms.filter((room) => room.status === "VACANT").length;
   const occupiedRooms = rooms.filter((room) => room.status === "OCCUPIED").length;
+  const reservedRooms = rooms.filter((room) => room.status === "RESERVED").length;
   const maintenanceRooms = rooms.filter((room) => room.status === "MAINTENANCE").length;
   const address = [property.address_line, property.ward, property.district, property.city]
     .filter(Boolean)
@@ -183,7 +185,7 @@ export function RentalPropertyDetail({ propertyId }: { propertyId: string }) {
         ) : null}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <StatCard
           label={
             experience === "WHOLE_HOUSE"
@@ -202,6 +204,11 @@ export function RentalPropertyDetail({ propertyId }: { propertyId: string }) {
           label={t("detail.statVacant")}
           value={vacantRooms}
           icon={<DoorOpen className="size-5" />}
+        />
+        <StatCard
+          label={t("labels.roomStatus.RESERVED")}
+          value={reservedRooms}
+          icon={<Bookmark className="size-5" />}
         />
         <StatCard
           label={t("detail.statMaintenance")}

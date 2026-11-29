@@ -22,6 +22,9 @@ import {
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { getAdminDashboard } from "@/lib/api/dashboard";
+import { useGetDashboardStatusConflicts } from "@/api/endpoints/dashboard";
+import type { StatusConflictRow } from "@/api/models/statusConflictRow";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { listOwnerApplications } from "@/lib/api/owner-applications";
 import { billingQueryKeys, getBillingPayments } from "@/lib/api/billing";
 import { useFormat } from "@/lib/i18n/use-format";
@@ -83,6 +86,15 @@ export function AdminDashboardPanel() {
     queryKey: [...billingQueryKeys.payments, { dashboard: "admin" }],
     queryFn: ({ signal }) => getBillingPayments({ page: 1, pageSize: 6 }, signal),
     staleTime: 30_000,
+  });
+  // Lazy: the platform conflict list only loads when the queue row is opened
+  // and the occupancy projection actually reports conflicts.
+  const [conflictsOpen, setConflictsOpen] = useState(false);
+  const statusConflictsQuery = useGetDashboardStatusConflicts(undefined, {
+    query: {
+      enabled: conflictsOpen && Boolean(query.data?.occupancy.status_conflicts),
+      staleTime: 30_000,
+    },
   });
 
   if (query.isLoading)
@@ -503,6 +515,29 @@ export function AdminDashboardPanel() {
                 />
               </li>
             ) : null}
+            {data.occupancy.status_conflicts > 0 ? (
+              <li className="py-2.5">
+                <button
+                  type="button"
+                  onClick={() => setConflictsOpen(true)}
+                  className="-mx-2 block w-full rounded-lg px-2 py-1 text-left transition-colors outline-none hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-[#2563eb]/40"
+                >
+                  <ListRow
+                    title={
+                      <span className="inline-flex flex-wrap items-center gap-2 text-amber-700">
+                        <CircleAlert className="size-4" aria-hidden="true" />
+                        {t("overview.adminPanel.queue.statusConflicts.title", {
+                          count: data.occupancy.status_conflicts,
+                        })}
+                      </span>
+                    }
+                    right={
+                      <ArrowUpRight className="size-4 text-amber-500" aria-hidden="true" />
+                    }
+                  />
+                </button>
+              </li>
+            ) : null}
             <li className="py-2.5" aria-describedby="admin-queue-owner-support-reason">
               <ListRow
                 title={
@@ -625,6 +660,50 @@ export function AdminDashboardPanel() {
       </details>
 
       <p className="text-xs text-slate-500">{t("overview.adminPanel.footerNote")}</p>
+
+      <Dialog open={conflictsOpen} onOpenChange={setConflictsOpen}>
+        <DialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>
+              {t("overview.adminPanel.queue.statusConflicts.dialogTitle", {
+                count: data.occupancy.status_conflicts,
+              })}
+            </DialogTitle>
+          </DialogHeader>
+          {statusConflictsQuery.isLoading ? (
+            <p className="py-6 text-sm text-slate-500">
+              {t("overview.adminPanel.queue.statusConflicts.loading")}
+            </p>
+          ) : statusConflictsQuery.isError ? (
+            <p role="alert" className="py-6 text-sm text-red-700">
+              {t("overview.adminPanel.panelError")}
+            </p>
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {(
+                (
+                  statusConflictsQuery.data as unknown as
+                    | { data?: { rows?: StatusConflictRow[] } }
+                    | undefined
+                )?.data?.rows ?? []
+              ).map((row) => (
+                <li key={row.room_id} className="py-3">
+                  <p className="text-sm font-semibold text-slate-900">
+                    {row.room_name} · {row.property_name}
+                    {row.building_name ? ` · ${row.building_name}` : ""}
+                  </p>
+                  <p className="mt-0.5 text-xs leading-5 text-slate-600">
+                    {t(`overview.portfolio.conflictType.${row.conflict_type}`)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="text-xs leading-5 text-slate-500">
+            {t("overview.portfolio.conflictFooter")}
+          </p>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

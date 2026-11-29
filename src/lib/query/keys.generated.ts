@@ -47,6 +47,7 @@ import {
 import {
   getGetOwnerDashboardQueryKey,
   getGetAdminDashboardQueryKey,
+  getGetDashboardStatusConflictsQueryKey,
   getGetTenantDashboardQueryKey,
 } from "@/api/endpoints/dashboard";
 import {
@@ -116,6 +117,7 @@ import {
 import {
   getGetMyPostsQueryKey,
   getGetMyPostByIdQueryKey,
+  getGetAdminPostsQueryKey,
   getGetAdminPostReviewQueueQueryKey,
   getGetAdminPostByIdQueryKey,
 } from "@/api/endpoints/posts";
@@ -289,6 +291,7 @@ export const queryKeys = {
     lists: () => ["/api/v1/dashboard/owner"] as const,
     list: getGetOwnerDashboardQueryKey,
     adminDashboard: getGetAdminDashboardQueryKey,
+    statusConflicts: getGetDashboardStatusConflictsQueryKey,
     tenantDashboard: getGetTenantDashboardQueryKey,
   },
   debtReminderPolicies: {
@@ -392,6 +395,7 @@ export const queryKeys = {
     lists: () => ["/api/v1/posts"] as const,
     list: getGetMyPostsQueryKey,
     detail: getGetMyPostByIdQueryKey,
+    adminPosts: getGetAdminPostsQueryKey,
     adminPostReviewQueue: getGetAdminPostReviewQueueQueryKey,
     adminPost: getGetAdminPostByIdQueryKey,
   },

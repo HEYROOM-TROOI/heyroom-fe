@@ -293,6 +293,11 @@
         },
         "notificationFailures": {
           "title": "{failed} failed, {expired} expired notifications (7 days)"
+        },
+        "statusConflicts": {
+          "title": "{count} rooms with mismatched data",
+          "dialogTitle": "{count} rooms with mismatched data platform-wide",
+          "loading": "Loading rooms…"
         }
       },
       "definitions": {
@@ -552,7 +557,13 @@
         "incidentWorkflow": "incident assignment and lifecycle updates",
         "iotReadings": "direct IoT meter readings",
         "aiAssistant": "AI assistant"
-      }
+      },
+      "conflictType": {
+        "MAINTENANCE_WITH_OCCUPANCY": "This room is under maintenance but still has an active contract or open stay.",
+        "MARKED_OCCUPIED_BUT_EMPTY": "This room is marked occupied but has no active contract or open stay.",
+        "OCCUPIED_NOT_MARKED": "This room has an active contract or open stay but is not marked occupied."
+      },
+      "conflictFooter": "Data does not fix itself — open the room to check its contract and stay records."
     },
     "greeting": {
       "morning": "Good morning, {name}",

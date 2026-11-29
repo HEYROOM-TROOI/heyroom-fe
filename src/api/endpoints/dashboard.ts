@@ -18,8 +18,10 @@ import type {
   AdminDashboardResponse,
   ErrorResponse,
   GetAdminDashboardParams,
+  GetDashboardStatusConflictsParams,
   GetOwnerDashboardParams,
   OwnerDashboardResponse,
+  StatusConflictsResponse,
   TenantDashboardResponse
 } from '../models';
 
@@ -204,6 +206,99 @@ export function useGetAdminDashboard<TData = Awaited<ReturnType<typeof getAdminD
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetAdminDashboardQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary List the rooms counted in occupancy.status_conflicts for the caller scope (owner: own properties, admin: platform)
+ */
+export const getDashboardStatusConflicts = (
+    params?: GetDashboardStatusConflictsParams,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mainInstance<StatusConflictsResponse>(
+      {url: `/api/v1/dashboard/status-conflicts`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+  
+
+
+
+export const getGetDashboardStatusConflictsQueryKey = (params?: GetDashboardStatusConflictsParams,) => {
+    return [
+    `/api/v1/dashboard/status-conflicts`, ...(params ? [params]: [])
+    ] as const;
+    }
+
+    
+export const getGetDashboardStatusConflictsQueryOptions = <TData = Awaited<ReturnType<typeof getDashboardStatusConflicts>>, TError = ErrorResponse>(params?: GetDashboardStatusConflictsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardStatusConflicts>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetDashboardStatusConflictsQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDashboardStatusConflicts>>> = ({ signal }) => getDashboardStatusConflicts(params, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDashboardStatusConflicts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetDashboardStatusConflictsQueryResult = NonNullable<Awaited<ReturnType<typeof getDashboardStatusConflicts>>>
+export type GetDashboardStatusConflictsQueryError = ErrorResponse
+
+
+export function useGetDashboardStatusConflicts<TData = Awaited<ReturnType<typeof getDashboardStatusConflicts>>, TError = ErrorResponse>(
+ params: undefined |  GetDashboardStatusConflictsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardStatusConflicts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDashboardStatusConflicts>>,
+          TError,
+          Awaited<ReturnType<typeof getDashboardStatusConflicts>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetDashboardStatusConflicts<TData = Awaited<ReturnType<typeof getDashboardStatusConflicts>>, TError = ErrorResponse>(
+ params?: GetDashboardStatusConflictsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardStatusConflicts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDashboardStatusConflicts>>,
+          TError,
+          Awaited<ReturnType<typeof getDashboardStatusConflicts>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetDashboardStatusConflicts<TData = Awaited<ReturnType<typeof getDashboardStatusConflicts>>, TError = ErrorResponse>(
+ params?: GetDashboardStatusConflictsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardStatusConflicts>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List the rooms counted in occupancy.status_conflicts for the caller scope (owner: own properties, admin: platform)
+ */
+
+export function useGetDashboardStatusConflicts<TData = Awaited<ReturnType<typeof getDashboardStatusConflicts>>, TError = ErrorResponse>(
+ params?: GetDashboardStatusConflictsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardStatusConflicts>>, TError, TData>>, }
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetDashboardStatusConflictsQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

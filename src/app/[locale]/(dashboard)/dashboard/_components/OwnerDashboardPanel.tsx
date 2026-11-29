@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { getOwnerDashboard } from "@/lib/api/dashboard";
+import { useGetDashboardStatusConflicts } from "@/api/endpoints/dashboard";
+import type { StatusConflictRow } from "@/api/models/statusConflictRow";
 import { useAuthStore } from "@/lib/stores";
 import { useGetRooms } from "@/api/endpoints/room";
 import type { Room } from "@/api/models/room";
@@ -136,6 +138,17 @@ export function OwnerDashboardPanel() {
     enabled: Boolean(propertyId),
     staleTime: 30_000,
   });
+
+  // Only fires when the occupancy projection reports at least one conflict.
+  const statusConflictsQuery = useGetDashboardStatusConflicts(
+    propertyId ? { property_id: propertyId } : undefined,
+    {
+      query: {
+        enabled: Boolean(query.data?.occupancy.status_conflicts),
+        staleTime: 30_000,
+      },
+    },
+  );
 
   const user = useAuthStore((state) => state.user);
 
@@ -691,14 +704,42 @@ export function OwnerDashboardPanel() {
                         : ""}
                     </p>
                     {data.occupancy.status_conflicts > 0 ? (
-                      <p
+                      <div
                         role="status"
-                        className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+                        className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3"
                       >
-                        {t("overview.portfolio.statusConflicts", {
-                          count: data.occupancy.status_conflicts,
-                        })}
-                      </p>
+                        <p className="text-sm font-medium text-amber-900">
+                          {t("overview.portfolio.statusConflicts", {
+                            count: data.occupancy.status_conflicts,
+                          })}
+                        </p>
+                        <ul className="mt-2 space-y-2">
+                          {(
+                            (
+                              statusConflictsQuery.data as unknown as
+                                | { data?: { rows?: StatusConflictRow[] } }
+                                | undefined
+                            )?.data?.rows ?? []
+                          )
+                            .slice(0, 10)
+                            .map((row) => (
+                              <li key={row.room_id} className="text-sm">
+                                <Link
+                                  href={dash(`/rooms/${row.room_id}`)}
+                                  className="font-medium text-amber-900 underline-offset-4 hover:underline"
+                                >
+                                  {row.room_name} · {row.property_name}
+                                </Link>
+                                <p className="text-xs leading-5 text-amber-800">
+                                  {t(`overview.portfolio.conflictType.${row.conflict_type}`)}
+                                </p>
+                              </li>
+                            ))}
+                        </ul>
+                        <p className="mt-2 text-xs leading-5 text-amber-800">
+                          {t("overview.portfolio.conflictFooter")}
+                        </p>
+                      </div>
                     ) : null}
                   </div>
                 )}

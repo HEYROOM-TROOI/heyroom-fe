@@ -293,6 +293,11 @@
         },
         "notificationFailures": {
           "title": "{failed} thông báo gửi lỗi, {expired} hết hạn (7 ngày)"
+        },
+        "statusConflicts": {
+          "title": "{count} phòng lệch dữ liệu",
+          "dialogTitle": "{count} phòng lệch dữ liệu trên nền tảng",
+          "loading": "Đang tải danh sách phòng…"
         }
       },
       "definitions": {
@@ -552,7 +557,13 @@
         "incidentWorkflow": "giao việc và cập nhật vòng đời sự cố",
         "iotReadings": "số đo công tơ IoT trực tiếp",
         "aiAssistant": "trợ lý AI"
-      }
+      },
+      "conflictType": {
+        "MAINTENANCE_WITH_OCCUPANCY": "Phòng đang bảo trì nhưng vẫn có hợp đồng hoặc lượt lưu trú đang mở.",
+        "MARKED_OCCUPIED_BUT_EMPTY": "Phòng được ghi là đang có người ở nhưng không có hợp đồng hay lượt lưu trú nào đang hoạt động.",
+        "OCCUPIED_NOT_MARKED": "Phòng có hợp đồng hoặc lượt lưu trú đang hoạt động nhưng trạng thái chưa ghi là đang ở."
+      },
+      "conflictFooter": "Không tự sửa dữ liệu — mở phòng để kiểm tra hợp đồng và lưu trú."
     },
     "greeting": {
       "morning": "Chào buổi sáng, {name}",

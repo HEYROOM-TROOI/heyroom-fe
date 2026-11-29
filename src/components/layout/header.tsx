@@ -1,9 +1,17 @@
 "use client";
 
-import { LayoutDashboard, LogOut, Menu, Settings, Sparkles, UserRound } from "lucide-react";
+import {
+  CalendarDays,
+  ChevronDown,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Settings,
+  Sparkles,
+  UserRound,
+} from "lucide-react";
 import { useEffect, useRef } from "react";
-import { useTranslations } from "next-intl";
-import { Avatar } from "@/components/ui/avatar";
+import { useLocale, useTranslations } from "next-intl";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { useAuthStore } from "@/lib/stores";
@@ -21,7 +29,22 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
   const t = useTranslations("navigation.header");
   const tNavigation = useTranslations("navigation");
   const { user, clearAuth } = useAuthStore();
+  const locale = useLocale();
   const workspace = workspaceFromPath(pathname) ?? user?.primaryRole ?? user?.role;
+  const todayText = new Intl.DateTimeFormat(locale, {
+    weekday: "long",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "Asia/Ho_Chi_Minh",
+  }).format(new Date());
+  const initials = (user?.fullName || user?.email || "?")
+    .trim()
+    .split(/\s+/)
+    .map((word) => word[0])
+    .slice(-2)
+    .join("")
+    .toUpperCase();
   const workspaces = (user?.dashboardCapabilities ?? []) as UserRole[];
   const logoutMutation = useLogout();
   const invalidate = useInvalidate();
@@ -63,7 +86,7 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
         background: "var(--surface)",
       }}
     >
-      {/* Left: Toggle + Search */}
+      {/* Left: Toggle + Date */}
       <div className="flex items-center gap-4">
         <button
           type="button"
@@ -73,6 +96,10 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
         >
           <Menu className="size-5" aria-hidden="true" />
         </button>
+        <p className="hidden items-center gap-2 text-sm text-[var(--text-muted)] sm:flex">
+          <CalendarDays className="size-4" aria-hidden="true" />
+          {todayText}
+        </p>
       </div>
 
       {/* Right: Actions */}
@@ -86,7 +113,12 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
         <DropdownMenu.Root>
           <DropdownMenu.Trigger asChild>
             <button className="flex items-center gap-2.5 rounded-full transition-opacity outline-none hover:opacity-80">
-              <Avatar src={user?.avatar} name={user?.fullName} size="sm" />
+              <span
+                aria-hidden="true"
+                className="flex size-9 items-center justify-center rounded-full bg-[#0f1b2e] text-xs font-bold text-white"
+              >
+                {initials}
+              </span>
               <div className="hidden text-left lg:block">
                 <p
                   className="max-w-32 truncate text-sm font-semibold"
@@ -95,9 +127,13 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
                   {user?.fullName}
                 </p>
                 <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-                  {user?.role}
+                  {workspace ? t(`workspaceRoles.${workspace}`) : user?.role}
                 </p>
               </div>
+              <ChevronDown
+                className="hidden size-4 text-[var(--text-muted)] lg:block"
+                aria-hidden="true"
+              />
             </button>
           </DropdownMenu.Trigger>
 

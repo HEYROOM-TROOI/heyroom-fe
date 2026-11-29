@@ -96,14 +96,14 @@ export default function DashboardLayoutClient({
       <div className="flex h-full w-full flex-col overflow-hidden">
         <Header onMenuClick={() => setMobileMenuOpen(true)} />
         <main
-          className={`h-full flex-1 overflow-y-auto p-4 md:p-6 ${
+          className={`h-full flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 ${
             requestedWorkspace === "tenant"
-              ? "pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-6"
+              ? "pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-8"
               : ""
           }`}
           style={{ background: "var(--canvas)" }}
         >
-          <div className="mx-auto max-w-[1600px]">
+          <div className="mx-auto max-w-[1440px]">
             {unavailableFeature ? (
               <UnavailableFeaturePage feature={unavailableFeature.key} />
             ) : (

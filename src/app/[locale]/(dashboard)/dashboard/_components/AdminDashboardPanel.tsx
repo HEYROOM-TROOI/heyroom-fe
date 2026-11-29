@@ -3,28 +3,37 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
-  Bell,
+  ArrowUpRight,
+  Banknote,
   Building2,
+  CircleAlert,
   ClipboardCheck,
   ClipboardList,
-  FileText,
+  HandCoins,
   LifeBuoy,
-  ShieldCheck,
+  PieChart,
+  ReceiptText,
+  TrendingUp,
   Users,
+  UsersRound,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { getAdminDashboard } from "@/lib/api/dashboard";
+import { listOwnerApplications } from "@/lib/api/owner-applications";
+import { billingQueryKeys, getBillingPayments } from "@/lib/api/billing";
 import { useFormat } from "@/lib/i18n/use-format";
 import { workspaceHref } from "@/lib/auth/workspace-routes";
 import { UnavailableBadge } from "@/components/ui/unavailable-badge";
 import {
-  DashboardMetric,
-  DashboardError,
-  DashboardLoading,
-  DashboardSectionTitle,
-} from "./DashboardUi";
-import { PortfolioMetrics } from "./PortfolioMetrics";
+  BarList,
+  KpiCard,
+  ListRow,
+  PageHeading,
+  Panel,
+  StatusPill,
+} from "@/components/dashboard/dashboard-kit";
+import { DashboardError, DashboardLoading } from "./DashboardUi";
 
 function currentPeriod(): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -36,14 +45,38 @@ function currentPeriod(): string {
   return `${values.year}-${values.month}`;
 }
 
+const paymentStatusTone = {
+  CONFIRMED: "success",
+  PENDING: "warning",
+  FAILED: "danger",
+  PARTIAL: "info",
+  REFUNDED: "muted",
+} as const;
+
+const actionButtonClass =
+  "inline-flex h-10 items-center justify-center rounded-lg px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563eb]";
+const outlineButtonClass = `${actionButtonClass} border border-slate-300 bg-white text-slate-700 hover:bg-slate-50`;
+const primaryButtonClass = `${actionButtonClass} bg-[#2563eb] text-white hover:bg-[#1d4ed8]`;
+
 export function AdminDashboardPanel() {
   const t = useTranslations("dashboard");
+  const tBilling = useTranslations("billing");
   const tUnavailable = useTranslations("navigation.unavailable");
   const fmt = useFormat();
   const [period, setPeriod] = useState(currentPeriod);
   const query = useQuery({
     queryKey: ["dashboard", "admin", period],
     queryFn: () => getAdminDashboard({ period }),
+    staleTime: 30_000,
+  });
+  const applicationsQuery = useQuery({
+    queryKey: ["owner-applications", "dashboard", { status: "PENDING" }],
+    queryFn: () => listOwnerApplications({ page: 1, pageSize: 5, status: "PENDING" }),
+    staleTime: 30_000,
+  });
+  const paymentsQuery = useQuery({
+    queryKey: [...billingQueryKeys.payments, { dashboard: "admin" }],
+    queryFn: ({ signal }) => getBillingPayments({ page: 1, pageSize: 6 }, signal),
     staleTime: 30_000,
   });
 
@@ -54,19 +87,45 @@ export function AdminDashboardPanel() {
   const data = query.data;
   if (!data) return <DashboardError onRetry={() => void query.refetch()} />;
 
-  const queueCards = [
+  const queueRows = [
     {
       key: "pendingApplications",
       href: "/owner-applications",
-      icon: ClipboardCheck,
       count: data.platform.pending_owner_applications,
     },
-    { key: "postReviews", href: "/post-reviews", icon: FileText },
-    { key: "platformNotifications", href: "/platform-notifications", icon: Bell },
-    { key: "auditLogs", href: "/audit-logs", icon: ClipboardList },
-    { key: "owners", href: "/owners", icon: Building2 },
-    { key: "accounts", href: "/accounts", icon: ShieldCheck },
+    { key: "postReviews", href: "/post-reviews" },
+    { key: "platformNotifications", href: "/platform-notifications" },
+    { key: "auditLogs", href: "/audit-logs" },
+    { key: "owners", href: "/owners" },
+    { key: "accounts", href: "/accounts" },
   ] as const;
+
+  const occupancyBars = data.property_occupancy.map((row) => ({
+    label: row.property_name,
+    value:
+      row.rate_percent ??
+      (row.rentable_rooms > 0 ? (row.occupied_rooms / row.rentable_rooms) * 100 : 0),
+    display: t("overview.adminPanel.kpi.occupancyBarDisplay", {
+      occupied: row.occupied_rooms,
+      rentable: row.rentable_rooms,
+      rate: row.rate_percent ?? 0,
+    }),
+  }));
+
+  const trendMax = Math.max(
+    1,
+    ...data.finance.trend.map((row) =>
+      Math.max(Number(row.issued) || 0, Number(row.collected) || 0),
+    ),
+  );
+  const trendBars = data.finance.trend.map((row) => ({
+    label: row.period,
+    value: ((Number(row.collected) || 0) / trendMax) * 100,
+    display: t("overview.adminPanel.kpi.trendBarDisplay", {
+      collected: fmt.vnd(row.collected),
+      issued: fmt.vnd(row.issued),
+    }),
+  }));
 
   const metricDefinitions = [
     {
@@ -94,38 +153,44 @@ export function AdminDashboardPanel() {
     },
   ];
 
+  const applicationRows = applicationsQuery.data?.data?.rows ?? [];
+  const paymentRows = paymentsQuery.data?.data?.rows ?? [];
+
   return (
     <div className="space-y-6">
-      <section className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs font-semibold tracking-[0.14em] text-[#b85e15] uppercase">
-            {t("overview.adminPanel.scopeEyebrow")}
-          </p>
-          <p className="mt-1 text-sm text-slate-600">
-            {t("overview.adminPanel.updatedAt", {
-              time: fmt.dateTime(data.generated_at),
-              asOf: data.as_of,
-              timezone: data.timezone,
-            })}
-          </p>
-        </div>
-        <div>
-          <label
-            htmlFor="admin-period-filter"
-            className="mb-1 block text-xs font-medium text-slate-700"
-          >
-            {t("overview.adminPanel.periodLabel")}
-          </label>
-          <input
-            id="admin-period-filter"
-            type="month"
-            value={period}
-            max={currentPeriod()}
-            onChange={(event) => setPeriod(event.target.value)}
-            className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#123b70] focus:ring-2 focus:ring-[#123b70]/20 focus:outline-none sm:w-48"
-          />
-        </div>
-      </section>
+      <PageHeading
+        title={t("overview.adminPanel.pageTitle")}
+        subtitle={t("overview.adminPanel.pageSubtitle", {
+          time: fmt.dateTime(data.generated_at),
+          asOf: data.as_of,
+        })}
+        actions={
+          <>
+            <label className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700">
+              <span className="text-xs font-medium text-slate-500">
+                {t("overview.adminPanel.periodShort")}
+              </span>
+              <input
+                type="month"
+                value={period}
+                max={currentPeriod()}
+                onChange={(event) => setPeriod(event.target.value)}
+                aria-label={t("overview.adminPanel.periodLabel")}
+                className="text-sm text-slate-900 outline-none"
+              />
+            </label>
+            <Link href="/admin/platform-notifications" className={outlineButtonClass}>
+              {t("overview.adminPanel.actionSendNotification")}
+            </Link>
+            <Link href="/admin/audit-logs" className={outlineButtonClass}>
+              {t("overview.adminPanel.actionAuditLogs")}
+            </Link>
+            <Link href="/admin/owner-applications" className={primaryButtonClass}>
+              {t("overview.adminPanel.actionReviewOwners")}
+            </Link>
+          </>
+        }
+      />
 
       {query.isError ? (
         <p
@@ -136,117 +201,252 @@ export function AdminDashboardPanel() {
         </p>
       ) : null}
 
-      <section aria-labelledby="admin-queue-title">
-        <DashboardSectionTitle
-          id="admin-queue-title"
-          title={t("overview.adminPanel.queueTitle")}
-        />
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {queueCards.map((card) => {
-            const Icon = card.icon;
-            const count = "count" in card ? card.count : null;
-            return (
-              <Link
-                key={card.key}
-                href={workspaceHref("admin", card.href)}
-                className="group flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 transition hover:border-[#b7c8df] hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <span className="flex size-10 items-center justify-center rounded-lg bg-[#edf3fb] text-[#123b70]">
-                    <Icon aria-hidden="true" className="size-5" />
-                  </span>
-                  {count !== null ? (
-                    <span
-                      className={
-                        count > 0
-                          ? "text-2xl font-semibold text-amber-600"
-                          : "text-2xl font-semibold text-slate-300"
-                      }
-                    >
-                      {count}
-                    </span>
-                  ) : null}
-                </div>
-                <h3 className="text-sm font-semibold text-slate-900">
-                  {t(`overview.adminPanel.queue.${card.key}.title`)}
-                </h3>
-                <p className="text-xs leading-5 text-slate-600">
-                  {t(`overview.adminPanel.queue.${card.key}.detail`, {
-                    count: count ?? 0,
-                  })}
-                </p>
-                {count === null ? (
-                  <span className="mt-auto text-xs font-medium text-[#123b70] group-hover:underline">
-                    {t("overview.adminPanel.queue.openList")}
-                  </span>
-                ) : null}
-              </Link>
-            );
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <KpiCard
+          variant="solid"
+          icon={Building2}
+          iconTone="blue"
+          label={t("overview.adminPanel.kpi.properties")}
+          value={data.properties.length}
+          sub={t("overview.adminPanel.kpi.propertiesSub", {
+            rooms: data.occupancy.total_rooms,
           })}
-          <div
-            aria-disabled="true"
-            aria-describedby="admin-queue-owner-support-reason"
-            className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50 p-4"
-          >
-            <div className="flex items-center justify-between gap-3">
-              <span className="flex size-10 items-center justify-center rounded-lg bg-slate-100 text-slate-400">
-                <LifeBuoy aria-hidden="true" className="size-5" />
-              </span>
-              <UnavailableBadge />
-            </div>
-            <h3 className="text-sm font-semibold text-slate-500">
-              {t("overview.adminPanel.queue.ownerSupport.title")}
-            </h3>
-            <p
-              id="admin-queue-owner-support-reason"
-              className="text-xs leading-5 text-slate-500"
-            >
-              {tUnavailable("reasons.ownerSupport")}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="admin-users-title">
-        <DashboardSectionTitle
-          id="admin-users-title"
-          title={t("overview.adminPanel.usersSectionTitle")}
         />
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          <DashboardMetric
-            label={t("overview.adminPanel.usersLabel")}
-            value={data.platform.users}
-            detail={t("overview.adminPanel.usersDetail")}
-            icon={Users}
-          />
-          <DashboardMetric
-            label={t("overview.adminPanel.ownersLabel")}
-            value={data.platform.owners}
-            detail={t("overview.adminPanel.ownersDetail")}
-            icon={Building2}
-          />
-          <DashboardMetric
-            label={t("overview.adminPanel.residentsLabel")}
-            value={data.platform.residents}
-            detail={t("overview.adminPanel.residentsDetail")}
-            icon={Users}
-          />
-        </div>
-      </section>
-      <PortfolioMetrics
-        role="admin"
-        occupancy={data.occupancy}
-        currentResidents={data.current_residents}
-        finance={data.finance}
-        operations={data.operations}
-        properties={data.properties}
-        propertyOccupancy={data.property_occupancy}
-      />
-      <details className="rounded-xl border border-slate-200 bg-white">
-        <summary className="flex min-h-11 cursor-pointer items-center px-4 text-sm font-semibold text-slate-900">
+        <KpiCard
+          variant="solid"
+          icon={PieChart}
+          iconTone="cyan"
+          label={t("overview.adminPanel.kpi.occupancy")}
+          value={
+            data.occupancy.rate_percent === null ? "—" : `${data.occupancy.rate_percent}%`
+          }
+          sub={t("overview.adminPanel.kpi.occupancySub", {
+            occupied: data.occupancy.occupied_rooms,
+            vacant: data.occupancy.vacant_rooms,
+          })}
+        />
+        <KpiCard
+          variant="solid"
+          icon={Users}
+          iconTone="green"
+          label={t("overview.adminPanel.kpi.residents")}
+          value={data.current_residents.people_present}
+          sub={t("overview.adminPanel.kpi.residentsSub", {
+            guests: data.current_residents.guests_present,
+          })}
+        />
+        <KpiCard
+          variant="solid"
+          icon={Banknote}
+          iconTone="amber"
+          label={t("overview.adminPanel.kpi.collected")}
+          value={fmt.vnd(data.finance.collected_period)}
+          sub={t("overview.adminPanel.kpi.collectedSub", { period })}
+        />
+        <KpiCard
+          variant="solid"
+          icon={CircleAlert}
+          iconTone="red"
+          label={t("overview.adminPanel.kpi.outstanding")}
+          value={fmt.vnd(data.finance.outstanding_total)}
+          sub={t("overview.adminPanel.kpi.outstandingSub", {
+            amount: fmt.vnd(data.finance.overdue_total),
+          })}
+          href={workspaceHref("admin", "/bills?status=OVERDUE")}
+        />
+        <KpiCard
+          variant="solid"
+          icon={ClipboardCheck}
+          iconTone="violet"
+          label={t("overview.adminPanel.kpi.pendingApps")}
+          value={data.platform.pending_owner_applications}
+          sub={t("overview.adminPanel.kpi.pendingAppsSub")}
+          href={workspaceHref("admin", "/owner-applications")}
+        />
+        <KpiCard
+          variant="solid"
+          icon={UsersRound}
+          iconTone="slate"
+          label={t("overview.adminPanel.kpi.users")}
+          value={data.platform.users}
+          sub={t("overview.adminPanel.kpi.usersSub", {
+            owners: data.platform.owners,
+            residents: data.platform.residents,
+          })}
+          href={workspaceHref("admin", "/accounts")}
+        />
+        <KpiCard
+          variant="solid"
+          icon={HandCoins}
+          iconTone="teal"
+          label={t("overview.adminPanel.kpi.pendingReports")}
+          value={data.finance.pending_payment_reports}
+          sub={t("overview.adminPanel.kpi.pendingReportsSub")}
+          href={workspaceHref("admin", "/payments?status=PENDING")}
+        />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Panel
+          title={t("overview.adminPanel.panelOccupancy")}
+          icon={Building2}
+          href={workspaceHref("admin", "/properties")}
+          hrefLabel={t("overview.adminPanel.panelOccupancy")}
+        >
+          {occupancyBars.length === 0 ? (
+            <p className="px-5 py-6 text-sm text-slate-500">
+              {t("overview.adminPanel.panelEmpty")}
+            </p>
+          ) : (
+            <BarList items={occupancyBars} tone="blue" />
+          )}
+        </Panel>
+        <Panel title={t("overview.adminPanel.panelTrend")} icon={TrendingUp}>
+          {trendBars.length === 0 ? (
+            <p className="px-5 py-6 text-sm text-slate-500">
+              {t("overview.adminPanel.panelEmpty")}
+            </p>
+          ) : (
+            <BarList items={trendBars} tone="cyan" />
+          )}
+        </Panel>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Panel title={t("overview.adminPanel.queueTitle")} icon={ClipboardList}>
+          <ul className="divide-y divide-slate-100 px-5 py-2">
+            {queueRows.map((row) => (
+              <li key={row.key} className="py-2.5">
+                <ListRow
+                  title={t(`overview.adminPanel.queue.${row.key}.title`)}
+                  href={workspaceHref("admin", row.href)}
+                  right={
+                    "count" in row && row.count !== undefined ? (
+                      <span
+                        className={
+                          row.count > 0
+                            ? "text-sm font-bold text-amber-600"
+                            : "text-sm font-semibold text-slate-300"
+                        }
+                      >
+                        {row.count}
+                      </span>
+                    ) : (
+                      <ArrowUpRight className="size-4 text-slate-400" aria-hidden="true" />
+                    )
+                  }
+                />
+              </li>
+            ))}
+            <li className="py-2.5" aria-describedby="admin-queue-owner-support-reason">
+              <ListRow
+                title={
+                  <span className="inline-flex flex-wrap items-center gap-2 text-slate-500">
+                    <LifeBuoy className="size-4" aria-hidden="true" />
+                    {t("overview.adminPanel.queue.ownerSupport.title")}
+                  </span>
+                }
+                right={<UnavailableBadge />}
+              />
+              <p id="admin-queue-owner-support-reason" className="sr-only">
+                {tUnavailable("reasons.ownerSupport")}
+              </p>
+            </li>
+          </ul>
+        </Panel>
+
+        <Panel
+          title={t("overview.adminPanel.panelApplications")}
+          icon={ClipboardCheck}
+          href={workspaceHref("admin", "/owner-applications")}
+          hrefLabel={t("overview.adminPanel.panelApplications")}
+        >
+          {applicationsQuery.isLoading ? (
+            <SkeletonRows />
+          ) : applicationsQuery.isError ? (
+            <PanelError onRetry={() => void applicationsQuery.refetch()} />
+          ) : applicationRows.length === 0 ? (
+            <p className="px-5 py-6 text-sm text-slate-500">
+              {t("overview.adminPanel.panelApplicationsEmpty")}
+            </p>
+          ) : (
+            <ul className="divide-y divide-slate-100 px-5 py-2">
+              {applicationRows.map((row) => {
+                const applicant = row.applicant;
+                const name =
+                  [applicant?.first_name, applicant?.last_name].filter(Boolean).join(" ") ||
+                  applicant?.email ||
+                  row.user_id;
+                return (
+                  <li key={row.id} className="py-2.5">
+                    <ListRow
+                      title={name}
+                      sub={fmt.date(row.created_at)}
+                      right={
+                        <Link
+                          href={workspaceHref("admin", "/owner-applications")}
+                          className="text-xs font-semibold text-[#2563eb] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563eb]"
+                        >
+                          {t("overview.adminPanel.rowView")}
+                        </Link>
+                      }
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Panel>
+
+        <Panel
+          title={t("overview.adminPanel.panelPayments")}
+          icon={ReceiptText}
+          href={workspaceHref("admin", "/payments")}
+          hrefLabel={t("overview.adminPanel.panelPayments")}
+        >
+          {paymentsQuery.isLoading ? (
+            <SkeletonRows />
+          ) : paymentsQuery.isError ? (
+            <PanelError onRetry={() => void paymentsQuery.refetch()} />
+          ) : paymentRows.length === 0 ? (
+            <p className="px-5 py-6 text-sm text-slate-500">
+              {t("overview.adminPanel.panelPaymentsEmpty")}
+            </p>
+          ) : (
+            <ul className="divide-y divide-slate-100 px-5 py-2">
+              {paymentRows.map((row) => (
+                <li key={row.id} className="py-2.5">
+                  <ListRow
+                    title={row.resident_name}
+                    sub={`${row.bill_code} · ${tBilling(`paymentMethod.${row.method}`)}`}
+                    right={
+                      <div className="flex flex-col items-end gap-1">
+                        <span className="text-sm font-bold text-emerald-600">
+                          {fmt.vnd(row.amount)}
+                        </span>
+                        <StatusPill
+                          tone={
+                            paymentStatusTone[row.status as keyof typeof paymentStatusTone] ??
+                            "muted"
+                          }
+                        >
+                          {tBilling(`paymentStatus.${row.status}`)}
+                        </StatusPill>
+                      </div>
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      </div>
+
+      <details className="rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,.04)]">
+        <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-5 text-sm font-semibold text-slate-900">
           {t("overview.adminPanel.definitions.title")}
         </summary>
-        <dl className="space-y-3 border-t border-slate-200 px-4 py-4 text-sm leading-6">
+        <dl className="space-y-3 border-t border-slate-100 px-5 py-4 text-sm leading-6">
           {metricDefinitions.map((item) => (
             <div
               key={item.term}
@@ -258,6 +458,34 @@ export function AdminDashboardPanel() {
           ))}
         </dl>
       </details>
+
+      <p className="text-xs text-slate-500">{t("overview.adminPanel.footerNote")}</p>
     </div>
+  );
+}
+
+function SkeletonRows() {
+  return (
+    <div className="space-y-2 px-5 py-4" aria-hidden="true">
+      {[0, 1, 2].map((index) => (
+        <div key={index} className="h-9 animate-pulse rounded-lg bg-slate-100" />
+      ))}
+    </div>
+  );
+}
+
+function PanelError({ onRetry }: { onRetry: () => void }) {
+  const t = useTranslations("dashboard");
+  return (
+    <p className="px-5 py-6 text-sm text-slate-500">
+      {t("overview.adminPanel.panelError")}{" "}
+      <button
+        type="button"
+        onClick={onRetry}
+        className="font-semibold text-[#2563eb] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563eb]"
+      >
+        {t("overview.ui.retry")}
+      </button>
+    </p>
   );
 }

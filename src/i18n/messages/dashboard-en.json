@@ -235,7 +235,43 @@
         "trendDef": "grouped by billing period.",
         "usersTerm": "Total users/owners/active tenants",
         "usersDef": "account counts from the Admin API."
-      }
+      },
+      "pageTitle": "Platform overview",
+      "pageSubtitle": "Whole platform · updated {time} · as of {asOf}",
+      "periodShort": "Period",
+      "actionSendNotification": "Send platform notification",
+      "actionAuditLogs": "Audit log",
+      "actionReviewOwners": "Review owner applications",
+      "kpi": {
+        "properties": "Properties",
+        "propertiesSub": "{rooms} rooms",
+        "occupancy": "Occupancy rate",
+        "occupancySub": "{occupied} occupied · {vacant} vacant",
+        "residents": "Current residents",
+        "residentsSub": "{guests} guests",
+        "collected": "Rent collected",
+        "collectedSub": "Period {period}",
+        "outstanding": "Rent outstanding",
+        "outstandingSub": "Overdue {amount}",
+        "pendingApps": "Owner applications pending",
+        "pendingAppsSub": "From the owner sign-up form",
+        "users": "Total users",
+        "usersSub": "{owners} owners · {residents} residents",
+        "pendingReports": "Transfer reports pending",
+        "pendingReportsSub": "Not counted as collected",
+        "occupancyBarDisplay": "{occupied}/{rentable} rooms · {rate}%",
+        "trendBarDisplay": "{collected} / {issued}"
+      },
+      "panelOccupancy": "Occupancy by property",
+      "panelTrend": "Rent — last 6 periods",
+      "panelEmpty": "No data yet.",
+      "panelApplications": "Owner applications pending",
+      "panelApplicationsEmpty": "No pending applications.",
+      "panelPayments": "Recent transfer reports",
+      "panelPaymentsEmpty": "No transfer reports yet.",
+      "panelError": "Could not load data.",
+      "rowView": "View",
+      "footerNote": "Amounts are rent paid by tenants to owners, not HeyRoom revenue."
     },
     "tenantPanel": {
       "loadingLabel": "Loading your rental information",
@@ -404,6 +440,11 @@
         "iotReadings": "direct IoT meter readings",
         "aiAssistant": "AI assistant"
       }
+    },
+    "greeting": {
+      "morning": "Good morning, {name}",
+      "afternoon": "Good afternoon, {name}",
+      "evening": "Good evening, {name}"
     }
   },
   "accounts": {

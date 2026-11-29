@@ -235,7 +235,43 @@
         "trendDef": "nhóm theo kỳ bill.",
         "usersTerm": "Tổng người dùng/Chủ trọ/Người thuê đang hoạt động",
         "usersDef": "số tài khoản từ API Admin."
-      }
+      },
+      "pageTitle": "Tổng quan nền tảng",
+      "pageSubtitle": "Toàn nền tảng · cập nhật {time} · mốc {asOf}",
+      "periodShort": "Kỳ",
+      "actionSendNotification": "Gửi thông báo nền tảng",
+      "actionAuditLogs": "Nhật ký audit",
+      "actionReviewOwners": "Duyệt hồ sơ chủ trọ",
+      "kpi": {
+        "properties": "Cơ sở",
+        "propertiesSub": "{rooms} phòng",
+        "occupancy": "Tỷ lệ lấp đầy",
+        "occupancySub": "{occupied} đang thuê · {vacant} trống",
+        "residents": "Người đang ở",
+        "residentsSub": "{guests} khách",
+        "collected": "Tiền thuê đã thu",
+        "collectedSub": "Kỳ {period}",
+        "outstanding": "Tiền thuê đang nợ",
+        "outstandingSub": "Quá hạn {amount}",
+        "pendingApps": "Hồ sơ chủ trọ chờ duyệt",
+        "pendingAppsSub": "Từ form đăng ký chủ trọ",
+        "users": "Tổng người dùng",
+        "usersSub": "{owners} chủ trọ · {residents} người thuê",
+        "pendingReports": "Báo chuyển khoản chờ xác nhận",
+        "pendingReportsSub": "Chưa tính là đã thu",
+        "occupancyBarDisplay": "{occupied}/{rentable} phòng · {rate}%",
+        "trendBarDisplay": "{collected} / {issued}"
+      },
+      "panelOccupancy": "Lấp đầy theo cơ sở",
+      "panelTrend": "Tiền thuê — 6 kỳ gần nhất",
+      "panelEmpty": "Chưa có dữ liệu.",
+      "panelApplications": "Hồ sơ chủ trọ chờ duyệt",
+      "panelApplicationsEmpty": "Không có hồ sơ chờ duyệt.",
+      "panelPayments": "Báo chuyển khoản gần đây",
+      "panelPaymentsEmpty": "Chưa có báo chuyển khoản.",
+      "panelError": "Không tải được dữ liệu.",
+      "rowView": "Xem",
+      "footerNote": "Số tiền là tiền thuê Người thuê trả Chủ trọ, không phải doanh thu HeyRoom."
     },
     "tenantPanel": {
       "loadingLabel": "Đang tải thông tin thuê trọ",
@@ -404,6 +440,11 @@
         "iotReadings": "số đo công tơ IoT trực tiếp",
         "aiAssistant": "trợ lý AI"
       }
+    },
+    "greeting": {
+      "morning": "Chào buổi sáng, {name}",
+      "afternoon": "Chào buổi chiều, {name}",
+      "evening": "Chào buổi tối, {name}"
     }
   },
   "accounts": {

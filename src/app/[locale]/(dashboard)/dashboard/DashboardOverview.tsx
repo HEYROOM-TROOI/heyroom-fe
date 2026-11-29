@@ -16,6 +16,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useAuthStore } from "@/lib/stores";
 import type { UserRole } from "@/lib/types/user";
+import { PageHeading } from "@/components/dashboard/dashboard-kit";
 import { workspaceFromPath, workspaceHref } from "@/lib/auth/workspace-routes";
 import { unavailableFeatureFor } from "@/lib/navigation/unavailable-features";
 import { UnavailableBadge } from "@/components/ui/unavailable-badge";
@@ -77,41 +78,39 @@ export default function DashboardOverview() {
 
   const actions = workspaceContent[role].actions;
 
+  // VN-daypart greeting; admin renders its own PageHeading inside the panel.
+  const vnHour = Number(
+    new Intl.DateTimeFormat("en-GB", {
+      hour: "2-digit",
+      hour12: false,
+      timeZone: "Asia/Ho_Chi_Minh",
+    }).format(new Date()),
+  );
+  const daypart = vnHour < 11 ? "morning" : vnHour < 18 ? "afternoon" : "evening";
+  const firstName = (user?.fullName ?? user?.email ?? "").trim().split(/\s+/).pop() ?? "";
+
   return (
-    <section className="mx-auto max-w-6xl py-6 md:py-10" aria-labelledby="workspace-title">
-      <p className="text-xs font-semibold tracking-[0.16em] text-[#b85e15]">
-        {t(`overview.workspace.${role}.eyebrow`)}
-      </p>
-      <h1
-        id="workspace-title"
-        className={
-          role === "tenant"
-            ? "mt-2 text-2xl font-semibold tracking-tight text-slate-950 md:text-4xl"
-            : "mt-3 text-3xl font-semibold tracking-tight text-slate-950 md:text-4xl"
-        }
-      >
-        {t(`overview.workspace.${role}.title`)}
-      </h1>
-      <p
-        className={`mt-3 max-w-2xl text-sm leading-6 text-slate-600 md:text-base ${
-          role === "tenant" ? "hidden sm:block" : ""
-        }`}
-      >
-        {t(`overview.workspace.${role}.description`)}
-      </p>
+    <section aria-labelledby="workspace-title">
+      {role !== "admin" ? (
+        <PageHeading
+          title={
+            <span id="workspace-title">
+              {t(`overview.greeting.${daypart}`, { name: firstName })}
+            </span>
+          }
+          subtitle={t(`overview.workspace.${role}.description`)}
+          subtitleClassName={role === "tenant" ? "hidden sm:block" : undefined}
+        />
+      ) : null}
 
       {role === "owner" ? (
-        <div className="mt-8">
+        <div className="mt-6">
           <OwnerDashboardPanel />
         </div>
       ) : null}
-      {role === "admin" ? (
-        <div className="mt-8">
-          <AdminDashboardPanel />
-        </div>
-      ) : null}
+      {role === "admin" ? <AdminDashboardPanel /> : null}
       {role === "tenant" ? (
-        <div className="mt-8">
+        <div className="mt-6">
           <TenantDashboardPanel />
         </div>
       ) : null}

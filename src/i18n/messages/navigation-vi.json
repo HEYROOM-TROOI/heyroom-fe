@@ -15,7 +15,8 @@
     "expandAria": "Mở rộng sidebar",
     "collapseAria": "Thu gọn sidebar",
     "pendingBadgeAria": "{label}, {count} yêu cầu chờ xử lý",
-    "pendingBadgeTitle": "{label}: {count} yêu cầu chờ xử lý"
+    "pendingBadgeTitle": "{label}: {count} yêu cầu chờ xử lý",
+    "adminPill": "Quản trị viên"
   },
   "items": {
     "overview": "Tổng quan",
@@ -114,7 +115,12 @@
       "ownerSupport": "Mở khi quyền hỗ trợ riêng, đồng ý/thu hồi, hết hạn và audit đều qua kiểm thử. Trong lúc chờ, liên hệ Chủ trọ qua trang Liên hệ.",
       "supportChat": "Mở khi có luồng nhắn tin hai chiều gắn với ca hỗ trợ.",
       "apartments": "Không có kế hoạch mở; dùng Cơ sở và Phòng."
-    }
+    },
+    "chatSearchPlaceholder": "Tìm cuộc trò chuyện",
+    "chatEmptyList": "Chưa có ca hỗ trợ",
+    "chatEmptyThread": "Chưa có tin nhắn trong cuộc trò chuyện này.",
+    "chatInputPlaceholder": "Nhập tin nhắn...",
+    "chatSend": "Gửi"
   },
   "workspace": {
     "admin": {

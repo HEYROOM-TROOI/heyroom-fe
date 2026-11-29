@@ -15,7 +15,8 @@
     "expandAria": "Expand sidebar",
     "collapseAria": "Collapse sidebar",
     "pendingBadgeAria": "{label}, {count} pending requests",
-    "pendingBadgeTitle": "{label}: {count} pending requests"
+    "pendingBadgeTitle": "{label}: {count} pending requests",
+    "adminPill": "Administrator"
   },
   "items": {
     "overview": "Overview",
@@ -114,7 +115,12 @@
       "ownerSupport": "Opens once the dedicated support permission, consent/revocation, expiry and audit all pass testing. Meanwhile, contact owners via the Contact page.",
       "supportChat": "Opens when a two-way messaging flow tied to support cases exists.",
       "apartments": "Not planned to open; use Properties and Rooms."
-    }
+    },
+    "chatSearchPlaceholder": "Search conversations",
+    "chatEmptyList": "No support cases yet",
+    "chatEmptyThread": "No messages in this conversation yet.",
+    "chatInputPlaceholder": "Type a message...",
+    "chatSend": "Send"
   },
   "workspace": {
     "admin": {

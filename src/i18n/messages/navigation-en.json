@@ -62,7 +62,10 @@
     "systemSettings": "System configuration",
     "auditLogs": "System logs",
     "auditLogsAdmin": "Audit logs",
-    "meterReadings": "Meter readings"
+    "meterReadings": "Meter readings",
+    "ownerSupport": "Owner support",
+    "supportCases": "Support cases",
+    "supportChat": "Support chat"
   },
   "unavailable": {
     "label": "Not available yet",
@@ -76,7 +79,10 @@
       "paymentReminders": "Payment reminders",
       "roomCheckout": "Room checkout",
       "issues": "Issues",
-      "meterReadings": "Meter readings"
+      "meterReadings": "Meter readings",
+      "ownerSupport": "Owner support",
+      "supportChat": "Support chat",
+      "apartments": "Apartments (legacy)"
     },
     "reasons": {
       "incidents": "No incident API on the server yet.",
@@ -85,7 +91,10 @@
       "paymentReminders": "Automated payment reminders have no API or schedule yet.",
       "roomCheckout": "The checkout workflow has no API yet.",
       "issues": "This page still uses sample data.",
-      "meterReadings": "Meter readings are currently visible only on issued invoices."
+      "meterReadings": "Meter readings are currently visible only on issued invoices.",
+      "ownerSupport": "Scoped support sessions (owner consent, single-property scope, expiry, audit) have no accepted API contract yet.",
+      "supportChat": "No two-way messaging API yet.",
+      "apartments": "This legacy screen has no matching API; HeyRoom uses Property → Building → Room."
     },
     "conditions": {
       "incidents": "Opens once the incident API, permissions, and acceptance tests pass.",
@@ -94,7 +103,10 @@
       "paymentReminders": "Opens once the reminder API and scheduler are accepted.",
       "roomCheckout": "Opens once the checkout API tied to contracts is accepted.",
       "issues": "Opens together with the incidents module.",
-      "meterReadings": "Opens when a meter-management API exists."
+      "meterReadings": "Opens when a meter-management API exists.",
+      "ownerSupport": "Opens once the dedicated support permission, consent/revocation, expiry and audit all pass testing. Meanwhile, contact owners via the Contact page.",
+      "supportChat": "Opens when a two-way messaging flow tied to support cases exists.",
+      "apartments": "Not planned to open; use Properties and Rooms."
     }
   },
   "workspace": {

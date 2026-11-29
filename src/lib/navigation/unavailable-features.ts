@@ -14,6 +14,9 @@ export const UNAVAILABLE_FEATURES = [
   { path: "/room-checkout-requests", key: "roomCheckout" },
   { path: "/issues", key: "issues" },
   { path: "/meter-readings", key: "meterReadings" },
+  { path: "/support-cases", key: "ownerSupport" },
+  { path: "/support-chat", key: "supportChat" },
+  { path: "/apartments", key: "apartments" },
 ] as const;
 
 export type UnavailableFeatureKey = (typeof UNAVAILABLE_FEATURES)[number]["key"];

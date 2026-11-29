@@ -153,7 +153,52 @@
       "residentsDetail": "Active residents",
       "pendingApplicationsLabel": "Landlord applications pending",
       "pendingApplicationsDetail": "Owner applications in PENDING status",
-      "footnote": "Payment data in this section is rent paid by tenants to landlords. It is not HeyRoom service revenue."
+      "footnote": "Payment data in this section is rent paid by tenants to landlords. It is not HeyRoom service revenue.",
+      "usersSectionTitle": "Platform users",
+      "queueTitle": "Work queue",
+      "queue": {
+        "openList": "Open list →",
+        "pendingApplications": {
+          "title": "Owner applications pending review",
+          "detail": "{count} applications waiting; approve or reject with a reason."
+        },
+        "postReviews": {
+          "title": "Posts pending review",
+          "detail": "Open the queue to approve, request edits with a reason, or reject."
+        },
+        "platformNotifications": {
+          "title": "Platform notifications",
+          "detail": "Compose announcements, preview recipients, and review send history."
+        },
+        "auditLogs": {
+          "title": "Audit logs",
+          "detail": "Inspect admin actions and system data changes."
+        },
+        "owners": {
+          "title": "Owner directory",
+          "detail": "Look up owner accounts, status, and property counts."
+        },
+        "accounts": {
+          "title": "Accounts & permissions",
+          "detail": "Look up platform user accounts and their roles."
+        },
+        "ownerSupport": {
+          "title": "Owner support"
+        }
+      },
+      "definitions": {
+        "title": "Metric definitions",
+        "roomTerm": "Room",
+        "roomDef": "the rentable unit; occupancy rate uses room contracts in effect on {asOf} ({timezone}); maintenance rooms are excluded from rentable rooms.",
+        "residentsTerm": "People present",
+        "residentsDef": "open stays, counted separately from room/bed counts.",
+        "financeTerm": "Rent issued/collected/outstanding",
+        "financeDef": "issued bills for period {period} and confirmed payments; PENDING transfer reports are not counted as collected.",
+        "trendTerm": "Six-period series",
+        "trendDef": "grouped by billing period.",
+        "usersTerm": "Total users/owners/active tenants",
+        "usersDef": "account counts from the Admin API."
+      }
     },
     "tenantPanel": {
       "loadingLabel": "Loading your rental information",
@@ -276,6 +321,13 @@
       "devicesOfflineLabel": "Offline or faulty",
       "devicesOfflineDetail": "{offline} offline · {faulty} need checking",
       "adminFootnote": "Bills and collected amounts here are rent between tenants and landlords, not HeyRoom revenue.",
+      "admin": {
+        "financeTitle": "Rent collection (Tenant → Owner)",
+        "financeDescription": "Period {period} · entire platform · based on issued bills and confirmed payments; not HeyRoom revenue.",
+        "collectedLabel": "Rent collected",
+        "issuedLabel": "Rent issued",
+        "outstandingLabel": "Rent outstanding"
+      },
       "notAvailable": {
         "incidentWorkflow": "incident assignment and lifecycle updates",
         "iotReadings": "direct IoT meter readings",
@@ -347,6 +399,8 @@
     "colAccountStatus": "Account status",
     "colOwnerSince": "Granted Owner capability",
     "colProperties": "Properties",
+    "colActions": "Actions",
+    "supportAction": "Support",
     "noName": "Name not provided",
     "noPhone": "No phone number",
     "statuses": {

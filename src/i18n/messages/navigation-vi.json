@@ -12,14 +12,14 @@
   },
   "items": {
     "overview": "Tổng quan",
-    "platformOverview": "Tổng quan nền tảng",
+    "platformOverview": "Tổng quan",
     "operations": "VẬN HÀNH",
     "content": "NỘI DUNG",
     "system": "HỆ THỐNG",
-    "ownerUsers": "CHỦ TRỌ & NGƯỜI DÙNG",
-    "leaseRecords": "HỒ SƠ THUÊ",
-    "rentCollection": "THU TIỀN THUÊ",
-    "platformOperations": "VẬN HÀNH NỀN TẢNG",
+    "ownerUsers": "Chủ trọ và người dùng",
+    "leaseRecords": "Hồ sơ thuê",
+    "rentCollection": "Thu tiền thuê",
+    "platformOperations": "Vận hành nền tảng",
     "rentalAssets": "Tài sản cho thuê",
     "billsSection": "Hóa đơn",
     "incidentsSection": "Sự cố",
@@ -62,7 +62,10 @@
     "systemSettings": "Cấu hình hệ thống",
     "auditLogs": "Nhật ký hệ thống",
     "auditLogsAdmin": "Nhật ký kiểm toán",
-    "meterReadings": "Chỉ số điện nước"
+    "meterReadings": "Chỉ số điện nước",
+    "ownerSupport": "Hỗ trợ chủ trọ",
+    "supportCases": "Ca hỗ trợ",
+    "supportChat": "Chat hỗ trợ"
   },
   "unavailable": {
     "label": "Chưa khả dụng",
@@ -76,7 +79,10 @@
       "paymentReminders": "Nhắc nợ",
       "roomCheckout": "Trả phòng",
       "issues": "Vấn đề",
-      "meterReadings": "Chỉ số điện nước"
+      "meterReadings": "Chỉ số điện nước",
+      "ownerSupport": "Hỗ trợ chủ trọ",
+      "supportChat": "Chat hỗ trợ",
+      "apartments": "Căn hộ (cũ)"
     },
     "reasons": {
       "incidents": "Chưa có API sự cố ở máy chủ.",
@@ -85,7 +91,10 @@
       "paymentReminders": "Nhắc nợ tự động chưa có API và lịch chạy.",
       "roomCheckout": "Quy trình trả phòng chưa có API.",
       "issues": "Trang này đang dùng dữ liệu mẫu.",
-      "meterReadings": "Chỉ số điện nước hiện chỉ xem trên hóa đơn đã phát hành."
+      "meterReadings": "Chỉ số điện nước hiện chỉ xem trên hóa đơn đã phát hành.",
+      "ownerSupport": "Phiên hỗ trợ có giới hạn (đồng ý của Chủ trọ, phạm vi một cơ sở, thời hạn, audit) chưa có hợp đồng API được nghiệm thu.",
+      "supportChat": "Chưa có API nhắn tin hai chiều.",
+      "apartments": "Màn hình kế thừa không có API tương ứng; HeyRoom dùng Cơ sở → Dãy → Phòng."
     },
     "conditions": {
       "incidents": "Mở khi API sự cố, phân quyền và kiểm thử đạt.",
@@ -94,7 +103,10 @@
       "paymentReminders": "Mở khi API nhắc nợ và scheduler được nghiệm thu.",
       "roomCheckout": "Mở khi API trả phòng gắn với hợp đồng được nghiệm thu.",
       "issues": "Mở cùng module sự cố.",
-      "meterReadings": "Mở khi có API quản lý đồng hồ."
+      "meterReadings": "Mở khi có API quản lý đồng hồ.",
+      "ownerSupport": "Mở khi quyền hỗ trợ riêng, đồng ý/thu hồi, hết hạn và audit đều qua kiểm thử. Trong lúc chờ, liên hệ Chủ trọ qua trang Liên hệ.",
+      "supportChat": "Mở khi có luồng nhắn tin hai chiều gắn với ca hỗ trợ.",
+      "apartments": "Không có kế hoạch mở; dùng Cơ sở và Phòng."
     }
   },
   "workspace": {

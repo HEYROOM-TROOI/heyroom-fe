@@ -153,7 +153,52 @@
       "residentsDetail": "Resident đang hoạt động",
       "pendingApplicationsLabel": "Hồ sơ chủ trọ chờ duyệt",
       "pendingApplicationsDetail": "Owner application trạng thái PENDING",
-      "footnote": "Dữ liệu thanh toán ở phần này là tiền thuê tenant trả cho chủ trọ. Đây không phải doanh thu dịch vụ của HeyRoom."
+      "footnote": "Dữ liệu thanh toán ở phần này là tiền thuê tenant trả cho chủ trọ. Đây không phải doanh thu dịch vụ của HeyRoom.",
+      "usersSectionTitle": "Người dùng nền tảng",
+      "queueTitle": "Việc cần xử lý",
+      "queue": {
+        "openList": "Mở danh sách →",
+        "pendingApplications": {
+          "title": "Hồ sơ đăng ký Chủ trọ chờ duyệt",
+          "detail": "{count} hồ sơ đang chờ; duyệt hoặc từ chối có lý do."
+        },
+        "postReviews": {
+          "title": "Bài viết chờ duyệt",
+          "detail": "Mở hàng đợi để duyệt, yêu cầu sửa có lý do hoặc từ chối."
+        },
+        "platformNotifications": {
+          "title": "Thông báo nền tảng",
+          "detail": "Soạn thông báo, xem trước người nhận và tra lịch sử gửi."
+        },
+        "auditLogs": {
+          "title": "Nhật ký audit",
+          "detail": "Tra cứu hành động quản trị và thay đổi dữ liệu hệ thống."
+        },
+        "owners": {
+          "title": "Danh bạ Chủ trọ",
+          "detail": "Tra cứu tài khoản Chủ trọ, trạng thái và số cơ sở."
+        },
+        "accounts": {
+          "title": "Tài khoản & phân quyền",
+          "detail": "Tra cứu tài khoản và vai trò người dùng trên nền tảng."
+        },
+        "ownerSupport": {
+          "title": "Hỗ trợ chủ trọ"
+        }
+      },
+      "definitions": {
+        "title": "Định nghĩa số liệu",
+        "roomTerm": "Phòng",
+        "roomDef": "đơn vị thuê; tỷ lệ lấp đầy tính theo hợp đồng phòng hiệu lực tại ngày {asOf} ({timezone}); phòng bảo trì loại khỏi phòng cho thuê.",
+        "residentsTerm": "Người đang ở",
+        "residentsDef": "lượt ở còn mở, tính riêng với số phòng/giường.",
+        "financeTerm": "Tiền thuê đã phát hành/đã thu/đang nợ",
+        "financeDef": "bill đã phát hành của kỳ {period} và thanh toán đã xác nhận; báo chuyển khoản PENDING chưa tính là đã thu.",
+        "trendTerm": "Chuỗi 6 kỳ",
+        "trendDef": "nhóm theo kỳ bill.",
+        "usersTerm": "Tổng người dùng/Chủ trọ/Người thuê đang hoạt động",
+        "usersDef": "số tài khoản từ API Admin."
+      }
     },
     "tenantPanel": {
       "loadingLabel": "Đang tải thông tin thuê trọ",
@@ -276,6 +321,13 @@
       "devicesOfflineLabel": "Offline hoặc lỗi",
       "devicesOfflineDetail": "{offline} offline · {faulty} cần kiểm tra",
       "adminFootnote": "Các khoản bill và tiền đã thu ở đây là tiền thuê giữa tenant và chủ trọ, không phải doanh thu của HeyRoom.",
+      "admin": {
+        "financeTitle": "Thu tiền thuê (Người thuê → Chủ trọ)",
+        "financeDescription": "Kỳ {period} · toàn nền tảng · tính từ bill đã phát hành và thanh toán đã xác nhận; không phải doanh thu HeyRoom.",
+        "collectedLabel": "Tiền thuê đã thu",
+        "issuedLabel": "Tiền thuê đã phát hành",
+        "outstandingLabel": "Tiền thuê đang nợ"
+      },
       "notAvailable": {
         "incidentWorkflow": "giao việc và cập nhật vòng đời sự cố",
         "iotReadings": "số đo công tơ IoT trực tiếp",
@@ -347,6 +399,8 @@
     "colAccountStatus": "Trạng thái tài khoản",
     "colOwnerSince": "Được cấp quyền Owner",
     "colProperties": "Cơ sở",
+    "colActions": "Thao tác",
+    "supportAction": "Hỗ trợ",
     "noName": "Chưa cập nhật tên",
     "noPhone": "Chưa có số điện thoại",
     "statuses": {

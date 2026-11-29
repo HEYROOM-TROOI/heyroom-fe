@@ -27,6 +27,7 @@ import {
   MessageCircle,
   Trash2,
   Gauge,
+  LifeBuoy,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
@@ -219,6 +220,14 @@ function useNavItems() {
         { label: t("technicianBoard"), href: "/technician-board", icon: Wrench },
         { label: t("systemSettings"), href: "/settings", icon: SlidersHorizontal },
         { label: t("auditLogsAdmin"), href: "/audit-logs", icon: ClipboardList },
+      ],
+    },
+    {
+      label: t("ownerSupport"),
+      icon: LifeBuoy,
+      children: [
+        { label: t("supportCases"), href: "/support-cases", icon: LifeBuoy },
+        { label: t("supportChat"), href: "/support-chat", icon: MessageCircle },
       ],
     },
   ];

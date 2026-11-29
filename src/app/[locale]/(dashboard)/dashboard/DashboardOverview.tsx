@@ -108,54 +108,57 @@ export default function DashboardOverview() {
         </div>
       ) : null}
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {actions.map((action) => {
-          const Icon = action.icon;
-          const unavailable = unavailableFeatureFor(action.href);
-          if (unavailable) {
+      {/* Admin gets the ops queue inside AdminDashboardPanel instead. */}
+      {role === "admin" ? null : (
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {actions.map((action) => {
+            const Icon = action.icon;
+            const unavailable = unavailableFeatureFor(action.href);
+            if (unavailable) {
+              return (
+                <div
+                  key={action.href}
+                  aria-disabled="true"
+                  className="rounded-2xl border border-slate-200 bg-slate-50 p-5"
+                >
+                  <span className="flex size-11 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+                    <Icon className="size-5" aria-hidden="true" />
+                  </span>
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <h2 className="text-base font-semibold text-slate-500">
+                      {t(`overview.workspace.${role}.actions.${action.key}.title`)}
+                    </h2>
+                    <UnavailableBadge />
+                  </div>
+                  <p className="mt-2 text-sm leading-6 text-slate-500">
+                    {t(`overview.workspace.${role}.actions.${action.key}.description`)}
+                  </p>
+                  <p className="mt-2 text-xs leading-5 text-slate-400">
+                    {tUnavailable(`reasons.${unavailable.key}`)}
+                  </p>
+                </div>
+              );
+            }
             return (
-              <div
+              <Link
                 key={action.href}
-                aria-disabled="true"
-                className="rounded-2xl border border-slate-200 bg-slate-50 p-5"
+                href={workspaceHref(role, action.href)}
+                className="group rounded-2xl border border-slate-200 bg-white p-5 transition duration-200 hover:-translate-y-0.5 hover:border-[#b7c8df] hover:shadow-[0_16px_35px_-26px_rgba(18,59,112,0.5)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
               >
-                <span className="flex size-11 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+                <span className="flex size-11 items-center justify-center rounded-xl bg-[#edf3fb] text-[#123b70] transition group-hover:bg-[#123b70] group-hover:text-white">
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
-                <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <h2 className="text-base font-semibold text-slate-500">
-                    {t(`overview.workspace.${role}.actions.${action.key}.title`)}
-                  </h2>
-                  <UnavailableBadge />
-                </div>
-                <p className="mt-2 text-sm leading-6 text-slate-500">
+                <h2 className="mt-4 text-base font-semibold text-slate-900">
+                  {t(`overview.workspace.${role}.actions.${action.key}.title`)}
+                </h2>
+                <p className="mt-2 text-sm leading-6 text-slate-600">
                   {t(`overview.workspace.${role}.actions.${action.key}.description`)}
                 </p>
-                <p className="mt-2 text-xs leading-5 text-slate-400">
-                  {tUnavailable(`reasons.${unavailable.key}`)}
-                </p>
-              </div>
+              </Link>
             );
-          }
-          return (
-            <Link
-              key={action.href}
-              href={workspaceHref(role, action.href)}
-              className="group rounded-2xl border border-slate-200 bg-white p-5 transition duration-200 hover:-translate-y-0.5 hover:border-[#b7c8df] hover:shadow-[0_16px_35px_-26px_rgba(18,59,112,0.5)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
-            >
-              <span className="flex size-11 items-center justify-center rounded-xl bg-[#edf3fb] text-[#123b70] transition group-hover:bg-[#123b70] group-hover:text-white">
-                <Icon className="size-5" aria-hidden="true" />
-              </span>
-              <h2 className="mt-4 text-base font-semibold text-slate-900">
-                {t(`overview.workspace.${role}.actions.${action.key}.title`)}
-              </h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600">
-                {t(`overview.workspace.${role}.actions.${action.key}.description`)}
-              </p>
-            </Link>
-          );
-        })}
-      </div>
+          })}
+        </div>
+      )}
     </section>
   );
 }

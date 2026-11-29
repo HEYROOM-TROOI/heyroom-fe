@@ -10,6 +10,8 @@ import { getProfile } from "@/api/endpoints/authentication";
 import { mapPublicUser } from "@/lib/auth/user-mapper";
 import type { UserRole } from "@/lib/types/user";
 import { workspaceFallbackPath, workspaceFromPath } from "@/lib/auth/workspace-routes";
+import { unavailableFeatureFor } from "@/lib/navigation/unavailable-features";
+import { UnavailableFeaturePage } from "@/components/layout/unavailable-feature-page";
 
 export default function DashboardLayoutClient({
   children,
@@ -85,6 +87,8 @@ export default function DashboardLayoutClient({
   if (sessionState === "unauthenticated" || workspaceForbidden || !isAuthenticated)
     return null;
 
+  const unavailableFeature = unavailableFeatureFor(pathname);
+
   return (
     <div className="flex h-screen w-screen overflow-hidden">
       <Sidebar mobileOpen={mobileMenuOpen} onMobileClose={() => setMobileMenuOpen(false)} />
@@ -94,7 +98,13 @@ export default function DashboardLayoutClient({
           className="h-full flex-1 overflow-y-auto p-4 md:p-6"
           style={{ background: "var(--canvas)" }}
         >
-          <div className="mx-auto max-w-[1600px]">{children}</div>
+          <div className="mx-auto max-w-[1600px]">
+            {unavailableFeature ? (
+              <UnavailableFeaturePage feature={unavailableFeature.key} />
+            ) : (
+              children
+            )}
+          </div>
         </main>
       </div>
     </div>

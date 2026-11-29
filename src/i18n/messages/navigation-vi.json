@@ -61,7 +61,41 @@
     "settings": "Cấu hình",
     "systemSettings": "Cấu hình hệ thống",
     "auditLogs": "Nhật ký hệ thống",
-    "auditLogsAdmin": "Nhật ký kiểm toán"
+    "auditLogsAdmin": "Nhật ký kiểm toán",
+    "meterReadings": "Chỉ số điện nước"
+  },
+  "unavailable": {
+    "label": "Chưa khả dụng",
+    "ariaSuffix": "Chưa khả dụng",
+    "backToDashboard": "Về trang tổng quan",
+    "conditionTitle": "Điều kiện mở",
+    "features": {
+      "incidents": "Sự cố",
+      "incidentTypes": "Loại sự cố",
+      "technicianBoard": "Bảng kỹ thuật viên",
+      "paymentReminders": "Nhắc nợ",
+      "roomCheckout": "Trả phòng",
+      "issues": "Vấn đề",
+      "meterReadings": "Chỉ số điện nước"
+    },
+    "reasons": {
+      "incidents": "Chưa có API sự cố ở máy chủ.",
+      "incidentTypes": "Chưa có API loại sự cố.",
+      "technicianBoard": "Chưa có API phân công kỹ thuật.",
+      "paymentReminders": "Nhắc nợ tự động chưa có API và lịch chạy.",
+      "roomCheckout": "Quy trình trả phòng chưa có API.",
+      "issues": "Trang này đang dùng dữ liệu mẫu.",
+      "meterReadings": "Chỉ số điện nước hiện chỉ xem trên hóa đơn đã phát hành."
+    },
+    "conditions": {
+      "incidents": "Mở khi API sự cố, phân quyền và kiểm thử đạt.",
+      "incidentTypes": "Mở cùng module sự cố.",
+      "technicianBoard": "Mở sau module sự cố và phân quyền kỹ thuật viên.",
+      "paymentReminders": "Mở khi API nhắc nợ và scheduler được nghiệm thu.",
+      "roomCheckout": "Mở khi API trả phòng gắn với hợp đồng được nghiệm thu.",
+      "issues": "Mở cùng module sự cố.",
+      "meterReadings": "Mở khi có API quản lý đồng hồ."
+    }
   },
   "workspace": {
     "admin": {
@@ -77,7 +111,7 @@
     "staff": {
       "title": "Không gian nhân viên",
       "description": "Công việc theo phạm vi được giao",
-      "action": "Xem công việc"
+      "action": "Xem phòng"
     },
     "tenant": {
       "title": "Không gian người thuê",

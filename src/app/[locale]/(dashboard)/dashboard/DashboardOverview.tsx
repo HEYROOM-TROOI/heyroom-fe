@@ -17,6 +17,8 @@ import { useTranslations } from "next-intl";
 import { useAuthStore } from "@/lib/stores";
 import type { UserRole } from "@/lib/types/user";
 import { workspaceFromPath, workspaceHref } from "@/lib/auth/workspace-routes";
+import { unavailableFeatureFor } from "@/lib/navigation/unavailable-features";
+import { UnavailableBadge } from "@/components/ui/unavailable-badge";
 import { OwnerDashboardPanel } from "./_components/OwnerDashboardPanel";
 import { AdminDashboardPanel } from "./_components/AdminDashboardPanel";
 import { TenantDashboardPanel } from "./_components/TenantDashboardPanel";
@@ -66,6 +68,7 @@ const workspaceContent: Record<UserRole, { actions: WorkspaceAction[] }> = {
 
 export default function DashboardOverview() {
   const t = useTranslations("dashboard");
+  const tUnavailable = useTranslations("navigation.unavailable");
   const pathname = usePathname();
   const user = useAuthStore((state) => state.user);
   const role = workspaceFromPath(pathname) ?? user?.primaryRole ?? user?.role;
@@ -108,6 +111,32 @@ export default function DashboardOverview() {
       <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {actions.map((action) => {
           const Icon = action.icon;
+          const unavailable = unavailableFeatureFor(action.href);
+          if (unavailable) {
+            return (
+              <div
+                key={action.href}
+                aria-disabled="true"
+                className="rounded-2xl border border-slate-200 bg-slate-50 p-5"
+              >
+                <span className="flex size-11 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+                  <Icon className="size-5" aria-hidden="true" />
+                </span>
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <h2 className="text-base font-semibold text-slate-500">
+                    {t(`overview.workspace.${role}.actions.${action.key}.title`)}
+                  </h2>
+                  <UnavailableBadge />
+                </div>
+                <p className="mt-2 text-sm leading-6 text-slate-500">
+                  {t(`overview.workspace.${role}.actions.${action.key}.description`)}
+                </p>
+                <p className="mt-2 text-xs leading-5 text-slate-400">
+                  {tUnavailable(`reasons.${unavailable.key}`)}
+                </p>
+              </div>
+            );
+          }
           return (
             <Link
               key={action.href}

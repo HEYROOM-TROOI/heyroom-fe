@@ -1,7 +1,7 @@
 import { ROLE_DASHBOARD_ROUTES, type UserRole } from "@/lib/types/user";
 import { isAppLocale } from "@/i18n/routing";
 
-const WORKSPACE_ROLES = [
+export const WORKSPACE_ROLES = [
   "admin",
   "owner",
   "staff",

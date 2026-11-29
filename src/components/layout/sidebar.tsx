@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   LayoutDashboard,
   Users,
@@ -26,15 +26,18 @@ import {
   MoreHorizontal,
   MessageCircle,
   Trash2,
+  Gauge,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import type { NavItem, NavGroup } from "./types";
+import type { NavItem, NavGroup, NavLeaf } from "./types";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useAuthStore } from "@/lib/stores";
 import type { UserRole } from "@/lib/types";
 import { workspaceFromPath, workspaceHref } from "@/lib/auth/workspace-routes";
 import { usePropertyInquiries } from "@/lib/api/public-marketplace";
+import { unavailableFeatureFor } from "@/lib/navigation/unavailable-features";
+import { UnavailableBadge } from "@/components/ui/unavailable-badge";
 
 const isSeparator = (item: NavItem): item is { type: "separator"; label: string } =>
   "type" in item && item.type === "separator";
@@ -122,6 +125,7 @@ function useNavItems() {
         { label: t("bills"), href: "/bills", icon: FileText },
         { label: t("payments"), href: "/payments", icon: CreditCard },
         { label: t("paymentReminders"), href: "/payment-reminders", icon: AlarmClock },
+        { label: t("meterReadings"), href: "/meter-readings", icon: Gauge },
       ],
     },
     {
@@ -219,7 +223,47 @@ function useNavItems() {
     },
   ];
 
-  return { items, adminItems };
+  return { items: markUnavailable(items), adminItems: markUnavailable(adminItems) };
+}
+
+/** Tags nav leaves whose route has no backend API yet with its feature key. */
+function markUnavailable(navItems: NavItem[]): NavItem[] {
+  const markLeaf = (leaf: NavLeaf): NavLeaf => {
+    const key = unavailableFeatureFor(leaf.href)?.key;
+    return key ? { ...leaf, unavailable: key } : leaf;
+  };
+  return navItems.map((item) =>
+    isGroup(item)
+      ? { ...item, children: item.children.map(markLeaf) }
+      : isSeparator(item)
+        ? item
+        : markLeaf(item),
+  );
+}
+
+function UnavailableLeafButton({ item, compact }: { item: NavLeaf; compact?: boolean }) {
+  const t = useTranslations("navigation.unavailable");
+  const reasonId = useId();
+  const reason = item.unavailable ? t(`reasons.${item.unavailable}`) : "";
+  return (
+    <button
+      type="button"
+      aria-disabled="true"
+      aria-describedby={reasonId}
+      title={reason}
+      className={cn(
+        "flex w-full cursor-not-allowed items-center rounded-lg text-sm font-medium text-slate-400",
+        compact ? "gap-2.5 px-3 py-2" : "gap-3 px-3 py-2.5",
+      )}
+    >
+      {item.icon && <item.icon className={cn("shrink-0", compact ? "h-4 w-4" : "h-5 w-5")} />}
+      <span className="flex-1 text-left">{item.label}</span>
+      <UnavailableBadge />
+      <span id={reasonId} className="sr-only">
+        {reason}
+      </span>
+    </button>
+  );
 }
 
 function NavItemRow({
@@ -237,6 +281,7 @@ function NavItemRow({
 }) {
   const pathname = usePathname();
   const tSidebar = useTranslations("navigation.sidebar");
+  const tUnavailable = useTranslations("navigation.unavailable");
   const submenuKey = `${depth}-${item.label}`;
 
   if (isSeparator(item)) {
@@ -260,7 +305,11 @@ function NavItemRow({
 
   if (isGroup(item)) {
     const activeChildHref = item.children
-      .filter((child) => pathname === child.href || pathname.startsWith(child.href + "/"))
+      .filter(
+        (child) =>
+          !child.unavailable &&
+          (pathname === child.href || pathname.startsWith(child.href + "/")),
+      )
       .sort((left, right) => right.href.length - left.href.length)[0]?.href;
     const isGroupActive =
       Boolean(activeChildHref) ||
@@ -272,9 +321,27 @@ function NavItemRow({
     const isOpen = openSubmenu === submenuKey;
 
     if (collapsed) {
+      const firstAvailable = item.children.find((child) => !child.unavailable);
+      if (!firstAvailable) {
+        return (
+          <button
+            type="button"
+            aria-disabled="true"
+            title={`${item.label} · ${tUnavailable("ariaSuffix")}`}
+            aria-label={`${item.label} · ${tUnavailable("ariaSuffix")}`}
+            className="relative mx-auto flex cursor-not-allowed items-center justify-center rounded-lg p-2.5 text-slate-400"
+          >
+            <item.icon className="h-5 w-5 shrink-0" />
+            <span
+              aria-hidden="true"
+              className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-red-600"
+            />
+          </button>
+        );
+      }
       return (
         <Link
-          href={item.children[0].href}
+          href={firstAvailable.href}
           title={item.label}
           className="mx-auto flex items-center justify-center rounded-lg p-2.5 transition-colors"
           style={
@@ -334,6 +401,9 @@ function NavItemRow({
         {isOpen && (
           <div className="mt-1 ml-9 flex flex-col gap-1">
             {item.children.map((child) => {
+              if (child.unavailable) {
+                return <UnavailableLeafButton key={child.href} item={child} compact />;
+              }
               const childActive = activeChildHref === child.href;
               return (
                 <Link
@@ -366,6 +436,27 @@ function NavItemRow({
         )}
       </div>
     );
+  }
+
+  if (item.unavailable) {
+    if (collapsed) {
+      return (
+        <button
+          type="button"
+          aria-disabled="true"
+          title={`${item.label} · ${tUnavailable("ariaSuffix")}`}
+          aria-label={`${item.label} · ${tUnavailable("ariaSuffix")}`}
+          className="relative mx-auto flex cursor-not-allowed items-center justify-center rounded-lg p-2.5 text-slate-400"
+        >
+          {item.icon && <item.icon className="h-5 w-5 shrink-0" />}
+          <span
+            aria-hidden="true"
+            className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-red-600"
+          />
+        </button>
+      );
+    }
+    return <UnavailableLeafButton item={item} />;
   }
 
   const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
@@ -486,7 +577,7 @@ export function Sidebar({
     staff: {
       titleKey: "workspace.staff.title",
       descriptionKey: "workspace.staff.description",
-      href: "/incidents",
+      href: "/rooms",
       actionKey: "workspace.staff.action",
     },
     tenant: {

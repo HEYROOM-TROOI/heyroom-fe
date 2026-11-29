@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Edit3, ExternalLink, EyeOff, MapPin, Megaphone, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -18,12 +19,30 @@ import { useDebounce } from "@/lib/hooks/use-debounce";
 import { toast } from "@/lib/utils/toast";
 import { ListingFormDialog } from "./_components/ListingFormDialog";
 
+const LISTING_STATUSES: readonly string[] = ["DRAFT", "PUBLISHED", "ARCHIVED"];
+
 export default function PropertyListingsPage() {
+  const searchParams = useSearchParams();
+  const statusParam = searchParams.get("status");
+  const initialStatus =
+    statusParam && LISTING_STATUSES.includes(statusParam)
+      ? (statusParam as ManagedListingStatus)
+      : "";
+  return (
+    <PropertyListingsPageInner key={searchParams.toString()} initialStatus={initialStatus} />
+  );
+}
+
+function PropertyListingsPageInner({
+  initialStatus,
+}: {
+  initialStatus: ManagedListingStatus | "";
+}) {
   const t = useTranslations("properties.propertyListings");
   const tProperties = useTranslations("properties.properties");
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<ManagedListingStatus | "">("");
+  const [status, setStatus] = useState<ManagedListingStatus | "">(initialStatus);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<ManagedPropertyListing | null>(null);
   const debouncedSearch = useDebounce(search, 350);

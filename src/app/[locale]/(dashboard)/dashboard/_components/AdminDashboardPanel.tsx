@@ -10,7 +10,9 @@ import {
   ClipboardCheck,
   ClipboardList,
   HandCoins,
+  Inbox,
   LifeBuoy,
+  Megaphone,
   PieChart,
   ReceiptText,
   TrendingUp,
@@ -21,7 +23,6 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { getAdminDashboard } from "@/lib/api/dashboard";
 import { listOwnerApplications } from "@/lib/api/owner-applications";
-import { getAuditDeadLetters } from "@/api/endpoints/audit-logs";
 import { billingQueryKeys, getBillingPayments } from "@/lib/api/billing";
 import { useFormat } from "@/lib/i18n/use-format";
 import { workspaceHref } from "@/lib/auth/workspace-routes";
@@ -62,6 +63,8 @@ const primaryButtonClass = `${actionButtonClass} bg-[#2563eb] text-white hover:b
 export function AdminDashboardPanel() {
   const t = useTranslations("dashboard");
   const tBilling = useTranslations("billing");
+  const tContent = useTranslations("content");
+  const tListings = useTranslations("properties.propertyListings");
   const tUnavailable = useTranslations("navigation.unavailable");
   const fmt = useFormat();
   const [period, setPeriod] = useState(currentPeriod);
@@ -81,12 +84,6 @@ export function AdminDashboardPanel() {
     queryFn: ({ signal }) => getBillingPayments({ page: 1, pageSize: 6 }, signal),
     staleTime: 30_000,
   });
-  // AD-06: only needs the count — the queue warns when dead letters exist.
-  const deadLettersQuery = useQuery({
-    queryKey: ["/api/v1/audit-dead-letters", { dashboard: "admin" }],
-    queryFn: ({ signal }) => getAuditDeadLetters({ page: 1, pageSize: 1 }, signal),
-    staleTime: 30_000,
-  });
 
   if (query.isLoading)
     return <DashboardLoading label={t("overview.adminPanel.loadingLabel")} />;
@@ -100,13 +97,38 @@ export function AdminDashboardPanel() {
       key: "pendingApplications",
       href: "/owner-applications",
       count: data.platform.pending_owner_applications,
+      sub: data.platform.oldest_pending_owner_application_at
+        ? t("overview.adminPanel.queue.pendingApplications.oldest", {
+            date: fmt.date(data.platform.oldest_pending_owner_application_at),
+          })
+        : undefined,
     },
-    { key: "postReviews", href: "/post-reviews" },
+    { key: "postReviews", href: "/post-reviews", count: data.content.pending_post_reviews },
+    {
+      key: "inquiriesPending",
+      href: "/property-inquiries?status=PENDING",
+      count: data.marketplace.inquiries.by_status.PENDING,
+    },
+    {
+      key: "contractsPendingSignature",
+      href: "/contracts?status=PENDING_SIGNATURE",
+      count: data.contracts.pending_signature,
+    },
+    {
+      key: "contractsSigned",
+      href: "/contracts?status=SIGNED",
+      count: data.contracts.signed_awaiting_activation,
+    },
+    {
+      key: "contractsEnding",
+      href: `/contracts?expiring_within_days=${data.contracts.window_days}`,
+      count: data.contracts.ending_within_window,
+    },
     { key: "platformNotifications", href: "/platform-notifications" },
     { key: "auditLogs", href: "/audit-logs" },
     { key: "owners", href: "/owners" },
     { key: "accounts", href: "/accounts" },
-  ] as const;
+  ];
 
   const occupancyBars = [...data.property_occupancy]
     .sort(
@@ -342,6 +364,85 @@ export function AdminDashboardPanel() {
         </Panel>
       </div>
 
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Panel
+          title={t("overview.adminPanel.panelInquiries")}
+          icon={Inbox}
+          href={workspaceHref("admin", "/property-inquiries")}
+          hrefLabel={t("overview.adminPanel.panelInquiries")}
+        >
+          <ul className="divide-y divide-slate-100 px-5 py-2">
+            {(["PENDING", "ACCEPTED", "DECLINED", "COMPLETED"] as const).map((status) => (
+              <li key={status} className="py-2.5">
+                <ListRow
+                  title={tContent(`propertyInquiries.status.${status}`)}
+                  href={workspaceHref("admin", `/property-inquiries?status=${status}`)}
+                  right={
+                    <span
+                      className={
+                        status === "PENDING" &&
+                        data.marketplace.inquiries.by_status[status] > 0
+                          ? "text-sm font-bold text-amber-600"
+                          : "text-sm font-semibold text-slate-700"
+                      }
+                    >
+                      {data.marketplace.inquiries.by_status[status]}
+                    </span>
+                  }
+                />
+              </li>
+            ))}
+          </ul>
+          {data.marketplace.inquiries.oldest_pending_at ? (
+            <p className="border-t border-slate-100 px-5 py-3 text-xs text-slate-500">
+              {t("overview.adminPanel.inquiriesOldest", {
+                date: fmt.dateTime(data.marketplace.inquiries.oldest_pending_at),
+              })}
+            </p>
+          ) : null}
+        </Panel>
+        <Panel
+          title={t("overview.adminPanel.panelListings")}
+          icon={Megaphone}
+          href={workspaceHref("admin", "/property-listings")}
+          hrefLabel={t("overview.adminPanel.panelListings")}
+        >
+          <ul className="divide-y divide-slate-100 px-5 py-2">
+            {(["DRAFT", "PUBLISHED", "ARCHIVED"] as const).map((status) => (
+              <li key={status} className="py-2.5">
+                <ListRow
+                  title={tListings(`status.${status}`)}
+                  href={workspaceHref("admin", `/property-listings?status=${status}`)}
+                  right={
+                    <span className="text-sm font-semibold text-slate-700">
+                      {data.marketplace.listings[status]}
+                    </span>
+                  }
+                />
+              </li>
+            ))}
+            {data.marketplace.listings.published_without_rentable_room > 0 ? (
+              <li className="py-2.5">
+                <ListRow
+                  title={
+                    <span className="inline-flex flex-wrap items-center gap-2 text-amber-700">
+                      <CircleAlert className="size-4" aria-hidden="true" />
+                      {t("overview.adminPanel.listingsPublishedWithoutRoom")}
+                    </span>
+                  }
+                  href={workspaceHref("admin", "/property-listings?status=PUBLISHED")}
+                  right={
+                    <span className="text-sm font-bold text-amber-600">
+                      {data.marketplace.listings.published_without_rentable_room}
+                    </span>
+                  }
+                />
+              </li>
+            ) : null}
+          </ul>
+        </Panel>
+      </div>
+
       <div className="grid gap-4 lg:grid-cols-3">
         <Panel title={t("overview.adminPanel.queueTitle")} icon={ClipboardList}>
           <ul className="divide-y divide-slate-100 px-5 py-2">
@@ -349,6 +450,7 @@ export function AdminDashboardPanel() {
               <li key={row.key} className="py-2.5">
                 <ListRow
                   title={t(`overview.adminPanel.queue.${row.key}.title`)}
+                  sub={"sub" in row ? row.sub : undefined}
                   href={workspaceHref("admin", row.href)}
                   right={
                     "count" in row && row.count !== undefined ? (
@@ -368,14 +470,31 @@ export function AdminDashboardPanel() {
                 />
               </li>
             ))}
-            {(deadLettersQuery.data?.data?.count ?? 0) > 0 ? (
+            {data.notifications.failed_7d + data.notifications.expired_7d > 0 ? (
+              <li className="py-2.5">
+                <ListRow
+                  title={
+                    <span className="inline-flex flex-wrap items-center gap-2 text-amber-700">
+                      <CircleAlert className="size-4" aria-hidden="true" />
+                      {t("overview.adminPanel.queue.notificationFailures.title", {
+                        failed: data.notifications.failed_7d,
+                        expired: data.notifications.expired_7d,
+                      })}
+                    </span>
+                  }
+                  href={workspaceHref("admin", "/platform-notifications")}
+                  right={<ArrowUpRight className="size-4 text-amber-500" aria-hidden="true" />}
+                />
+              </li>
+            ) : null}
+            {data.audit.dead_letters > 0 ? (
               <li className="py-2.5">
                 <ListRow
                   title={
                     <span className="inline-flex flex-wrap items-center gap-2 text-amber-700">
                       <CircleAlert className="size-4" aria-hidden="true" />
                       {t("overview.adminPanel.queue.deadLetters.title", {
-                        count: deadLettersQuery.data?.data?.count ?? 0,
+                        count: data.audit.dead_letters,
                       })}
                     </span>
                   }

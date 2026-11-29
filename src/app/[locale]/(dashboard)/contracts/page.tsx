@@ -812,7 +812,10 @@ export default function ContractsPage() {
   const canDownload = isAdmin || canManage || roles.includes("tenant");
   const isTenantWorkspace = pathname.startsWith("/tenant/");
   const [page, setPage] = useState(1);
-  const [status, setStatus] = useState<ContractStatus | "">("");
+  const [status, setStatus] = useState<ContractStatus | "">(() => {
+    const param = searchParams.get("status");
+    return param && param in statusLabelKeys ? (param as ContractStatus) : "";
+  });
   const [propertyId, setPropertyId] = useState(() => searchParams.get("property_id") ?? "");
   const [roomId, setRoomId] = useState(() => searchParams.get("room_id") ?? "");
   const [residentId, setResidentId] = useState(() => searchParams.get("resident_id") ?? "");

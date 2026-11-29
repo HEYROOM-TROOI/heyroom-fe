@@ -6,6 +6,7 @@ import { useState, type CSSProperties } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Bar, BarChart, Cell, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import {
+  AlertTriangle,
   Banknote,
   Building2,
   ClipboardList,
@@ -18,7 +19,13 @@ import { getOwnerDashboard } from "@/lib/api/dashboard";
 import { useAuthStore } from "@/lib/stores";
 import { useGetRooms } from "@/api/endpoints/room";
 import type { Room } from "@/api/models/room";
-import { billingQueryKeys, getBillingPayments } from "@/lib/api/billing";
+import {
+  billingQueryKeys,
+  getBillingBills,
+  getBillingPayments,
+  getBillingSettings,
+} from "@/lib/api/billing";
+import { listContracts } from "@/lib/api/contracts";
 import { workspaceHref } from "@/lib/auth/workspace-routes";
 import { useFormat } from "@/lib/i18n/use-format";
 import { cn } from "@/lib/utils";
@@ -124,6 +131,47 @@ export function OwnerDashboardPanel() {
       ),
     staleTime: 30_000,
   });
+  const pendingSignatureQuery = useQuery({
+    queryKey: [
+      "/api/v1/contracts",
+      { dashboard: "owner", status: "PENDING_SIGNATURE", propertyId: propertyId || null },
+    ],
+    queryFn: () =>
+      listContracts({
+        page: 1,
+        pageSize: 1,
+        status: "PENDING_SIGNATURE",
+        ...(propertyId ? { property_id: propertyId } : {}),
+      }),
+    staleTime: 30_000,
+  });
+  const draftBillsQuery = useQuery({
+    queryKey: [
+      ...billingQueryKeys.bills,
+      { dashboard: "owner", status: "DRAFT", propertyId: propertyId || null, period },
+    ],
+    queryFn: ({ signal }) =>
+      getBillingBills(
+        {
+          page: 1,
+          pageSize: 1,
+          status: "DRAFT",
+          period,
+          ...(propertyId ? { property_id: propertyId } : {}),
+        },
+        signal,
+      ),
+    staleTime: 30_000,
+  });
+  // OW-09: only fires for a single selected property — never for "Tất cả cơ sở".
+  const billingSettingsQuery = useQuery({
+    queryKey: propertyId
+      ? billingQueryKeys.settings(propertyId)
+      : ["billing-settings", "none"],
+    queryFn: ({ signal }) => getBillingSettings(propertyId, signal),
+    enabled: Boolean(propertyId),
+    staleTime: 30_000,
+  });
 
   const user = useAuthStore((state) => state.user);
 
@@ -183,7 +231,41 @@ export function OwnerDashboardPanel() {
       active: data.actions.signed_future_contracts > 0,
       href: dash("/contracts"),
     },
+    {
+      key: "contractsPendingSignature",
+      value: fmt.number(pendingSignatureQuery.data?.data?.count ?? 0),
+      active: (pendingSignatureQuery.data?.data?.count ?? 0) > 0,
+      href: dash("/contracts", { status: "PENDING_SIGNATURE", ...scoped }),
+    },
+    {
+      key: "draftBills",
+      value: fmt.number(draftBillsQuery.data?.data?.count ?? 0),
+      active: (draftBillsQuery.data?.data?.count ?? 0) > 0,
+      href: dash("/bills", { status: "DRAFT", period, ...scoped }),
+    },
   ];
+
+  // OW-09: billing-settings warnings. The BE returns defaults with null
+  // fields when settings were never saved, so `null` data means "not
+  // configured", and a failed request stays silent rather than erroring.
+  const billingSettings = billingSettingsQuery.data?.data ?? null;
+  const configWarnings = (
+    [
+      {
+        key: "missingBankInfo",
+        warn:
+          !billingSettings?.bank_bin ||
+          !billingSettings?.bank_account_number ||
+          !billingSettings?.bank_account_name,
+      },
+      {
+        key: "missingUnitPrices",
+        warn:
+          billingSettings?.electricity_unit_price == null ||
+          billingSettings?.water_unit_price == null,
+      },
+    ] as const
+  ).filter((warning) => Boolean(propertyId) && billingSettingsQuery.isSuccess && warning.warn);
 
   const helpBanner = (
     <aside className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-[0_1px_2px_rgba(16,24,40,.04)]">
@@ -275,6 +357,9 @@ export function OwnerDashboardPanel() {
             </Link>
             <Link href={dash("/bills/create")} className={outlineButtonClass}>
               {t("overview.ownerPanel.shortcuts.createBill")}
+            </Link>
+            <Link href={dash("/notifications/create")} className={outlineButtonClass}>
+              {t("overview.ownerPanel.shortcuts.sendNotification")}
             </Link>
             <Link
               href={dash(
@@ -673,6 +758,19 @@ export function OwnerDashboardPanel() {
                         }
                       />
                     )}
+                  </li>
+                ))}
+                {configWarnings.map((warning) => (
+                  <li key={warning.key} className="py-2.5">
+                    <ListRow
+                      title={
+                        <span className="text-amber-700">
+                          {t(`overview.ownerPanel.today.${warning.key}`)}
+                        </span>
+                      }
+                      href={dash("/bills/settings", scoped)}
+                      right={<AlertTriangle className="size-4 text-amber-500" />}
+                    />
                   </li>
                 ))}
               </ul>

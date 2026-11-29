@@ -150,6 +150,10 @@
         "unpaidBills": "Invoices not fully paid",
         "pendingInquiries": "Rental inquiries waiting",
         "signedContracts": "Contracts signed, awaiting start date",
+        "contractsPendingSignature": "Contracts awaiting signature",
+        "draftBills": "Unissued draft invoices",
+        "missingBankInfo": "Bank transfer details missing — tenants won't see how to pay",
+        "missingUnitPrices": "Electricity/water unit prices missing — bills will lack utility charges",
         "view": "View →",
         "nothingToDo": "Nothing to do",
         "done": "Done"
@@ -170,6 +174,7 @@
         "addRoom": "Add room",
         "createBill": "Create invoice",
         "viewPayments": "Review payment reports",
+        "sendNotification": "Notify residents",
         "createListing": "Post a listing"
       },
       "helpTitle": "Need help?",

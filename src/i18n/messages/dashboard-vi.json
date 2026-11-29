@@ -150,6 +150,10 @@
         "unpaidBills": "Hóa đơn chưa thu đủ",
         "pendingInquiries": "Yêu cầu hỏi thuê đang chờ",
         "signedContracts": "Hợp đồng đã ký, chờ ngày bắt đầu",
+        "contractsPendingSignature": "Hợp đồng chờ ký",
+        "draftBills": "Hóa đơn nháp chưa phát hành",
+        "missingBankInfo": "Chưa có thông tin chuyển khoản — người thuê sẽ không thấy cách chuyển khoản",
+        "missingUnitPrices": "Chưa có đơn giá điện/nước — hóa đơn sẽ thiếu tiền điện nước",
         "view": "Xem →",
         "nothingToDo": "Không có việc cần làm",
         "done": "Xong"
@@ -170,6 +174,7 @@
         "addRoom": "Thêm phòng",
         "createBill": "Lập hóa đơn",
         "viewPayments": "Xem báo thanh toán",
+        "sendNotification": "Gửi thông báo cho cư dân",
         "createListing": "Đăng tin cho thuê"
       },
       "helpTitle": "Cần trợ giúp?",

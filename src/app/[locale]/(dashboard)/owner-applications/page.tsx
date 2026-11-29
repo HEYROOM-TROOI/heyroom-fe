@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Building2, Check, RefreshCw, X } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -45,6 +46,7 @@ export default function OwnerApplicationsPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [reloadVersion, setReloadVersion] = useState(0);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     let active = true;
@@ -82,6 +84,8 @@ export default function OwnerApplicationsPage() {
           ? t("ownerApplications.approveSuccess")
           : t("ownerApplications.rejectSuccess"),
       );
+      // Write bypasses useMutation, so the MutationCache hook can't see it.
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       refresh();
     } catch (error) {
       toast.apiError(error, "Không xử lý được yêu cầu.");

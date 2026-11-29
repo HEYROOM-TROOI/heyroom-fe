@@ -808,8 +808,9 @@ export default function ContractsPage() {
   });
   const [expiringDays] = useState<number | null>(() => {
     const param = searchParams.get("expiring_within_days");
-    const parsed = param ? Number.parseInt(param, 10) : Number.NaN;
-    return Number.isInteger(parsed) && parsed >= 1 && parsed <= 365 ? parsed : null;
+    if (!param || !/^\d{1,3}$/.test(param)) return null;
+    const parsed = Number.parseInt(param, 10);
+    return parsed >= 1 && parsed <= 365 ? parsed : null;
   });
   const [propertyId, setPropertyId] = useState(() => searchParams.get("property_id") ?? "");
   const [roomId, setRoomId] = useState(() => searchParams.get("room_id") ?? "");

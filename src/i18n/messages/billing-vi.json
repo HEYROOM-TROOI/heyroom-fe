@@ -39,7 +39,9 @@
     "colPeriod": "Kỳ",
     "colDue": "Hạn thu",
     "colTotal": "Tổng tiền",
-    "colStatus": "Trạng thái"
+    "colStatus": "Trạng thái",
+    "cardDueOn": "Hạn {date}",
+    "cardViewDetail": "Xem chi tiết"
   },
   "itemType": {
     "RENT": "Tiền thuê",

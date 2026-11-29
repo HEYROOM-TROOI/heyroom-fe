@@ -297,7 +297,41 @@
         "incidentUpdates": "repair request details and updates",
         "iotReadings": "direct IoT readings",
         "aiAssistant": "AI/RAG assistant over permitted documents"
-      }
+      },
+      "dueTitle": "Payment due",
+      "dueLabel": "Due {due}",
+      "viewBill": "View invoice",
+      "viewBillRejected": "See reason and report again",
+      "paymentPending": "Waiting for owner confirmation · {amount}",
+      "paymentPendingHint": "No need to report again; see details in the invoice.",
+      "paymentRejected": "Transfer report rejected",
+      "paymentRejectedReason": "Reason: {reason}",
+      "paymentPartial": "Partially paid · paid {amount}",
+      "dueUtilities": "Electricity {elecAmount} ({elecUsage} kWh) · Water {waterAmount} ({waterUsage} m³)",
+      "noDueTitle": "You have nothing left to pay",
+      "billsHistoryLink": "View invoice history",
+      "allBills": "All invoices",
+      "billDetailLink": "View details",
+      "onboardingSteps": {
+        "pendingSignature": "{count} contracts need you to review and sign",
+        "pendingSignatureCta": "View contracts to sign",
+        "signedPendingActivation": "{count} contracts signed, waiting for owner activation",
+        "signedPendingActivationCta": "View contract",
+        "pendingInvite": "Waiting for your landlord's invite",
+        "pendingReview": "Waiting for your landlord to link your profile",
+        "unlinked": "No rental profile linked yet",
+        "unlinkedHint": "Ask your landlord to send a profile-link invite."
+      },
+      "shortcutsTitle": "Quick actions",
+      "shortcuts": {
+        "profile": "My profile",
+        "notifications": "Notifications",
+        "help": "Help",
+        "repair": "Report a repair"
+      },
+      "helpTitle": "Need help?",
+      "helpDetail": "Not sure about the next step? Send your question to the HeyRoom team and we'll guide you.",
+      "helpCta": "Contact the HeyRoom team"
     },
     "portfolio": {
       "occupancyTitle": "Room occupancy",

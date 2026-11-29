@@ -2,6 +2,13 @@
   "breadcrumbs": {
     "ariaLabel": "Điều hướng"
   },
+  "bottomNav": {
+    "ariaLabel": "Điều hướng chính",
+    "home": "Trang chủ",
+    "bills": "Hóa đơn",
+    "contracts": "Hợp đồng",
+    "notifications": "Thông báo"
+  },
   "sidebar": {
     "expand": "Mở rộng",
     "collapse": "Thu gọn",

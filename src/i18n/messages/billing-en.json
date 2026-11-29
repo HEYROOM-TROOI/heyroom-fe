@@ -39,7 +39,9 @@
     "colPeriod": "Period",
     "colDue": "Due date",
     "colTotal": "Total",
-    "colStatus": "Status"
+    "colStatus": "Status",
+    "cardDueOn": "Due {date}",
+    "cardViewDetail": "View details"
   },
   "itemType": {
     "RENT": "Rent",

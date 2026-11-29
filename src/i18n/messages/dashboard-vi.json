@@ -297,7 +297,41 @@
         "incidentUpdates": "chi tiết và thao tác cập nhật yêu cầu sửa chữa",
         "iotReadings": "số đo IoT trực tiếp",
         "aiAssistant": "trợ lý AI/RAG theo tài liệu được cấp quyền"
-      }
+      },
+      "dueTitle": "Cần thanh toán",
+      "dueLabel": "Hạn {due}",
+      "viewBill": "Xem hóa đơn",
+      "viewBillRejected": "Xem lý do và báo lại",
+      "paymentPending": "Đang chờ chủ trọ xác nhận · {amount}",
+      "paymentPendingHint": "Bạn không cần báo lại; xem chi tiết trong hóa đơn.",
+      "paymentRejected": "Báo chuyển khoản bị từ chối",
+      "paymentRejectedReason": "Lý do: {reason}",
+      "paymentPartial": "Đã thanh toán một phần · đã trả {amount}",
+      "dueUtilities": "Điện {elecAmount} ({elecUsage} kWh) · Nước {waterAmount} ({waterUsage} m³)",
+      "noDueTitle": "Bạn không còn khoản cần trả",
+      "billsHistoryLink": "Xem lịch sử hóa đơn",
+      "allBills": "Tất cả hóa đơn",
+      "billDetailLink": "Xem chi tiết",
+      "onboardingSteps": {
+        "pendingSignature": "Có {count} hợp đồng cần bạn xem điều khoản và ký",
+        "pendingSignatureCta": "Xem hợp đồng cần ký",
+        "signedPendingActivation": "Có {count} hợp đồng đã ký, chờ chủ trọ kích hoạt",
+        "signedPendingActivationCta": "Xem hợp đồng",
+        "pendingInvite": "Chờ chủ trọ gửi lời mời",
+        "pendingReview": "Chờ chủ trọ liên kết hồ sơ",
+        "unlinked": "Chưa liên kết hồ sơ thuê",
+        "unlinkedHint": "Hãy hỏi chủ trọ để được gửi lời mời liên kết hồ sơ."
+      },
+      "shortcutsTitle": "Lối vào nhanh",
+      "shortcuts": {
+        "profile": "Hồ sơ của tôi",
+        "notifications": "Thông báo",
+        "help": "Trợ giúp",
+        "repair": "Báo sửa chữa"
+      },
+      "helpTitle": "Cần trợ giúp?",
+      "helpDetail": "Không chắc bước tiếp theo? Gửi câu hỏi cho đội HeyRoom, chúng tôi sẽ hướng dẫn.",
+      "helpCta": "Liên hệ đội HeyRoom"
     },
     "portfolio": {
       "occupancyTitle": "Tình trạng phòng thuê",

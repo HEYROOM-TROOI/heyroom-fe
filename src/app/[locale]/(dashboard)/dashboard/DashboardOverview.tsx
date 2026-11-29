@@ -84,11 +84,19 @@ export default function DashboardOverview() {
       </p>
       <h1
         id="workspace-title"
-        className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 md:text-4xl"
+        className={
+          role === "tenant"
+            ? "mt-2 text-2xl font-semibold tracking-tight text-slate-950 md:text-4xl"
+            : "mt-3 text-3xl font-semibold tracking-tight text-slate-950 md:text-4xl"
+        }
       >
         {t(`overview.workspace.${role}.title`)}
       </h1>
-      <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 md:text-base">
+      <p
+        className={`mt-3 max-w-2xl text-sm leading-6 text-slate-600 md:text-base ${
+          role === "tenant" ? "hidden sm:block" : ""
+        }`}
+      >
         {t(`overview.workspace.${role}.description`)}
       </p>
 
@@ -108,8 +116,8 @@ export default function DashboardOverview() {
         </div>
       ) : null}
 
-      {/* Admin and owner get their own panels with queues/actions instead. */}
-      {role === "admin" || role === "owner" ? null : (
+      {/* Other roles get their own panels (queue, cards, tabs) instead. */}
+      {role !== "staff" ? null : (
         <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {actions.map((action) => {
             const Icon = action.icon;

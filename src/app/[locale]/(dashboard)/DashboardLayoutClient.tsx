@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "@/i18n/navigation";
 import { useAuthStore } from "@/lib/stores";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
+import { TenantBottomNav } from "@/components/layout/tenant-bottom-nav";
 import { getProfile } from "@/api/endpoints/authentication";
 import { mapPublicUser } from "@/lib/auth/user-mapper";
 import type { UserRole } from "@/lib/types/user";
@@ -95,7 +96,11 @@ export default function DashboardLayoutClient({
       <div className="flex h-full w-full flex-col overflow-hidden">
         <Header onMenuClick={() => setMobileMenuOpen(true)} />
         <main
-          className="h-full flex-1 overflow-y-auto p-4 md:p-6"
+          className={`h-full flex-1 overflow-y-auto p-4 md:p-6 ${
+            requestedWorkspace === "tenant"
+              ? "pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-6"
+              : ""
+          }`}
           style={{ background: "var(--canvas)" }}
         >
           <div className="mx-auto max-w-[1600px]">
@@ -107,6 +112,7 @@ export default function DashboardLayoutClient({
           </div>
         </main>
       </div>
+      {requestedWorkspace === "tenant" ? <TenantBottomNav /> : null}
     </div>
   );
 }

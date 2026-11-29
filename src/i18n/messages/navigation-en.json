@@ -2,6 +2,13 @@
   "breadcrumbs": {
     "ariaLabel": "Breadcrumb navigation"
   },
+  "bottomNav": {
+    "ariaLabel": "Main navigation",
+    "home": "Home",
+    "bills": "Invoices",
+    "contracts": "Contracts",
+    "notifications": "Notifications"
+  },
   "sidebar": {
     "expand": "Expand",
     "collapse": "Collapse",

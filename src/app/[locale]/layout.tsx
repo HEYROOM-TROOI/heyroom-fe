@@ -79,7 +79,7 @@ export async function generateMetadata({
     },
     icons: {
       icon: [
-        { url: "/favicon-for-app/favicon.ico" },
+        { url: "/favicon-for-app/favicon.png", type: "image/png" },
         { url: "/favicon-for-app/icon1.png", type: "image/png" },
         { url: "/favicon-for-app/icon0.svg", type: "image/svg+xml" },
       ],

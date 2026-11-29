@@ -68,6 +68,7 @@ export function AdminDashboardPanel() {
     queryKey: ["dashboard", "admin", period],
     queryFn: () => getAdminDashboard({ period }),
     staleTime: 30_000,
+    refetchOnWindowFocus: true,
   });
   const applicationsQuery = useQuery({
     queryKey: ["owner-applications", "dashboard", { status: "PENDING" }],
@@ -168,7 +169,6 @@ export function AdminDashboardPanel() {
       <PageHeading
         title={t("overview.adminPanel.pageTitle")}
         subtitle={t("overview.adminPanel.pageSubtitle", {
-          time: fmt.dateTime(data.generated_at),
           asOf: data.as_of,
         })}
         actions={
@@ -198,6 +198,10 @@ export function AdminDashboardPanel() {
           </>
         }
       />
+
+      <p className="text-xs text-slate-500">
+        {t("overview.freshness", { time: fmt.dateTime(data.generated_at) })}
+      </p>
 
       {query.isError ? (
         <p

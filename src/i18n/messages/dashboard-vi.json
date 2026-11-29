@@ -1,5 +1,6 @@
 {
   "overview": {
+    "freshness": "Số liệu lúc {time} (giờ Việt Nam)",
     "index": {
       "eyebrow": "KHÔNG GIAN CỦA BẠN",
       "greeting": "Xin chào, {name}",
@@ -265,7 +266,7 @@
         "usersDef": "số tài khoản từ API Admin."
       },
       "pageTitle": "Tổng quan nền tảng",
-      "pageSubtitle": "Toàn nền tảng · cập nhật {time} · mốc {asOf}",
+      "pageSubtitle": "Toàn nền tảng · mốc {asOf}",
       "periodShort": "Kỳ",
       "actionSendNotification": "Gửi thông báo nền tảng",
       "actionAuditLogs": "Nhật ký audit",

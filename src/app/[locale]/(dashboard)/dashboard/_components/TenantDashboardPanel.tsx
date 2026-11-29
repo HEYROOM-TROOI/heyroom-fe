@@ -58,6 +58,7 @@ export function TenantDashboardPanel() {
     queryKey: ["dashboard", "tenant"],
     queryFn: getTenantDashboard,
     staleTime: 30_000,
+    refetchOnWindowFocus: true,
   });
   const nextBillId = query.data?.next_due_bill?.id ?? null;
   const billDetailQuery = useQuery({
@@ -292,6 +293,10 @@ export function TenantDashboardPanel() {
         }
         subtitle={t("overview.tenantPanel.headingSubtitle")}
       />
+
+      <p className="text-xs text-slate-500">
+        {t("overview.freshness", { time: fmt.dateTime(data.generated_at) })}
+      </p>
 
       {query.isError ? (
         <p

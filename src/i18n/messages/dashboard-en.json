@@ -1,5 +1,6 @@
 {
   "overview": {
+    "freshness": "Data as of {time} (Vietnam time)",
     "index": {
       "eyebrow": "YOUR WORKSPACES",
       "greeting": "Hello, {name}",
@@ -265,7 +266,7 @@
         "usersDef": "account counts from the Admin API."
       },
       "pageTitle": "Platform overview",
-      "pageSubtitle": "Whole platform · updated {time} · as of {asOf}",
+      "pageSubtitle": "Whole platform · as of {asOf}",
       "periodShort": "Period",
       "actionSendNotification": "Send platform notification",
       "actionAuditLogs": "Audit log",

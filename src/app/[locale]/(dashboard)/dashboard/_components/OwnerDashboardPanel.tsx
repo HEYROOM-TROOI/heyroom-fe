@@ -104,6 +104,7 @@ export function OwnerDashboardPanel() {
     queryFn: () =>
       getOwnerDashboard({ ...(propertyId ? { property_id: propertyId } : {}), period }),
     staleTime: 30_000,
+    refetchOnWindowFocus: true,
   });
   // ponytail: pageSize 100 cap — footnote tells the owner to use the room list
   // for the full set when the map hits the cap.
@@ -286,6 +287,10 @@ export function OwnerDashboardPanel() {
           </>
         }
       />
+
+      <p className="text-xs text-slate-500">
+        {t("overview.freshness", { time: fmt.dateTime(data.generated_at) })}
+      </p>
 
       <div className="flex flex-wrap items-center gap-2">
         <label

@@ -25,6 +25,7 @@ import {
   Trash2,
   Gauge,
   LifeBuoy,
+  Archive,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
@@ -211,6 +212,7 @@ function useNavItems() {
           icon: MessageCircle,
         },
         { label: t("postsAdmin"), href: "/post-reviews", icon: Megaphone },
+        { label: t("postManagement"), href: "/post-management", icon: Archive },
         { label: t("platformNotifications"), href: "/platform-notifications", icon: Bell },
         { label: t("incidentsShort"), href: "/incidents", icon: AlertTriangle },
         { label: t("incidentTypes"), href: "/incident-types", icon: AlertTriangle },

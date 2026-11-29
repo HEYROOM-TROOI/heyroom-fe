@@ -73,7 +73,8 @@
     "meterReadings": "Meter readings",
     "ownerSupport": "Owner support",
     "supportCases": "Support cases",
-    "supportChat": "Support chat"
+    "supportChat": "Support chat",
+    "postManagement": "All posts"
   },
   "unavailable": {
     "label": "Not available yet",

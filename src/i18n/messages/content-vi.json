@@ -387,5 +387,27 @@
       "archive": "Lưu trữ (gỡ khỏi public)",
       "archiveSuccess": "Đã lưu trữ bài viết."
     }
+  },
+  "postManagement": {
+    "title": "Tất cả bài viết",
+    "description": "Toàn bộ bài viết trên hệ thống, kể cả bản nháp và bài đã gỡ. Bài đang xuất bản có thể gỡ khỏi trang công khai tại đây.",
+    "filterAll": "Tất cả trạng thái",
+    "searchPlaceholder": "Tìm theo tiêu đề…",
+    "refresh": "Làm mới",
+    "loadError": "Lỗi khi tải danh sách bài viết.",
+    "empty": "Không có bài viết nào.",
+    "colTitle": "Tiêu đề",
+    "colAuthor": "Tác giả",
+    "colCategory": "Chủ đề",
+    "colStatus": "Trạng thái",
+    "colUpdated": "Cập nhật",
+    "colActions": "Thao tác",
+    "updatedAt": "Cập nhật",
+    "pendingRevision": "Có revision chờ duyệt",
+    "viewPublic": "Xem bài",
+    "archive": "Gỡ bài",
+    "archiveTitle": "Gỡ bài viết?",
+    "archiveDescription": "\"{title}\" sẽ biến mất khỏi trang công khai ngay lập tức. Bạn vẫn thấy bài trong danh sách này ở trạng thái Đã lưu trữ.",
+    "archiveSuccess": "Đã gỡ bài viết khỏi trang công khai."
   }
 }

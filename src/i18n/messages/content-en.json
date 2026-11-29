@@ -387,5 +387,27 @@
       "archive": "Archive (remove from public)",
       "archiveSuccess": "Article archived."
     }
+  },
+  "postManagement": {
+    "title": "All posts",
+    "description": "Every post on the platform, including drafts and archived ones. Published posts can be removed from the public site here.",
+    "filterAll": "All statuses",
+    "searchPlaceholder": "Search by title…",
+    "refresh": "Refresh",
+    "loadError": "Could not load the post list.",
+    "empty": "No posts found.",
+    "colTitle": "Title",
+    "colAuthor": "Author",
+    "colCategory": "Category",
+    "colStatus": "Status",
+    "colUpdated": "Updated",
+    "colActions": "Actions",
+    "updatedAt": "Updated",
+    "pendingRevision": "Revision pending review",
+    "viewPublic": "View post",
+    "archive": "Unpublish",
+    "archiveTitle": "Unpublish this post?",
+    "archiveDescription": "\"{title}\" will disappear from the public site immediately. It stays in this list as Archived.",
+    "archiveSuccess": "Post removed from the public site."
   }
 }

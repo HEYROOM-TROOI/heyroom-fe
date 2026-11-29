@@ -519,10 +519,15 @@ export function Sidebar({
       return item;
     })
     .filter((item): item is NavItem => item !== null)
-    // A section header only renders when at least one item follows it.
+    // A separator section header only renders when a leaf row sits directly
+    // under it — groups title themselves, so a separator followed only by a
+    // group (or another separator/end) is an empty header.
     .filter(
       (item, index, arr) =>
-        !isSeparator(item) || (arr[index + 1] !== undefined && !isSeparator(arr[index + 1])),
+        !isSeparator(item) ||
+        (arr[index + 1] !== undefined &&
+          !isSeparator(arr[index + 1]) &&
+          !isGroup(arr[index + 1])),
     );
 
   return (

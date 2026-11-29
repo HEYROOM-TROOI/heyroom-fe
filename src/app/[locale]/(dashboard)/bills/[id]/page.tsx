@@ -27,6 +27,7 @@ import { useFormat } from "@/lib/i18n/use-format";
 import { toast } from "@/lib/utils/toast";
 import { useAuthStore } from "@/lib/stores/auth.store";
 import {
+  billPendingReportAmount,
   billReportableAmount,
   billingNumber,
   billingQueryKeys,
@@ -664,6 +665,14 @@ export default function BillDetailPage({ params }: { params: Promise<{ id: strin
                 <CardContent>
                   {!canManage && qr && (
                     <div className="mb-4 rounded-lg border p-3">
+                      {pendingPayments.length > 0 ? (
+                        <p className="mb-2 rounded-md bg-amber-50 p-2 text-xs leading-5 text-amber-800">
+                          {t("billDetail.qrPendingReserve", {
+                            pending: fmt.vnd(billPendingReportAmount(bill)),
+                            reportable: fmt.vnd(reportable),
+                          })}
+                        </p>
+                      ) : null}
                       <img
                         src={qr}
                         alt={t("billDetail.qrAlt")}

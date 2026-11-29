@@ -300,8 +300,14 @@ export function reissueBillingStatement(billId: string) {
 export function qrImageUrl(bill: BillDetail): string | null {
   const transfer = bill.bank_transfer;
   if (!transfer) return null;
+  // ponytail: BE bank_transfer.amount is pending-agnostic (it mirrors the
+  // confirmed remaining_amount), so the FE reserves PENDING reports — keeps
+  // the QR from inviting a double payment. Upgrade path: BE sends the
+  // reserved amount itself and this fallback stays correct.
+  const reportable = billReportableAmount(bill, { reservePending: true });
+  if (reportable <= 0) return null;
   const query = new URLSearchParams({
-    amount: String(transfer.amount),
+    amount: String(reportable),
     addInfo: transfer.reference,
     accountName: transfer.bank_account_name,
   });

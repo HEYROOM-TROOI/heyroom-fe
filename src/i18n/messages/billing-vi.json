@@ -104,6 +104,7 @@
     },
     "amountLabel": "Số tiền",
     "pendingReports": "Bạn đã có {count} báo chuyển khoản đang chờ xác nhận; số tiền tối đa có thể báo thêm là {max}.",
+    "qrPendingReserve": "Bạn đã báo chuyển {pending}, đang chờ chủ trọ xác nhận. Mã QR chỉ gồm số tiền chưa báo: {reportable}.",
     "noteLabel": "Ghi chú",
     "notePlaceholderManager": "Mã giao dịch / ghi chú thu tiền",
     "notePlaceholderTenant": "Nội dung hoặc thời điểm chuyển khoản",

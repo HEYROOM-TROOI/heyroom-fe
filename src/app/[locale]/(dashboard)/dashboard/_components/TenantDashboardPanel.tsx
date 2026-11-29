@@ -22,6 +22,7 @@ import { useFormat } from "@/lib/i18n/use-format";
 import { addDaysToDateOnly, vietnamDateString } from "@/lib/i18n/format";
 import {
   billPendingReportAmount,
+  billReportableAmount,
   billingNumber,
   billingQueryKeys,
   getBillingBill,
@@ -125,9 +126,13 @@ export function TenantDashboardPanel() {
   );
   const transfer = billDetail?.bank_transfer ?? null;
   const qr = billDetail ? qrImageUrl(billDetail) : null;
+  const pendingAmount = billDetail ? billPendingReportAmount(billDetail) : 0;
+  const reportable = billDetail
+    ? billReportableAmount(billDetail, { reservePending: true })
+    : 0;
   const canTransfer = Boolean(
     nextBill &&
-    billingNumber(nextBill.remaining_amount) > 0 &&
+    reportable > 0 &&
     (nextBill.status === "ISSUED" || nextBill.status === "OVERDUE"),
   );
   const latestPayment = billDetail ? latestPaymentOf(billDetail.payments) : null;
@@ -141,6 +146,13 @@ export function TenantDashboardPanel() {
   const recentPayments = paymentsQuery.data?.data?.rows ?? [];
   const inboxRows = (inboxData?.data?.rows ?? []).slice(0, 3);
   const multiRoom = data.contracts.length > 1;
+  // Integer VND arithmetic — no float drift.
+  const otherAmount = nextBill
+    ? billingNumber(nextBill.total_amount) -
+      billingNumber(nextBill.rent_amount) -
+      billingNumber(nextBill.electricity_amount) -
+      billingNumber(nextBill.water_amount)
+    : 0;
 
   const copyText = async (value: string) => {
     try {
@@ -463,6 +475,13 @@ export function TenantDashboardPanel() {
                           })
                         : t("overview.tenantPanel.utilWaterNone")}
                     </li>
+                    {otherAmount !== 0 ? (
+                      <li>
+                        {t("overview.tenantPanel.utilOther", {
+                          amount: fmt.vnd(otherAmount),
+                        })}
+                      </li>
+                    ) : null}
                   </ul>
                   <p className="mt-1 text-[11px] text-slate-500">
                     {t("overview.tenantPanel.utilNote")}
@@ -603,33 +622,37 @@ export function TenantDashboardPanel() {
             >
               <ul className="divide-y divide-slate-100 px-5">
                 {recentPayments.map((payment) => (
-                  <li
-                    key={payment.id}
-                    className="flex items-center justify-between gap-3 py-2.5"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-slate-900">
-                        {fmt.vnd(payment.amount)}
-                      </p>
-                      <p className="mt-0.5 truncate text-xs text-slate-500">
-                        {fmt.date(payment.paid_at ?? payment.created_at)}
-                      </p>
-                    </div>
-                    <StatusPill
-                      tone={
-                        (Object.keys(PAYMENT_PILL_TONE) as readonly string[]).includes(
+                  <li key={payment.id}>
+                    <Link
+                      href={workspaceHref("tenant", `/bills/${payment.bill_id}`)}
+                      className="-mx-2 flex min-h-11 items-center justify-between gap-3 rounded-lg px-2 py-2.5 transition-colors outline-none hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-[#2563eb]/40"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-slate-900">
+                          {fmt.vnd(payment.amount)}
+                        </p>
+                        <p className="mt-0.5 truncate text-xs text-slate-500">
+                          {fmt.date(payment.paid_at ?? payment.created_at)}
+                        </p>
+                      </div>
+                      <StatusPill
+                        tone={
+                          (Object.keys(PAYMENT_PILL_TONE) as readonly string[]).includes(
+                            payment.status,
+                          )
+                            ? PAYMENT_PILL_TONE[
+                                payment.status as keyof typeof PAYMENT_PILL_TONE
+                              ]
+                            : "muted"
+                        }
+                      >
+                        {(Object.keys(PAYMENT_PILL_TONE) as readonly string[]).includes(
                           payment.status,
                         )
-                          ? PAYMENT_PILL_TONE[payment.status as keyof typeof PAYMENT_PILL_TONE]
-                          : "muted"
-                      }
-                    >
-                      {(Object.keys(PAYMENT_PILL_TONE) as readonly string[]).includes(
-                        payment.status,
-                      )
-                        ? tBilling(`paymentStatus.${payment.status}`)
-                        : payment.status}
-                    </StatusPill>
+                          ? tBilling(`paymentStatus.${payment.status}`)
+                          : payment.status}
+                      </StatusPill>
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -765,6 +788,14 @@ export function TenantDashboardPanel() {
         >
           {transfer && qr ? (
             <div className="flex flex-col gap-4">
+              {pendingAmount > 0 ? (
+                <p className="rounded-lg bg-amber-50 p-3 text-xs leading-5 text-amber-900">
+                  {t("overview.tenantPanel.transferPendingNote", {
+                    pending: fmt.vnd(pendingAmount),
+                    reportable: fmt.vnd(reportable),
+                  })}
+                </p>
+              ) : null}
               <img
                 src={qr}
                 alt={tBilling("billDetail.qrAlt")}
@@ -787,8 +818,8 @@ export function TenantDashboardPanel() {
                   {
                     key: "amount",
                     label: t("overview.tenantPanel.transferAmount"),
-                    display: fmt.vnd(transfer.amount),
-                    copy: String(transfer.amount),
+                    display: fmt.vnd(reportable),
+                    copy: String(reportable),
                   },
                   {
                     key: "content",
@@ -810,7 +841,7 @@ export function TenantDashboardPanel() {
                     <button
                       type="button"
                       onClick={() => void copyText(row.copy)}
-                      aria-label={tCommon("actions.copy")}
+                      aria-label={tCommon("actions.copyItem", { label: row.label })}
                       className="flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors outline-none hover:bg-slate-100 hover:text-slate-800 focus-visible:ring-2 focus-visible:ring-[#2563eb]/40"
                     >
                       <Copy aria-hidden="true" className="size-4" />

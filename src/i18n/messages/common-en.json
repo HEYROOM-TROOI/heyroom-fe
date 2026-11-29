@@ -38,6 +38,7 @@
     "approve": "Approve",
     "reject": "Reject",
     "copy": "Copy",
+    "copyItem": "Copy {label}",
     "copied": "Copied",
     "copyFailed": "Copy failed",
     "download": "Download",

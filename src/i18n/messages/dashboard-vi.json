@@ -245,6 +245,9 @@
           "title": "Nhật ký audit",
           "detail": "Tra cứu hành động quản trị và thay đổi dữ liệu hệ thống."
         },
+        "deadLetters": {
+          "title": "Có {count} bản ghi audit bị lỗi, cần xử lý lại"
+        },
         "owners": {
           "title": "Danh bạ Chủ trọ",
           "detail": "Tra cứu tài khoản Chủ trọ, trạng thái và số cơ sở."

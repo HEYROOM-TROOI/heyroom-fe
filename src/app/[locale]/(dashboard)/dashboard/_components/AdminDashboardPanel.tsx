@@ -21,6 +21,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { getAdminDashboard } from "@/lib/api/dashboard";
 import { listOwnerApplications } from "@/lib/api/owner-applications";
+import { getAuditDeadLetters } from "@/api/endpoints/audit-logs";
 import { billingQueryKeys, getBillingPayments } from "@/lib/api/billing";
 import { useFormat } from "@/lib/i18n/use-format";
 import { workspaceHref } from "@/lib/auth/workspace-routes";
@@ -78,6 +79,12 @@ export function AdminDashboardPanel() {
   const paymentsQuery = useQuery({
     queryKey: [...billingQueryKeys.payments, { dashboard: "admin" }],
     queryFn: ({ signal }) => getBillingPayments({ page: 1, pageSize: 6 }, signal),
+    staleTime: 30_000,
+  });
+  // AD-06: only needs the count — the queue warns when dead letters exist.
+  const deadLettersQuery = useQuery({
+    queryKey: ["/api/v1/audit-dead-letters", { dashboard: "admin" }],
+    queryFn: ({ signal }) => getAuditDeadLetters({ page: 1, pageSize: 1 }, signal),
     staleTime: 30_000,
   });
 
@@ -361,6 +368,22 @@ export function AdminDashboardPanel() {
                 />
               </li>
             ))}
+            {(deadLettersQuery.data?.data?.count ?? 0) > 0 ? (
+              <li className="py-2.5">
+                <ListRow
+                  title={
+                    <span className="inline-flex flex-wrap items-center gap-2 text-amber-700">
+                      <CircleAlert className="size-4" aria-hidden="true" />
+                      {t("overview.adminPanel.queue.deadLetters.title", {
+                        count: deadLettersQuery.data?.data?.count ?? 0,
+                      })}
+                    </span>
+                  }
+                  href={workspaceHref("admin", "/audit-logs")}
+                  right={<ArrowUpRight className="size-4 text-amber-500" aria-hidden="true" />}
+                />
+              </li>
+            ) : null}
             <li className="py-2.5" aria-describedby="admin-queue-owner-support-reason">
               <ListRow
                 title={

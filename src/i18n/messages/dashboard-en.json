@@ -245,6 +245,9 @@
           "title": "Audit logs",
           "detail": "Inspect admin actions and system data changes."
         },
+        "deadLetters": {
+          "title": "{count} failed audit records need reprocessing"
+        },
         "owners": {
           "title": "Owner directory",
           "detail": "Look up owner accounts, status, and property counts."

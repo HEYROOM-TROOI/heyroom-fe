@@ -32,6 +32,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormattedNumberInput } from "@/components/ui/formatted-number-input";
 import { useAuthStore } from "@/lib/stores";
+import { vietnamDateString } from "@/lib/i18n/format";
 import { toast } from "@/lib/utils/toast";
 import { useFormat } from "@/lib/i18n/use-format";
 
@@ -190,17 +191,6 @@ function compareRooms(
     numeric: true,
     sensitivity: "base",
   });
-}
-
-function vietnamDateString(date = new Date()) {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Ho_Chi_Minh",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(date);
-  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
-  return `${values.year}-${values.month}-${values.day}`;
 }
 
 function ContractActionCard({

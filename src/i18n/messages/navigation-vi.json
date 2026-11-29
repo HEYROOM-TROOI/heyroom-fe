@@ -152,6 +152,7 @@
     "logout": "Đăng xuất",
     "workspaces": "Không gian làm việc",
     "workspaceCurrent": "Đang mở",
+    "tenantRooms": "{count} phòng",
     "workspaceRoles": {
       "admin": "Quản trị nền tảng",
       "owner": "Chủ trọ",

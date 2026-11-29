@@ -34,6 +34,7 @@ import {
   formatBillingPeriod,
   getBillingBill,
   issueBillingBill,
+  qrImageUrl,
   reissueBillingStatement,
   reportBillingPayment,
   rejectBillingPayment,
@@ -65,17 +66,6 @@ const VARIANTS: Record<BillDetail["status"], BadgeVariant> = {
   PAID: "success",
   CANCELLED: "secondary",
 };
-
-function qrImageUrl(bill: BillDetail): string | null {
-  const transfer = bill.bank_transfer;
-  if (!transfer) return null;
-  const query = new URLSearchParams({
-    amount: String(transfer.amount),
-    addInfo: transfer.reference,
-    accountName: transfer.bank_account_name,
-  });
-  return `https://img.vietqr.io/image/${encodeURIComponent(transfer.bank_bin)}-${encodeURIComponent(transfer.bank_account_number)}-compact2.png?${query.toString()}`;
-}
 
 function toDraftLines(items: BillItem[]): DraftLine[] {
   return items.map((item) => ({
@@ -662,7 +652,8 @@ export default function BillDetailPage({ params }: { params: Promise<{ id: strin
             bill.status !== "DRAFT" &&
             bill.status !== "PAID" &&
             bill.status !== "CANCELLED" && (
-              <Card>
+              // #report: the tenant dashboard "Báo đã chuyển khoản" link lands here.
+              <Card id="report" className="scroll-mt-24">
                 <CardHeader>
                   <CardTitle>
                     {canManage

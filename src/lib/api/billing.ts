@@ -296,6 +296,18 @@ export function reissueBillingStatement(billId: string) {
   });
 }
 
+/** VietQR image URL built from the bill's bank_transfer payload (BE supplies all fields). */
+export function qrImageUrl(bill: BillDetail): string | null {
+  const transfer = bill.bank_transfer;
+  if (!transfer) return null;
+  const query = new URLSearchParams({
+    amount: String(transfer.amount),
+    addInfo: transfer.reference,
+    accountName: transfer.bank_account_name,
+  });
+  return `https://img.vietqr.io/image/${encodeURIComponent(transfer.bank_bin)}-${encodeURIComponent(transfer.bank_account_number)}-compact2.png?${query.toString()}`;
+}
+
 export function getBillingSettings(propertyId: string, signal?: AbortSignal) {
   return mainInstance<ApiEnvelope<BillingSettings>>({
     url: `/api/v1/properties/${propertyId}/billing-settings`,

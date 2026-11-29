@@ -7,6 +7,13 @@ import { cn } from "@/lib/utils";
 
 /* ── PageHeading ── */
 
+/**
+ * "Sắp hết hạn" window for contract-expiry surfaces: end_date within
+ * [today, today + 30] inclusive, Asia/Ho_Chi_Minh (PO-01 of
+ * docs/PROPOSALS/2026-11-30_HEYROOM_DASHBOARD_MISSING_FEATURES_PLAN.md).
+ */
+export const CONTRACT_EXPIRY_WINDOW_DAYS = 30;
+
 /** VN-daypart key: morning (<11) / afternoon (<18) / evening. */
 export function vnDaypart(): "morning" | "afternoon" | "evening" {
   const vnHour = Number(

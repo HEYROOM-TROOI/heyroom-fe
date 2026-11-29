@@ -39,6 +39,7 @@
     "reject": "Reject",
     "copy": "Copy",
     "copied": "Copied",
+    "copyFailed": "Copy failed",
     "download": "Download",
     "upload": "Upload",
     "export": "Export",

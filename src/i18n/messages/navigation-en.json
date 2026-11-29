@@ -152,6 +152,7 @@
     "logout": "Log out",
     "workspaces": "Workspaces",
     "workspaceCurrent": "Current",
+    "tenantRooms": "{count} rooms",
     "workspaceRoles": {
       "admin": "Platform admin",
       "owner": "Owner",

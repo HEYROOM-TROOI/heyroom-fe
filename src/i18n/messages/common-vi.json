@@ -39,6 +39,7 @@
     "reject": "Từ chối",
     "copy": "Sao chép",
     "copied": "Đã sao chép",
+    "copyFailed": "Không sao chép được",
     "download": "Tải xuống",
     "upload": "Tải lên",
     "export": "Xuất file",

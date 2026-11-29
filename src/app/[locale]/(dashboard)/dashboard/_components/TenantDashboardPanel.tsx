@@ -1,11 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { useQuery } from "@tanstack/react-query";
 import {
+  AlertTriangle,
   ArrowUpRight,
   Bell,
   CheckCircle2,
+  Copy,
   FileText,
   LifeBuoy,
   ReceiptText,
@@ -16,17 +19,26 @@ import { useLocale, useTranslations } from "next-intl";
 import { getTenantDashboard } from "@/lib/api/dashboard";
 import { workspaceHref } from "@/lib/auth/workspace-routes";
 import { useFormat } from "@/lib/i18n/use-format";
+import { addDaysToDateOnly, vietnamDateString } from "@/lib/i18n/format";
 import {
   billPendingReportAmount,
   billingNumber,
   billingQueryKeys,
   getBillingBill,
+  getBillingPayments,
+  qrImageUrl,
   type BillingPayment,
 } from "@/lib/api/billing";
-import { useGetUnreadNotificationCount } from "@/api/endpoints/notifications";
-import { useAuthStore } from "@/lib/stores";
-import { UnavailableBadge } from "@/components/ui/unavailable-badge";
 import {
+  useGetNotifications,
+  useGetUnreadNotificationCount,
+} from "@/api/endpoints/notifications";
+import { useAuthStore } from "@/lib/stores";
+import { toast } from "@/lib/utils/toast";
+import { UnavailableBadge } from "@/components/ui/unavailable-badge";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import {
+  CONTRACT_EXPIRY_WINDOW_DAYS,
   PageHeading,
   Panel,
   StatusPill,
@@ -41,6 +53,18 @@ const BILL_PILL_TONE = {
   OVERDUE: "danger",
   PAID: "success",
 } as const;
+const PAYMENT_PILL_TONE = {
+  PENDING: "warning",
+  PARTIAL: "info",
+  CONFIRMED: "success",
+  FAILED: "danger",
+  REFUNDED: "muted",
+} as const;
+
+/** Bell-style deep link guard: internal absolute paths only. */
+function notificationTarget(deepLink: string | null): string | null {
+  return deepLink && deepLink.startsWith("/") && !deepLink.startsWith("//") ? deepLink : null;
+}
 
 /** BillingProvider.getPayments orders payments by created_at DESC, so [0] is the latest. */
 function latestPaymentOf(payments: BillingPayment[]): BillingPayment | null {
@@ -49,11 +73,14 @@ function latestPaymentOf(payments: BillingPayment[]): BillingPayment | null {
 
 export function TenantDashboardPanel() {
   const t = useTranslations("dashboard");
+  const tBilling = useTranslations("billing");
+  const tCommon = useTranslations("common");
   const tUnavailable = useTranslations("navigation.unavailable");
   const fmt = useFormat();
   const locale = useLocale();
   const user = useAuthStore((state) => state.user);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const [transferOpen, setTransferOpen] = useState(false);
   const query = useQuery({
     queryKey: ["dashboard", "tenant"],
     queryFn: getTenantDashboard,
@@ -72,6 +99,17 @@ export function TenantDashboardPanel() {
     query: { enabled: isAuthenticated, refetchInterval: 60_000 },
   });
   const unreadCount = unreadData?.data?.count ?? 0;
+  // Same params as the bell's inbox call — one cache entry, no second request.
+  const { data: inboxData } = useGetNotifications(
+    { page: 1, pageSize: 6 },
+    { query: { enabled: isAuthenticated } },
+  );
+  const paymentsQuery = useQuery({
+    queryKey: [...billingQueryKeys.payments, { dashboard: "tenant" }],
+    queryFn: ({ signal }) => getBillingPayments({ page: 1, pageSize: 3 }, signal),
+    enabled: isAuthenticated,
+    staleTime: 30_000,
+  });
 
   if (query.isLoading)
     return <DashboardLoading label={t("overview.tenantPanel.loadingLabel")} />;
@@ -85,6 +123,33 @@ export function TenantDashboardPanel() {
   const unpaidBills = data.bills.filter(
     (bill) => bill.status === "ISSUED" || bill.status === "OVERDUE",
   );
+  const transfer = billDetail?.bank_transfer ?? null;
+  const qr = billDetail ? qrImageUrl(billDetail) : null;
+  const canTransfer = Boolean(
+    nextBill &&
+    billingNumber(nextBill.remaining_amount) > 0 &&
+    (nextBill.status === "ISSUED" || nextBill.status === "OVERDUE"),
+  );
+  const latestPayment = billDetail ? latestPaymentOf(billDetail.payments) : null;
+  const showReportAction = Boolean(nextBill) && latestPayment?.status !== "PENDING";
+  const vnToday = vietnamDateString();
+  const vnWindowEnd = addDaysToDateOnly(vnToday, CONTRACT_EXPIRY_WINDOW_DAYS);
+  const expiringContracts = data.contracts.filter(
+    (contract) =>
+      contract.end_date && contract.end_date >= vnToday && contract.end_date <= vnWindowEnd,
+  );
+  const recentPayments = paymentsQuery.data?.data?.rows ?? [];
+  const inboxRows = (inboxData?.data?.rows ?? []).slice(0, 3);
+  const multiRoom = data.contracts.length > 1;
+
+  const copyText = async (value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      toast.success(tCommon("actions.copied"));
+    } catch {
+      toast.error(tCommon("actions.copyFailed"));
+    }
+  };
 
   const paymentState:
     | { kind: "pending"; amount: number }
@@ -374,17 +439,34 @@ export function TenantDashboardPanel() {
                     })}
                   </p>
                   {heroPill ? <div className="mt-3">{heroPill}</div> : null}
-                  {billingNumber(nextBill.electricity_amount) > 0 ||
-                  billingNumber(nextBill.water_amount) > 0 ? (
-                    <p className="mt-3 text-xs leading-5 text-slate-400">
-                      {t("overview.tenantPanel.dueUtilities", {
-                        elecAmount: fmt.vnd(nextBill.electricity_amount),
-                        elecUsage: nextBill.electricity_usage,
-                        waterAmount: fmt.vnd(nextBill.water_amount),
-                        waterUsage: nextBill.water_usage,
+                  <ul className="mt-3 space-y-0.5 text-xs leading-5 text-slate-400">
+                    <li>
+                      {t("overview.tenantPanel.utilRent", {
+                        amount: fmt.vnd(nextBill.rent_amount),
                       })}
-                    </p>
-                  ) : null}
+                    </li>
+                    <li>
+                      {billingNumber(nextBill.electricity_amount) > 0 ||
+                      billingNumber(nextBill.electricity_usage) > 0
+                        ? t("overview.tenantPanel.utilElectric", {
+                            usage: nextBill.electricity_usage,
+                            amount: fmt.vnd(nextBill.electricity_amount),
+                          })
+                        : t("overview.tenantPanel.utilElectricNone")}
+                    </li>
+                    <li>
+                      {billingNumber(nextBill.water_amount) > 0 ||
+                      billingNumber(nextBill.water_usage) > 0
+                        ? t("overview.tenantPanel.utilWater", {
+                            usage: nextBill.water_usage,
+                            amount: fmt.vnd(nextBill.water_amount),
+                          })
+                        : t("overview.tenantPanel.utilWaterNone")}
+                    </li>
+                  </ul>
+                  <p className="mt-1 text-[11px] text-slate-500">
+                    {t("overview.tenantPanel.utilNote")}
+                  </p>
                   <div className="mt-4 flex flex-wrap items-center gap-2">
                     <Link
                       href={workspaceHref("tenant", `/bills/${nextBill.id}`)}
@@ -394,6 +476,23 @@ export function TenantDashboardPanel() {
                         ? t("overview.tenantPanel.viewBillRejected")
                         : t("overview.tenantPanel.viewBill")}
                     </Link>
+                    {canTransfer ? (
+                      <button
+                        type="button"
+                        onClick={() => setTransferOpen(true)}
+                        className="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/30 bg-white/10 px-4 text-sm font-semibold text-white transition-colors outline-none hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/50"
+                      >
+                        {t("overview.tenantPanel.transferAction")}
+                      </button>
+                    ) : null}
+                    {showReportAction ? (
+                      <Link
+                        href={workspaceHref("tenant", `/bills/${nextBill.id}#report`)}
+                        className="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/30 bg-white/10 px-4 text-sm font-semibold text-white transition-colors outline-none hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/50"
+                      >
+                        {t("overview.tenantPanel.reportAction")}
+                      </Link>
+                    ) : null}
                     <span className="inline-flex min-h-11 items-center rounded-lg bg-white/10 px-3 text-xs font-medium text-slate-200">
                       {nextBill.property_name} · {nextBill.room_name}
                     </span>
@@ -422,6 +521,20 @@ export function TenantDashboardPanel() {
             <div className="xl:col-span-2">{tiles}</div>
           </div>
 
+          {expiringContracts.map((contract) => (
+            <Link
+              key={contract.id}
+              href={workspaceHref("tenant", `/account/contracts#contract-${contract.id}`)}
+              className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 transition-colors outline-none hover:bg-amber-100 focus-visible:ring-2 focus-visible:ring-amber-400"
+            >
+              <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              {t("overview.tenantPanel.expiryBanner", {
+                room: contract.room_name,
+                date: fmt.date(contract.end_date!),
+              })}
+            </Link>
+          ))}
+
           <Panel
             title={t("overview.tenantPanel.unpaidTitle")}
             icon={ReceiptText}
@@ -447,6 +560,7 @@ export function TenantDashboardPanel() {
                           {t("overview.tenantPanel.dueLabel", {
                             due: fmt.date(bill.due_date),
                           })}
+                          {multiRoom && bill.room_name ? ` · ${bill.room_name}` : ""}
                         </p>
                       </div>
                       <div className="flex shrink-0 items-center gap-2.5">
@@ -476,6 +590,101 @@ export function TenantDashboardPanel() {
                 className="inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-[#2563eb] hover:underline"
               >
                 {t("overview.tenantPanel.allBills")}{" "}
+                <ArrowUpRight aria-hidden="true" className="size-4" />
+              </Link>
+            </div>
+          </Panel>
+
+          {recentPayments.length > 0 ? (
+            <Panel
+              title={t("overview.tenantPanel.paymentsTitle")}
+              icon={ReceiptText}
+              bodyClassName="py-1"
+            >
+              <ul className="divide-y divide-slate-100 px-5">
+                {recentPayments.map((payment) => (
+                  <li
+                    key={payment.id}
+                    className="flex items-center justify-between gap-3 py-2.5"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-slate-900">
+                        {fmt.vnd(payment.amount)}
+                      </p>
+                      <p className="mt-0.5 truncate text-xs text-slate-500">
+                        {fmt.date(payment.paid_at ?? payment.created_at)}
+                      </p>
+                    </div>
+                    <StatusPill
+                      tone={
+                        (Object.keys(PAYMENT_PILL_TONE) as readonly string[]).includes(
+                          payment.status,
+                        )
+                          ? PAYMENT_PILL_TONE[payment.status as keyof typeof PAYMENT_PILL_TONE]
+                          : "muted"
+                      }
+                    >
+                      {(Object.keys(PAYMENT_PILL_TONE) as readonly string[]).includes(
+                        payment.status,
+                      )
+                        ? tBilling(`paymentStatus.${payment.status}`)
+                        : payment.status}
+                    </StatusPill>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          ) : null}
+
+          <Panel
+            title={t("overview.tenantPanel.notificationsTitle")}
+            icon={Bell}
+            bodyClassName="py-1"
+          >
+            {inboxRows.length === 0 ? (
+              <p className="px-5 py-6 text-center text-sm text-slate-500">
+                {t("overview.tenantPanel.notificationsEmpty")}
+              </p>
+            ) : (
+              <ul className="divide-y divide-slate-100 px-5">
+                {inboxRows.map((item) => (
+                  <li key={item.id}>
+                    <Link
+                      href={
+                        notificationTarget(item.deep_link) ??
+                        workspaceHref("tenant", "/notifications")
+                      }
+                      className="-mx-2 flex min-h-11 items-start gap-2.5 rounded-lg px-2 py-2.5 transition-colors outline-none hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-[#2563eb]/40"
+                    >
+                      {!item.read_at ? (
+                        <span
+                          aria-hidden="true"
+                          className="mt-1.5 size-2 shrink-0 rounded-full bg-blue-500"
+                        />
+                      ) : (
+                        <span aria-hidden="true" className="mt-1.5 size-2 shrink-0" />
+                      )}
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-medium text-slate-900">
+                          {item.title}
+                        </span>
+                        {item.body ? (
+                          <span className="mt-0.5 block truncate text-xs text-slate-500">
+                            {item.body}
+                          </span>
+                        ) : null}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="border-t border-slate-100 px-5 py-3">
+              <Link
+                href={workspaceHref("tenant", "/notifications")}
+                className="inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-[#2563eb] hover:underline"
+              >
+                {t("overview.tenantPanel.allNotifications")}{" "}
                 <ArrowUpRight aria-hidden="true" className="size-4" />
               </Link>
             </div>
@@ -548,6 +757,78 @@ export function TenantDashboardPanel() {
           </Panel>
         </>
       )}
+
+      <Dialog open={transferOpen} onOpenChange={setTransferOpen}>
+        <DialogContent
+          title={t("overview.tenantPanel.transferTitle")}
+          description={t("overview.tenantPanel.transferDescription")}
+        >
+          {transfer && qr ? (
+            <div className="flex flex-col gap-4">
+              <img
+                src={qr}
+                alt={tBilling("billDetail.qrAlt")}
+                className="mx-auto h-auto w-52 rounded-lg border border-slate-200"
+              />
+              <ul className="flex flex-col gap-2">
+                {[
+                  {
+                    key: "accountNumber",
+                    label: t("overview.tenantPanel.transferAccountNumber"),
+                    display: transfer.bank_account_number,
+                    copy: transfer.bank_account_number,
+                  },
+                  {
+                    key: "accountName",
+                    label: t("overview.tenantPanel.transferAccountName"),
+                    display: transfer.bank_account_name,
+                    copy: transfer.bank_account_name,
+                  },
+                  {
+                    key: "amount",
+                    label: t("overview.tenantPanel.transferAmount"),
+                    display: fmt.vnd(transfer.amount),
+                    copy: String(transfer.amount),
+                  },
+                  {
+                    key: "content",
+                    label: t("overview.tenantPanel.transferContent"),
+                    display: transfer.reference,
+                    copy: transfer.reference,
+                  },
+                ].map((row) => (
+                  <li
+                    key={row.key}
+                    className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs text-slate-500">{row.label}</p>
+                      <p className="truncate text-sm font-semibold text-slate-900">
+                        {row.display}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void copyText(row.copy)}
+                      aria-label={tCommon("actions.copy")}
+                      className="flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors outline-none hover:bg-slate-100 hover:text-slate-800 focus-visible:ring-2 focus-visible:ring-[#2563eb]/40"
+                    >
+                      <Copy aria-hidden="true" className="size-4" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-xs leading-5 text-slate-500">
+                {tBilling("billDetail.qrNote")}
+              </p>
+            </div>
+          ) : (
+            <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+              {tBilling("billDetail.noBankInfo")}
+            </p>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

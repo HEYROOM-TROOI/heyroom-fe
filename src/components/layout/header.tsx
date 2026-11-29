@@ -65,10 +65,13 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
     staleTime: 30_000,
     enabled: isTenant,
   });
-  const tenantContract = tenantQuery.data?.contracts?.[0];
+  const tenantContracts = tenantQuery.data?.contracts ?? [];
+  const tenantContract = tenantContracts[0];
   const tenantHomeTitle = tenantContract?.property_name ?? "HeyRoom";
   const tenantHomeSub = tenantContract
-    ? [tenantContract.building_name, tenantContract.room_name].filter(Boolean).join(" · ")
+    ? tenantContracts.length > 1
+      ? t("tenantRooms", { count: tenantContracts.length })
+      : [tenantContract.building_name, tenantContract.room_name].filter(Boolean).join(" · ")
     : t("workspaceRoles.tenant");
 
   useEffect(() => {

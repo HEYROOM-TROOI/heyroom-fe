@@ -49,11 +49,11 @@ export function TenantBottomNav() {
             href={tab.href}
             aria-current={tab.active ? "page" : undefined}
             className={cn(
-              "flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#123b70]",
-              tab.active ? "text-[#123b70]" : "text-slate-500",
+              "flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#2563eb]",
+              tab.active ? "font-semibold text-[#2563eb]" : "font-medium text-slate-500",
             )}
           >
-            <tab.icon aria-hidden="true" className="size-5" />
+            <tab.icon aria-hidden="true" className="size-[22px]" />
             {t(tab.key)}
           </Link>
         ))}

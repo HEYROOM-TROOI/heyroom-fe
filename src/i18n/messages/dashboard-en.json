@@ -150,7 +150,8 @@
         "pendingInquiries": "Rental inquiries waiting",
         "signedContracts": "Contracts signed, awaiting start date",
         "view": "View →",
-        "nothingToDo": "Nothing to do"
+        "nothingToDo": "Nothing to do",
+        "done": "Done"
       },
       "collectedTitle": "Collected in {period}",
       "outstandingTitle": "Still owed",
@@ -173,7 +174,34 @@
       "helpTitle": "Need help?",
       "helpDetail": "Not sure about the next step? Send your question to the HeyRoom team and we'll guide you.",
       "helpCta": "Contact the HeyRoom team",
-      "detailsTitle": "View detailed report"
+      "detailsTitle": "View detailed report",
+      "subtitleToday": "Here's how {name} is doing today.",
+      "subtitleAll": "Here's how your properties are doing today.",
+      "scopeLabel": "Viewing",
+      "periodShort": "Period",
+      "kpiIssuedSub": "Issued {amount}",
+      "kpiOverdueSub": "Overdue {amount}",
+      "kpiNoOverdue": "No overdue amount",
+      "kpiOccupancy": "Occupancy",
+      "kpiOccupancySub": "{occupied}/{rentable} rooms let",
+      "kpiReports": "Transfer reports",
+      "kpiReportsSub": "Waiting for your confirmation",
+      "roomMapTitle": "Your rooms",
+      "roomMapSubtitle": "Each room by floor. Click a room for details.",
+      "roomMapFloor": "Floor {floor}",
+      "roomMapNoFloor": "No floor",
+      "roomMapCapped": "Showing the first 100 rooms; see the room list for all.",
+      "roomMapNote": "Tile colours use stored room status; the counters above follow contracts as of {asOf}.",
+      "trendTitle": "Collected per month",
+      "trendSubtitle": "Rent collected, last 6 periods.",
+      "trendAria": "Bar chart of rent collected per month",
+      "trendEmpty": "No collected payments in the last 6 periods.",
+      "trendMonthLabel": "M{month}",
+      "paymentsTitle": "Recent payments",
+      "paymentsEmpty": "No payments yet.",
+      "paymentsRowSub": "{date} · {method}",
+      "propertyStatusTitle": "Status by property",
+      "occupancyRoomsDisplay": "{occupied}/{total} rooms"
     },
     "adminPanel": {
       "loadingLabel": "Loading admin dashboard",
@@ -271,7 +299,8 @@
       "panelPaymentsEmpty": "No transfer reports yet.",
       "panelError": "Could not load data.",
       "rowView": "View",
-      "footerNote": "Amounts are rent paid by tenants to owners, not HeyRoom revenue."
+      "footerNote": "Amounts are rent paid by tenants to owners, not HeyRoom revenue.",
+      "occupancyViewAll": "View all {count} properties"
     },
     "tenantPanel": {
       "loadingLabel": "Loading your rental information",
@@ -367,7 +396,23 @@
       },
       "helpTitle": "Need help?",
       "helpDetail": "Not sure about the next step? Send your question to the HeyRoom team and we'll guide you.",
-      "helpCta": "Contact the HeyRoom team"
+      "helpCta": "Contact the HeyRoom team",
+      "headingGreeting": "Hi, {name}",
+      "headingSubtitle": "Your home in one screen.",
+      "heroDueLabel": "Amount due",
+      "heroBillLine": "Bill {code} · due {due}. Transfer following the instructions in your bill.",
+      "unpaidTitle": "Unpaid bills",
+      "unpaidEmpty": "No unpaid bills.",
+      "tiles": {
+        "bills": "Bills",
+        "billsUnpaid": "{count} unpaid",
+        "contracts": "Contracts",
+        "contractsEmpty": "No contract yet",
+        "notifications": "Notifications",
+        "unread": "{count} unread",
+        "notificationsEmpty": "View inbox",
+        "repair": "Report a repair"
+      }
     },
     "portfolio": {
       "occupancyTitle": "Room occupancy",

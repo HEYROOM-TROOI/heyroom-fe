@@ -150,7 +150,8 @@
         "pendingInquiries": "Yêu cầu hỏi thuê đang chờ",
         "signedContracts": "Hợp đồng đã ký, chờ ngày bắt đầu",
         "view": "Xem →",
-        "nothingToDo": "Không có việc cần làm"
+        "nothingToDo": "Không có việc cần làm",
+        "done": "Xong"
       },
       "collectedTitle": "Đã thu kỳ {period}",
       "outstandingTitle": "Còn phải thu",
@@ -173,7 +174,34 @@
       "helpTitle": "Cần trợ giúp?",
       "helpDetail": "Không chắc bước tiếp theo? Gửi câu hỏi cho đội HeyRoom, chúng tôi sẽ hướng dẫn.",
       "helpCta": "Liên hệ đội HeyRoom",
-      "detailsTitle": "Xem báo cáo chi tiết"
+      "detailsTitle": "Xem báo cáo chi tiết",
+      "subtitleToday": "Đây là tình hình {name} hôm nay.",
+      "subtitleAll": "Đây là tình hình các cơ sở của bạn hôm nay.",
+      "scopeLabel": "Đang xem",
+      "periodShort": "Kỳ",
+      "kpiIssuedSub": "Đã phát hành {amount}",
+      "kpiOverdueSub": "Quá hạn {amount}",
+      "kpiNoOverdue": "Không có khoản quá hạn",
+      "kpiOccupancy": "Lấp đầy",
+      "kpiOccupancySub": "{occupied}/{rentable} phòng đang thuê",
+      "kpiReports": "Đã báo chuyển khoản",
+      "kpiReportsSub": "Chờ bạn xác nhận",
+      "roomMapTitle": "Phòng của bạn",
+      "roomMapSubtitle": "Từng phòng theo tầng. Bấm một phòng để xem chi tiết.",
+      "roomMapFloor": "Tầng {floor}",
+      "roomMapNoFloor": "Chưa có tầng",
+      "roomMapCapped": "Hiển thị 100 phòng đầu; xem đủ ở danh sách phòng.",
+      "roomMapNote": "Màu phòng theo trạng thái đang lưu; số đếm ở thẻ trên theo hợp đồng ngày {asOf}.",
+      "trendTitle": "Đã thu theo tháng",
+      "trendSubtitle": "Tiền thuê đã thu, 6 kỳ gần nhất.",
+      "trendAria": "Biểu đồ cột tiền thuê đã thu theo tháng",
+      "trendEmpty": "Chưa có khoản đã thu trong 6 kỳ gần nhất.",
+      "trendMonthLabel": "Th{month}",
+      "paymentsTitle": "Thanh toán gần đây",
+      "paymentsEmpty": "Chưa có thanh toán.",
+      "paymentsRowSub": "{date} · {method}",
+      "propertyStatusTitle": "Tình trạng theo cơ sở",
+      "occupancyRoomsDisplay": "{occupied}/{total} phòng"
     },
     "adminPanel": {
       "loadingLabel": "Đang tải dashboard quản trị",
@@ -271,7 +299,8 @@
       "panelPaymentsEmpty": "Chưa có báo chuyển khoản.",
       "panelError": "Không tải được dữ liệu.",
       "rowView": "Xem",
-      "footerNote": "Số tiền là tiền thuê Người thuê trả Chủ trọ, không phải doanh thu HeyRoom."
+      "footerNote": "Số tiền là tiền thuê Người thuê trả Chủ trọ, không phải doanh thu HeyRoom.",
+      "occupancyViewAll": "Xem tất cả {count} cơ sở"
     },
     "tenantPanel": {
       "loadingLabel": "Đang tải thông tin thuê trọ",
@@ -367,7 +396,23 @@
       },
       "helpTitle": "Cần trợ giúp?",
       "helpDetail": "Không chắc bước tiếp theo? Gửi câu hỏi cho đội HeyRoom, chúng tôi sẽ hướng dẫn.",
-      "helpCta": "Liên hệ đội HeyRoom"
+      "helpCta": "Liên hệ đội HeyRoom",
+      "headingGreeting": "Chào, {name}",
+      "headingSubtitle": "Nhà của bạn trong một màn hình.",
+      "heroDueLabel": "Số tiền cần trả",
+      "heroBillLine": "Hóa đơn {code} · hạn {due}. Chuyển khoản theo hướng dẫn trong hóa đơn.",
+      "unpaidTitle": "Hóa đơn chưa thanh toán",
+      "unpaidEmpty": "Không có hóa đơn chưa thanh toán.",
+      "tiles": {
+        "bills": "Hóa đơn",
+        "billsUnpaid": "{count} chưa thanh toán",
+        "contracts": "Hợp đồng",
+        "contractsEmpty": "Chưa có hợp đồng",
+        "notifications": "Thông báo",
+        "unread": "{count} chưa đọc",
+        "notificationsEmpty": "Xem hộp thư",
+        "repair": "Báo sửa chữa"
+      }
     },
     "portfolio": {
       "occupancyTitle": "Tình trạng phòng thuê",

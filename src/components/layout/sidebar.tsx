@@ -487,7 +487,15 @@ export function Sidebar({
       if ("children" in item) {
         const children = item.children
           .filter((child) => canSeePath(role, child.href))
-          .map((child) => ({ ...child, href: workspaceHref(role ?? "tenant", child.href) }));
+          .map((child) => ({
+            ...child,
+            // /notifications is the send page for managers but the inbox for tenants.
+            label:
+              role === "tenant" && child.href === "/notifications"
+                ? t("items.notifications")
+                : child.label,
+            href: workspaceHref(role ?? "tenant", child.href),
+          }));
         return children.length
           ? {
               ...item,
@@ -510,7 +518,12 @@ export function Sidebar({
       }
       return item;
     })
-    .filter((item): item is NavItem => item !== null);
+    .filter((item): item is NavItem => item !== null)
+    // A section header only renders when at least one item follows it.
+    .filter(
+      (item, index, arr) =>
+        !isSeparator(item) || (arr[index + 1] !== undefined && !isSeparator(arr[index + 1])),
+    );
 
   return (
     <>

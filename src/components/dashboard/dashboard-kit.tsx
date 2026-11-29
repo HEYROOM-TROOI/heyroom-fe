@@ -7,6 +7,36 @@ import { cn } from "@/lib/utils";
 
 /* ── PageHeading ── */
 
+/** VN-daypart key: morning (<11) / afternoon (<18) / evening. */
+export function vnDaypart(): "morning" | "afternoon" | "evening" {
+  const vnHour = Number(
+    new Intl.DateTimeFormat("en-GB", {
+      hour: "2-digit",
+      hour12: false,
+      timeZone: "Asia/Ho_Chi_Minh",
+    }).format(new Date()),
+  );
+  return vnHour < 11 ? "morning" : vnHour < 18 ? "afternoon" : "evening";
+}
+
+/** Display name for greetings: full name, falling back to the email local-part. */
+export function displayNameOf(fullName: string | null | undefined, email?: string | null) {
+  const name = fullName?.trim();
+  if (name) return name;
+  return email?.split("@")[0] ?? "";
+}
+
+/** "Chủ nhật, 29/11/2026" style date line for the page heading. */
+export function vnDateLine(locale: string) {
+  return new Intl.DateTimeFormat(locale, {
+    weekday: "long",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "Asia/Ho_Chi_Minh",
+  }).format(new Date());
+}
+
 export function PageHeading({
   title,
   subtitle,
@@ -127,7 +157,7 @@ export function KpiCard({
           <Icon className="size-5" />
         </span>
         <div className="min-w-0">
-          <p className="truncate text-xs font-medium text-slate-500">{label}</p>
+          <p className="text-xs font-medium text-slate-500">{label}</p>
           <p className="mt-0.5 text-xl font-bold tracking-tight text-slate-900">{value}</p>
           {sub ? (
             <p className={cn("mt-0.5 truncate text-xs", SUB_TONE[subTone])}>{sub}</p>

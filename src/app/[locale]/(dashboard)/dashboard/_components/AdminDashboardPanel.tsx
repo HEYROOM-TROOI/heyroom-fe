@@ -100,17 +100,24 @@ export function AdminDashboardPanel() {
     { key: "accounts", href: "/accounts" },
   ] as const;
 
-  const occupancyBars = data.property_occupancy.map((row) => ({
-    label: row.property_name,
-    value:
-      row.rate_percent ??
-      (row.rentable_rooms > 0 ? (row.occupied_rooms / row.rentable_rooms) * 100 : 0),
-    display: t("overview.adminPanel.kpi.occupancyBarDisplay", {
-      occupied: row.occupied_rooms,
-      rentable: row.rentable_rooms,
-      rate: row.rate_percent ?? 0,
-    }),
-  }));
+  const occupancyBars = [...data.property_occupancy]
+    .sort(
+      (left, right) =>
+        right.occupied_rooms - left.occupied_rooms ||
+        left.property_name.localeCompare(right.property_name),
+    )
+    .slice(0, 6)
+    .map((row) => ({
+      label: row.property_name,
+      value:
+        row.rate_percent ??
+        (row.rentable_rooms > 0 ? (row.occupied_rooms / row.rentable_rooms) * 100 : 0),
+      display: t("overview.adminPanel.kpi.occupancyBarDisplay", {
+        occupied: row.occupied_rooms,
+        rentable: row.rentable_rooms,
+        rate: row.rate_percent ?? 0,
+      }),
+    }));
 
   const trendMax = Math.max(
     1,
@@ -298,7 +305,19 @@ export function AdminDashboardPanel() {
               {t("overview.adminPanel.panelEmpty")}
             </p>
           ) : (
-            <BarList items={occupancyBars} tone="blue" />
+            <>
+              <BarList items={occupancyBars} tone="blue" />
+              {data.property_occupancy.length > 6 ? (
+                <Link
+                  href={workspaceHref("admin", "/properties")}
+                  className="block border-t border-slate-100 px-5 py-3 text-xs font-semibold text-[#2563eb] hover:underline focus-visible:outline-2 focus-visible:outline-[#2563eb]"
+                >
+                  {t("overview.adminPanel.occupancyViewAll", {
+                    count: data.property_occupancy.length,
+                  })}
+                </Link>
+              ) : null}
+            </>
           )}
         </Panel>
         <Panel title={t("overview.adminPanel.panelTrend")} icon={TrendingUp}>

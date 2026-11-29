@@ -2,8 +2,17 @@
 
 import { Link } from "@/i18n/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, Bell, LifeBuoy, User, Wrench } from "lucide-react";
-import { useTranslations } from "next-intl";
+import {
+  ArrowUpRight,
+  Bell,
+  CheckCircle2,
+  FileText,
+  LifeBuoy,
+  ReceiptText,
+  User,
+  Wrench,
+} from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { getTenantDashboard } from "@/lib/api/dashboard";
 import { workspaceHref } from "@/lib/auth/workspace-routes";
 import { useFormat } from "@/lib/i18n/use-format";
@@ -14,16 +23,24 @@ import {
   getBillingBill,
   type BillingPayment,
 } from "@/lib/api/billing";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useGetUnreadNotificationCount } from "@/api/endpoints/notifications";
+import { useAuthStore } from "@/lib/stores";
 import { UnavailableBadge } from "@/components/ui/unavailable-badge";
 import {
-  DashboardEmpty,
-  DashboardError,
-  DashboardLoading,
-  DashboardSectionTitle,
-} from "./DashboardUi";
+  PageHeading,
+  Panel,
+  StatusPill,
+  displayNameOf,
+  vnDateLine,
+} from "@/components/dashboard/dashboard-kit";
+import { DashboardError, DashboardLoading } from "./DashboardUi";
 
 const BILL_STATUS_KEYS = ["ISSUED", "OVERDUE", "PAID"] as const;
+const BILL_PILL_TONE = {
+  ISSUED: "info",
+  OVERDUE: "danger",
+  PAID: "success",
+} as const;
 
 /** BillingProvider.getPayments orders payments by created_at DESC, so [0] is the latest. */
 function latestPaymentOf(payments: BillingPayment[]): BillingPayment | null {
@@ -34,6 +51,9 @@ export function TenantDashboardPanel() {
   const t = useTranslations("dashboard");
   const tUnavailable = useTranslations("navigation.unavailable");
   const fmt = useFormat();
+  const locale = useLocale();
+  const user = useAuthStore((state) => state.user);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const query = useQuery({
     queryKey: ["dashboard", "tenant"],
     queryFn: getTenantDashboard,
@@ -46,6 +66,11 @@ export function TenantDashboardPanel() {
     enabled: Boolean(nextBillId),
     staleTime: 30_000,
   });
+  // Same hook/key the notification bell uses — badge count is cache-shared.
+  const { data: unreadData } = useGetUnreadNotificationCount({
+    query: { enabled: isAuthenticated, refetchInterval: 60_000 },
+  });
+  const unreadCount = unreadData?.data?.count ?? 0;
 
   if (query.isLoading)
     return <DashboardLoading label={t("overview.tenantPanel.loadingLabel")} />;
@@ -56,6 +81,9 @@ export function TenantDashboardPanel() {
 
   const nextBill = data.next_due_bill;
   const billDetail = billDetailQuery.data?.data ?? null;
+  const unpaidBills = data.bills.filter(
+    (bill) => bill.status === "ISSUED" || bill.status === "OVERDUE",
+  );
 
   const paymentState:
     | { kind: "pending"; amount: number }
@@ -115,85 +143,155 @@ export function TenantDashboardPanel() {
     });
   }
 
-  const helpCard = (
-    <aside className="rounded-xl border border-slate-200 bg-white p-5">
-      <h2 className="font-semibold text-slate-900">{t("overview.tenantPanel.helpTitle")}</h2>
-      <p className="mt-1 text-sm leading-6 text-slate-600">
-        {t("overview.tenantPanel.helpDetail")}
-      </p>
-      <Link
-        href="/contact"
-        className="mt-3 inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 px-4 text-sm font-medium text-[#123b70] transition hover:border-[#123b70] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
-      >
-        {t("overview.tenantPanel.helpCta")}
-      </Link>
-    </aside>
-  );
-
-  const shortcuts = (
-    <section aria-labelledby="tenant-shortcuts-title">
-      <DashboardSectionTitle
-        id="tenant-shortcuts-title"
-        title={t("overview.tenantPanel.shortcutsTitle")}
-      />
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Link
-          href={workspaceHref("tenant", "/account")}
-          className="flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-800 transition hover:border-[#b7c8df] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
-        >
-          <User aria-hidden="true" className="size-4 shrink-0 text-[#123b70]" />
-          {t("overview.tenantPanel.shortcuts.profile")}
-        </Link>
-        <Link
-          href={workspaceHref("tenant", "/notifications")}
-          className="flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-800 transition hover:border-[#b7c8df] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
-        >
-          <Bell aria-hidden="true" className="size-4 shrink-0 text-[#123b70]" />
-          {t("overview.tenantPanel.shortcuts.notifications")}
-        </Link>
-        <Link
-          href="/contact"
-          className="flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-800 transition hover:border-[#b7c8df] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
-        >
-          <LifeBuoy aria-hidden="true" className="size-4 shrink-0 text-[#123b70]" />
-          {t("overview.tenantPanel.shortcuts.help")}
-        </Link>
-        <div
-          aria-disabled="true"
-          className="flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm font-medium text-slate-400"
-        >
-          <Wrench aria-hidden="true" className="size-4 shrink-0" />
-          <span className="flex-1">{t("overview.tenantPanel.shortcuts.repair")}</span>
-          <UnavailableBadge />
-          <span className="sr-only">{tUnavailable("reasons.incidents")}</span>
+  const heroPill = (() => {
+    if (!paymentState) return null;
+    if (paymentState.kind === "pending") {
+      return (
+        <div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-3 py-1 text-xs font-medium text-amber-300">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-amber-400" />
+            {t("overview.tenantPanel.paymentPending", {
+              amount: fmt.vnd(paymentState.amount),
+            })}
+          </span>
+          <p className="mt-1.5 text-xs text-slate-400">
+            {t("overview.tenantPanel.paymentPendingHint")}
+          </p>
         </div>
+      );
+    }
+    if (paymentState.kind === "rejected") {
+      return (
+        <div role="alert">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-red-400/15 px-3 py-1 text-xs font-medium text-red-300">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-red-400" />
+            {t("overview.tenantPanel.paymentRejected")}
+          </span>
+          {paymentState.reason ? (
+            <p className="mt-1.5 text-xs text-slate-300">
+              {t("overview.tenantPanel.paymentRejectedReason", {
+                reason: paymentState.reason,
+              })}
+            </p>
+          ) : null}
+        </div>
+      );
+    }
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-medium text-emerald-300">
+        <span aria-hidden="true" className="size-1.5 rounded-full bg-emerald-400" />
+        {t("overview.tenantPanel.paymentPartial", { amount: paymentState.paid })}
+      </span>
+    );
+  })();
+
+  const firstContract = data.contracts[0];
+
+  const tiles = (
+    <div className="grid grid-cols-2 gap-3">
+      <Link
+        href={workspaceHref("tenant", "/bills")}
+        className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,.04)] transition-shadow outline-none hover:shadow-md focus-visible:ring-2 focus-visible:ring-[#2563eb]/40"
+      >
+        <span
+          aria-hidden="true"
+          className="flex size-9 items-center justify-center rounded-full bg-blue-50 text-blue-600"
+        >
+          <ReceiptText className="size-4" />
+        </span>
+        <p className="mt-3 text-sm font-semibold text-slate-900">
+          {t("overview.tenantPanel.tiles.bills")}
+        </p>
+        <p className="mt-0.5 text-xs text-slate-500">
+          {unpaidBills.length > 0
+            ? t("overview.tenantPanel.tiles.billsUnpaid", {
+                count: unpaidBills.length,
+              })
+            : t("overview.tenantPanel.noDueTitle")}
+        </p>
+      </Link>
+      <Link
+        href={workspaceHref("tenant", "/account/contracts")}
+        className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,.04)] transition-shadow outline-none hover:shadow-md focus-visible:ring-2 focus-visible:ring-[#2563eb]/40"
+      >
+        <span
+          aria-hidden="true"
+          className="flex size-9 items-center justify-center rounded-full bg-emerald-50 text-emerald-600"
+        >
+          <FileText className="size-4" />
+        </span>
+        <p className="mt-3 text-sm font-semibold text-slate-900">
+          {t("overview.tenantPanel.tiles.contracts")}
+        </p>
+        <p className="mt-0.5 text-xs text-slate-500">
+          {firstContract
+            ? firstContract.status === "ENDING_SOON"
+              ? t("overview.tenantPanel.statusEndingSoon")
+              : t("overview.tenantPanel.statusActive")
+            : t("overview.tenantPanel.tiles.contractsEmpty")}
+        </p>
+      </Link>
+      <Link
+        href={workspaceHref("tenant", "/notifications")}
+        className="relative rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,.04)] transition-shadow outline-none hover:shadow-md focus-visible:ring-2 focus-visible:ring-[#2563eb]/40"
+      >
+        {unreadCount > 0 ? (
+          <span
+            aria-hidden="true"
+            className="absolute top-3 right-3 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1 text-[10px] font-bold text-amber-950"
+          >
+            {unreadCount > 99 ? "99+" : unreadCount}
+          </span>
+        ) : null}
+        <span
+          aria-hidden="true"
+          className="flex size-9 items-center justify-center rounded-full bg-violet-50 text-violet-600"
+        >
+          <Bell className="size-4" />
+        </span>
+        <p className="mt-3 text-sm font-semibold text-slate-900">
+          {t("overview.tenantPanel.tiles.notifications")}
+        </p>
+        <p className="mt-0.5 text-xs text-slate-500">
+          {unreadCount > 0
+            ? t("overview.tenantPanel.tiles.unread", { count: unreadCount })
+            : t("overview.tenantPanel.tiles.notificationsEmpty")}
+        </p>
+      </Link>
+      <div
+        aria-disabled="true"
+        className="rounded-2xl border border-slate-200/80 bg-slate-50 p-4"
+      >
+        <span
+          aria-hidden="true"
+          className="flex size-9 items-center justify-center rounded-full bg-slate-100 text-slate-400"
+        >
+          <Wrench className="size-4" />
+        </span>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <p className="text-sm font-semibold text-slate-500">
+            {t("overview.tenantPanel.tiles.repair")}
+          </p>
+          <UnavailableBadge />
+        </div>
+        <span className="sr-only">{tUnavailable("reasons.incidents")}</span>
       </div>
-    </section>
+    </div>
   );
 
   return (
-    <div className="space-y-6">
-      <section className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-xs font-semibold tracking-[0.14em] text-[#b85e15] uppercase">
-            {t("overview.tenantPanel.scopeEyebrow")}
-          </p>
-          <p className="mt-1 text-sm text-slate-600">
-            {t("overview.tenantPanel.updatedAt", {
-              time: fmt.dateTime(data.generated_at),
-              asOf: data.as_of,
-              timezone: data.timezone,
+    <div className="mx-auto w-full max-w-5xl space-y-4 md:space-y-6">
+      <PageHeading
+        eyebrowDate={vnDateLine(locale)}
+        title={
+          <span id="workspace-title">
+            {t("overview.tenantPanel.headingGreeting", {
+              name: displayNameOf(user?.fullName, user?.email),
             })}
-          </p>
-        </div>
-        <Link
-          href={workspaceHref("tenant", "/account")}
-          className="inline-flex min-h-10 items-center gap-2 self-start rounded-lg border border-slate-300 px-3 text-sm font-medium text-slate-800 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] sm:self-auto"
-        >
-          {t("overview.tenantPanel.myProfile")}{" "}
-          <ArrowUpRight aria-hidden="true" className="size-4" />
-        </Link>
-      </section>
+          </span>
+        }
+        subtitle={t("overview.tenantPanel.headingSubtitle")}
+      />
 
       {query.isError ? (
         <p
@@ -206,20 +304,16 @@ export function TenantDashboardPanel() {
 
       {data.contracts.length === 0 ? (
         <>
-          <DashboardEmpty
-            title={t("overview.tenantPanel.emptyTitle")}
-            detail={t("overview.tenantPanel.emptyDetail")}
-          />
           {onboardingSteps.length > 0 ? (
             <ol className="space-y-2" aria-label={t("overview.tenantPanel.onboardingAria")}>
               {onboardingSteps.map((step, index) => (
                 <li
                   key={step.label}
-                  className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4"
+                  className="flex items-start gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,.04)]"
                 >
                   <span
                     aria-hidden="true"
-                    className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#edf3fb] text-xs font-semibold text-[#123b70]"
+                    className="flex size-6 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-semibold text-[#2563eb]"
                   >
                     {index + 1}
                   </span>
@@ -231,8 +325,7 @@ export function TenantDashboardPanel() {
                     {step.cta ? (
                       <Link
                         href={workspaceHref("tenant", "/account/contracts")}
-                        className="mt-3 inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-medium text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
-                        style={{ background: "var(--primary)" }}
+                        className="mt-3 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#2563eb] px-4 text-sm font-medium text-white transition-colors outline-none hover:bg-[#1d4ed8] focus-visible:ring-2 focus-visible:ring-[#2563eb]/40"
                       >
                         {step.cta}
                       </Link>
@@ -241,24 +334,158 @@ export function TenantDashboardPanel() {
                 </li>
               ))}
             </ol>
-          ) : null}
-          {shortcuts}
-          {helpCard}
+          ) : (
+            <Panel title={t("overview.tenantPanel.emptyTitle")}>
+              <p className="px-5 py-4 text-sm text-slate-500">
+                {t("overview.tenantPanel.emptyDetail")}
+              </p>
+            </Panel>
+          )}
+          {tiles}
         </>
       ) : (
         <>
-          <section aria-labelledby="tenant-home-title">
-            <DashboardSectionTitle
-              id="tenant-home-title"
-              title={t("overview.tenantPanel.homeTitle")}
-            />
-            <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid items-start gap-4 xl:grid-cols-5">
+            {/* Hero: amount due */}
+            <section
+              aria-label={t("overview.tenantPanel.dueTitle")}
+              className="rounded-2xl p-5 text-white shadow-[0_1px_2px_rgba(16,24,40,.04)] sm:p-6 xl:col-span-3"
+              style={{
+                background: "linear-gradient(135deg, #0f1b2e 0%, #13284a 100%)",
+              }}
+            >
+              {nextBill ? (
+                <>
+                  <p className="text-xs font-medium tracking-wider text-slate-300 uppercase">
+                    {t("overview.tenantPanel.heroDueLabel")}
+                  </p>
+                  <p className="mt-2 text-4xl font-bold tracking-tight break-words">
+                    {fmt.vnd(nextBill.remaining_amount)}
+                  </p>
+                  <p className="mt-2 text-sm leading-6 text-slate-300">
+                    {t("overview.tenantPanel.heroBillLine", {
+                      code: nextBill.bill_code,
+                      due: fmt.date(nextBill.due_date),
+                    })}
+                  </p>
+                  {heroPill ? <div className="mt-3">{heroPill}</div> : null}
+                  {billingNumber(nextBill.electricity_amount) > 0 ||
+                  billingNumber(nextBill.water_amount) > 0 ? (
+                    <p className="mt-3 text-xs leading-5 text-slate-400">
+                      {t("overview.tenantPanel.dueUtilities", {
+                        elecAmount: fmt.vnd(nextBill.electricity_amount),
+                        elecUsage: nextBill.electricity_usage,
+                        waterAmount: fmt.vnd(nextBill.water_amount),
+                        waterUsage: nextBill.water_usage,
+                      })}
+                    </p>
+                  ) : null}
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <Link
+                      href={workspaceHref("tenant", `/bills/${nextBill.id}`)}
+                      className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#2563eb] px-4 text-sm font-semibold text-white transition-colors outline-none hover:bg-[#1d4ed8] focus-visible:ring-2 focus-visible:ring-white/50"
+                    >
+                      {paymentState?.kind === "rejected"
+                        ? t("overview.tenantPanel.viewBillRejected")
+                        : t("overview.tenantPanel.viewBill")}
+                    </Link>
+                    <span className="inline-flex min-h-11 items-center rounded-lg bg-white/10 px-3 text-xs font-medium text-slate-200">
+                      {nextBill.property_name} · {nextBill.room_name}
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <div className="flex flex-col items-start gap-3 py-2">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-10 items-center justify-center rounded-full bg-emerald-400/15 text-emerald-300"
+                  >
+                    <CheckCircle2 className="size-5" />
+                  </span>
+                  <p className="text-xl font-bold tracking-tight">
+                    {t("overview.tenantPanel.noDueTitle")}
+                  </p>
+                  <Link
+                    href={workspaceHref("tenant", "/bills")}
+                    className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#2563eb] px-4 text-sm font-semibold text-white transition-colors outline-none hover:bg-[#1d4ed8] focus-visible:ring-2 focus-visible:ring-white/50"
+                  >
+                    {t("overview.tenantPanel.billsHistoryLink")}
+                  </Link>
+                </div>
+              )}
+            </section>
+            <div className="xl:col-span-2">{tiles}</div>
+          </div>
+
+          <Panel
+            title={t("overview.tenantPanel.unpaidTitle")}
+            icon={ReceiptText}
+            bodyClassName="py-1"
+          >
+            {unpaidBills.length === 0 ? (
+              <p className="px-5 py-6 text-center text-sm text-slate-500">
+                {t("overview.tenantPanel.unpaidEmpty")}
+              </p>
+            ) : (
+              <ul className="divide-y divide-slate-100 px-5">
+                {unpaidBills.map((bill) => (
+                  <li key={bill.id}>
+                    <Link
+                      href={workspaceHref("tenant", `/bills/${bill.id}`)}
+                      className="-mx-2 flex min-h-11 items-center justify-between gap-3 rounded-lg px-2 py-2.5 transition-colors outline-none hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-[#2563eb]/40"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-slate-900">
+                          {bill.bill_code}
+                        </p>
+                        <p className="mt-0.5 truncate text-xs text-slate-500">
+                          {t("overview.tenantPanel.dueLabel", {
+                            due: fmt.date(bill.due_date),
+                          })}
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2.5">
+                        <StatusPill
+                          tone={
+                            (BILL_STATUS_KEYS as readonly string[]).includes(bill.status)
+                              ? BILL_PILL_TONE[bill.status as keyof typeof BILL_PILL_TONE]
+                              : "muted"
+                          }
+                        >
+                          {(BILL_STATUS_KEYS as readonly string[]).includes(bill.status)
+                            ? t(`overview.tenantPanel.billStatuses.${bill.status}`)
+                            : bill.status}
+                        </StatusPill>
+                        <p className="text-sm font-semibold text-slate-900">
+                          {fmt.vnd(bill.remaining_amount)}
+                        </p>
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="border-t border-slate-100 px-5 py-3">
+              <Link
+                href={workspaceHref("tenant", "/bills")}
+                className="inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-[#2563eb] hover:underline"
+              >
+                {t("overview.tenantPanel.allBills")}{" "}
+                <ArrowUpRight aria-hidden="true" className="size-4" />
+              </Link>
+            </div>
+          </Panel>
+
+          <Panel title={t("overview.tenantPanel.homeTitle")} icon={User} bodyClassName="py-2">
+            <ul className="space-y-2 px-5">
               {data.contracts.map((contract) => (
-                <Card key={contract.id} className="border-slate-200 shadow-none">
-                  <CardHeader className="flex-row items-start justify-between gap-3">
-                    <div>
-                      <CardTitle className="text-base">{contract.property_name}</CardTitle>
-                      <p className="mt-1 text-sm text-slate-600">
+                <li key={contract.id} className="rounded-xl border border-slate-200/80 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-slate-900">
+                        {contract.property_name}
+                      </p>
+                      <p className="mt-0.5 truncate text-xs text-slate-500">
                         {contract.room_name.trim().startsWith("Phòng")
                           ? contract.room_name.trim()
                           : t("overview.tenantPanel.roomPrefix", {
@@ -266,261 +493,54 @@ export function TenantDashboardPanel() {
                             })}
                         {contract.building_name ? ` · ${contract.building_name}` : ""}
                       </p>
+                      <p className="mt-1.5 text-xs text-slate-500">
+                        {fmt.date(contract.start_date)}
+                        {contract.end_date
+                          ? ` – ${fmt.date(contract.end_date)}`
+                          : ` – ${t("overview.tenantPanel.noEndDate")}`}
+                      </p>
                     </div>
-                    <span className="shrink-0 rounded-full bg-[#edf3fb] px-2.5 py-1 text-xs font-medium text-[#123b70]">
+                    <StatusPill
+                      tone={contract.status === "ENDING_SOON" ? "warning" : "success"}
+                    >
                       {contract.status === "ENDING_SOON"
                         ? t("overview.tenantPanel.statusEndingSoon")
                         : t("overview.tenantPanel.statusActive")}
-                    </span>
-                  </CardHeader>
-                  <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-3 text-sm">
-                    <p className="text-slate-600">
-                      {fmt.date(contract.start_date)}
-                      {contract.end_date
-                        ? ` – ${fmt.date(contract.end_date)}`
-                        : ` – ${t("overview.tenantPanel.noEndDate")}`}
-                    </p>
-                    <Link
-                      href={workspaceHref(
-                        "tenant",
-                        `/account/contracts#contract-${contract.id}`,
-                      )}
-                      className="font-medium text-[#123b70] underline-offset-4 hover:underline"
-                    >
-                      {t("overview.tenantPanel.viewContract")}
-                    </Link>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </section>
-
-          <section aria-labelledby="tenant-due-title">
-            <DashboardSectionTitle
-              id="tenant-due-title"
-              title={t("overview.tenantPanel.dueTitle")}
-            />
-            {nextBill ? (
-              <Card className="border-slate-200 shadow-none">
-                <CardContent className="space-y-3 pt-5">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <p className="text-sm font-medium text-slate-600">
-                        {nextBill.period} · {nextBill.property_name} · {nextBill.room_name}
-                      </p>
-                      <p className="mt-1 text-3xl font-semibold tracking-tight break-words text-[#123b70]">
-                        {fmt.vnd(nextBill.remaining_amount)}
-                      </p>
-                      <p className="mt-1 text-sm text-slate-600">
-                        {t("overview.tenantPanel.dueLabel", {
-                          due: fmt.date(nextBill.due_date),
-                        })}
-                      </p>
-                    </div>
+                    </StatusPill>
                   </div>
-                  {paymentState?.kind === "pending" ? (
-                    <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-                      <p className="font-semibold">
-                        {t("overview.tenantPanel.paymentPending", {
-                          amount: fmt.vnd(paymentState.amount),
-                        })}
-                      </p>
-                      <p className="mt-1 text-xs">
-                        {t("overview.tenantPanel.paymentPendingHint")}
-                      </p>
-                    </div>
-                  ) : paymentState?.kind === "rejected" ? (
-                    <div
-                      role="alert"
-                      className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900"
-                    >
-                      <p className="font-semibold">
-                        {t("overview.tenantPanel.paymentRejected")}
-                      </p>
-                      {paymentState.reason ? (
-                        <p className="mt-1 text-xs">
-                          {t("overview.tenantPanel.paymentRejectedReason", {
-                            reason: paymentState.reason,
-                          })}
-                        </p>
-                      ) : null}
-                    </div>
-                  ) : paymentState?.kind === "partial" ? (
-                    <p className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
-                      {t("overview.tenantPanel.paymentPartial", {
-                        amount: paymentState.paid,
-                      })}
-                    </p>
-                  ) : null}
-                  <p className="text-xs leading-5 text-slate-500">
-                    {t("overview.tenantPanel.dueUtilities", {
-                      elecAmount: fmt.vnd(nextBill.electricity_amount),
-                      elecUsage: nextBill.electricity_usage,
-                      waterAmount: fmt.vnd(nextBill.water_amount),
-                      waterUsage: nextBill.water_usage,
-                    })}
-                  </p>
                   <Link
-                    href={workspaceHref("tenant", `/bills/${nextBill.id}`)}
-                    className="flex min-h-11 w-full items-center justify-center rounded-lg px-4 text-sm font-medium text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] sm:w-auto"
-                    style={{ background: "var(--primary)" }}
+                    href={workspaceHref(
+                      "tenant",
+                      `/account/contracts#contract-${contract.id}`,
+                    )}
+                    className="mt-2.5 inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-[#2563eb] hover:underline"
                   >
-                    {paymentState?.kind === "rejected"
-                      ? t("overview.tenantPanel.viewBillRejected")
-                      : t("overview.tenantPanel.viewBill")}
+                    {t("overview.tenantPanel.viewContract")}
                   </Link>
-                </CardContent>
-              </Card>
-            ) : (
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-6">
-                <p className="font-semibold text-emerald-900">
-                  {t("overview.tenantPanel.noDueTitle")}
-                </p>
+                </li>
+              ))}
+            </ul>
+            <ul className="mt-1 divide-y divide-slate-100 border-t border-slate-100 px-5">
+              <li>
                 <Link
-                  href={workspaceHref("tenant", "/bills")}
-                  className="mt-2 inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-[#123b70] hover:underline"
+                  href={workspaceHref("tenant", "/account")}
+                  className="-mx-2 flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-sm font-medium text-slate-700 transition-colors outline-none hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-[#2563eb]/40"
                 >
-                  {t("overview.tenantPanel.billsHistoryLink")}{" "}
-                  <ArrowUpRight aria-hidden="true" className="size-4" />
+                  <User aria-hidden="true" className="size-4 text-slate-400" />
+                  {t("overview.tenantPanel.shortcuts.profile")}
                 </Link>
-              </div>
-            )}
-          </section>
-
-          <section aria-labelledby="tenant-bills-title">
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-              <DashboardSectionTitle
-                id="tenant-bills-title"
-                title={t("overview.tenantPanel.billsTitle")}
-              />
-              <Link
-                href={workspaceHref("tenant", "/bills")}
-                className="mb-4 inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-[#123b70] hover:underline"
-              >
-                {t("overview.tenantPanel.allBills")}{" "}
-                <ArrowUpRight aria-hidden="true" className="size-4" />
-              </Link>
-            </div>
-            {data.bills.length === 0 ? (
-              <DashboardEmpty
-                title={t("overview.tenantPanel.billsEmptyTitle")}
-                detail={t("overview.tenantPanel.billsEmptyDetail")}
-              />
-            ) : (
-              <>
-                <ul className="space-y-2 md:hidden">
-                  {data.bills.map((bill) => (
-                    <li
-                      key={bill.id}
-                      className="rounded-xl border border-slate-200 bg-white p-4"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="font-medium text-slate-900">{bill.period}</p>
-                          <p className="mt-0.5 truncate text-xs text-slate-500">
-                            {bill.property_name} · {bill.room_name}
-                          </p>
-                        </div>
-                        <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
-                          {(BILL_STATUS_KEYS as readonly string[]).includes(bill.status)
-                            ? t(`overview.tenantPanel.billStatuses.${bill.status}`)
-                            : bill.status}
-                        </span>
-                      </div>
-                      <div className="mt-3 flex items-end justify-between gap-3">
-                        <div>
-                          <p className="text-lg font-semibold text-[#123b70]">
-                            {fmt.vnd(bill.remaining_amount)}
-                          </p>
-                          <p className="mt-0.5 text-xs text-slate-500">
-                            {t("overview.tenantPanel.dueLabel", {
-                              due: fmt.date(bill.due_date),
-                            })}
-                          </p>
-                        </div>
-                        <Link
-                          href={workspaceHref("tenant", `/bills/${bill.id}`)}
-                          className="inline-flex min-h-10 items-center text-sm font-medium text-[#123b70] underline-offset-4 hover:underline"
-                        >
-                          {t("overview.tenantPanel.billDetailLink")}
-                        </Link>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-                <Card className="hidden border-slate-200 shadow-none md:block">
-                  <CardContent className="overflow-x-auto pt-5">
-                    <table className="w-full min-w-[48rem] text-left text-sm">
-                      <thead className="border-b border-slate-200 text-xs tracking-wide text-slate-500 uppercase">
-                        <tr>
-                          <th className="pr-4 pb-3 font-medium">
-                            {t("overview.tenantPanel.colPeriod")}
-                          </th>
-                          <th className="pr-4 pb-3 font-medium">
-                            {t("overview.tenantPanel.colProperty")}
-                          </th>
-                          <th className="pr-4 pb-3 font-medium">
-                            {t("overview.tenantPanel.colTotal")}
-                          </th>
-                          <th className="pr-4 pb-3 font-medium">
-                            {t("overview.tenantPanel.colRemaining")}
-                          </th>
-                          <th className="pr-4 pb-3 font-medium">
-                            {t("overview.tenantPanel.colDue")}
-                          </th>
-                          <th className="pb-3 font-medium">
-                            {t("overview.tenantPanel.colStatus")}
-                          </th>
-                          <th className="pb-3 font-medium">
-                            {t("overview.tenantPanel.colDetail")}
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100">
-                        {data.bills.map((bill) => (
-                          <tr key={bill.id}>
-                            <th scope="row" className="py-3 pr-4 font-medium text-slate-900">
-                              {bill.period}
-                            </th>
-                            <td className="py-3 pr-4 text-slate-700">
-                              {bill.property_name} · {bill.room_name}
-                            </td>
-                            <td className="py-3 pr-4 text-slate-700">
-                              {fmt.vnd(bill.total_amount)}
-                            </td>
-                            <td className="py-3 pr-4 font-medium text-slate-900">
-                              {fmt.vnd(bill.remaining_amount)}
-                            </td>
-                            <td className="py-3 pr-4 text-slate-700">
-                              {fmt.date(bill.due_date)}
-                            </td>
-                            <td className="py-3">
-                              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
-                                {(BILL_STATUS_KEYS as readonly string[]).includes(bill.status)
-                                  ? t(`overview.tenantPanel.billStatuses.${bill.status}`)
-                                  : bill.status}
-                              </span>
-                            </td>
-                            <td className="py-3">
-                              <Link
-                                href={workspaceHref("tenant", `/bills/${bill.id}`)}
-                                className="font-medium text-[#123b70] underline-offset-4 hover:underline"
-                              >
-                                {t("overview.tenantPanel.viewAndReport")}
-                              </Link>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </CardContent>
-                </Card>
-              </>
-            )}
-          </section>
-
-          {shortcuts}
-          {helpCard}
+              </li>
+              <li>
+                <Link
+                  href="/contact"
+                  className="-mx-2 flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-sm font-medium text-slate-700 transition-colors outline-none hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-[#2563eb]/40"
+                >
+                  <LifeBuoy aria-hidden="true" className="size-4 text-slate-400" />
+                  {t("overview.tenantPanel.shortcuts.help")}
+                </Link>
+              </li>
+            </ul>
+          </Panel>
         </>
       )}
     </div>

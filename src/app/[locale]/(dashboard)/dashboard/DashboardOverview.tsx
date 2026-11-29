@@ -16,7 +16,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useAuthStore } from "@/lib/stores";
 import type { UserRole } from "@/lib/types/user";
-import { PageHeading } from "@/components/dashboard/dashboard-kit";
+import { PageHeading, displayNameOf, vnDaypart } from "@/components/dashboard/dashboard-kit";
 import { workspaceFromPath, workspaceHref } from "@/lib/auth/workspace-routes";
 import { unavailableFeatureFor } from "@/lib/navigation/unavailable-features";
 import { UnavailableBadge } from "@/components/ui/unavailable-badge";
@@ -78,28 +78,19 @@ export default function DashboardOverview() {
 
   const actions = workspaceContent[role].actions;
 
-  // VN-daypart greeting; admin renders its own PageHeading inside the panel.
-  const vnHour = Number(
-    new Intl.DateTimeFormat("en-GB", {
-      hour: "2-digit",
-      hour12: false,
-      timeZone: "Asia/Ho_Chi_Minh",
-    }).format(new Date()),
-  );
-  const daypart = vnHour < 11 ? "morning" : vnHour < 18 ? "afternoon" : "evening";
-  const firstName = (user?.fullName ?? user?.email ?? "").trim().split(/\s+/).pop() ?? "";
+  // VN-daypart greeting; admin & owner render their own PageHeading in-panel.
+  const firstName = displayNameOf(user?.fullName, user?.email);
 
   return (
     <section aria-labelledby="workspace-title">
-      {role !== "admin" ? (
+      {role === "staff" ? (
         <PageHeading
           title={
             <span id="workspace-title">
-              {t(`overview.greeting.${daypart}`, { name: firstName })}
+              {t(`overview.greeting.${vnDaypart()}`, { name: firstName })}
             </span>
           }
           subtitle={t(`overview.workspace.${role}.description`)}
-          subtitleClassName={role === "tenant" ? "hidden sm:block" : undefined}
         />
       ) : null}
 
@@ -109,11 +100,7 @@ export default function DashboardOverview() {
         </div>
       ) : null}
       {role === "admin" ? <AdminDashboardPanel /> : null}
-      {role === "tenant" ? (
-        <div className="mt-6">
-          <TenantDashboardPanel />
-        </div>
-      ) : null}
+      {role === "tenant" ? <TenantDashboardPanel /> : null}
 
       {/* Other roles get their own panels (queue, cards, tabs) instead. */}
       {role !== "staff" ? null : (

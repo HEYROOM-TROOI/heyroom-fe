@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Building2,
   CalendarDays,
   ChevronDown,
   LayoutDashboard,
@@ -11,7 +12,9 @@ import {
   UserRound,
 } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
+import { Avatar } from "@/components/ui/avatar";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { useAuthStore } from "@/lib/stores";
@@ -21,6 +24,7 @@ import { useLogout } from "@api/endpoints/authentication";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useRouter, usePathname } from "@/i18n/navigation";
 import { workspaceFromPath, workspaceHref } from "@/lib/auth/workspace-routes";
+import { getTenantDashboard } from "@/lib/api/dashboard";
 import { ROLE_DASHBOARD_ROUTES, type UserRole } from "@/lib/types/user";
 
 export function Header({ onMenuClick }: { onMenuClick: () => void }) {
@@ -53,6 +57,19 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
   const assistantQuery = useAiCapabilities(isHydrated && !!user);
   const assistantAvailable =
     !!assistantQuery.data?.data?.enabled && (assistantQuery.data.data.tools?.length ?? 0) > 0;
+  const isTenant = workspace === "tenant";
+  // Same key/fn as TenantDashboardPanel so the mobile header reuses the cache.
+  const tenantQuery = useQuery({
+    queryKey: ["dashboard", "tenant"],
+    queryFn: getTenantDashboard,
+    staleTime: 30_000,
+    enabled: isTenant,
+  });
+  const tenantContract = tenantQuery.data?.contracts?.[0];
+  const tenantHomeTitle = tenantContract?.property_name ?? "HeyRoom";
+  const tenantHomeSub = tenantContract
+    ? [tenantContract.building_name, tenantContract.room_name].filter(Boolean).join(" · ")
+    : t("workspaceRoles.tenant");
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -86,17 +103,40 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
         background: "var(--surface)",
       }}
     >
-      {/* Left: Toggle + Date */}
+      {/* Left: Toggle + Date (tenant mobile: home chip instead) */}
       <div className="flex items-center gap-4">
+        {isTenant && (
+          <div className="flex items-center gap-2.5 lg:hidden">
+            <span
+              aria-hidden="true"
+              className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#0f1b2e]"
+            >
+              <Building2 className="size-4 text-white" />
+            </span>
+            <div className="min-w-0 leading-tight">
+              <p
+                className="max-w-44 truncate text-sm font-semibold"
+                style={{ color: "var(--text-primary)" }}
+              >
+                {tenantHomeTitle}
+              </p>
+              <p className="max-w-44 truncate text-xs" style={{ color: "var(--text-muted)" }}>
+                {tenantHomeSub}
+              </p>
+            </div>
+          </div>
+        )}
         <button
           type="button"
           onClick={onMenuClick}
-          className="flex size-9 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-subtle)] lg:hidden"
+          className={`size-9 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-subtle)] ${isTenant ? "hidden" : "flex lg:hidden"}`}
           aria-label={tNavigation("sidebar.expandAria")}
         >
           <Menu className="size-5" aria-hidden="true" />
         </button>
-        <p className="hidden items-center gap-2 text-sm text-[var(--text-muted)] sm:flex">
+        <p
+          className={`hidden items-center gap-2 text-sm text-[var(--text-muted)] ${isTenant ? "lg:flex" : "sm:flex"}`}
+        >
           <CalendarDays className="size-4" aria-hidden="true" />
           {todayText}
         </p>
@@ -104,7 +144,9 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
 
       {/* Right: Actions */}
       <div className="flex items-center gap-3">
-        <LanguageSwitcher variant="light" />
+        <div className={isTenant ? "hidden lg:block" : undefined}>
+          <LanguageSwitcher variant="light" />
+        </div>
 
         {/* Notification (Task 43): unread badge + inbox + web-push opt-in */}
         <NotificationBell />
@@ -113,12 +155,16 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
         <DropdownMenu.Root>
           <DropdownMenu.Trigger asChild>
             <button className="flex items-center gap-2.5 rounded-full transition-opacity outline-none hover:opacity-80">
-              <span
-                aria-hidden="true"
-                className="flex size-9 items-center justify-center rounded-full bg-[#0f1b2e] text-xs font-bold text-white"
-              >
-                {initials}
-              </span>
+              {user?.avatar ? (
+                <Avatar src={user.avatar} name={user?.fullName} size="sm" />
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="flex size-9 items-center justify-center rounded-full bg-[#0f1b2e] text-xs font-bold text-white"
+                >
+                  {initials}
+                </span>
+              )}
               <div className="hidden text-left lg:block">
                 <p
                   className="max-w-32 truncate text-sm font-semibold"

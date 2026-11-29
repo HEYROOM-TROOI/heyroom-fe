@@ -520,7 +520,13 @@
     "loginNote": "Sign in to send and track requests. You do not need to provide identity documents at this step.",
     "submitting": "Sending…",
     "submitLogin": "Log in and send rental request",
-    "submit": "Send rental request"
+    "submit": "Send rental request",
+    "typeLabel": "You want to",
+    "typeRental": "Request to rent",
+    "typeViewing": "Schedule a viewing",
+    "preferredTimeLabel": "Preferred viewing time",
+    "submitViewing": "Send viewing request",
+    "successViewingTitle": "Viewing request sent"
   },
   "demoForm": {
     "doneTitle": "Preview flow finished.",

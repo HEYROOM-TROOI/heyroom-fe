@@ -520,7 +520,13 @@
     "loginNote": "Cần đăng nhập để gửi và theo dõi yêu cầu. Bạn chưa cần cung cấp giấy tờ tùy thân ở bước này.",
     "submitting": "Đang gửi…",
     "submitLogin": "Đăng nhập và gửi yêu cầu thuê",
-    "submit": "Gửi yêu cầu thuê phòng"
+    "submit": "Gửi yêu cầu thuê phòng",
+    "typeLabel": "Bạn muốn",
+    "typeRental": "Đề nghị thuê phòng",
+    "typeViewing": "Hẹn xem phòng",
+    "preferredTimeLabel": "Thời gian muốn xem phòng",
+    "submitViewing": "Gửi lịch hẹn xem phòng",
+    "successViewingTitle": "Đã gửi lịch hẹn xem phòng"
   },
   "demoForm": {
     "doneTitle": "Đã thử xong luồng yêu cầu.",

@@ -27,6 +27,8 @@ const RENTAL_REQUEST_MESSAGES = {
     phoneMin: "Số điện thoại cần ít nhất 8 ký tự.",
     phoneInvalid: "Số điện thoại có ký tự không hợp lệ.",
     messageMax: "Lời nhắn tối đa 3.000 ký tự.",
+    preferredTimeRequired: "Vui lòng chọn thời gian muốn xem phòng.",
+    preferredTimeFuture: "Thời gian xem cần cách ít nhất 1 giờ kể từ bây giờ.",
   },
   en: {
     roomRequired: "Please choose the room you want to rent.",
@@ -35,24 +37,49 @@ const RENTAL_REQUEST_MESSAGES = {
     phoneMin: "Phone number needs at least 8 characters.",
     phoneInvalid: "Phone number contains invalid characters.",
     messageMax: "Message can be at most 3,000 characters.",
+    preferredTimeRequired: "Please pick a viewing time.",
+    preferredTimeFuture: "The viewing time must be at least 1 hour from now.",
   },
 } as const;
 
 type RentalRequestMessageKey = keyof (typeof RENTAL_REQUEST_MESSAGES)["vi"];
 
 function createRentalRequestSchema(messages: Record<RentalRequestMessageKey, string>) {
-  return z.object({
-    roomId: z.string().uuid(messages.roomRequired),
-    contactName: z.string().trim().min(1, messages.nameRequired).max(200),
-    contactEmail: z.email(messages.emailInvalid).max(255),
-    contactPhone: z
-      .string()
-      .trim()
-      .min(8, messages.phoneMin)
-      .max(25)
-      .regex(/^[+()\d\s.-]+$/, messages.phoneInvalid),
-    message: z.string().max(3000, messages.messageMax),
-  });
+  return z
+    .object({
+      requestType: z.enum(["RENTAL", "VIEWING"]),
+      roomId: z.string().uuid(messages.roomRequired),
+      contactName: z.string().trim().min(1, messages.nameRequired).max(200),
+      contactEmail: z.email(messages.emailInvalid).max(255),
+      contactPhone: z
+        .string()
+        .trim()
+        .min(8, messages.phoneMin)
+        .max(25)
+        .regex(/^[+()\d\s.-]+$/, messages.phoneInvalid),
+      preferredTime: z.string(),
+      message: z.string().max(3000, messages.messageMax),
+    })
+    .superRefine((value, ctx) => {
+      if (value.requestType !== "VIEWING") return;
+      if (!value.preferredTime) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["preferredTime"],
+          message: messages.preferredTimeRequired,
+        });
+        return;
+      }
+      // datetime-local holds Asia/Ho_Chi_Minh wall time; VIEWING must be ≥ 1h out.
+      const at = new Date(`${value.preferredTime}:00+07:00`);
+      if (Number.isNaN(at.getTime()) || at.getTime() < Date.now() + 60 * 60 * 1000) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["preferredTime"],
+          message: messages.preferredTimeFuture,
+        });
+      }
+    });
 }
 
 type RentalRequest = z.infer<ReturnType<typeof createRentalRequestSchema>>;
@@ -102,18 +129,22 @@ export function ListingInquiryForm({
     getValues,
     reset,
     setValue,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<RentalRequest>({
     resolver: zodResolver(rentalRequestSchema),
     mode: "onBlur",
     defaultValues: {
+      requestType: "RENTAL",
       roomId: sortedRooms[0]?.id ?? "",
       contactName: "",
       contactEmail: "",
       contactPhone: "",
+      preferredTime: "",
       message: "",
     },
   });
+  const requestType = watch("requestType");
   useEffect(() => {
     if (restored.current || !isHydrated) return;
     restored.current = true;
@@ -163,7 +194,11 @@ export function ListingInquiryForm({
       const response = await createPublicPropertyInquiry({
         property_id: listing.id,
         room_id: values.roomId,
-        request_type: "RENTAL",
+        request_type: values.requestType,
+        preferred_at:
+          values.requestType === "VIEWING"
+            ? new Date(`${values.preferredTime}:00+07:00`).toISOString()
+            : undefined,
         contact_name: values.contactName.trim(),
         contact_email: values.contactEmail.trim(),
         contact_phone: values.contactPhone.trim(),
@@ -181,7 +216,9 @@ export function ListingInquiryForm({
     return (
       <div role="status" className="border border-emerald-200 bg-emerald-50 p-5">
         <CheckCircle2 className="size-6 text-emerald-700" />
-        <h3 className="mt-3 font-semibold text-emerald-950">{t("successTitle")}</h3>
+        <h3 className="mt-3 font-semibold text-emerald-950">
+          {t(requestType === "VIEWING" ? "successViewingTitle" : "successTitle")}
+        </h3>
         <p className="mt-1 text-sm leading-6 text-emerald-900">
           {t.rich("successBody", {
             id: receiptId,
@@ -199,6 +236,44 @@ export function ListingInquiryForm({
 
   return (
     <form onSubmit={(event) => void onSubmit(event)} className="space-y-5" noValidate>
+      <fieldset>
+        <legend className="text-sm font-medium text-slate-700">{t("typeLabel")}</legend>
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          {(["RENTAL", "VIEWING"] as const).map((type) => (
+            <label
+              key={type}
+              className={`flex cursor-pointer items-center gap-2 border px-4 py-3 text-sm font-medium ${
+                requestType === type
+                  ? "border-[#123b70] bg-[#123b70]/5 text-[#123b70]"
+                  : "border-slate-300 bg-white text-slate-700"
+              }`}
+            >
+              <input
+                {...register("requestType")}
+                type="radio"
+                value={type}
+                className="size-4 accent-[#123b70]"
+              />
+              {t(type === "RENTAL" ? "typeRental" : "typeViewing")}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      {requestType === "VIEWING" && (
+        <label className="block text-sm font-medium text-slate-700">
+          {t("preferredTimeLabel")} <span className="text-rose-600">*</span>
+          <input
+            {...register("preferredTime")}
+            type="datetime-local"
+            className="mt-2 h-11 w-full border border-slate-300 bg-white px-3 outline-none focus:border-[#123b70]"
+          />
+          {errors.preferredTime && (
+            <span role="alert" className="mt-1 block text-xs text-rose-700">
+              {errors.preferredTime.message}
+            </span>
+          )}
+        </label>
+      )}
       <label className="block text-sm font-medium text-slate-700">
         {t("roomLabel")} <span className="text-rose-600">*</span>
         <select
@@ -312,7 +387,11 @@ export function ListingInquiryForm({
         className="min-h-11"
       >
         <KeyRound className="mr-2 size-4" />
-        {isSubmitting ? t("submitting") : !isAuthenticated ? t("submitLogin") : t("submit")}
+        {isSubmitting
+          ? t("submitting")
+          : !isAuthenticated
+            ? t("submitLogin")
+            : t(requestType === "VIEWING" ? "submitViewing" : "submit")}
       </Button>
     </form>
   );

@@ -200,7 +200,13 @@ export function OwnerDashboardPanel() {
     );
   const scoped: Record<string, string> = propertyId ? { property_id: propertyId } : {};
 
-  const todayRows = [
+  const todayRows: Array<{
+    key: string;
+    value: string;
+    active: boolean;
+    failed?: boolean;
+    href: string;
+  }> = [
     {
       key: "pendingReports",
       value: fmt.number(data.finance.pending_payment_reports),
@@ -233,14 +239,21 @@ export function OwnerDashboardPanel() {
     },
     {
       key: "contractsPendingSignature",
-      value: fmt.number(pendingSignatureQuery.data?.data?.count ?? 0),
-      active: (pendingSignatureQuery.data?.data?.count ?? 0) > 0,
+      value: pendingSignatureQuery.isError
+        ? "—"
+        : fmt.number(pendingSignatureQuery.data?.data?.count ?? 0),
+      active:
+        !pendingSignatureQuery.isError && (pendingSignatureQuery.data?.data?.count ?? 0) > 0,
+      failed: pendingSignatureQuery.isError,
       href: dash("/contracts", { status: "PENDING_SIGNATURE", ...scoped }),
     },
     {
       key: "draftBills",
-      value: fmt.number(draftBillsQuery.data?.data?.count ?? 0),
-      active: (draftBillsQuery.data?.data?.count ?? 0) > 0,
+      value: draftBillsQuery.isError
+        ? "—"
+        : fmt.number(draftBillsQuery.data?.data?.count ?? 0),
+      active: !draftBillsQuery.isError && (draftBillsQuery.data?.data?.count ?? 0) > 0,
+      failed: draftBillsQuery.isError,
       href: dash("/bills", { status: "DRAFT", period, ...scoped }),
     },
   ];
@@ -753,7 +766,7 @@ export function OwnerDashboardPanel() {
                         }
                         right={
                           <span className="text-xs font-medium text-slate-400">
-                            {t("overview.ownerPanel.today.done")}
+                            {row.failed ? "—" : t("overview.ownerPanel.today.done")}
                           </span>
                         }
                       />

@@ -404,7 +404,7 @@ function ContractActionCard({
             {contract.contract_number}
           </p>
           <h2 className="mt-2 text-lg font-semibold text-slate-900">
-            {contract.status in statusLabelKeys
+            {Object.hasOwn(statusLabelKeys, contract.status)
               ? t(statusLabelKeys[contract.status])
               : contract.status}
           </h2>
@@ -804,7 +804,7 @@ export default function ContractsPage() {
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<ContractStatus | "">(() => {
     const param = searchParams.get("status");
-    return param && param in statusLabelKeys ? (param as ContractStatus) : "";
+    return param && Object.hasOwn(statusLabelKeys, param) ? (param as ContractStatus) : "";
   });
   const [propertyId, setPropertyId] = useState(() => searchParams.get("property_id") ?? "");
   const [roomId, setRoomId] = useState(() => searchParams.get("room_id") ?? "");

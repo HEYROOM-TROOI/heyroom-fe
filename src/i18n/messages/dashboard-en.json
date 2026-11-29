@@ -136,7 +136,44 @@
       "inquiriesDetail": "{count} requests waiting to be handled",
       "contractsTitle": "Contracts taking effect soon",
       "contractsDetail": "{count} signed contracts awaiting their start date",
-      "footnote": "Collection metrics are based on issued invoices and confirmed payments. Electricity and water figures are snapshots on the bill; the dashboard does not assume direct IoT meter data."
+      "footnote": "Collection metrics are based on issued invoices and confirmed payments. Electricity and water figures are snapshots on the bill; the dashboard does not assume direct IoT meter data.",
+      "viewing": "Viewing: {name}",
+      "allPropertiesScope": "All properties",
+      "emptyCta": "Create property",
+      "noRoomsNotice": "This property has no rooms yet — add a room to start tracking.",
+      "addRoomCta": "Add room",
+      "todayTitle": "Today's work",
+      "today": {
+        "pendingReports": "Transfers reported, waiting for your confirmation",
+        "overdueBills": "Overdue invoices",
+        "unpaidBills": "Invoices not fully paid",
+        "pendingInquiries": "Rental inquiries waiting",
+        "signedContracts": "Contracts signed, awaiting start date",
+        "view": "View →",
+        "nothingToDo": "Nothing to do"
+      },
+      "collectedTitle": "Collected in {period}",
+      "outstandingTitle": "Still owed",
+      "outstandingDetail": "Of which overdue: {amount}",
+      "roomsTitle": "Room status",
+      "roomStatus": {
+        "occupied": "Occupied",
+        "vacant": "Vacant",
+        "reserved": "Reserved",
+        "maintenance": "Maintenance"
+      },
+      "roomsNote": "Counts follow contracts as of {asOf}; the room list shows current stored status.",
+      "shortcutsTitle": "Quick actions",
+      "shortcuts": {
+        "addRoom": "Add room",
+        "createBill": "Create invoice",
+        "viewPayments": "Review payment reports",
+        "createListing": "Post a listing"
+      },
+      "helpTitle": "Need help?",
+      "helpDetail": "Not sure about the next step? Send your question to the HeyRoom team and we'll guide you.",
+      "helpCta": "Contact the HeyRoom team",
+      "detailsTitle": "View detailed report"
     },
     "adminPanel": {
       "loadingLabel": "Loading admin dashboard",

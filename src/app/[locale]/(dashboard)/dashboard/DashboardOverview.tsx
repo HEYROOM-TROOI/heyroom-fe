@@ -108,8 +108,8 @@ export default function DashboardOverview() {
         </div>
       ) : null}
 
-      {/* Admin gets the ops queue inside AdminDashboardPanel instead. */}
-      {role === "admin" ? null : (
+      {/* Admin and owner get their own panels with queues/actions instead. */}
+      {role === "admin" || role === "owner" ? null : (
         <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {actions.map((action) => {
             const Icon = action.icon;

@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { DoorOpen, Edit, Eye, Plus, Trash2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -24,12 +25,27 @@ import { useFormat } from "@/lib/i18n/use-format";
 import { useDebounce } from "@/lib/hooks/use-debounce";
 import { useInvalidate } from "@/lib/query";
 import { toast } from "@/lib/utils/toast";
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ROOM_STATUSES = new Set(["VACANT", "RESERVED", "OCCUPIED", "MAINTENANCE"]);
+
 export default function RoomsPage() {
+  const searchParams = useSearchParams();
+  const statusParam = searchParams.get("status");
+  const propertyParam = searchParams.get("property_id");
+  const initial = {
+    status: statusParam && ROOM_STATUSES.has(statusParam) ? statusParam : "",
+    propertyId: propertyParam && UUID_RE.test(propertyParam) ? propertyParam : "",
+  };
+  return <RoomsPageInner key={searchParams.toString()} initial={initial} />;
+}
+
+function RoomsPageInner({ initial }: { initial: { status: string; propertyId: string } }) {
   const t = useTranslations("rooms");
   const fmt = useFormat();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const [propertyId, setPropertyId] = useState("");
+  const [status, setStatus] = useState(initial.status);
+  const [propertyId, setPropertyId] = useState(initial.propertyId);
   const [buildingId, setBuildingId] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState<{ id: string; name: string } | null>(null);
@@ -47,10 +63,17 @@ export default function RoomsPage() {
     sortField: "name",
     sortOrder: "asc",
   });
-  const filters = useMemo(
-    () => (debouncedSearch ? `name|code@=${debouncedSearch}` : undefined),
-    [debouncedSearch],
-  );
+  // BE ignores a `status` query param on GET /rooms, so status rides inside
+  // the `filters` string alongside search (BE splits on ",", `==` operator).
+  const filters = useMemo(() => {
+    const value = [
+      debouncedSearch && `name|code@=${debouncedSearch}`,
+      status && `status==${status}`,
+    ]
+      .filter(Boolean)
+      .join(",");
+    return value || undefined;
+  }, [debouncedSearch, status]);
   const { data, isLoading, isError } = useGetRooms({
     page,
     pageSize: 20,
@@ -127,6 +150,20 @@ export default function RoomsPage() {
                 setPage(1);
               }}
               disabled={!propertyId}
+            />
+            <Select
+              options={[
+                { value: "", label: t("rooms.list.allStatuses") },
+                { value: "VACANT", label: t("rooms.status.VACANT") },
+                { value: "RESERVED", label: t("rooms.status.RESERVED") },
+                { value: "OCCUPIED", label: t("rooms.status.OCCUPIED") },
+                { value: "MAINTENANCE", label: t("rooms.status.MAINTENANCE") },
+              ]}
+              value={status}
+              onValueChangeSync={(value) => {
+                setStatus(value);
+                setPage(1);
+              }}
             />
           </div>
         }

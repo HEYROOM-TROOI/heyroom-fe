@@ -136,7 +136,44 @@
       "inquiriesDetail": "{count} yêu cầu đang chờ xử lý",
       "contractsTitle": "Hợp đồng sắp hiệu lực",
       "contractsDetail": "{count} hợp đồng đã ký, chờ ngày bắt đầu",
-      "footnote": "Các chỉ số thu tiền dựa trên hóa đơn đã phát hành và payment đã xác nhận. Số điện, nước là snapshot trên bill; dashboard không giả định dữ liệu công tơ IoT trực tiếp."
+      "footnote": "Các chỉ số thu tiền dựa trên hóa đơn đã phát hành và payment đã xác nhận. Số điện, nước là snapshot trên bill; dashboard không giả định dữ liệu công tơ IoT trực tiếp.",
+      "viewing": "Đang xem: {name}",
+      "allPropertiesScope": "Tất cả cơ sở",
+      "emptyCta": "Tạo cơ sở",
+      "noRoomsNotice": "Cơ sở này chưa có phòng — thêm phòng để bắt đầu theo dõi.",
+      "addRoomCta": "Thêm phòng",
+      "todayTitle": "Việc hôm nay",
+      "today": {
+        "pendingReports": "Đã báo chuyển khoản, chờ bạn xác nhận",
+        "overdueBills": "Hóa đơn quá hạn",
+        "unpaidBills": "Hóa đơn chưa thu đủ",
+        "pendingInquiries": "Yêu cầu hỏi thuê đang chờ",
+        "signedContracts": "Hợp đồng đã ký, chờ ngày bắt đầu",
+        "view": "Xem →",
+        "nothingToDo": "Không có việc cần làm"
+      },
+      "collectedTitle": "Đã thu kỳ {period}",
+      "outstandingTitle": "Còn phải thu",
+      "outstandingDetail": "Trong đó quá hạn: {amount}",
+      "roomsTitle": "Trạng thái phòng",
+      "roomStatus": {
+        "occupied": "Đang thuê",
+        "vacant": "Phòng trống",
+        "reserved": "Giữ chỗ",
+        "maintenance": "Bảo trì"
+      },
+      "roomsNote": "Số đếm tính theo hợp đồng tại ngày {asOf}; danh sách phòng hiển thị trạng thái hiện lưu.",
+      "shortcutsTitle": "Lối vào nhanh",
+      "shortcuts": {
+        "addRoom": "Thêm phòng",
+        "createBill": "Lập hóa đơn",
+        "viewPayments": "Xem báo thanh toán",
+        "createListing": "Đăng tin cho thuê"
+      },
+      "helpTitle": "Cần trợ giúp?",
+      "helpDetail": "Không chắc bước tiếp theo? Gửi câu hỏi cho đội HeyRoom, chúng tôi sẽ hướng dẫn.",
+      "helpCta": "Liên hệ đội HeyRoom",
+      "detailsTitle": "Xem báo cáo chi tiết"
     },
     "adminPanel": {
       "loadingLabel": "Đang tải dashboard quản trị",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   CalendarClock,
   Check,
@@ -32,13 +33,29 @@ import { useFormat } from "@/lib/i18n/use-format";
 const STATUS_VALUES: InquiryStatus[] = ["PENDING", "ACCEPTED", "DECLINED", "COMPLETED"];
 
 export default function PropertyInquiriesPage() {
+  const searchParams = useSearchParams();
+  const statusParam = searchParams.get("status");
+  const initialStatus =
+    statusParam && (STATUS_VALUES as readonly string[]).includes(statusParam)
+      ? (statusParam as InquiryStatus)
+      : null;
+  return (
+    <PropertyInquiriesPageInner key={searchParams.toString()} initialStatus={initialStatus} />
+  );
+}
+
+function PropertyInquiriesPageInner({
+  initialStatus,
+}: {
+  initialStatus: InquiryStatus | null;
+}) {
   const t = useTranslations("content");
   const fmt = useFormat();
   const pathname = usePathname();
   const workspace = workspaceFromPath(pathname);
   const isOwnerWorkspace = workspace === "owner";
-  const [status, setStatus] = useState<InquiryStatus | "">(() =>
-    isOwnerWorkspace ? "PENDING" : "",
+  const [status, setStatus] = useState<InquiryStatus | "">(
+    () => initialStatus ?? (isOwnerWorkspace ? "PENDING" : ""),
   );
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [actionErrors, setActionErrors] = useState<Record<string, string>>({});

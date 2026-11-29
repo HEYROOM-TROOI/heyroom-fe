@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "@/i18n/navigation";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -16,7 +17,21 @@ import {
 } from "@/lib/api/billing";
 import { useAuthStore } from "@/lib/stores/auth.store";
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const PAYMENT_STATUSES = new Set(["PENDING", "PARTIAL", "CONFIRMED", "FAILED", "REFUNDED"]);
+
 export default function PaymentsPage() {
+  const searchParams = useSearchParams();
+  const statusParam = searchParams.get("status");
+  const propertyParam = searchParams.get("property_id");
+  const initial = {
+    status: statusParam && PAYMENT_STATUSES.has(statusParam) ? statusParam : "",
+    propertyId: propertyParam && UUID_RE.test(propertyParam) ? propertyParam : "",
+  };
+  return <PaymentsPageInner key={searchParams.toString()} initial={initial} />;
+}
+
+function PaymentsPageInner({ initial }: { initial: { status: string; propertyId: string } }) {
   const t = useTranslations("billing");
   const pathname = usePathname();
   const isAdminWorkspace = pathname.startsWith("/admin/");
@@ -24,8 +39,8 @@ export default function PaymentsPage() {
   const canManage = Boolean(
     user?.roles?.some((role) => ["admin", "owner", "staff"].includes(role)),
   );
-  const [propertyId, setPropertyId] = useState("");
-  const [status, setStatus] = useState("");
+  const [propertyId, setPropertyId] = useState(initial.propertyId);
+  const [status, setStatus] = useState(initial.status);
   const [method, setMethod] = useState("");
   const [page, setPage] = useState(1);
   const properties = useQuery({

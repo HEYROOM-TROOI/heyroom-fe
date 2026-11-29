@@ -63,22 +63,18 @@ function RoomsPageInner({ initial }: { initial: { status: string; propertyId: st
     sortField: "name",
     sortOrder: "asc",
   });
-  // BE ignores a `status` query param on GET /rooms, so status rides inside
-  // the `filters` string alongside search (BE splits on ",", `==` operator).
   const filters = useMemo(() => {
-    const value = [
-      debouncedSearch && `name|code@=${debouncedSearch}`,
-      status && `status==${status}`,
-    ]
+    const value = [debouncedSearch && `name|code@=${debouncedSearch}`]
       .filter(Boolean)
       .join(",");
     return value || undefined;
-  }, [debouncedSearch, status]);
+  }, [debouncedSearch]);
   const { data, isLoading, isError } = useGetRooms({
     page,
     pageSize: 20,
     property_id: propertyId || undefined,
     building_id: buildingId || undefined,
+    status: status || undefined,
     filters,
     sortField: "created_at",
     sortOrder: "desc",

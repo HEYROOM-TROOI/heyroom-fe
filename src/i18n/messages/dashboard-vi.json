@@ -156,7 +156,16 @@
         "missingUnitPrices": "Chưa có đơn giá điện/nước — hóa đơn sẽ thiếu tiền điện nước",
         "view": "Xem →",
         "nothingToDo": "Không có việc cần làm",
-        "done": "Xong"
+        "done": "Xong",
+        "endingContracts": "Hợp đồng sắp hết hạn trong {days} ngày",
+        "billsAttention": "Hóa đơn nháp cần kiểm tra lại",
+        "contractsWithoutBill": "Hợp đồng chưa có hóa đơn kỳ này",
+        "invitesOpen": "Lời mời cư dân đang chờ chấp nhận",
+        "invitesExpired": "Lời mời cư dân đã hết hạn",
+        "invitesDeliveryFailed": "Lời mời cư dân gửi không thành công",
+        "accessPendingActivation": "Cư dân chờ kích hoạt truy cập",
+        "vacantRoomsNoListing": "Phòng trống chưa có tin đăng",
+        "viewingsTitle": "Lịch xem phòng sắp tới ({count})"
       },
       "collectedTitle": "Đã thu kỳ {period}",
       "outstandingTitle": "Còn phải thu",
@@ -207,7 +216,17 @@
       "paymentsEmpty": "Chưa có thanh toán.",
       "paymentsRowSub": "{date} · {method}",
       "propertyStatusTitle": "Tình trạng theo cơ sở",
-      "occupancyRoomsDisplay": "{occupied}/{total} phòng"
+      "occupancyRoomsDisplay": "{occupied}/{total} phòng",
+      "agingTitle": "Công nợ theo tuổi nợ",
+      "agingSubtitle": "Phần còn lại chưa thu của hóa đơn đã phát hành",
+      "agingEmpty": "Không có công nợ đang mở",
+      "agingBuckets": {
+        "not_yet_due": "Chưa đến hạn",
+        "d1_30": "Quá hạn 1–30 ngày",
+        "d31_60": "Quá hạn 31–60 ngày",
+        "d61_90": "Quá hạn 61–90 ngày",
+        "d90_plus": "Quá hạn trên 90 ngày"
+      }
     },
     "adminPanel": {
       "loadingLabel": "Đang tải dashboard quản trị",
@@ -231,7 +250,8 @@
         "openList": "Mở danh sách →",
         "pendingApplications": {
           "title": "Hồ sơ đăng ký Chủ trọ chờ duyệt",
-          "detail": "{count} hồ sơ đang chờ; duyệt hoặc từ chối có lý do."
+          "detail": "{count} hồ sơ đang chờ; duyệt hoặc từ chối có lý do.",
+          "oldest": "Hồ sơ cũ nhất chờ từ {date}"
         },
         "postReviews": {
           "title": "Bài viết chờ duyệt",
@@ -258,6 +278,21 @@
         },
         "ownerSupport": {
           "title": "Hỗ trợ chủ trọ"
+        },
+        "inquiriesPending": {
+          "title": "Yêu cầu thuê đang chờ"
+        },
+        "contractsPendingSignature": {
+          "title": "Hợp đồng chờ ký"
+        },
+        "contractsSigned": {
+          "title": "Hợp đồng đã ký chờ hiệu lực"
+        },
+        "contractsEnding": {
+          "title": "Hợp đồng sắp hết hạn"
+        },
+        "notificationFailures": {
+          "title": "{failed} thông báo gửi lỗi, {expired} hết hạn (7 ngày)"
         }
       },
       "definitions": {
@@ -309,7 +344,11 @@
       "panelError": "Không tải được dữ liệu.",
       "rowView": "Xem",
       "footerNote": "Số tiền là tiền thuê Người thuê trả Chủ trọ, không phải doanh thu HeyRoom.",
-      "occupancyViewAll": "Xem tất cả {count} cơ sở"
+      "occupancyViewAll": "Xem tất cả {count} cơ sở",
+      "panelInquiries": "Yêu cầu thuê theo trạng thái",
+      "inquiriesOldest": "Yêu cầu chờ lâu nhất từ {date}",
+      "panelListings": "Tin đăng theo trạng thái",
+      "listingsPublishedWithoutRoom": "Tin đã đăng nhưng không còn phòng thuê được"
     },
     "tenantPanel": {
       "loadingLabel": "Đang tải thông tin thuê trọ",

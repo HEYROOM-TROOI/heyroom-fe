@@ -485,7 +485,7 @@ export const useRecordContractExecution = <TError = ErrorResponse,
       return useMutation(mutationOptions, queryClient);
     }
     /**
- * @summary Cancel a draft or pending-signature contract
+ * @summary Cancel a draft, a pending-signature contract, or a signed paper contract before its start date
  */
 export const cancelContractBeforeExecution = (
     id: string,
@@ -534,7 +534,7 @@ const {mutation: mutationOptions} = options ?
     export type CancelContractBeforeExecutionMutationError = ErrorResponse
 
     /**
- * @summary Cancel a draft or pending-signature contract
+ * @summary Cancel a draft, a pending-signature contract, or a signed paper contract before its start date
  */
 export const useCancelContractBeforeExecution = <TError = ErrorResponse,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelContractBeforeExecution>>, TError,{id: string;data: ContractCancelBody}, TContext>, }

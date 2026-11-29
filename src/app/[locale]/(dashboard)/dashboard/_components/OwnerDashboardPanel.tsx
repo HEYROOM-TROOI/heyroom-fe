@@ -9,6 +9,7 @@ import {
   AlertTriangle,
   Banknote,
   Building2,
+  CalendarClock,
   ClipboardList,
   FileText,
   TrendingUp,
@@ -19,13 +20,7 @@ import { getOwnerDashboard } from "@/lib/api/dashboard";
 import { useAuthStore } from "@/lib/stores";
 import { useGetRooms } from "@/api/endpoints/room";
 import type { Room } from "@/api/models/room";
-import {
-  billingQueryKeys,
-  getBillingBills,
-  getBillingPayments,
-  getBillingSettings,
-} from "@/lib/api/billing";
-import { listContracts } from "@/lib/api/contracts";
+import { billingQueryKeys, getBillingPayments, getBillingSettings } from "@/lib/api/billing";
 import { workspaceHref } from "@/lib/auth/workspace-routes";
 import { useFormat } from "@/lib/i18n/use-format";
 import { cn } from "@/lib/utils";
@@ -131,38 +126,7 @@ export function OwnerDashboardPanel() {
       ),
     staleTime: 30_000,
   });
-  const pendingSignatureQuery = useQuery({
-    queryKey: [
-      "/api/v1/contracts",
-      { dashboard: "owner", status: "PENDING_SIGNATURE", propertyId: propertyId || null },
-    ],
-    queryFn: () =>
-      listContracts({
-        page: 1,
-        pageSize: 1,
-        status: "PENDING_SIGNATURE",
-        ...(propertyId ? { property_id: propertyId } : {}),
-      }),
-    staleTime: 30_000,
-  });
-  const draftBillsQuery = useQuery({
-    queryKey: [
-      ...billingQueryKeys.bills,
-      { dashboard: "owner", status: "DRAFT", propertyId: propertyId || null, period },
-    ],
-    queryFn: ({ signal }) =>
-      getBillingBills(
-        {
-          page: 1,
-          pageSize: 1,
-          status: "DRAFT",
-          period,
-          ...(propertyId ? { property_id: propertyId } : {}),
-        },
-        signal,
-      ),
-    staleTime: 30_000,
-  });
+
   // OW-09: only fires for a single selected property — never for "Tất cả cơ sở".
   const billingSettingsQuery = useQuery({
     queryKey: propertyId
@@ -202,6 +166,7 @@ export function OwnerDashboardPanel() {
 
   const todayRows: Array<{
     key: string;
+    values?: Record<string, string | number>;
     value: string;
     active: boolean;
     failed?: boolean;
@@ -239,22 +204,67 @@ export function OwnerDashboardPanel() {
     },
     {
       key: "contractsPendingSignature",
-      value: pendingSignatureQuery.isError
-        ? "—"
-        : fmt.number(pendingSignatureQuery.data?.data?.count ?? 0),
-      active:
-        !pendingSignatureQuery.isError && (pendingSignatureQuery.data?.data?.count ?? 0) > 0,
-      failed: pendingSignatureQuery.isError,
+      value: fmt.number(data.actions.pending_signature_contracts),
+      active: data.actions.pending_signature_contracts > 0,
       href: dash("/contracts", { status: "PENDING_SIGNATURE", ...scoped }),
     },
     {
+      key: "endingContracts",
+      values: { days: data.actions.contract_expiry_window_days },
+      value: fmt.number(data.actions.ending_contracts),
+      active: data.actions.ending_contracts > 0,
+      href: dash("/contracts", {
+        expiring_within_days: String(data.actions.contract_expiry_window_days),
+        ...scoped,
+      }),
+    },
+    {
       key: "draftBills",
-      value: draftBillsQuery.isError
-        ? "—"
-        : fmt.number(draftBillsQuery.data?.data?.count ?? 0),
-      active: !draftBillsQuery.isError && (draftBillsQuery.data?.data?.count ?? 0) > 0,
-      failed: draftBillsQuery.isError,
+      value: fmt.number(data.actions.draft_bills),
+      active: data.actions.draft_bills > 0,
       href: dash("/bills", { status: "DRAFT", period, ...scoped }),
+    },
+    {
+      key: "billsAttention",
+      value: fmt.number(data.actions.bills_needing_attention),
+      active: data.actions.bills_needing_attention > 0,
+      href: dash("/bills", { status: "DRAFT", period, ...scoped }),
+    },
+    {
+      key: "contractsWithoutBill",
+      value: fmt.number(data.actions.contracts_without_bill),
+      active: data.actions.contracts_without_bill > 0,
+      href: dash("/bills", { period, ...scoped }),
+    },
+    {
+      key: "invitesOpen",
+      value: fmt.number(data.actions.tenant_onboarding.invites_open),
+      active: data.actions.tenant_onboarding.invites_open > 0,
+      href: dash("/tenants"),
+    },
+    {
+      key: "invitesExpired",
+      value: fmt.number(data.actions.tenant_onboarding.invites_expired),
+      active: data.actions.tenant_onboarding.invites_expired > 0,
+      href: dash("/tenants"),
+    },
+    {
+      key: "invitesDeliveryFailed",
+      value: fmt.number(data.actions.tenant_onboarding.invites_delivery_failed),
+      active: data.actions.tenant_onboarding.invites_delivery_failed > 0,
+      href: dash("/tenants"),
+    },
+    {
+      key: "accessPendingActivation",
+      value: fmt.number(data.actions.tenant_onboarding.access_pending_activation),
+      active: data.actions.tenant_onboarding.access_pending_activation > 0,
+      href: dash("/tenants"),
+    },
+    {
+      key: "vacantRoomsNoListing",
+      value: fmt.number(data.actions.vacant_rooms_without_active_listing),
+      active: data.actions.vacant_rooms_without_active_listing > 0,
+      href: dash("/property-listings/create"),
     },
   ];
 
@@ -345,6 +355,13 @@ export function OwnerDashboardPanel() {
         total: row.rentable_rooms,
       }),
     }));
+
+  const agingTotal = data.finance.aging.reduce((sum, row) => sum + Number(row.amount), 0);
+  const agingItems = data.finance.aging.map((row) => ({
+    label: t(`overview.ownerPanel.agingBuckets.${row.bucket}`),
+    value: agingTotal > 0 ? (Number(row.amount) / agingTotal) * 100 : 0,
+    display: fmt.vnd(row.amount),
+  }));
 
   const paymentRows = paymentsQuery.data?.data?.rows ?? [];
 
@@ -751,7 +768,7 @@ export function OwnerDashboardPanel() {
                   <li key={row.key} className="py-2.5">
                     {row.active ? (
                       <ListRow
-                        title={t(`overview.ownerPanel.today.${row.key}`)}
+                        title={t(`overview.ownerPanel.today.${row.key}`, row.values)}
                         href={row.href}
                         right={
                           <span className="text-sm font-bold text-[#0f7b5f]">{row.value}</span>
@@ -761,7 +778,7 @@ export function OwnerDashboardPanel() {
                       <ListRow
                         title={
                           <span className="text-slate-400">
-                            {t(`overview.ownerPanel.today.${row.key}`)}
+                            {t(`overview.ownerPanel.today.${row.key}`, row.values)}
                           </span>
                         }
                         right={
@@ -787,6 +804,31 @@ export function OwnerDashboardPanel() {
                   </li>
                 ))}
               </ul>
+              {data.actions.upcoming_viewings.count > 0 ? (
+                <div className="border-t border-slate-100 px-5 py-3">
+                  <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                    <CalendarClock className="size-3.5" aria-hidden="true" />
+                    {t("overview.ownerPanel.today.viewingsTitle", {
+                      count: data.actions.upcoming_viewings.count,
+                    })}
+                  </p>
+                  <ul className="space-y-1">
+                    {data.actions.upcoming_viewings.items.map((viewing) => (
+                      <li key={viewing.id}>
+                        <ListRow
+                          title={fmt.dateTime(viewing.preferred_at.replace(" ", "T"))}
+                          sub={
+                            viewing.room_name
+                              ? `${viewing.property_name} · ${viewing.room_name}`
+                              : viewing.property_name
+                          }
+                          href={dash("/property-inquiries", { status: "ACCEPTED" })}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
             </Panel>
 
             <Panel
@@ -856,6 +898,20 @@ export function OwnerDashboardPanel() {
                 </p>
               ) : (
                 <BarList items={occupancyBars} tone="green" />
+              )}
+            </Panel>
+
+            <Panel
+              title={t("overview.ownerPanel.agingTitle")}
+              subtitle={t("overview.ownerPanel.agingSubtitle")}
+              icon={Wallet}
+            >
+              {agingItems.every((item) => item.value === 0) ? (
+                <p className="px-5 py-6 text-sm text-slate-500">
+                  {t("overview.ownerPanel.agingEmpty")}
+                </p>
+              ) : (
+                <BarList items={agingItems} tone="amber" />
               )}
             </Panel>
           </div>

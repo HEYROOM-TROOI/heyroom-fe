@@ -54,7 +54,8 @@
       "ownerUnnamed": "Owner has not set a name",
       "ownerUnknown": "Unknown owner",
       "ownerListTitle": "Owner's list",
-      "propertyIdFallback": "Property {id}"
+      "propertyIdFallback": "Property {id}",
+      "expiringWithin": "· expiring within {days} days"
     },
     "statuses": {
       "DRAFT": "Draft",

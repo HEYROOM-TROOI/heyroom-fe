@@ -156,7 +156,16 @@
         "missingUnitPrices": "Electricity/water unit prices missing — bills will lack utility charges",
         "view": "View →",
         "nothingToDo": "Nothing to do",
-        "done": "Done"
+        "done": "Done",
+        "endingContracts": "Contracts expiring within {days} days",
+        "billsAttention": "Draft bills needing review",
+        "contractsWithoutBill": "Contracts without a bill this period",
+        "invitesOpen": "Resident invitations awaiting acceptance",
+        "invitesExpired": "Resident invitations expired",
+        "invitesDeliveryFailed": "Resident invitations failed to deliver",
+        "accessPendingActivation": "Residents waiting for access activation",
+        "vacantRoomsNoListing": "Vacant rooms without a listing",
+        "viewingsTitle": "Upcoming viewings ({count})"
       },
       "collectedTitle": "Collected in {period}",
       "outstandingTitle": "Still owed",
@@ -207,7 +216,17 @@
       "paymentsEmpty": "No payments yet.",
       "paymentsRowSub": "{date} · {method}",
       "propertyStatusTitle": "Status by property",
-      "occupancyRoomsDisplay": "{occupied}/{total} rooms"
+      "occupancyRoomsDisplay": "{occupied}/{total} rooms",
+      "agingTitle": "Receivables by age",
+      "agingSubtitle": "Remaining balance of issued bills",
+      "agingEmpty": "No open receivables",
+      "agingBuckets": {
+        "not_yet_due": "Not yet due",
+        "d1_30": "Overdue 1–30 days",
+        "d31_60": "Overdue 31–60 days",
+        "d61_90": "Overdue 61–90 days",
+        "d90_plus": "Overdue 90+ days"
+      }
     },
     "adminPanel": {
       "loadingLabel": "Loading admin dashboard",
@@ -231,7 +250,8 @@
         "openList": "Open list →",
         "pendingApplications": {
           "title": "Owner applications pending review",
-          "detail": "{count} applications waiting; approve or reject with a reason."
+          "detail": "{count} applications waiting; approve or reject with a reason.",
+          "oldest": "Oldest application waiting since {date}"
         },
         "postReviews": {
           "title": "Posts pending review",
@@ -258,6 +278,21 @@
         },
         "ownerSupport": {
           "title": "Owner support"
+        },
+        "inquiriesPending": {
+          "title": "Pending rental inquiries"
+        },
+        "contractsPendingSignature": {
+          "title": "Contracts pending signature"
+        },
+        "contractsSigned": {
+          "title": "Signed contracts awaiting activation"
+        },
+        "contractsEnding": {
+          "title": "Contracts expiring soon"
+        },
+        "notificationFailures": {
+          "title": "{failed} failed, {expired} expired notifications (7 days)"
         }
       },
       "definitions": {
@@ -309,7 +344,11 @@
       "panelError": "Could not load data.",
       "rowView": "View",
       "footerNote": "Amounts are rent paid by tenants to owners, not HeyRoom revenue.",
-      "occupancyViewAll": "View all {count} properties"
+      "occupancyViewAll": "View all {count} properties",
+      "panelInquiries": "Rental inquiries by status",
+      "inquiriesOldest": "Oldest pending inquiry since {date}",
+      "panelListings": "Listings by status",
+      "listingsPublishedWithoutRoom": "Published listings without a rentable room"
     },
     "tenantPanel": {
       "loadingLabel": "Loading your rental information",

@@ -806,6 +806,11 @@ export default function ContractsPage() {
     const param = searchParams.get("status");
     return param && Object.hasOwn(statusLabelKeys, param) ? (param as ContractStatus) : "";
   });
+  const [expiringDays] = useState<number | null>(() => {
+    const param = searchParams.get("expiring_within_days");
+    const parsed = param ? Number.parseInt(param, 10) : Number.NaN;
+    return Number.isInteger(parsed) && parsed >= 1 && parsed <= 365 ? parsed : null;
+  });
   const [propertyId, setPropertyId] = useState(() => searchParams.get("property_id") ?? "");
   const [roomId, setRoomId] = useState(() => searchParams.get("room_id") ?? "");
   const [residentId, setResidentId] = useState(() => searchParams.get("resident_id") ?? "");
@@ -852,6 +857,7 @@ export default function ContractsPage() {
     pageSize: 20,
     ...(propertyId ? { property_id: propertyId } : {}),
     ...(status ? { status } : {}),
+    ...(expiringDays ? { expiring_within_days: expiringDays } : {}),
   });
   const selectedRoom = (rooms.data?.data?.rows ?? []).find((room) => room.id === roomId);
   const resolvedMonthlyRent =
@@ -1188,6 +1194,9 @@ export default function ContractsPage() {
                       propertyLabel.get(propertyId) ?? t("contracts.page.propertyFallback"),
                   })
                 : t("contracts.page.listDescription")}
+              {expiringDays
+                ? ` ${t("contracts.page.expiringWithin", { days: expiringDays })}`
+                : ""}
             </p>
           </div>
           <label className="flex items-center gap-2 text-sm text-slate-600">

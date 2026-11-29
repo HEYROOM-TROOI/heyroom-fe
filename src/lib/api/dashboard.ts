@@ -47,6 +47,16 @@ export interface DashboardFinance {
   trend: Array<{ period: string; issued: string; collected: string }>;
 }
 
+export interface DashboardFinanceAgingItem {
+  bucket: "not_yet_due" | "d1_30" | "d31_60" | "d61_90" | "d90_plus";
+  amount: string;
+  bills: number;
+}
+
+export interface OwnerDashboardFinance extends DashboardFinance {
+  aging: DashboardFinanceAgingItem[];
+}
+
 export interface DashboardOperations {
   incidents: { open: number; urgent: number };
   devices: {
@@ -77,9 +87,35 @@ interface DashboardPortfolio {
   };
 }
 
-export interface OwnerDashboard extends DashboardPortfolio {
+export interface OwnerDashboard extends Omit<DashboardPortfolio, "finance"> {
   role: "owner";
-  actions: { pending_inquiries: number; signed_future_contracts: number };
+  finance: OwnerDashboardFinance;
+  actions: {
+    pending_inquiries: number;
+    signed_future_contracts: number;
+    pending_signature_contracts: number;
+    ending_contracts: number;
+    contract_expiry_window_days: number;
+    draft_bills: number;
+    bills_needing_attention: number;
+    contracts_without_bill: number;
+    tenant_onboarding: {
+      invites_open: number;
+      invites_expired: number;
+      invites_delivery_failed: number;
+      access_pending_activation: number;
+    };
+    upcoming_viewings: {
+      count: number;
+      items: Array<{
+        id: string;
+        preferred_at: string;
+        property_name: string;
+        room_name: string | null;
+      }>;
+    };
+    vacant_rooms_without_active_listing: number;
+  };
 }
 
 export interface AdminDashboard extends DashboardPortfolio {
@@ -89,7 +125,29 @@ export interface AdminDashboard extends DashboardPortfolio {
     owners: number;
     residents: number;
     pending_owner_applications: number;
+    oldest_pending_owner_application_at: string | null;
   };
+  marketplace: {
+    inquiries: {
+      by_status: { PENDING: number; ACCEPTED: number; DECLINED: number; COMPLETED: number };
+      oldest_pending_at: string | null;
+    };
+    listings: {
+      DRAFT: number;
+      PUBLISHED: number;
+      ARCHIVED: number;
+      published_without_rentable_room: number;
+    };
+  };
+  content: { pending_post_reviews: number };
+  contracts: {
+    pending_signature: number;
+    signed_awaiting_activation: number;
+    ending_within_window: number;
+    window_days: number;
+  };
+  notifications: { failed_7d: number; expired_7d: number };
+  audit: { dead_letters: number };
   finance_context: "tenant_to_landlord_not_heyroom_revenue";
 }
 

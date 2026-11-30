@@ -359,7 +359,9 @@
       "errorPropertyTitleRequired": "Vui lòng chọn nơi cho thuê và nhập tiêu đề quảng bá.",
       "errorTitleRequired": "Vui lòng nhập tiêu đề quảng bá.",
       "publishedToast": "Địa điểm đã được công khai.",
-      "draftToast": "Đã lưu bản nháp quảng bá."
+      "draftToast": "Đã lưu bản nháp quảng bá.",
+      "seoTitleHint": "Khuyến nghị 50–60 ký tự",
+      "seoDescriptionHint": "Khuyến nghị 140–160 ký tự"
     },
     "dialog": {
       "title": "Chỉnh sửa quảng bá",

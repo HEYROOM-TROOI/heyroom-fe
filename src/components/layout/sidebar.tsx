@@ -26,10 +26,12 @@ import {
   Gauge,
   LifeBuoy,
   Archive,
+  Globe,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { NavItem, NavGroup, NavLeaf } from "./types";
+import { useSearchParams } from "next/navigation";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useAuthStore } from "@/lib/stores";
 import type { UserRole } from "@/lib/types";
@@ -37,6 +39,8 @@ import { workspaceFromPath, workspaceHref } from "@/lib/auth/workspace-routes";
 import { usePropertyInquiries } from "@/lib/api/public-marketplace";
 import { unavailableFeatureFor } from "@/lib/navigation/unavailable-features";
 import { UnavailableBadge } from "@/components/ui/unavailable-badge";
+import { useSiteSettings } from "@/lib/site-settings/context";
+import { pickLocalized } from "@/lib/site-settings/render-template";
 
 const isSeparator = (item: NavItem): item is { type: "separator"; label: string } =>
   "type" in item && item.type === "separator";
@@ -87,7 +91,10 @@ const ROLE_HIDDEN_PATHS: Record<UserRole, readonly string[]> = {
 
 const canSeePath = (role: UserRole | undefined, href: string) => {
   if (!role) return false;
-  return !ROLE_HIDDEN_PATHS[role].some((path) => href === path || href.startsWith(`${path}/`));
+  const path = href.split("?")[0];
+  return !ROLE_HIDDEN_PATHS[role].some(
+    (hidden) => path === hidden || path.startsWith(`${hidden}/`),
+  );
 };
 
 /** Builds the nav graph with localized labels for the active workspace role. */
@@ -218,6 +225,7 @@ function useNavItems() {
         { label: t("incidentTypes"), href: "/incident-types", icon: AlertTriangle },
         { label: t("technicianBoard"), href: "/technician-board", icon: Wrench },
         { label: t("systemSettings"), href: "/settings", icon: SlidersHorizontal },
+        { label: t("seoFooterSettings"), href: "/settings?tab=seo", icon: Globe },
         { label: t("auditLogsAdmin"), href: "/audit-logs", icon: ClipboardList },
       ],
     },
@@ -306,6 +314,7 @@ function SectionHeader({ label }: { label: string }) {
 
 function LeafRow({ item, collapsed }: { item: NavLeaf; collapsed: boolean }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const tSidebar = useTranslations("navigation.sidebar");
 
   if (item.unavailable) {
@@ -313,7 +322,15 @@ function LeafRow({ item, collapsed }: { item: NavLeaf; collapsed: boolean }) {
     return <UnavailableLeafButton item={item} />;
   }
 
-  const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
+  // Leaves may carry a `?tab=` query (e.g. settings SEO tab): match path + tab.
+  const [itemPath, itemQuery] = item.href.split("?");
+  const currentTab = searchParams.get("tab");
+  const itemTab = itemQuery ? new URLSearchParams(itemQuery).get("tab") : null;
+  const isActive =
+    (pathname === itemPath || pathname.startsWith(itemPath + "/")) &&
+    (itemTab
+      ? currentTab === itemTab
+      : !(itemPath.endsWith("/settings") && currentTab === "seo"));
 
   if (collapsed) {
     return (
@@ -479,6 +496,11 @@ export function Sidebar({
   const role = workspaceFromPath(pathname) ?? user?.primaryRole ?? user?.role;
   const t = useTranslations("navigation");
   const tHeader = useTranslations("navigation.header");
+  const locale = useLocale();
+  const siteSettings = useSiteSettings();
+  const sidebarSubtitle = siteSettings?.value
+    ? pickLocalized(siteSettings.value.dashboard_footer.sidebar_subtitle, locale)
+    : null;
   const { items, adminItems } = useNavItems();
   const canLoadPendingInquiries =
     role === "owner" && (user?.dashboardCapabilities?.includes(role) ?? false);
@@ -577,9 +599,9 @@ export function Sidebar({
           {!collapsed && (
             <div className="min-w-0 flex-1">
               <p className="truncate text-base font-bold text-white">HeyRoom</p>
-              {role && (
+              {(sidebarSubtitle || role) && (
                 <p className="truncate text-[11px]" style={{ color: "var(--sidebar-muted)" }}>
-                  {tHeader(`workspaceRoles.${role}`)}
+                  {sidebarSubtitle ?? tHeader(`workspaceRoles.${role}`)}
                 </p>
               )}
             </div>

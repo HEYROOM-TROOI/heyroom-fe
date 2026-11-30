@@ -10,4 +10,5 @@ export const SystemConfigUpdateBodyConfigGroup = {
   INCIDENT: 'INCIDENT',
   PAYMENT: 'PAYMENT',
   BRAND: 'BRAND',
+  SEO: 'SEO',
 } as const;

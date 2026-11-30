@@ -13,6 +13,7 @@ import type { UserRole } from "@/lib/types/user";
 import { workspaceFallbackPath, workspaceFromPath } from "@/lib/auth/workspace-routes";
 import { unavailableFeatureFor } from "@/lib/navigation/unavailable-features";
 import { UnavailableFeaturePage } from "@/components/layout/unavailable-feature-page";
+import { DashboardFooter } from "@/components/layout/dashboard-footer";
 
 export default function DashboardLayoutClient({
   children,
@@ -91,12 +92,12 @@ export default function DashboardLayoutClient({
   const unavailableFeature = unavailableFeatureFor(pathname);
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden">
+    <div className="fixed inset-0 flex overflow-hidden">
       <Sidebar mobileOpen={mobileMenuOpen} onMobileClose={() => setMobileMenuOpen(false)} />
-      <div className="flex h-full w-full flex-col overflow-hidden">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Header onMenuClick={() => setMobileMenuOpen(true)} />
         <main
-          className={`h-full flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 ${
+          className={`min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-4 md:p-6 lg:p-8 ${
             requestedWorkspace === "tenant"
               ? "pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-8"
               : ""
@@ -109,6 +110,7 @@ export default function DashboardLayoutClient({
             ) : (
               children
             )}
+            <DashboardFooter />
           </div>
         </main>
       </div>

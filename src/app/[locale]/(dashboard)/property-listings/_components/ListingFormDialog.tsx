@@ -12,6 +12,9 @@ import {
 } from "@/lib/api/property-listings";
 import { toast } from "@/lib/utils/toast";
 import { useAuthStore } from "@/lib/stores";
+import { SnippetPreview } from "@/components/seo/SnippetPreview";
+import { CharCounter } from "@/components/seo/CharCounter";
+import siteUrl from "@/lib/configs/site-url";
 
 interface ListingFormDialogProps {
   open: boolean;
@@ -166,22 +169,46 @@ export function ListingFormDialog({ open, listing, onOpenChange }: ListingFormDi
               {t("form.seoAdvancedTitle")}
             </summary>
             <div className="mt-4 space-y-4">
-              <Input
-                label={t("form.seoTitleLabel")}
-                maxLength={255}
-                value={form.seo_title}
-                onChange={(event) =>
-                  setForm((current) => ({ ...current, seo_title: event.target.value }))
-                }
-              />
-              <Textarea
-                label={t("form.seoDescriptionLabel")}
-                rows={3}
-                maxLength={500}
-                value={form.seo_description}
-                onChange={(event) =>
-                  setForm((current) => ({ ...current, seo_description: event.target.value }))
-                }
+              <div>
+                <Input
+                  label={t("form.seoTitleLabel")}
+                  maxLength={255}
+                  value={form.seo_title}
+                  onChange={(event) =>
+                    setForm((current) => ({ ...current, seo_title: event.target.value }))
+                  }
+                />
+                <CharCounter
+                  length={form.seo_title.trim().length}
+                  max={70}
+                  min={50}
+                  idealMax={60}
+                  hint={t("form.seoTitleHint")}
+                />
+              </div>
+              <div>
+                <Textarea
+                  label={t("form.seoDescriptionLabel")}
+                  rows={3}
+                  maxLength={500}
+                  value={form.seo_description}
+                  onChange={(event) =>
+                    setForm((current) => ({ ...current, seo_description: event.target.value }))
+                  }
+                />
+                <CharCounter
+                  length={form.seo_description.trim().length}
+                  max={160}
+                  min={140}
+                  idealMax={160}
+                  hint={t("form.seoDescriptionHint")}
+                />
+              </div>
+              <SnippetPreview
+                url={`${siteUrl}/vi/find-room/listing/${listing.slug}`}
+                title={form.seo_title || form.title}
+                description={form.seo_description || form.description}
+                indexable
               />
             </div>
           </details>

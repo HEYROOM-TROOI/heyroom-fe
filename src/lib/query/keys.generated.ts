@@ -177,6 +177,11 @@ import {
   getGetSchemaMigrationByIdQueryKey,
 } from "@/api/endpoints/schema-migrations";
 import {
+  getGetSeoFooterSettingsQueryKey,
+  getGetPublicSiteSettingsQueryKey,
+  getGetPublicSiteSettingsOgImageQueryKey,
+} from "@/api/endpoints/site-settings";
+import {
   getGetSystemConfigsQueryKey,
   getGetSystemConfigByIdQueryKey,
 } from "@/api/endpoints/system-configs";
@@ -489,6 +494,13 @@ export const queryKeys = {
     lists: () => ["/api/v1/schema-migrations"] as const,
     list: getGetSchemaMigrationsQueryKey,
     detail: getGetSchemaMigrationByIdQueryKey,
+  },
+  siteSettings: {
+    all: ["/api/v1/public/site-settings"] as const,
+    lists: () => ["/api/v1/public/site-settings"] as const,
+    seoFooterSettings: getGetSeoFooterSettingsQueryKey,
+    list: getGetPublicSiteSettingsQueryKey,
+    ogImage: getGetPublicSiteSettingsOgImageQueryKey,
   },
   systemConfigs: {
     all: ["/api/v1/system-configs"] as const,

@@ -68,6 +68,7 @@
     "tenantDirectory": "Residents / tenants",
     "settings": "Configuration",
     "systemSettings": "System configuration",
+    "seoFooterSettings": "SEO & Footer",
     "auditLogs": "System logs",
     "auditLogsAdmin": "Audit logs",
     "meterReadings": "Meter readings",

@@ -12,6 +12,7 @@ import { LatestPostsFeed } from "@/components/blog/LatestPostsFeed";
 import { BlogSidebar } from "@/components/blog/BlogSidebar";
 import { EditorialSection } from "@/components/blog/EditorialSection";
 import baseConfig from "@/lib/configs/base";
+import { getPublicSiteSettings, indexingAllowed } from "@/lib/site-settings/server";
 import type { PublicPostListResponse } from "@/api/models/publicPostListResponse";
 import type { PublicPostListItem } from "@/api/models/publicPostListItem";
 
@@ -21,7 +22,10 @@ export async function generateMetadata(): Promise<Metadata> {
     title: t("metaTitle"),
     description: t("metaDescription"),
     alternates: { canonical: "/blog" },
-    robots: { index: true, follow: true },
+    // `index: true` here would override the global allow_indexing switch, so gate it.
+    robots: indexingAllowed(await getPublicSiteSettings())
+      ? { index: true, follow: true }
+      : { index: false, follow: false },
   };
 }
 

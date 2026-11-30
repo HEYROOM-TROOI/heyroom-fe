@@ -1,11 +1,13 @@
 {
   "header": {
+    "home": "Trang chủ",
     "findRoom": "Phòng cho thuê",
     "services": "Dịch vụ",
     "blog": "Bài viết",
     "about": "Giới thiệu",
     "contact": "Liên hệ",
     "login": "Đăng nhập",
+    "signUp": "Đăng ký",
     "manageProperties": "Quản lý nhà trọ",
     "forLandlords": "Dành cho chủ trọ",
     "openMenu": "Mở menu",
@@ -25,47 +27,109 @@
       "accountAria": "Tài khoản {name}",
       "fallbackName": "của bạn",
       "assistant": "Trợ lý tìm phòng"
+    },
+    "mega": {
+      "rooms": {
+        "eyebrow": "TÌM NƠI Ở PHÙ HỢP",
+        "imageAlt": "Người thuê tìm phòng trên HeyRoom",
+        "findCta": "Tìm phòng ngay",
+        "typesEyebrow": "TÌM THEO LOẠI HÌNH",
+        "room": "Phòng trọ",
+        "studio": "Căn hộ mini / studio",
+        "house": "Nhà nguyên căn",
+        "login": "Đăng nhập người thuê"
+      },
+      "services": {
+        "softwareTitle": "Phần mềm cho chủ trọ",
+        "listings": {
+          "title": "Đăng tin cho thuê",
+          "description": "Đăng phòng công khai và nhận yêu cầu xem phòng"
+        },
+        "properties": {
+          "title": "Nhà & phòng",
+          "description": "Quản lý khu nhà, tầng và phòng trống"
+        },
+        "tenants": {
+          "title": "Người thuê",
+          "description": "Hồ sơ cư dân, lời mời và lưu trú"
+        },
+        "leases": {
+          "title": "Hợp đồng thuê",
+          "description": "Tạo và theo dõi hợp đồng từng phòng"
+        },
+        "invoices": {
+          "title": "Hoá đơn & thanh toán",
+          "description": "Lập hoá đơn, ghi nhận tiền và nhắc hạn"
+        },
+        "utilities": {
+          "title": "Điện nước",
+          "description": "Ghi chỉ số công tơ theo kỳ"
+        },
+        "maintenance": {
+          "title": "Sự cố & bảo trì",
+          "description": "Tiếp nhận, phân công và cập nhật tiến độ"
+        },
+        "becomeLandlord": "Trở thành chủ trọ",
+        "howItWorks": "Xem giới thiệu dịch vụ ›",
+        "rentersTitle": "Dành cho người thuê",
+        "search": {
+          "title": "Tìm phòng theo khu vực",
+          "description": "Lọc theo tỉnh, loại hình và ngân sách"
+        },
+        "favorites": {
+          "title": "Tin yêu thích",
+          "description": "Lưu phòng để so sánh sau"
+        },
+        "requests": {
+          "title": "Lịch xem & yêu cầu thuê",
+          "description": "Theo dõi lịch hẹn với chủ trọ"
+        },
+        "contracts": {
+          "title": "Hợp đồng của tôi",
+          "description": "Xem hợp đồng và hoá đơn đang thuê"
+        }
+      },
+      "blog": {
+        "viewAll": "Xem tất cả bài viết »",
+        "promoEyebrow": "CẨM NANG THUÊ TRỌ",
+        "promoText": "Những điều nên kiểm tra trước khi đặt cọc: ánh sáng, khoá cửa, điện nước và các khoản phí.",
+        "promoLink": "Đọc cẩm nang »"
+      }
     }
   },
   "landing": {
+    "heroEyebrow": "Nền tảng thuê trọ HeyRoom",
     "heroLine1": "Tìm nơi ở phù hợp.",
     "heroLine2": "Thuê trọ an tâm hơn.",
-    "heroSubtitle": "Khám phá phòng trọ với thông tin rõ ràng để bạn dễ so sánh và chọn nơi phù hợp. Kết nối trực tiếp với chủ trọ và theo dõi các bước thuê nhà trên HeyRoom.",
-    "heroCta": "Bắt đầu tìm trọ",
-    "imageApartmentAlt": "Căn hộ cho thuê minh hoạ",
-    "imageCommunityAlt": "Khu nhà ở minh hoạ",
-    "imageHouseAlt": "Nhà cho thuê minh hoạ",
+    "heroSubtitle": "Xem phòng thật với giá và vị trí rõ ràng. Liên hệ trực tiếp chủ trọ, miễn phí và không cần đăng ký.",
+    "heroImageAlt": "Chủ trọ trao chìa khoá cho người thuê",
+    "heroSearchLabel": "Bạn muốn thuê ở đâu?",
+    "heroStat1Value": "2.000+",
+    "heroStat1Label": "Chủ nhà tin dùng",
+    "heroStat2Value": "10.000+",
+    "heroStat2Label": "Phòng trọ trên nền tảng",
+    "heroStat3Value": "50.000+",
+    "heroStat3Label": "Người thuê",
+    "heroStat4Value": "4.9/5",
+    "heroStat4Label": "Đánh giá trung bình",
     "categoryApartmentTitle": "Căn hộ dịch vụ",
     "categoryApartmentDescription": "Cho thuê theo phòng hoặc căn hộ độc lập",
     "categoryHouseTitle": "Nhà trọ & phòng ở",
     "categoryHouseDescription": "Quản lý theo dãy, tầng, phòng và giường",
     "categoryVillaTitle": "Nhà nguyên căn",
     "categoryVillaDescription": "Không gian thuê dài hạn cho hộ gia đình",
-    "aboutTitle": "Một hành trình rõ ràng cho mỗi người.",
-    "aboutDescription": "HeyRoom hướng tới việc kết nối người đang tìm trọ với chủ nhà, rồi tiếp tục hỗ trợ việc quản lý sau khi hai bên thống nhất thuê.",
-    "moduleGuestTitle": "Khách tìm trọ",
-    "moduleGuestState": "Khám phá khu vực và xem thông tin trước khi liên hệ.",
-    "moduleOwnerTitle": "Chủ trọ",
-    "moduleOwnerState": "Quản lý nhiều khu nhà, phòng và người thuê theo phạm vi.",
-    "moduleTenantTitle": "Người thuê",
-    "moduleTenantState": "Theo dõi việc thuê, thông báo và yêu cầu hỗ trợ.",
-    "moduleAdminTitle": "Quản trị HeyRoom",
-    "moduleAdminState": "Vận hành tài khoản và dịch vụ trên toàn nền tảng.",
-    "rolesTitle": "Một trải nghiệm riêng cho từng vai trò.",
-    "rolesDescription": "Khách vãng lai tìm phòng không cần đăng nhập. Chủ nhà vận hành trên dashboard. Khách thuê theo dõi hoá đơn và yêu cầu hỗ trợ. Nhân viên nhận việc theo phạm vi được phân quyền.",
-    "roleGuest": "Khách tìm phòng",
-    "roleOwner": "Chủ nhà",
-    "roleTenant": "Khách thuê",
-    "roleTechnician": "Nhân viên kỹ thuật",
-    "roleTechnicianDescription": "Nhận việc và cập nhật tiến độ trong phạm vi được phân công.",
-    "servicesTitle": "Một nơi yên tâm để vận hành cả khu nhà.",
-    "servicesDescription": "Không phải đổi qua lại giữa tin nhắn, bảng tính và ghi chú. HeyRoom tạo ra một dòng công việc rõ ràng, để bạn biết điều gì đang diễn ra và điều gì cần tiếp theo.",
-    "featureOverviewTitle": "Tổng quan rõ ràng",
-    "featureOverviewDescription": "Tập trung toàn bộ khu nhà, phòng và cư dân trong một không gian dễ theo dõi.",
-    "featureBillingTitle": "Thu chi đúng hạn",
-    "featureBillingDescription": "Theo dõi hoá đơn và nhắc thanh toán theo kỳ, không bỏ sót khoản cần xử lý.",
-    "featureIncidentTitle": "Xử lý sự cố gọn gàng",
-    "featureIncidentDescription": "Ghi nhận yêu cầu, phân công và cập nhật tiến độ minh bạch cho mọi bên.",
+    "seekerLabel": "Dành cho người tìm trọ",
+    "ownerLabel": "Dành cho chủ trọ",
+    "audienceEyebrow": "Dành cho người thuê và chủ trọ",
+    "audienceTitle": "Tìm phòng hay cho thuê, HeyRoom đều sẵn sàng.",
+    "seekerTitle": "Tìm phòng ưng ý cho chính bạn",
+    "seekerDescription": "Xem ảnh thật, giá thuê và vị trí rõ ràng, rồi liên hệ thẳng chủ trọ. <b>Miễn phí, không cần đăng ký.</b>",
+    "seekerCta": "Bắt đầu tìm trọ",
+    "ownerCardTitle": "Cho thuê và quản lý nhà trọ ở một nơi",
+    "ownerCardDescription": "Đăng tin, theo dõi phòng, hợp đồng, hoá đơn và sự cố mà không cần bảng tính. <b>Bắt đầu chỉ trong vài phút.</b>",
+    "ownerCta": "Trở thành chủ trọ",
+    "seekerImageAlt": "Người thuê xem phòng và đặt lịch ngay trên điện thoại với HeyRoom",
+    "ownerImageAlt": "Chủ trọ theo dõi tiền thuê, yêu cầu sửa chữa và lịch xem phòng trên HeyRoom",
     "categoriesTitle": "Tìm đúng loại hình cho nhu cầu của bạn.",
     "categoriesDescription": "Chọn loại không gian trước, sau đó lọc theo khu vực và mức thuê.",
     "viewCatalog": "Xem danh mục",
@@ -89,7 +153,6 @@
     "blogMeetingTitle": "Chuẩn bị buổi gặp",
     "blogMeetingText": "Hẹn giờ trước, xác nhận địa chỉ và trao đổi điều kiện thuê trực tiếp.",
     "showcaseTitle": "Xem thử một trang trọ trên HeyRoom.",
-    "showcaseDescription": "Khám phá các tin đã được chủ trọ công khai trên HeyRoom. Bạn có thể xem chi tiết, vị trí và gửi yêu cầu gặp trực tiếp.",
     "openFindRoom": "Mở trang tìm trọ",
     "trustTitle": "Tin cậy trong từng thao tác quản lý.",
     "trustDescription": "Các luồng nền tảng như phiên đăng nhập, quyền truy cập và nhật ký hoạt động được giữ nguyên theo kiến trúc HeyRoom hiện tại.",
@@ -145,8 +208,6 @@
     "backToFirstPage": "Về trang 1",
     "map": {
       "aria": "Bản đồ nơi cho thuê",
-      "title": "Nơi cho thuê trên bản đồ",
-      "subtitle": "Chọn một kết quả để xem đúng vị trí.",
       "previewTitle": "Bản đồ chỗ thuê",
       "openPreview": "Xem bản đồ thu nhỏ",
       "collapsePreview": "Thu gọn bản đồ xem nhanh",
@@ -234,11 +295,7 @@
     "sidebarFindRoomTitle": "Bắt đầu tìm trọ",
     "sidebarFindRoomBody": "Xem các phòng đang rao trên HeyRoom và đặt lịch xem trực tiếp.",
     "headerMenu": {
-      "all": "Tất cả bài viết",
-      "overview": "Xem toàn bộ bài viết",
-      "NEWS": "Cập nhật từ HeyRoom",
-      "RENTAL_SKILL": "Mẹo tìm và thuê phòng",
-      "EXPERIENCE": "Góc nhìn người thuê và chủ trọ"
+      "all": "Tất cả bài viết"
     },
     "topicNavAria": "Điều hướng theo chủ đề",
     "viewAll": "Xem tất cả",
@@ -399,7 +456,9 @@
     "login": "Đăng nhập",
     "privacy": "Chính sách bảo mật",
     "copyright": "© 2026 HeyRoom · Nền tảng tìm trọ và quản lý nhà cho thuê.",
-    "about": "Giới thiệu"
+    "about": "Giới thiệu",
+    "facebookLabel": "HeyRoom trên Facebook",
+    "zaloLabel": "HeyRoom trên Zalo"
   },
   "homeSearch": {
     "cityHcm": "TP. Hồ Chí Minh",
@@ -438,8 +497,7 @@
     "budget4To6": "4–6 triệu / tháng",
     "budget6To10": "6–10 triệu / tháng",
     "budgetOver10m": "Trên 10 triệu / tháng",
-    "searchAria": "Tìm phòng trọ",
-    "guestNote": "Bạn có thể xem tin công khai mà không cần đăng nhập."
+    "searchAria": "Tìm phòng trọ"
   },
   "featured": {
     "loadingAria": "Đang tải phòng trọ",
@@ -475,7 +533,10 @@
     "roomArea": "{area} m²",
     "roomRent": "{price} / tháng",
     "moreRooms": "và {count} phòng khác",
-    "month": "tháng"
+    "month": "tháng",
+    "viewToggleAria": "Chế độ hiển thị",
+    "viewGrid": "Lưới",
+    "viewMap": "Bản đồ"
   },
   "listingCard": {
     "propertyTypeDorm": "Phòng trọ",

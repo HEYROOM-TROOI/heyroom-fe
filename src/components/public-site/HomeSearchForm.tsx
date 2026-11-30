@@ -24,7 +24,7 @@ function normalizeProvinceName(name: string): string {
   return name.replace(/^(tỉnh|thành phố)\s+/i, "").trim();
 }
 
-export function HomeSearchForm() {
+export function HomeSearchForm({ variant = "default" }: { variant?: "default" | "hero" }) {
   const t = useTranslations("public.homeSearch");
   const provincesQuery = useAddressKitProvinces();
   const [city, setCity] = useState("");
@@ -75,7 +75,13 @@ export function HomeSearchForm() {
   };
 
   return (
-    <div className="relative z-20 mt-8 w-full max-w-[1140px] lg:col-span-2 xl:-mt-[11rem]">
+    <div
+      className={
+        variant === "hero"
+          ? "relative z-20 w-full"
+          : "relative z-20 mt-8 w-full max-w-[1140px] lg:col-span-2 xl:-mt-[11rem]"
+      }
+    >
       <Form
         action="/find-room"
         id="home-search"
@@ -152,7 +158,6 @@ export function HomeSearchForm() {
           <Search className="size-5" aria-hidden="true" />
         </button>
       </Form>
-      <p className="mt-3 text-xs leading-5 text-slate-500">{t("guestNote")}</p>
     </div>
   );
 }

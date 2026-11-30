@@ -11,6 +11,10 @@ export type FavoriteListingItemListing = {
   slug: string;
   title: string;
   /** @nullable */
+  seo_title: string | null;
+  /** @nullable */
+  seo_description: string | null;
+  /** @nullable */
   description: string | null;
   /** @nullable */
   available_from: string | null;

@@ -296,13 +296,14 @@
   },
   "settings": {
     "title": "Cấu hình hệ thống",
-    "description": "Kiểm kê cấu hình nền tảng theo nhóm. Chỉ quản trị viên mới có quyền truy cập; giá trị cấu hình chưa được chỉnh sửa từ màn hình này.",
+    "description": "Kiểm kê cấu hình nền tảng theo nhóm. Chỉ quản trị viên mới có quyền truy cập; tab SEO & Footer cho phép chỉnh sửa trực tiếp.",
     "tabs": {
       "general": "Chung",
       "incidents": "Sự cố",
       "payment": "Thanh toán",
       "billing": "Gói dịch vụ",
-      "branding": "Thương hiệu"
+      "branding": "Thương hiệu",
+      "seo": "Cấu hình SEO & Footer"
     },
     "groups": {
       "general": {
@@ -335,6 +336,73 @@
       "active": "Đang bật",
       "inactive": "Đang tắt",
       "hiddenValuesNote": "Giá trị cấu hình được ẩn tại đây. Màn hình hiện chỉ kiểm kê trạng thái; chưa có biểu mẫu chỉnh sửa theo schema nghiệp vụ."
+    },
+    "seo": {
+      "localeHint": "Đang sửa trường đa ngôn ngữ cho:",
+      "export": "Xuất JSON",
+      "save": "Lưu thay đổi",
+      "saveFull": "Lưu cấu hình SEO & Footer",
+      "removeImage": "Xóa",
+      "uploadImage": "Tải ảnh bìa lên",
+      "uploading": "Đang tải lên...",
+      "sections": {
+        "preview": "Xem trước kết quả Google",
+        "meta": "Thẻ meta công cụ tìm kiếm",
+        "og": "Open Graph & Mạng xã hội",
+        "publicFooter": "Footer website công khai",
+        "dashboardFooter": "Footer & Sidebar dashboard quản trị"
+      },
+      "fields": {
+        "defaultTitle": "Meta title mặc định",
+        "titleTemplate": "Mẫu tiêu đề (template)",
+        "description": "Meta description",
+        "keywords": "Meta keywords",
+        "canonical": "Canonical base URL",
+        "googleVerification": "Google verification",
+        "bingVerification": "Bing verification",
+        "allowIndexing": "Cho phép công cụ tìm kiếm index (robots index, follow)",
+        "ogTitle": "OG title",
+        "twitterCard": "Twitter/X card",
+        "ogDescription": "OG description",
+        "ogImage": "Ảnh bìa OG 1200×630",
+        "about": "Giới thiệu",
+        "column1Heading": "Tiêu đề cột 1",
+        "column2Heading": "Tiêu đề cột 2",
+        "publicCopyright": "Copyright footer",
+        "showSocial": "Hiện liên kết mạng xã hội",
+        "facebookUrl": "URL Facebook",
+        "zaloUrl": "URL Zalo",
+        "sidebarSubtitle": "Phụ đề sidebar",
+        "rightText": "Chữ bên phải footer",
+        "dashboardCopyright": "Copyright bên trái footer",
+        "showVersion": "Hiện phiên bản"
+      },
+      "hints": {
+        "titleLength": "Khuyến nghị 50–60 ký tự",
+        "titleTemplate": "Dùng %s cho tiêu đề trang con",
+        "descriptionLength": "Khuyến nghị 140–160 ký tự",
+        "keywords": "Phân tách các từ khóa bằng dấu phẩy",
+        "canonical": "Cấu hình qua biến môi trường NEXT_PUBLIC_SITE_URL",
+        "allowIndexing": "Tắt trên môi trường staging/test để tránh bị Google lập chỉ mục.",
+        "ogImage": "JPEG, PNG hoặc WebP — dùng làm og:image cho toàn bộ website công khai.",
+        "copyrightPlaceholders": "Placeholder: '{year}', '{site_name}', '{company_name}'"
+      },
+      "toasts": {
+        "saved": "Đã lưu. Website công khai cập nhật trong khoảng 1 phút.",
+        "conflict": "Cấu hình đã bị người khác thay đổi, đã tải lại dữ liệu mới.",
+        "error": "Không lưu được cấu hình SEO & Footer.",
+        "uploadError": "Tải ảnh lên thất bại. Vui lòng thử lại."
+      },
+      "errors": {
+        "tooLong": "Giá trị dài hơn giới hạn cho phép",
+        "verification": "Chỉ được chứa chữ, số, gạch ngang và gạch dưới",
+        "https": "Phải là URL https://",
+        "template": "Mẫu tiêu đề phải chứa %s đúng một lần",
+        "keywordCount": "Tối đa 20 từ khóa",
+        "keywordLength": "Mỗi từ khóa tối đa 50 ký tự",
+        "required": "Trường này bắt buộc",
+        "invalid": "Giá trị không hợp lệ"
+      }
     }
   },
   "postsAdmin": {

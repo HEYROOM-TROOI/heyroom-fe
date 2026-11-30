@@ -18,6 +18,7 @@ import { PublicSiteHeader } from "@/components/public-site/PublicSiteHeader";
 import { Link } from "@/i18n/navigation";
 import { isAppLocale, routing } from "@/i18n/routing";
 import siteUrl from "@/lib/configs/site-url";
+import { getPublicSiteSettings, indexingAllowed } from "@/lib/site-settings/server";
 
 const ABOUT_IMAGE = "/branding/about-heyroom-owner-laptop.png";
 const ABOUT_IMAGE_URL = `${siteUrl}${ABOUT_IMAGE}`;
@@ -67,7 +68,10 @@ export async function generateMetadata({
       description,
       images: [ABOUT_IMAGE_URL],
     },
-    robots: { index: true, follow: true },
+    // `index: true` here would override the global allow_indexing switch, so gate it.
+    robots: indexingAllowed(await getPublicSiteSettings())
+      ? { index: true, follow: true }
+      : { index: false, follow: false },
   };
 }
 

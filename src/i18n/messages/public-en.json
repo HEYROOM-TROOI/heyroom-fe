@@ -1,11 +1,13 @@
 {
   "header": {
+    "home": "Home",
     "findRoom": "Find a room",
     "services": "Services",
     "blog": "Articles",
     "about": "About",
     "contact": "Contact",
     "login": "Log in",
+    "signUp": "Sign up",
     "manageProperties": "Manage properties",
     "forLandlords": "For landlords",
     "openMenu": "Open menu",
@@ -25,47 +27,109 @@
       "accountAria": "Account {name}",
       "fallbackName": "yours",
       "assistant": "Find-room assistant"
+    },
+    "mega": {
+      "rooms": {
+        "eyebrow": "FIND A PLACE TO CALL HOME",
+        "imageAlt": "A renter finding a room on HeyRoom",
+        "findCta": "Find a room",
+        "typesEyebrow": "BROWSE BY TYPE",
+        "room": "Rooms",
+        "studio": "Mini apartments / studios",
+        "house": "Whole houses",
+        "login": "Renter login"
+      },
+      "services": {
+        "softwareTitle": "Software for landlords",
+        "listings": {
+          "title": "Rental listings",
+          "description": "Publish rooms and receive viewing requests"
+        },
+        "properties": {
+          "title": "Properties & rooms",
+          "description": "Manage buildings, floors and vacancies"
+        },
+        "tenants": {
+          "title": "Tenants",
+          "description": "Resident profiles, invitations and stays"
+        },
+        "leases": {
+          "title": "Leases",
+          "description": "Create and track a lease per room"
+        },
+        "invoices": {
+          "title": "Invoices & payments",
+          "description": "Bill, record payments and send reminders"
+        },
+        "utilities": {
+          "title": "Utilities",
+          "description": "Record meter readings each cycle"
+        },
+        "maintenance": {
+          "title": "Repairs & maintenance",
+          "description": "Receive, assign and track progress"
+        },
+        "becomeLandlord": "Become a landlord",
+        "howItWorks": "See how it works ›",
+        "rentersTitle": "For renters",
+        "search": {
+          "title": "Search by area",
+          "description": "Filter by province, type and budget"
+        },
+        "favorites": {
+          "title": "Saved rooms",
+          "description": "Save rooms to compare later"
+        },
+        "requests": {
+          "title": "Viewings & requests",
+          "description": "Track appointments with landlords"
+        },
+        "contracts": {
+          "title": "My leases",
+          "description": "See your current lease and invoices"
+        }
+      },
+      "blog": {
+        "viewAll": "View all articles »",
+        "promoEyebrow": "RENTER GUIDE",
+        "promoText": "What to check before paying a deposit: light, locks, utilities and fees.",
+        "promoLink": "Read the guide »"
+      }
     }
   },
   "landing": {
+    "heroEyebrow": "The HeyRoom rental platform",
     "heroLine1": "Find the right place to live.",
     "heroLine2": "Rent with greater peace of mind.",
-    "heroSubtitle": "Browse rooms clearly, connect with landlords and manage your rental with HeyRoom.",
-    "heroCta": "Start searching",
-    "imageApartmentAlt": "Sample rental apartment",
-    "imageCommunityAlt": "Sample residential block",
-    "imageHouseAlt": "Sample rental house",
+    "heroSubtitle": "Browse real rooms with clear prices and locations. Contact landlords directly — free, no sign-up.",
+    "heroImageAlt": "A landlord handing a key to a new tenant",
+    "heroSearchLabel": "Where do you want to rent?",
+    "heroStat1Value": "2,000+",
+    "heroStat1Label": "Trusted landlords",
+    "heroStat2Value": "10,000+",
+    "heroStat2Label": "Rooms on the platform",
+    "heroStat3Value": "50,000+",
+    "heroStat3Label": "Tenants",
+    "heroStat4Value": "4.9/5",
+    "heroStat4Label": "Average rating",
     "categoryApartmentTitle": "Serviced apartments",
     "categoryApartmentDescription": "Rented by room or as independent apartments",
     "categoryHouseTitle": "Guesthouses & rooms",
     "categoryHouseDescription": "Managed by block, floor, room and bed",
     "categoryVillaTitle": "Whole houses",
     "categoryVillaDescription": "Long-term rental space for households",
-    "aboutTitle": "One clear journey for everyone.",
-    "aboutDescription": "HeyRoom connects people searching for a home with landlords, then keeps supporting both sides after the lease is agreed.",
-    "moduleGuestTitle": "Room seekers",
-    "moduleGuestState": "Explore areas and review information before reaching out.",
-    "moduleOwnerTitle": "Landlords",
-    "moduleOwnerState": "Manage multiple blocks, rooms and tenants within your scope.",
-    "moduleTenantTitle": "Tenants",
-    "moduleTenantState": "Track your rental, notifications and support requests.",
-    "moduleAdminTitle": "HeyRoom administration",
-    "moduleAdminState": "Operate accounts and services across the platform.",
-    "rolesTitle": "A dedicated experience for every role.",
-    "rolesDescription": "Guests can search rooms without logging in. Landlords operate from the dashboard. Tenants track bills and report issues. Staff receive work within their assigned scope.",
-    "roleGuest": "Room seeker",
-    "roleOwner": "Landlord",
-    "roleTenant": "Tenant",
-    "roleTechnician": "Maintenance staff",
-    "roleTechnicianDescription": "Receive work and update progress within the assigned scope.",
-    "servicesTitle": "One dependable place to run a whole property.",
-    "servicesDescription": "No more switching between messages, spreadsheets and notes. HeyRoom creates one clear workflow so you know what is happening and what comes next.",
-    "featureOverviewTitle": "A clear overview",
-    "featureOverviewDescription": "Bring every block, room and resident together in one easy-to-follow workspace.",
-    "featureBillingTitle": "Bills paid on time",
-    "featureBillingDescription": "Track invoices and payment reminders by cycle so nothing slips through.",
-    "featureIncidentTitle": "Tidy incident handling",
-    "featureIncidentDescription": "Log requests, assign owners and update progress transparently for everyone.",
+    "seekerLabel": "For room seekers",
+    "ownerLabel": "For landlords",
+    "audienceEyebrow": "Built for renters and landlords",
+    "audienceTitle": "Renting or letting, HeyRoom has you covered.",
+    "seekerTitle": "Find the right room for you",
+    "seekerDescription": "See real photos, rent and location up front, then contact the landlord directly. <b>Free, no sign-up needed.</b>",
+    "seekerCta": "Start searching",
+    "ownerCardTitle": "List and manage your rentals in one place",
+    "ownerCardDescription": "Publish listings and track rooms, leases, invoices and repairs without spreadsheets. <b>Get started in minutes.</b>",
+    "ownerCta": "Become a landlord",
+    "seekerImageAlt": "A renter browsing rooms and booking a viewing on their phone with HeyRoom",
+    "ownerImageAlt": "A landlord tracking rent, repair requests and viewings on HeyRoom",
     "categoriesTitle": "Find the right type of space for your needs.",
     "categoriesDescription": "Pick a space type first, then filter by area and rent level.",
     "viewCatalog": "View catalog",
@@ -89,7 +153,6 @@
     "blogMeetingTitle": "Prepare the meeting",
     "blogMeetingText": "Book ahead, confirm the address and discuss rental terms directly.",
     "showcaseTitle": "Preview a rental page on HeyRoom.",
-    "showcaseDescription": "Explore listings published by landlords on HeyRoom. You can view details, locations and send a viewing request.",
     "openFindRoom": "Open room search",
     "trustTitle": "Trustworthy in every management action.",
     "trustDescription": "Platform flows such as sessions, access control and audit logs stay exactly as in the current HeyRoom architecture.",
@@ -145,8 +208,6 @@
     "backToFirstPage": "Back to page 1",
     "map": {
       "aria": "Rental map",
-      "title": "Rentals on the map",
-      "subtitle": "Select a result to see its exact location.",
       "previewTitle": "Rental map",
       "openPreview": "View map preview",
       "collapsePreview": "Collapse map preview",
@@ -234,11 +295,7 @@
     "sidebarFindRoomTitle": "Start finding a room",
     "sidebarFindRoomBody": "Browse rooms listed on HeyRoom and book a viewing directly.",
     "headerMenu": {
-      "all": "All articles",
-      "overview": "Browse all articles",
-      "NEWS": "Updates from HeyRoom",
-      "RENTAL_SKILL": "Tips for finding and renting",
-      "EXPERIENCE": "Stories from renters and landlords"
+      "all": "All articles"
     },
     "topicNavAria": "Browse by topic",
     "viewAll": "View all",
@@ -399,7 +456,9 @@
     "login": "Log in",
     "privacy": "Privacy policy",
     "copyright": "© 2026 HeyRoom · Room search and rental property management platform.",
-    "about": "About"
+    "about": "About",
+    "facebookLabel": "HeyRoom on Facebook",
+    "zaloLabel": "HeyRoom on Zalo"
   },
   "homeSearch": {
     "cityHcm": "Ho Chi Minh City",
@@ -438,8 +497,7 @@
     "budget4To6": "4–6M / month",
     "budget6To10": "6–10M / month",
     "budgetOver10m": "Over 10M / month",
-    "searchAria": "Search for rooms",
-    "guestNote": "You can browse public listings without signing in."
+    "searchAria": "Search for rooms"
   },
   "featured": {
     "loadingAria": "Loading listings",
@@ -475,7 +533,10 @@
     "roomArea": "{area} m²",
     "roomRent": "{price} / month",
     "moreRooms": "and {count} more rooms",
-    "month": "month"
+    "month": "month",
+    "viewToggleAria": "View mode",
+    "viewGrid": "Grid",
+    "viewMap": "Map"
   },
   "listingCard": {
     "propertyTypeDorm": "Room",

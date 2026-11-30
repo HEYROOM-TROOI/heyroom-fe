@@ -8,19 +8,15 @@ import {
   FileSignature,
   Home,
   KeyRound,
-  LayoutDashboard,
   ReceiptText,
   Search,
   ShieldCheck,
-  UserRoundCheck,
-  Wrench,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { PublicSiteFooter } from "@/components/public-site/PublicSiteFooter";
 import { PublicSiteHeader } from "@/components/public-site/PublicSiteHeader";
 import { FeaturedPublicListings } from "@/components/public-site/FeaturedPublicListings";
-import { HomeRentalsMap } from "@/components/public-site/HomeRentalsMap";
 import { HomeSearchForm } from "@/components/public-site/HomeSearchForm";
 
 export default function RootPage() {
@@ -68,31 +64,43 @@ export default function RootPage() {
     },
   ];
 
-  const modules = [
+  const heroStats = [
+    { value: t("heroStat1Value"), label: t("heroStat1Label") },
+    { value: t("heroStat2Value"), label: t("heroStat2Label") },
+    { value: t("heroStat3Value"), label: t("heroStat3Label") },
+    { value: t("heroStat4Value"), label: t("heroStat4Label") },
+  ];
+
+  const bold = {
+    b: (chunks: React.ReactNode) => (
+      <strong className="font-semibold text-slate-900">{chunks}</strong>
+    ),
+  };
+
+  const audiences = [
     {
-      icon: Search,
-      title: t("moduleGuestTitle"),
-      state: t("moduleGuestState"),
+      key: "seeker",
+      image: "/landing/audience-seeker.webp",
+      imageAlt: t("seekerImageAlt"),
+      label: t("seekerLabel"),
+      title: t("seekerTitle"),
+      description: t.rich("seekerDescription", bold),
+      cta: t("seekerCta"),
+      href: "/find-room",
+      chipClass: "bg-[#e8f1fb] text-[#123b70]",
+      ctaClass: "bg-[#123b70] hover:bg-[#0d2f5b] focus-visible:outline-[#123b70]",
     },
     {
-      icon: Building2,
-      title: t("moduleOwnerTitle"),
-      state: t("moduleOwnerState"),
-    },
-    {
-      icon: UserRoundCheck,
-      title: t("moduleTenantTitle"),
-      state: t("moduleTenantState"),
-    },
-    {
-      icon: LayoutDashboard,
-      title: t("moduleAdminTitle"),
-      state: t("moduleAdminState"),
-    },
-    {
-      icon: Wrench,
-      title: t("roleTechnician"),
-      state: t("roleTechnicianDescription"),
+      key: "owner",
+      image: "/landing/audience-owner.webp",
+      imageAlt: t("ownerImageAlt"),
+      label: t("ownerLabel"),
+      title: t("ownerCardTitle"),
+      description: t.rich("ownerCardDescription", bold),
+      cta: t("ownerCta"),
+      href: "/owner-application",
+      chipClass: "bg-[#fdf0e1] text-[#b85e15]",
+      ctaClass: "bg-[#e88022] hover:bg-[#cf6f17] focus-visible:outline-[#e88022]",
     },
   ];
 
@@ -100,135 +108,144 @@ export default function RootPage() {
 
   return (
     <main className="relative min-h-dvh overflow-x-clip bg-white text-slate-900">
-      <PublicSiteHeader />
+      <PublicSiteHeader overlay />
 
       <section
         aria-labelledby="home-hero-heading"
-        className="relative isolate overflow-hidden border-b border-slate-100 bg-white"
+        className="relative isolate overflow-hidden bg-[#0b2545] text-white"
       >
+        <Image
+          src="/landing/hero-keys.jpg"
+          alt={t("heroImageAlt")}
+          fill
+          priority
+          sizes="100vw"
+          className="-z-10 object-cover object-[70%_center] md:origin-left md:scale-125"
+        />
         <div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_13%_78%,rgba(244,114,182,0.12),transparent_32%),radial-gradient(ellipse_at_59%_100%,rgba(45,212,191,0.13),transparent_38%)]"
+          className="absolute inset-0 bg-[#081e3a]/80 md:bg-transparent md:bg-[linear-gradient(90deg,rgba(8,30,58,0.94)_0%,rgba(8,30,58,0.82)_38%,rgba(8,30,58,0.25)_72%,rgba(8,30,58,0.1)_100%)]"
           aria-hidden="true"
         />
-        <div className="relative mx-auto grid max-w-[1300px] gap-x-12 px-5 pt-10 pb-14 sm:px-8 sm:pt-14 sm:pb-20 lg:grid-cols-[0.96fr_1.04fr] lg:px-0 lg:pt-[46px] lg:pb-24">
-          <div className="relative z-10 flex flex-col lg:pt-12">
+        <div
+          className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#081e3a]/70 to-transparent"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#081e3a]/80 to-transparent"
+          aria-hidden="true"
+        />
+        <div className="relative mx-auto flex min-h-[640px] max-w-7xl flex-col px-5 pt-32 pb-10 sm:px-8 lg:min-h-[780px] lg:px-10 lg:pt-40">
+          <div>
+            <p className="text-sm font-semibold text-white/90">{t("heroEyebrow")}</p>
             <h1
               id="home-hero-heading"
-              className="max-w-[620px] text-5xl leading-[1.08] font-semibold tracking-[-0.045em] text-slate-950 sm:text-6xl lg:text-[3.25rem] lg:leading-[1.1] lg:tracking-[-0.055em] xl:text-[4.25rem] xl:tracking-[-0.06em]"
+              className="mt-4 max-w-xl text-4xl leading-[1.08] font-semibold tracking-[-0.03em] text-white sm:text-5xl lg:text-6xl"
             >
               <span className="block">{t("heroLine1")}</span>
               <span className="block">{t("heroLine2")}</span>
             </h1>
-            <p className="mt-11 max-w-[620px] text-base leading-7 text-slate-600 sm:text-lg">
+            <p className="mt-5 max-w-lg text-base leading-7 text-white/85 sm:text-lg">
               {t("heroSubtitle")}
             </p>
-            <div className="mt-10">
-              <Link
-                href="/find-room"
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#123b70] px-6 py-2 text-sm font-semibold text-white shadow-[0_12px_24px_-12px_rgba(18,59,112,0.45)] transition hover:bg-[#0d2f5b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
-              >
-                {t("heroCta")} <ArrowRight className="size-4" />
-              </Link>
+            <div className="mt-8 max-w-[880px]">
+              <p className="mb-3 text-sm font-semibold text-white">{t("heroSearchLabel")}</p>
+              <HomeSearchForm variant="hero" />
             </div>
           </div>
 
-          <div className="relative mt-8 h-[300px] sm:h-[440px] lg:mt-0 lg:h-[440px] xl:h-[636px] xl:max-w-[620px]">
-            <div className="grid h-full grid-cols-[0.95fr_1.05fr] grid-rows-2 gap-3 sm:gap-5 xl:block">
-              <div className="relative min-h-0 overflow-hidden rounded-2xl bg-slate-100 sm:rounded-[1.5rem] xl:absolute xl:top-0 xl:left-0 xl:h-[222px] xl:w-[48%]">
-                <Image
-                  src="/landing/property-apartment.jpg"
-                  alt={t("imageApartmentAlt")}
-                  fill
-                  sizes="(min-width: 1024px) 24vw, 48vw"
-                  className="object-cover"
-                />
-              </div>
-              <div className="relative row-span-2 min-h-0 overflow-hidden rounded-2xl bg-slate-100 sm:rounded-[1.5rem] xl:absolute xl:top-[134px] xl:right-0 xl:h-[502px] xl:w-[48.4%]">
-                <Image
-                  src="/landing/community.jpg"
-                  alt={t("imageCommunityAlt")}
-                  fill
-                  priority
-                  sizes="(min-width: 1024px) 30vw, 52vw"
-                  className="object-cover"
-                />
-              </div>
-              <div className="relative min-h-0 overflow-hidden rounded-2xl bg-slate-100 sm:rounded-[1.5rem] xl:absolute xl:top-[247px] xl:left-0 xl:h-[276px] xl:w-[48%]">
-                <Image
-                  src="/landing/property-house.jpg"
-                  alt={t("imageHouseAlt")}
-                  fill
-                  sizes="(min-width: 1024px) 24vw, 48vw"
-                  className="object-cover"
-                />
-              </div>
-            </div>
+          <div className="mt-auto pt-14">
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-8 border-t border-white/15 pt-8 text-center sm:grid-cols-4">
+              {heroStats.map((stat) => (
+                <li key={stat.label}>
+                  <p className="text-4xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
+                    {stat.value}
+                  </p>
+                  <p className="mt-2 text-sm text-white/80">{stat.label}</p>
+                </li>
+              ))}
+            </ul>
           </div>
-
-          <HomeSearchForm />
         </div>
       </section>
 
       <section
         id="dich-vu"
         aria-labelledby="home-services-heading"
-        className="scroll-mt-20 border-y border-[#d9e4ea] bg-[#f0f5f8]"
+        className="scroll-mt-20 border-y border-[#e1e9f3] bg-[#f5f8fc]"
       >
         <span id="gioi-thieu" className="relative -top-20 block h-0" aria-hidden="true" />
-        <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-16 lg:px-10 lg:py-20">
-          <div className="grid items-center gap-9 lg:grid-cols-[0.88fr_1.12fr] lg:gap-12">
-            <div>
-              <h2
-                id="home-services-heading"
-                className="max-w-xl text-3xl leading-tight font-semibold tracking-[-0.04em] text-slate-950 sm:text-4xl"
-              >
-                {t("aboutTitle")}
-              </h2>
-              <p className="mt-4 max-w-xl text-sm leading-6 text-slate-600">
-                {t("aboutDescription")}
-              </p>
+        <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-10 lg:py-16">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="text-sm font-medium text-slate-500">{t("audienceEyebrow")}</p>
+            <h2
+              id="home-services-heading"
+              className="mx-auto mt-3 max-w-xl text-4xl leading-[1.15] font-semibold tracking-[-0.035em] text-balance text-[#123b70] sm:text-5xl"
+            >
+              {t("audienceTitle")}
+            </h2>
+          </div>
 
-              <div className="mt-7">
-                <h3 className="text-lg font-semibold tracking-[-0.025em] text-slate-950">
-                  {t("rolesTitle")}
-                </h3>
-                <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">
-                  {t("rolesDescription")}
-                </p>
-              </div>
-
-              <div className="mt-5 grid gap-x-5 gap-y-4 sm:grid-cols-2">
-                {modules.map(({ icon: Icon, title, state }) => (
-                  <article key={title} className="flex gap-3 border-t border-[#d8cfc0] pt-3">
-                    <Icon
-                      className="mt-0.5 size-4 shrink-0 text-[#b85e15]"
-                      aria-hidden="true"
+          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:gap-8">
+            {audiences.map(
+              ({
+                key,
+                image,
+                imageAlt,
+                label,
+                title,
+                description,
+                cta,
+                href,
+                chipClass,
+                ctaClass,
+              }) => (
+                <article
+                  key={key}
+                  className="group flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_28px_50px_-32px_rgba(18,59,112,0.45)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                >
+                  <div className="relative aspect-[3/2] w-full overflow-hidden bg-[#e8f1fb]">
+                    <Image
+                      src={image}
+                      alt={imageAlt}
+                      fill
+                      sizes="(min-width: 1280px) 600px, (min-width: 768px) 50vw, 100vw"
+                      className="object-cover"
                     />
-                    <div>
-                      <h4 className="text-sm font-semibold text-slate-900">{title}</h4>
-                      <p className="mt-1 text-xs leading-5 text-slate-600">{state}</p>
+                  </div>
+                  <div className="flex flex-1 flex-col items-start p-7 sm:p-9">
+                    <span
+                      className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${chipClass}`}
+                    >
+                      {label}
+                    </span>
+                    <h3 className="mt-4 text-2xl leading-tight font-semibold tracking-[-0.03em] text-balance text-slate-950 sm:text-[1.75rem]">
+                      {title}
+                    </h3>
+                    <p className="mt-3 max-w-md text-base leading-7 text-slate-600">
+                      {description}
+                    </p>
+                    <div className="mt-auto pt-8">
+                      <Link
+                        href={href}
+                        className={`inline-flex min-h-12 items-center gap-2 rounded-xl px-6 text-sm font-semibold text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 ${ctaClass}`}
+                      >
+                        {cta} <ArrowRight className="size-4" aria-hidden="true" />
+                      </Link>
                     </div>
-                  </article>
-                ))}
-              </div>
-            </div>
-
-            <HomeRentalsMap />
+                  </div>
+                </article>
+              ),
+            )}
           </div>
         </div>
       </section>
 
-      <section id="phong-trong" className="border-y border-[#e8e2d8] bg-white">
-        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
-          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-            <div>
-              <h2 className="text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">
-                {t("showcaseTitle")}
-              </h2>
-              <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600">
-                {t("showcaseDescription")}
-              </p>
-            </div>
+      <section id="phong-trong" className="bg-white">
+        <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-10 lg:py-16">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <h2 className="text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">
+              {t("showcaseTitle")}
+            </h2>
             <Link
               href="/find-room"
               className="text-sm font-semibold text-[#123b70] hover:text-[#b85e15]"
@@ -240,8 +257,8 @@ export default function RootPage() {
         </div>
       </section>
 
-      <section id="danh-muc" className="border-y border-[#e8e2d8] bg-white">
-        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
+      <section id="danh-muc" className="bg-white">
+        <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-10 lg:py-16">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 className="text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">
@@ -287,7 +304,7 @@ export default function RootPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
+      <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-10 lg:py-16">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">
             {t("journeyTitle")}
@@ -308,7 +325,7 @@ export default function RootPage() {
 
       <section
         id="chu-tro"
-        className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:px-10 lg:py-28"
+        className="mx-auto grid max-w-7xl gap-12 px-5 py-14 sm:px-8 lg:grid-cols-2 lg:px-10 lg:py-16"
       >
         <div className="relative min-h-96 overflow-hidden bg-[#123b70] p-8 text-white sm:p-12">
           <div className="absolute inset-0 bg-[url('/thumnail.png')] bg-cover bg-center opacity-20 mix-blend-luminosity" />

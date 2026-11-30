@@ -229,6 +229,10 @@ function Select({
   const fromRadix = (v: string) => (v === EMPTY ? "" : v);
 
   const handleValueChange = (val: string) => {
+    // Radix's hidden native <select> emits "" when the controlled value changes
+    // before its option is registered (e.g. after RHF reset). Real empty values
+    // arrive as EMPTY, so a bare "" is always spurious.
+    if (val === "") return;
     const emitted = fromRadix(val);
     onValueChange?.(emitted);
     onChange?.({ target: { value: emitted } });

@@ -28,3 +28,4 @@ export { ConfirmDialog } from "./confirm-dialog";
 export { MagicCard, AnimatedCard } from "./magic-card";
 export { AnimatedCounter } from "./animated-counter";
 export { StatCardAnimated } from "./stat-card-animated";
+export { UnavailableBadge } from "./unavailable-badge";

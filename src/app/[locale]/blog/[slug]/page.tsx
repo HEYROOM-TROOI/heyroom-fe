@@ -12,6 +12,7 @@ import type { PublicPostDetailResponse } from "@/api/models/publicPostDetailResp
 import type { PublicPostDetail } from "@/api/models/publicPostDetail";
 import type { PublicPostListResponse } from "@/api/models/publicPostListResponse";
 import type { PublicPostListItem } from "@/api/models/publicPostListItem";
+import { getPublicSiteSettings, indexingAllowed } from "@/lib/site-settings/server";
 
 /**
  * Related posts of the same category AND locale (Task 47 §6 — never suggest a
@@ -91,7 +92,10 @@ export async function generateMetadata({
     alternates: {
       canonical: "/" + post.locale + "/blog/" + encodeURIComponent(post.slug),
     },
-    robots: { index: true, follow: true },
+    // `index: true` here would override the global allow_indexing switch, so gate it.
+    robots: indexingAllowed(await getPublicSiteSettings())
+      ? { index: true, follow: true }
+      : { index: false, follow: false },
     openGraph: {
       title,
       description: description.slice(0, 160),

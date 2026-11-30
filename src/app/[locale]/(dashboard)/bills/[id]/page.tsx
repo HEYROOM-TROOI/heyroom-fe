@@ -27,6 +27,7 @@ import { useFormat } from "@/lib/i18n/use-format";
 import { toast } from "@/lib/utils/toast";
 import { useAuthStore } from "@/lib/stores/auth.store";
 import {
+  billPendingReportAmount,
   billReportableAmount,
   billingNumber,
   billingQueryKeys,
@@ -34,6 +35,7 @@ import {
   formatBillingPeriod,
   getBillingBill,
   issueBillingBill,
+  qrImageUrl,
   reissueBillingStatement,
   reportBillingPayment,
   rejectBillingPayment,
@@ -65,17 +67,6 @@ const VARIANTS: Record<BillDetail["status"], BadgeVariant> = {
   PAID: "success",
   CANCELLED: "secondary",
 };
-
-function qrImageUrl(bill: BillDetail): string | null {
-  const transfer = bill.bank_transfer;
-  if (!transfer) return null;
-  const query = new URLSearchParams({
-    amount: String(transfer.amount),
-    addInfo: transfer.reference,
-    accountName: transfer.bank_account_name,
-  });
-  return `https://img.vietqr.io/image/${encodeURIComponent(transfer.bank_bin)}-${encodeURIComponent(transfer.bank_account_number)}-compact2.png?${query.toString()}`;
-}
 
 function toDraftLines(items: BillItem[]): DraftLine[] {
   return items.map((item) => ({
@@ -662,7 +653,8 @@ export default function BillDetailPage({ params }: { params: Promise<{ id: strin
             bill.status !== "DRAFT" &&
             bill.status !== "PAID" &&
             bill.status !== "CANCELLED" && (
-              <Card>
+              // #report: the tenant dashboard "Báo đã chuyển khoản" link lands here.
+              <Card id="report" className="scroll-mt-24">
                 <CardHeader>
                   <CardTitle>
                     {canManage
@@ -673,6 +665,14 @@ export default function BillDetailPage({ params }: { params: Promise<{ id: strin
                 <CardContent>
                   {!canManage && qr && (
                     <div className="mb-4 rounded-lg border p-3">
+                      {pendingPayments.length > 0 ? (
+                        <p className="mb-2 rounded-md bg-amber-50 p-2 text-xs leading-5 text-amber-800">
+                          {t("billDetail.qrPendingReserve", {
+                            pending: fmt.vnd(billPendingReportAmount(bill)),
+                            reportable: fmt.vnd(reportable),
+                          })}
+                        </p>
+                      ) : null}
                       <img
                         src={qr}
                         alt={t("billDetail.qrAlt")}

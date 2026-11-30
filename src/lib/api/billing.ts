@@ -296,6 +296,24 @@ export function reissueBillingStatement(billId: string) {
   });
 }
 
+/** VietQR image URL built from the bill's bank_transfer payload (BE supplies all fields). */
+export function qrImageUrl(bill: BillDetail): string | null {
+  const transfer = bill.bank_transfer;
+  if (!transfer) return null;
+  // ponytail: BE bank_transfer.amount is pending-agnostic (it mirrors the
+  // confirmed remaining_amount), so the FE reserves PENDING reports — keeps
+  // the QR from inviting a double payment. Upgrade path: BE sends the
+  // reserved amount itself and this fallback stays correct.
+  const reportable = billReportableAmount(bill, { reservePending: true });
+  if (reportable <= 0) return null;
+  const query = new URLSearchParams({
+    amount: String(reportable),
+    addInfo: transfer.reference,
+    accountName: transfer.bank_account_name,
+  });
+  return `https://img.vietqr.io/image/${encodeURIComponent(transfer.bank_bin)}-${encodeURIComponent(transfer.bank_account_number)}-compact2.png?${query.toString()}`;
+}
+
 export function getBillingSettings(propertyId: string, signal?: AbortSignal) {
   return mainInstance<ApiEnvelope<BillingSettings>>({
     url: `/api/v1/properties/${propertyId}/billing-settings`,

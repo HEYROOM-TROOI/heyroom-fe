@@ -37,6 +37,24 @@ function tag(locale: AppLocale): string {
   return LOCALE_TAGS[locale];
 }
 
+/** `yyyy-mm-dd` on the Vietnam civil clock (en-CA emits ISO order). */
+export function vietnamDateString(date = new Date()): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: BUSINESS_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+/** Shift a `yyyy-mm-dd` date-only value by whole days, staying calendar-exact. */
+export function addDaysToDateOnly(value: string, days: number): string {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}
+
 export function formatDate(
   value: string | number | Date | null | undefined,
   locale: AppLocale,

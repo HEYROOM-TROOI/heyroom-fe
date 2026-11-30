@@ -115,6 +115,8 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
       const result = await issueTenantInvitation(id, propertyId, selectedRoomId, replace);
       setDevelopmentLink(result.data?.dev_url ?? "");
       await invitations.refetch();
+      // Write bypasses useMutation, so the MutationCache hook can't see it.
+      await queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       toast.success(
         result.data?.dev_url
           ? t("detail.invite.successWithLink")

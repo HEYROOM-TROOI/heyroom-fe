@@ -1,6 +1,7 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -27,6 +28,8 @@ interface FormState {
   accountNumber: string;
   accountName: string;
 }
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const EMPTY_FORM: FormState = {
   electricity: "",
@@ -56,7 +59,11 @@ function toFormState(
 export default function BillingSettingsPage() {
   const t = useTranslations("billing");
   const queryClient = useQueryClient();
-  const [propertyId, setPropertyId] = useState("");
+  const searchParams = useSearchParams();
+  const [propertyId, setPropertyId] = useState(() => {
+    const param = searchParams.get("property_id");
+    return param && UUID_RE.test(param) ? param : "";
+  });
   const [formDraft, setFormDraft] = useState<{ propertyId: string; form: FormState } | null>(
     null,
   );

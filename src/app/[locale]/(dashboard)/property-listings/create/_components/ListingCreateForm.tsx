@@ -11,6 +11,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCreateManagedPropertyListing } from "@/lib/api/property-listings";
 import { toast } from "@/lib/utils/toast";
 import { useAuthStore } from "@/lib/stores";
+import { SnippetPreview } from "@/components/seo/SnippetPreview";
+import { CharCounter } from "@/components/seo/CharCounter";
+import siteUrl from "@/lib/configs/site-url";
 
 const initialForm = {
   property_id: "",
@@ -196,14 +199,23 @@ export function ListingCreateForm() {
           <CardTitle>{t("form.seoSectionTitle")}</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Input
-            label={t("form.seoTitleLabel")}
-            maxLength={255}
-            value={form.seo_title}
-            onChange={(event) =>
-              setForm((current) => ({ ...current, seo_title: event.target.value }))
-            }
-          />
+          <div>
+            <Input
+              label={t("form.seoTitleLabel")}
+              maxLength={255}
+              value={form.seo_title}
+              onChange={(event) =>
+                setForm((current) => ({ ...current, seo_title: event.target.value }))
+              }
+            />
+            <CharCounter
+              length={form.seo_title.trim().length}
+              max={70}
+              min={50}
+              idealMax={60}
+              hint={t("form.seoTitleHint")}
+            />
+          </div>
           <div className="sm:col-span-2">
             <Textarea
               label={t("form.seoDescriptionLabel")}
@@ -213,6 +225,21 @@ export function ListingCreateForm() {
               onChange={(event) =>
                 setForm((current) => ({ ...current, seo_description: event.target.value }))
               }
+            />
+            <CharCounter
+              length={form.seo_description.trim().length}
+              max={160}
+              min={140}
+              idealMax={160}
+              hint={t("form.seoDescriptionHint")}
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <SnippetPreview
+              url={`${siteUrl}/vi/find-room/listing/…`}
+              title={form.seo_title || form.title}
+              description={form.seo_description || form.description}
+              indexable
             />
           </div>
         </CardContent>

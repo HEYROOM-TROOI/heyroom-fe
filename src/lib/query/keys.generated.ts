@@ -47,6 +47,7 @@ import {
 import {
   getGetOwnerDashboardQueryKey,
   getGetAdminDashboardQueryKey,
+  getGetDashboardStatusConflictsQueryKey,
   getGetTenantDashboardQueryKey,
 } from "@/api/endpoints/dashboard";
 import {
@@ -116,6 +117,7 @@ import {
 import {
   getGetMyPostsQueryKey,
   getGetMyPostByIdQueryKey,
+  getGetAdminPostsQueryKey,
   getGetAdminPostReviewQueueQueryKey,
   getGetAdminPostByIdQueryKey,
 } from "@/api/endpoints/posts";
@@ -174,6 +176,11 @@ import {
   getGetSchemaMigrationsQueryKey,
   getGetSchemaMigrationByIdQueryKey,
 } from "@/api/endpoints/schema-migrations";
+import {
+  getGetSeoFooterSettingsQueryKey,
+  getGetPublicSiteSettingsQueryKey,
+  getGetPublicSiteSettingsOgImageQueryKey,
+} from "@/api/endpoints/site-settings";
 import {
   getGetSystemConfigsQueryKey,
   getGetSystemConfigByIdQueryKey,
@@ -289,6 +296,7 @@ export const queryKeys = {
     lists: () => ["/api/v1/dashboard/owner"] as const,
     list: getGetOwnerDashboardQueryKey,
     adminDashboard: getGetAdminDashboardQueryKey,
+    statusConflicts: getGetDashboardStatusConflictsQueryKey,
     tenantDashboard: getGetTenantDashboardQueryKey,
   },
   debtReminderPolicies: {
@@ -392,6 +400,7 @@ export const queryKeys = {
     lists: () => ["/api/v1/posts"] as const,
     list: getGetMyPostsQueryKey,
     detail: getGetMyPostByIdQueryKey,
+    adminPosts: getGetAdminPostsQueryKey,
     adminPostReviewQueue: getGetAdminPostReviewQueueQueryKey,
     adminPost: getGetAdminPostByIdQueryKey,
   },
@@ -485,6 +494,13 @@ export const queryKeys = {
     lists: () => ["/api/v1/schema-migrations"] as const,
     list: getGetSchemaMigrationsQueryKey,
     detail: getGetSchemaMigrationByIdQueryKey,
+  },
+  siteSettings: {
+    all: ["/api/v1/public/site-settings"] as const,
+    lists: () => ["/api/v1/public/site-settings"] as const,
+    seoFooterSettings: getGetSeoFooterSettingsQueryKey,
+    list: getGetPublicSiteSettingsQueryKey,
+    ogImage: getGetPublicSiteSettingsOgImageQueryKey,
   },
   systemConfigs: {
     all: ["/api/v1/system-configs"] as const,

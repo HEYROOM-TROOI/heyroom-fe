@@ -359,7 +359,9 @@
       "errorPropertyTitleRequired": "Select a property and enter a listing title.",
       "errorTitleRequired": "Enter a listing title.",
       "publishedToast": "The place is now public.",
-      "draftToast": "Listing draft saved."
+      "draftToast": "Listing draft saved.",
+      "seoTitleHint": "Recommended 50–60 characters",
+      "seoDescriptionHint": "Recommended 140–160 characters"
     },
     "dialog": {
       "title": "Edit listing",

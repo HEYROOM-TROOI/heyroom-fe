@@ -1,27 +1,23 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowRight,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   DoorOpen,
+  LayoutGrid,
   LocateFixed,
+  Map as MapIcon,
   MapPin,
   Ruler,
   Users,
 } from "lucide-react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type FocusEvent,
-  type PointerEvent,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FocusEvent } from "react";
 import {
   publicListingMediaUrl,
   usePublicListingRecommendations,
@@ -34,6 +30,24 @@ import type { AppLocale } from "@/i18n/routing";
 
 type GeoPoint = { latitude: number; longitude: number };
 
+const HomeRentalMapCanvas = dynamic(() => import("./HomeRentalMapCanvas"), {
+  ssr: false,
+  loading: () => <div className="h-full animate-pulse bg-[#e8eff3]" aria-hidden="true" />,
+});
+
+function hasValidCoordinates(listing: PublicProperty): boolean {
+  return (
+    listing.latitude != null &&
+    listing.longitude != null &&
+    Number.isFinite(listing.latitude) &&
+    Number.isFinite(listing.longitude) &&
+    listing.latitude >= -90 &&
+    listing.latitude <= 90 &&
+    listing.longitude >= -180 &&
+    listing.longitude <= 180
+  );
+}
+
 function normalizeProvinceName(name: string): string {
   const normalized = name.replace(/^(tỉnh|thành phố)\s+/i, "").trim();
   return normalized.toLocaleLowerCase("vi-VN").includes("hồ chí minh")
@@ -43,9 +57,11 @@ function normalizeProvinceName(name: string): string {
 
 export function FeaturedPublicListings() {
   const t = useTranslations("public.featured");
+  const mapText = useTranslations("public.findRoom.map");
   const locale = useLocale() as AppLocale;
   const provincesQuery = useAddressKitProvinces();
   const [city, setCity] = useState("");
+  const [view, setView] = useState<"grid" | "map">("grid");
   const [position, setPosition] = useState<GeoPoint | null>(null);
   const [activeListingId, setActiveListingId] = useState<string | null>(null);
   const [locationError, setLocationError] = useState<"denied" | "unavailable" | null>(null);
@@ -60,6 +76,7 @@ export function FeaturedPublicListings() {
   );
   const query = usePublicListingRecommendations(requestBody);
   const listings = query.data?.data?.rows ?? [];
+  const locatedListings = listings.filter(hasValidCoordinates);
   const provinces = provincesQuery.data ?? [];
 
   const useCurrentLocation = useCallback(() => {
@@ -95,31 +112,39 @@ export function FeaturedPublicListings() {
 
   return (
     <div>
-      <div className="mt-8 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-[#fbfaf8] p-4 sm:flex-row sm:items-end sm:justify-between sm:p-5">
-        <label className="flex min-w-0 flex-1 flex-col gap-2 text-sm font-semibold text-slate-800 sm:max-w-md">
-          <span>{t("locationLabel")}</span>
-          <select
-            value={city}
-            onChange={(event) => setCity(event.target.value)}
-            className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3 font-normal text-slate-800 transition outline-none focus-visible:border-[#123b70] focus-visible:ring-2 focus-visible:ring-[#123b70]/20"
-          >
-            <option value="">{t("allCities")}</option>
-            {provinces.map((province) => {
-              const value = normalizeProvinceName(province.name);
-              return (
-                <option key={province.code} value={value}>
-                  {province.name}
-                </option>
-              );
-            })}
-          </select>
-        </label>
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <label className="relative block sm:w-64">
+            <span className="sr-only">{t("locationLabel")}</span>
+            <MapPin
+              className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[#123b70]"
+              aria-hidden="true"
+            />
+            <select
+              value={city}
+              onChange={(event) => setCity(event.target.value)}
+              className="h-12 w-full appearance-none rounded-full border border-slate-200 bg-white pr-10 pl-10 text-sm font-medium text-slate-800 shadow-sm transition outline-none hover:border-slate-300 focus-visible:border-[#123b70] focus-visible:ring-2 focus-visible:ring-[#123b70]/20"
+            >
+              <option value="">{t("allCities")}</option>
+              {provinces.map((province) => {
+                const value = normalizeProvinceName(province.name);
+                return (
+                  <option key={province.code} value={value}>
+                    {province.name}
+                  </option>
+                );
+              })}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-slate-500"
+              aria-hidden="true"
+            />
+          </label>
           <button
             type="button"
             onClick={useCurrentLocation}
             disabled={isLocating}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#123b70] px-4 text-sm font-semibold text-white transition hover:bg-[#0d2f5b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] disabled:cursor-wait disabled:opacity-65"
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[#123b70]/25 bg-[#eef4fb] px-5 text-sm font-semibold text-[#123b70] transition hover:bg-[#e1ecf8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] disabled:cursor-wait disabled:opacity-65"
           >
             <LocateFixed className="size-4" aria-hidden="true" />
             {isLocating ? t("locating") : t("useCurrentLocation")}
@@ -128,21 +153,39 @@ export function FeaturedPublicListings() {
             <button
               type="button"
               onClick={clearCurrentLocation}
-              className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
+              className="inline-flex h-12 items-center justify-center rounded-full px-3 text-sm font-semibold text-slate-600 transition hover:text-[#b85e15] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
             >
               {t("clearLocation")}
             </button>
           ) : null}
         </div>
         <div
-          className="w-full text-xs leading-5 text-slate-600 sm:max-w-xs sm:text-right"
-          aria-live="polite"
+          role="group"
+          aria-label={t("viewToggleAria")}
+          className="inline-flex h-12 self-start rounded-full bg-slate-100 p-1 sm:self-auto"
         >
-          <p>
-            {position ? t("nearbyMode") : city ? t("cityMode", { city }) : t("latestMode")}
-          </p>
-          {hasLocationError ? <p className="mt-1 text-amber-800">{locationMessage}</p> : null}
+          {(
+            [
+              ["grid", LayoutGrid, t("viewGrid")],
+              ["map", MapIcon, t("viewMap")],
+            ] as const
+          ).map(([mode, Icon, label]) => (
+            <button
+              key={mode}
+              type="button"
+              aria-pressed={view === mode}
+              onClick={() => setView(mode)}
+              className={`inline-flex items-center gap-2 rounded-full px-5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] ${view === mode ? "bg-white text-[#123b70] shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
+            >
+              <Icon className="size-4" aria-hidden="true" />
+              {label}
+            </button>
+          ))}
         </div>
+      </div>
+      <div className="mt-4 text-sm text-slate-500" aria-live="polite">
+        <p>{position ? t("nearbyMode") : city ? t("cityMode", { city }) : t("latestMode")}</p>
+        {hasLocationError ? <p className="mt-1 text-amber-800">{locationMessage}</p> : null}
       </div>
 
       {query.isLoading ? (
@@ -183,6 +226,19 @@ export function FeaturedPublicListings() {
             {city || position ? t("emptyAreaHint") : t("emptyHint")}
           </p>
         </div>
+      ) : view === "map" ? (
+        <div className="mt-8 h-[420px] overflow-hidden rounded-2xl border border-slate-200 bg-[#e8eff3] lg:h-[520px]">
+          {locatedListings.length ? (
+            <HomeRentalMapCanvas listings={locatedListings} />
+          ) : (
+            <div className="flex h-full flex-col items-center justify-center gap-3 bg-[#f4f7f9] px-6 text-center">
+              <MapPin className="size-6 text-[#b85e15]" aria-hidden="true" />
+              <p role="status" className="max-w-sm text-sm leading-6 text-slate-600">
+                {mapText("noCoordinates")}
+              </p>
+            </div>
+          )}
+        </div>
       ) : (
         <div className="mt-8 grid grid-cols-1 gap-4 md:auto-rows-[17rem] md:grid-cols-2 lg:auto-rows-[18rem] lg:grid-cols-3 xl:auto-rows-[18rem] xl:grid-cols-4">
           {listings.map((listing) => (
@@ -221,8 +277,6 @@ function NearbyListingCard({
   const t = useTranslations("public.featured");
   const reducedMotion = useReducedMotion();
   const cardRef = useRef<HTMLElement>(null);
-  const pointerIntentRef = useRef(false);
-  const hoveredRef = useRef(false);
   const [isFocused, setIsFocused] = useState(false);
   const images = useMemo(
     () => listing.media.filter((media) => media.mime_type.startsWith("image/")),
@@ -253,31 +307,9 @@ function NearbyListingCard({
     [images.length],
   );
 
-  const handlePointerEnter = (event: PointerEvent<HTMLElement>) => {
-    if (event.pointerType !== "mouse") return;
-    hoveredRef.current = true;
-    onExpand();
-  };
-
-  const handlePointerLeave = (event: PointerEvent<HTMLElement>) => {
-    if (event.pointerType !== "mouse") return;
-    hoveredRef.current = false;
-    if (!cardRef.current?.contains(document.activeElement)) onCollapse();
-  };
-
-  const handleFocus = () => {
-    if (pointerIntentRef.current) {
-      setIsFocused(false);
-      return;
-    }
-    setIsFocused(true);
-    onExpand();
-  };
-
   const handleBlur = (event: FocusEvent<HTMLElement>) => {
     if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
     setIsFocused(false);
-    if (!hoveredRef.current) onCollapse();
   };
 
   const imageIsUsable = activeImage && !failedImages.has(activeImage.id);
@@ -290,18 +322,9 @@ function NearbyListingCard({
       ref={cardRef}
       layout
       transition={transition}
-      onPointerEnter={handlePointerEnter}
-      onPointerLeave={handlePointerLeave}
-      onPointerDownCapture={() => {
-        pointerIntentRef.current = true;
-        setIsFocused(false);
-      }}
-      onPointerUpCapture={() => {
-        pointerIntentRef.current = false;
-      }}
-      onFocusCapture={handleFocus}
+      onFocusCapture={() => setIsFocused(true)}
       onBlurCapture={handleBlur}
-      className={`group relative min-h-[19rem] overflow-hidden border border-slate-200 bg-white transition-shadow duration-300 hover:shadow-[0_18px_35px_-24px_rgba(15,23,42,0.55)] md:h-full md:min-h-0 ${expanded ? "md:col-span-2 md:row-span-2 md:grid md:grid-cols-2" : "flex flex-col"}`}
+      className={`group relative min-h-[19rem] overflow-hidden border border-slate-200 bg-white transition-[translate,box-shadow,border-color] duration-300 ease-out focus-within:border-slate-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-[0_22px_40px_-28px_rgba(18,59,112,0.45)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:h-full md:min-h-0 ${expanded ? "md:col-span-2 md:row-span-2 md:grid md:grid-cols-2" : "flex flex-col"}`}
       aria-label={expanded ? t("detailsAria", { title: listing.title }) : listing.title}
     >
       <div
@@ -360,7 +383,7 @@ function NearbyListingCard({
           {[listing.district, listing.city].filter(Boolean).join(", ")}
         </p>
         <h3
-          className={`mt-2 line-clamp-2 font-semibold text-slate-950 ${expanded ? "text-lg" : "text-base"}`}
+          className={`mt-2 line-clamp-2 font-semibold text-slate-950 transition-colors duration-300 group-hover:text-[#123b70] ${expanded ? "text-lg" : "text-base"}`}
         >
           {listing.title}
         </h3>
@@ -445,7 +468,11 @@ function NearbyListingCard({
               href={href}
               className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-[#123b70] transition hover:bg-slate-100 hover:text-[#b85e15] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
             >
-              {t("viewDetails")} <ArrowRight className="size-4" aria-hidden="true" />
+              {t("viewDetails")}{" "}
+              <ArrowRight
+                className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                aria-hidden="true"
+              />
             </Link>
           ) : null}
           {expanded ? (
@@ -453,7 +480,11 @@ function NearbyListingCard({
               href={href}
               className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-[#123b70] transition hover:bg-slate-100 hover:text-[#b85e15] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
             >
-              {t("viewDetails")} <ArrowRight className="size-4" aria-hidden="true" />
+              {t("viewDetails")}{" "}
+              <ArrowRight
+                className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                aria-hidden="true"
+              />
             </Link>
           ) : null}
         </div>

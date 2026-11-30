@@ -32,6 +32,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormattedNumberInput } from "@/components/ui/formatted-number-input";
 import { useAuthStore } from "@/lib/stores";
+import { vietnamDateString } from "@/lib/i18n/format";
 import { toast } from "@/lib/utils/toast";
 import { useFormat } from "@/lib/i18n/use-format";
 
@@ -190,17 +191,6 @@ function compareRooms(
     numeric: true,
     sensitivity: "base",
   });
-}
-
-function vietnamDateString(date = new Date()) {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Ho_Chi_Minh",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(date);
-  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
-  return `${values.year}-${values.month}-${values.day}`;
 }
 
 function ContractActionCard({
@@ -414,7 +404,7 @@ function ContractActionCard({
             {contract.contract_number}
           </p>
           <h2 className="mt-2 text-lg font-semibold text-slate-900">
-            {contract.status in statusLabelKeys
+            {Object.hasOwn(statusLabelKeys, contract.status)
               ? t(statusLabelKeys[contract.status])
               : contract.status}
           </h2>
@@ -812,7 +802,16 @@ export default function ContractsPage() {
   const canDownload = isAdmin || canManage || roles.includes("tenant");
   const isTenantWorkspace = pathname.startsWith("/tenant/");
   const [page, setPage] = useState(1);
-  const [status, setStatus] = useState<ContractStatus | "">("");
+  const [status, setStatus] = useState<ContractStatus | "">(() => {
+    const param = searchParams.get("status");
+    return param && Object.hasOwn(statusLabelKeys, param) ? (param as ContractStatus) : "";
+  });
+  const [expiringDays] = useState<number | null>(() => {
+    const param = searchParams.get("expiring_within_days");
+    if (!param || !/^\d{1,3}$/.test(param)) return null;
+    const parsed = Number.parseInt(param, 10);
+    return parsed >= 1 && parsed <= 365 ? parsed : null;
+  });
   const [propertyId, setPropertyId] = useState(() => searchParams.get("property_id") ?? "");
   const [roomId, setRoomId] = useState(() => searchParams.get("room_id") ?? "");
   const [residentId, setResidentId] = useState(() => searchParams.get("resident_id") ?? "");
@@ -859,6 +858,7 @@ export default function ContractsPage() {
     pageSize: 20,
     ...(propertyId ? { property_id: propertyId } : {}),
     ...(status ? { status } : {}),
+    ...(expiringDays ? { expiring_within_days: expiringDays } : {}),
   });
   const selectedRoom = (rooms.data?.data?.rows ?? []).find((room) => room.id === roomId);
   const resolvedMonthlyRent =
@@ -1195,6 +1195,9 @@ export default function ContractsPage() {
                       propertyLabel.get(propertyId) ?? t("contracts.page.propertyFallback"),
                   })
                 : t("contracts.page.listDescription")}
+              {expiringDays
+                ? ` ${t("contracts.page.expiringWithin", { days: expiringDays })}`
+                : ""}
             </p>
           </div>
           <label className="flex items-center gap-2 text-sm text-slate-600">

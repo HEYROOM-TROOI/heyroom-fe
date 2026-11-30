@@ -25,6 +25,7 @@
       "searchPlaceholder": "Tìm theo tên hoặc mã...",
       "allProperties": "Tất cả tài sản",
       "allBuildings": "Tất cả tòa nhà",
+      "allStatuses": "Tất cả trạng thái",
       "emptyTitle": "Chưa có phòng",
       "emptyDescription": "Tạo phòng trực tiếp trong tài sản hoặc gắn với tòa nhà.",
       "loadError": "Không tải được danh sách phòng.",

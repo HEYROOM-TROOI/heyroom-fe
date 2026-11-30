@@ -16,6 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Pagination } from "@/components/ui/pagination";
+import { UnavailableBadge } from "@/components/ui/unavailable-badge";
 import { useGetOwnerDirectory } from "@/api/endpoints/owner-directory";
 import { useDebounce } from "@/lib/hooks/use-debounce";
 import { useFormat } from "@/lib/i18n/use-format";
@@ -24,6 +25,7 @@ const KNOWN_STATUSES = ["active", "inactive"] as const;
 
 export default function OwnersPage() {
   const t = useTranslations("dashboard");
+  const tUnavailable = useTranslations("navigation.unavailable");
   const fmt = useFormat();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -75,6 +77,9 @@ export default function OwnersPage() {
                 <TableHead>{t("owners.colAccountStatus")}</TableHead>
                 <TableHead>{t("owners.colOwnerSince")}</TableHead>
                 <TableHead>{t("owners.colProperties")}</TableHead>
+                <TableHead>
+                  <span className="sr-only">{t("owners.colActions")}</span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -104,6 +109,21 @@ export default function OwnersPage() {
                     {row.active_property_count !== row.property_count
                       ? ` · ${t("owners.propertyActive", { count: row.active_property_count })}`
                       : ""}
+                  </TableCell>
+                  <TableCell>
+                    <button
+                      type="button"
+                      aria-disabled="true"
+                      aria-describedby={`support-reason-${row.user_id}`}
+                      title={tUnavailable("reasons.ownerSupport")}
+                      className="inline-flex cursor-not-allowed items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-400"
+                    >
+                      {t("owners.supportAction")}
+                      <UnavailableBadge />
+                      <span id={`support-reason-${row.user_id}`} className="sr-only">
+                        {tUnavailable("reasons.ownerSupport")}
+                      </span>
+                    </button>
                   </TableCell>
                 </TableRow>
               ))}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { useLocale, useTranslations } from "next-intl";
@@ -49,6 +50,7 @@ export function TenantCreateForm() {
   const t = useTranslations("tenants");
   const locale = useLocale() as "vi" | "en";
   const router = useRouter();
+  const queryClient = useQueryClient();
   const schema = createSchema(locale);
   const {
     register,
@@ -87,6 +89,8 @@ export function TenantCreateForm() {
     try {
       const residentResponse = await createResident(payload);
       const resident = residentResponse.data;
+      // Write bypasses useMutation, so the MutationCache hook can't see it.
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       toast.success(t("create.success"));
       router.push(resident ? `/tenants/${resident.id}` : "/tenants");
     } catch (error) {

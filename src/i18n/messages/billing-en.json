@@ -39,7 +39,9 @@
     "colPeriod": "Period",
     "colDue": "Due date",
     "colTotal": "Total",
-    "colStatus": "Status"
+    "colStatus": "Status",
+    "cardDueOn": "Due {date}",
+    "cardViewDetail": "View details"
   },
   "itemType": {
     "RENT": "Rent",
@@ -102,6 +104,7 @@
     },
     "amountLabel": "Amount",
     "pendingReports": "You already have {count} transfer report(s) awaiting confirmation; the maximum additional amount you can report is {max}.",
+    "qrPendingReserve": "You already reported {pending}, awaiting the owner's confirmation. This QR covers only the unreported amount: {reportable}.",
     "noteLabel": "Note",
     "notePlaceholderManager": "Transaction code / collection note",
     "notePlaceholderTenant": "Transfer content or time",

@@ -1,5 +1,6 @@
 {
   "overview": {
+    "freshness": "Số liệu lúc {time} (giờ Việt Nam)",
     "index": {
       "eyebrow": "KHÔNG GIAN CỦA BẠN",
       "greeting": "Xin chào, {name}",
@@ -136,7 +137,96 @@
       "inquiriesDetail": "{count} yêu cầu đang chờ xử lý",
       "contractsTitle": "Hợp đồng sắp hiệu lực",
       "contractsDetail": "{count} hợp đồng đã ký, chờ ngày bắt đầu",
-      "footnote": "Các chỉ số thu tiền dựa trên hóa đơn đã phát hành và payment đã xác nhận. Số điện, nước là snapshot trên bill; dashboard không giả định dữ liệu công tơ IoT trực tiếp."
+      "footnote": "Các chỉ số thu tiền dựa trên hóa đơn đã phát hành và payment đã xác nhận. Số điện, nước là snapshot trên bill; dashboard không giả định dữ liệu công tơ IoT trực tiếp.",
+      "viewing": "Đang xem: {name}",
+      "allPropertiesScope": "Tất cả cơ sở",
+      "emptyCta": "Tạo cơ sở",
+      "noRoomsNotice": "Cơ sở này chưa có phòng — thêm phòng để bắt đầu theo dõi.",
+      "addRoomCta": "Thêm phòng",
+      "todayTitle": "Việc hôm nay",
+      "today": {
+        "pendingReports": "Đã báo chuyển khoản, chờ bạn xác nhận",
+        "overdueBills": "Hóa đơn quá hạn",
+        "unpaidBills": "Hóa đơn chưa thu đủ",
+        "pendingInquiries": "Yêu cầu hỏi thuê đang chờ",
+        "signedContracts": "Hợp đồng đã ký, chờ ngày bắt đầu",
+        "contractsPendingSignature": "Hợp đồng chờ ký",
+        "draftBills": "Hóa đơn nháp chưa phát hành",
+        "missingBankInfo": "Chưa có thông tin chuyển khoản — người thuê sẽ không thấy cách chuyển khoản",
+        "missingUnitPrices": "Chưa có đơn giá điện/nước — hóa đơn sẽ thiếu tiền điện nước",
+        "view": "Xem →",
+        "nothingToDo": "Không có việc cần làm",
+        "done": "Xong",
+        "endingContracts": "Hợp đồng sắp hết hạn trong {days} ngày",
+        "billsAttention": "Hóa đơn nháp cần kiểm tra lại",
+        "contractsWithoutBill": "Hợp đồng chưa có hóa đơn kỳ này",
+        "invitesOpen": "Lời mời cư dân đang chờ chấp nhận",
+        "invitesExpired": "Lời mời cư dân đã hết hạn",
+        "invitesDeliveryFailed": "Lời mời cư dân gửi không thành công",
+        "accessPendingActivation": "Cư dân chờ kích hoạt truy cập",
+        "vacantRoomsNoListing": "Phòng trống chưa có tin đăng",
+        "viewingsTitle": "Lịch xem phòng sắp tới ({count})"
+      },
+      "collectedTitle": "Đã thu kỳ {period}",
+      "outstandingTitle": "Còn phải thu",
+      "outstandingDetail": "Trong đó quá hạn: {amount}",
+      "roomsTitle": "Trạng thái phòng",
+      "roomStatus": {
+        "occupied": "Đang thuê",
+        "vacant": "Phòng trống",
+        "reserved": "Giữ chỗ",
+        "maintenance": "Bảo trì"
+      },
+      "roomsNote": "Số đếm tính theo hợp đồng tại ngày {asOf}; danh sách phòng hiển thị trạng thái hiện lưu.",
+      "shortcutsTitle": "Lối vào nhanh",
+      "shortcuts": {
+        "addRoom": "Thêm phòng",
+        "createBill": "Lập hóa đơn",
+        "viewPayments": "Xem báo thanh toán",
+        "sendNotification": "Gửi thông báo cho cư dân",
+        "createListing": "Đăng tin cho thuê"
+      },
+      "helpTitle": "Cần trợ giúp?",
+      "helpDetail": "Không chắc bước tiếp theo? Gửi câu hỏi cho đội HeyRoom, chúng tôi sẽ hướng dẫn.",
+      "helpCta": "Liên hệ đội HeyRoom",
+      "detailsTitle": "Xem báo cáo chi tiết",
+      "subtitleToday": "Đây là tình hình {name} hôm nay.",
+      "subtitleAll": "Đây là tình hình các cơ sở của bạn hôm nay.",
+      "scopeLabel": "Đang xem",
+      "periodShort": "Kỳ",
+      "kpiIssuedSub": "Đã phát hành {amount}",
+      "kpiOverdueSub": "Quá hạn {amount}",
+      "kpiNoOverdue": "Không có khoản quá hạn",
+      "kpiOccupancy": "Lấp đầy",
+      "kpiOccupancySub": "{occupied}/{rentable} phòng đang thuê",
+      "kpiReports": "Đã báo chuyển khoản",
+      "kpiReportsSub": "Chờ bạn xác nhận",
+      "roomMapTitle": "Phòng của bạn",
+      "roomMapSubtitle": "Từng phòng theo tầng. Bấm một phòng để xem chi tiết.",
+      "roomMapFloor": "Tầng {floor}",
+      "roomMapNoFloor": "Chưa có tầng",
+      "roomMapCapped": "Hiển thị 100 phòng đầu; xem đủ ở danh sách phòng.",
+      "roomMapNote": "Màu phòng theo trạng thái đang lưu; số đếm ở thẻ trên theo hợp đồng ngày {asOf}.",
+      "trendTitle": "Đã thu theo tháng",
+      "trendSubtitle": "Tiền thuê đã thu, 6 kỳ gần nhất.",
+      "trendAria": "Biểu đồ cột tiền thuê đã thu theo tháng",
+      "trendEmpty": "Chưa có khoản đã thu trong 6 kỳ gần nhất.",
+      "trendMonthLabel": "Th{month}",
+      "paymentsTitle": "Thanh toán gần đây",
+      "paymentsEmpty": "Chưa có thanh toán.",
+      "paymentsRowSub": "{date} · {method}",
+      "propertyStatusTitle": "Tình trạng theo cơ sở",
+      "occupancyRoomsDisplay": "{occupied}/{total} phòng",
+      "agingTitle": "Công nợ theo tuổi nợ",
+      "agingSubtitle": "Phần còn lại chưa thu của hóa đơn đã phát hành",
+      "agingEmpty": "Không có công nợ đang mở",
+      "agingBuckets": {
+        "not_yet_due": "Chưa đến hạn",
+        "d1_30": "Quá hạn 1–30 ngày",
+        "d31_60": "Quá hạn 31–60 ngày",
+        "d61_90": "Quá hạn 61–90 ngày",
+        "d90_plus": "Quá hạn trên 90 ngày"
+      }
     },
     "adminPanel": {
       "loadingLabel": "Đang tải dashboard quản trị",
@@ -153,7 +243,117 @@
       "residentsDetail": "Resident đang hoạt động",
       "pendingApplicationsLabel": "Hồ sơ chủ trọ chờ duyệt",
       "pendingApplicationsDetail": "Owner application trạng thái PENDING",
-      "footnote": "Dữ liệu thanh toán ở phần này là tiền thuê tenant trả cho chủ trọ. Đây không phải doanh thu dịch vụ của HeyRoom."
+      "footnote": "Dữ liệu thanh toán ở phần này là tiền thuê tenant trả cho chủ trọ. Đây không phải doanh thu dịch vụ của HeyRoom.",
+      "usersSectionTitle": "Người dùng nền tảng",
+      "queueTitle": "Việc cần xử lý",
+      "queue": {
+        "openList": "Mở danh sách →",
+        "pendingApplications": {
+          "title": "Hồ sơ đăng ký Chủ trọ chờ duyệt",
+          "detail": "{count} hồ sơ đang chờ; duyệt hoặc từ chối có lý do.",
+          "oldest": "Hồ sơ cũ nhất chờ từ {date}"
+        },
+        "postReviews": {
+          "title": "Bài viết chờ duyệt",
+          "detail": "Mở hàng đợi để duyệt, yêu cầu sửa có lý do hoặc từ chối."
+        },
+        "platformNotifications": {
+          "title": "Thông báo nền tảng",
+          "detail": "Soạn thông báo, xem trước người nhận và tra lịch sử gửi."
+        },
+        "auditLogs": {
+          "title": "Nhật ký audit",
+          "detail": "Tra cứu hành động quản trị và thay đổi dữ liệu hệ thống."
+        },
+        "deadLetters": {
+          "title": "Có {count} bản ghi audit bị lỗi, cần xử lý lại"
+        },
+        "owners": {
+          "title": "Danh bạ Chủ trọ",
+          "detail": "Tra cứu tài khoản Chủ trọ, trạng thái và số cơ sở."
+        },
+        "accounts": {
+          "title": "Tài khoản & phân quyền",
+          "detail": "Tra cứu tài khoản và vai trò người dùng trên nền tảng."
+        },
+        "ownerSupport": {
+          "title": "Hỗ trợ chủ trọ"
+        },
+        "inquiriesPending": {
+          "title": "Yêu cầu thuê đang chờ"
+        },
+        "contractsPendingSignature": {
+          "title": "Hợp đồng chờ ký"
+        },
+        "contractsSigned": {
+          "title": "Hợp đồng đã ký chờ hiệu lực"
+        },
+        "contractsEnding": {
+          "title": "Hợp đồng sắp hết hạn"
+        },
+        "notificationFailures": {
+          "title": "{failed} thông báo gửi lỗi, {expired} hết hạn (7 ngày)"
+        },
+        "statusConflicts": {
+          "title": "{count} phòng lệch dữ liệu",
+          "dialogTitle": "{count} phòng lệch dữ liệu trên nền tảng",
+          "loading": "Đang tải danh sách phòng…"
+        }
+      },
+      "definitions": {
+        "title": "Định nghĩa số liệu",
+        "roomTerm": "Phòng",
+        "roomDef": "đơn vị thuê; tỷ lệ lấp đầy tính theo hợp đồng phòng hiệu lực tại ngày {asOf} ({timezone}); phòng bảo trì loại khỏi phòng cho thuê.",
+        "residentsTerm": "Người đang ở",
+        "residentsDef": "lượt ở còn mở, tính riêng với số phòng/giường.",
+        "financeTerm": "Tiền thuê đã phát hành/đã thu/đang nợ",
+        "financeDef": "bill đã phát hành của kỳ {period} và thanh toán đã xác nhận; báo chuyển khoản PENDING chưa tính là đã thu.",
+        "trendTerm": "Chuỗi 6 kỳ",
+        "trendDef": "nhóm theo kỳ bill.",
+        "usersTerm": "Tổng người dùng/Chủ trọ/Người thuê đang hoạt động",
+        "usersDef": "số tài khoản từ API Admin."
+      },
+      "pageTitle": "Tổng quan nền tảng",
+      "pageSubtitle": "Toàn nền tảng · mốc {asOf}",
+      "periodShort": "Kỳ",
+      "actionSendNotification": "Gửi thông báo nền tảng",
+      "actionAuditLogs": "Nhật ký audit",
+      "actionReviewOwners": "Duyệt hồ sơ chủ trọ",
+      "kpi": {
+        "properties": "Cơ sở",
+        "propertiesSub": "{rooms} phòng",
+        "occupancy": "Tỷ lệ lấp đầy",
+        "occupancySub": "{occupied} đang thuê · {vacant} trống",
+        "residents": "Người đang ở",
+        "residentsSub": "{guests} khách",
+        "collected": "Tiền thuê đã thu",
+        "collectedSub": "Kỳ {period}",
+        "outstanding": "Tiền thuê đang nợ",
+        "outstandingSub": "Quá hạn {amount}",
+        "pendingApps": "Hồ sơ chủ trọ chờ duyệt",
+        "pendingAppsSub": "Từ form đăng ký chủ trọ",
+        "users": "Tổng người dùng",
+        "usersSub": "{owners} chủ trọ · {residents} người thuê",
+        "pendingReports": "Báo chuyển khoản chờ xác nhận",
+        "pendingReportsSub": "Chưa tính là đã thu",
+        "occupancyBarDisplay": "{occupied}/{rentable} phòng · {rate}%",
+        "trendBarDisplay": "{collected} / {issued}"
+      },
+      "panelOccupancy": "Lấp đầy theo cơ sở",
+      "panelTrend": "Tiền thuê — 6 kỳ gần nhất",
+      "panelEmpty": "Chưa có dữ liệu.",
+      "panelApplications": "Hồ sơ chủ trọ chờ duyệt",
+      "panelApplicationsEmpty": "Không có hồ sơ chờ duyệt.",
+      "panelPayments": "Báo chuyển khoản gần đây",
+      "panelPaymentsEmpty": "Chưa có báo chuyển khoản.",
+      "panelError": "Không tải được dữ liệu.",
+      "rowView": "Xem",
+      "footerNote": "Số tiền là tiền thuê Người thuê trả Chủ trọ, không phải doanh thu HeyRoom.",
+      "occupancyViewAll": "Xem tất cả {count} cơ sở",
+      "panelInquiries": "Yêu cầu thuê theo trạng thái",
+      "inquiriesOldest": "Yêu cầu chờ lâu nhất từ {date}",
+      "panelListings": "Tin đăng theo trạng thái",
+      "listingsPublishedWithoutRoom": "Tin đã đăng nhưng không còn phòng thuê được"
     },
     "tenantPanel": {
       "loadingLabel": "Đang tải thông tin thuê trọ",
@@ -215,6 +415,76 @@
         "incidentUpdates": "chi tiết và thao tác cập nhật yêu cầu sửa chữa",
         "iotReadings": "số đo IoT trực tiếp",
         "aiAssistant": "trợ lý AI/RAG theo tài liệu được cấp quyền"
+      },
+      "dueTitle": "Cần thanh toán",
+      "dueLabel": "Hạn {due}",
+      "viewBill": "Xem hóa đơn",
+      "viewBillRejected": "Xem lý do và báo lại",
+      "paymentPending": "Đang chờ chủ trọ xác nhận · {amount}",
+      "paymentPendingHint": "Bạn không cần báo lại; xem chi tiết trong hóa đơn.",
+      "paymentRejected": "Báo chuyển khoản bị từ chối",
+      "paymentRejectedReason": "Lý do: {reason}",
+      "paymentPartial": "Đã thanh toán một phần · đã trả {amount}",
+      "utilRent": "Tiền phòng: {amount}",
+      "utilElectric": "Điện: {usage} kWh · {amount}",
+      "utilElectricNone": "Điện: không có trong hóa đơn",
+      "utilWater": "Nước: {usage} m³ · {amount}",
+      "utilWaterNone": "Nước: không có trong hóa đơn",
+      "utilOther": "Dịch vụ & khoản khác: {amount}",
+      "utilNote": "Theo hóa đơn đã phát hành",
+      "expiryBanner": "Hợp đồng phòng {room} hết hạn ngày {date}. Liên hệ chủ trọ nếu muốn gia hạn.",
+      "transferAction": "Chuyển khoản",
+      "reportAction": "Báo đã chuyển khoản",
+      "transferTitle": "Chuyển khoản ngân hàng",
+      "transferDescription": "Quét mã QR hoặc sao chép thông tin bên dưới.",
+      "transferPendingNote": "Bạn đã báo chuyển {pending}, đang chờ chủ trọ xác nhận. Mã QR chỉ gồm số tiền chưa báo: {reportable}.",
+      "transferAccountNumber": "Số tài khoản",
+      "transferAccountName": "Tên tài khoản",
+      "transferAmount": "Số tiền",
+      "transferContent": "Nội dung chuyển khoản",
+      "paymentsTitle": "Thanh toán gần đây",
+      "notificationsTitle": "Thông báo mới",
+      "notificationsEmpty": "Không có thông báo mới",
+      "allNotifications": "Tất cả thông báo",
+      "noDueTitle": "Bạn không còn khoản cần trả",
+      "billsHistoryLink": "Xem lịch sử hóa đơn",
+      "allBills": "Tất cả hóa đơn",
+      "billDetailLink": "Xem chi tiết",
+      "onboardingSteps": {
+        "pendingSignature": "Có {count} hợp đồng cần bạn xem điều khoản và ký",
+        "pendingSignatureCta": "Xem điều khoản hợp đồng",
+        "signedPendingActivation": "Có {count} hợp đồng đã ký, chờ chủ trọ kích hoạt",
+        "signedPendingActivationCta": "Xem hợp đồng",
+        "pendingInvite": "Chờ chủ trọ gửi lời mời",
+        "pendingReview": "Chờ chủ trọ liên kết hồ sơ",
+        "unlinked": "Chưa liên kết hồ sơ thuê",
+        "unlinkedHint": "Hãy hỏi chủ trọ để được gửi lời mời liên kết hồ sơ."
+      },
+      "shortcutsTitle": "Lối vào nhanh",
+      "shortcuts": {
+        "profile": "Hồ sơ của tôi",
+        "notifications": "Thông báo",
+        "help": "Trợ giúp",
+        "repair": "Báo sửa chữa"
+      },
+      "helpTitle": "Cần trợ giúp?",
+      "helpDetail": "Không chắc bước tiếp theo? Gửi câu hỏi cho đội HeyRoom, chúng tôi sẽ hướng dẫn.",
+      "helpCta": "Liên hệ đội HeyRoom",
+      "headingGreeting": "Chào, {name}",
+      "headingSubtitle": "Nhà của bạn trong một màn hình.",
+      "heroDueLabel": "Số tiền cần trả",
+      "heroBillLine": "Hóa đơn {code} · hạn {due}. Chuyển khoản theo hướng dẫn trong hóa đơn.",
+      "unpaidTitle": "Hóa đơn chưa thanh toán",
+      "unpaidEmpty": "Không có hóa đơn chưa thanh toán.",
+      "tiles": {
+        "bills": "Hóa đơn",
+        "billsUnpaid": "{count} chưa thanh toán",
+        "contracts": "Hợp đồng",
+        "contractsEmpty": "Chưa có hợp đồng",
+        "notifications": "Thông báo",
+        "unread": "{count} chưa đọc",
+        "notificationsEmpty": "Xem hộp thư",
+        "repair": "Báo sửa chữa"
       }
     },
     "portfolio": {
@@ -276,11 +546,29 @@
       "devicesOfflineLabel": "Offline hoặc lỗi",
       "devicesOfflineDetail": "{offline} offline · {faulty} cần kiểm tra",
       "adminFootnote": "Các khoản bill và tiền đã thu ở đây là tiền thuê giữa tenant và chủ trọ, không phải doanh thu của HeyRoom.",
+      "admin": {
+        "financeTitle": "Thu tiền thuê (Người thuê → Chủ trọ)",
+        "financeDescription": "Kỳ {period} · toàn nền tảng · tính từ bill đã phát hành và thanh toán đã xác nhận; không phải doanh thu HeyRoom.",
+        "collectedLabel": "Tiền thuê đã thu",
+        "issuedLabel": "Tiền thuê đã phát hành",
+        "outstandingLabel": "Tiền thuê đang nợ"
+      },
       "notAvailable": {
         "incidentWorkflow": "giao việc và cập nhật vòng đời sự cố",
         "iotReadings": "số đo công tơ IoT trực tiếp",
         "aiAssistant": "trợ lý AI"
-      }
+      },
+      "conflictType": {
+        "MAINTENANCE_WITH_OCCUPANCY": "Phòng đang bảo trì nhưng vẫn có hợp đồng hoặc lượt lưu trú đang mở.",
+        "MARKED_OCCUPIED_BUT_EMPTY": "Phòng được ghi là đang có người ở nhưng không có hợp đồng hay lượt lưu trú nào đang hoạt động.",
+        "OCCUPIED_NOT_MARKED": "Phòng có hợp đồng hoặc lượt lưu trú đang hoạt động nhưng trạng thái chưa ghi là đang ở."
+      },
+      "conflictFooter": "Không tự sửa dữ liệu — mở phòng để kiểm tra hợp đồng và lưu trú."
+    },
+    "greeting": {
+      "morning": "Chào buổi sáng, {name}",
+      "afternoon": "Chào buổi chiều, {name}",
+      "evening": "Chào buổi tối, {name}"
     }
   },
   "accounts": {
@@ -347,6 +635,8 @@
     "colAccountStatus": "Trạng thái tài khoản",
     "colOwnerSince": "Được cấp quyền Owner",
     "colProperties": "Cơ sở",
+    "colActions": "Thao tác",
+    "supportAction": "Hỗ trợ",
     "noName": "Chưa cập nhật tên",
     "noPhone": "Chưa có số điện thoại",
     "statuses": {

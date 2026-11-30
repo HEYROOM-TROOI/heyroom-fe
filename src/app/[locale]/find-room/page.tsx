@@ -6,6 +6,7 @@ import { PublicSiteFooter } from "@/components/public-site/PublicSiteFooter";
 import { PublicSiteHeader } from "@/components/public-site/PublicSiteHeader";
 import { INITIAL_LISTING_BATCH_SIZE } from "@/lib/public-listing-pagination";
 import baseConfig from "@/lib/configs/base";
+import { getPublicSiteSettings, indexingAllowed } from "@/lib/site-settings/server";
 import type { ApiEnvelope, PublicPropertyPage } from "@/lib/api/public-marketplace";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,7 +15,10 @@ export async function generateMetadata(): Promise<Metadata> {
     title: t("metaTitle"),
     description: t("metaDescription"),
     alternates: { canonical: "/find-room" },
-    robots: { index: true, follow: true },
+    // `index: true` here would override the global allow_indexing switch, so gate it.
+    robots: indexingAllowed(await getPublicSiteSettings())
+      ? { index: true, follow: true }
+      : { index: false, follow: false },
   };
 }
 

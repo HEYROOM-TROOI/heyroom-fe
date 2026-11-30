@@ -296,13 +296,14 @@
   },
   "settings": {
     "title": "System configuration",
-    "description": "Inventory of platform configuration by group. Only administrators have access; configuration values cannot be edited from this screen yet.",
+    "description": "Inventory of platform configuration by group. Only administrators have access; the SEO & Footer tab can be edited directly.",
     "tabs": {
       "general": "General",
       "incidents": "Incidents",
       "payment": "Payments",
       "billing": "Plans",
-      "branding": "Branding"
+      "branding": "Branding",
+      "seo": "SEO & Footer"
     },
     "groups": {
       "general": {
@@ -335,6 +336,73 @@
       "active": "On",
       "inactive": "Off",
       "hiddenValuesNote": "Configuration values are hidden here. This screen only inventories status; there is no editing form per business schema yet."
+    },
+    "seo": {
+      "localeHint": "Editing localized fields for:",
+      "export": "Export JSON",
+      "save": "Save changes",
+      "saveFull": "Save SEO & Footer settings",
+      "removeImage": "Remove",
+      "uploadImage": "Upload cover image",
+      "uploading": "Uploading...",
+      "sections": {
+        "preview": "Google snippet preview",
+        "meta": "Search Engine Meta Tags",
+        "og": "Open Graph & Social",
+        "publicFooter": "Frontend Public Website Footer",
+        "dashboardFooter": "Backend Dashboard Footer & Sidebar"
+      },
+      "fields": {
+        "defaultTitle": "Default meta title",
+        "titleTemplate": "Title template",
+        "description": "Meta description",
+        "keywords": "Meta keywords",
+        "canonical": "Canonical base URL",
+        "googleVerification": "Google verification",
+        "bingVerification": "Bing verification",
+        "allowIndexing": "Allow search engines to index (robots index, follow)",
+        "ogTitle": "OG title",
+        "twitterCard": "Twitter/X card",
+        "ogDescription": "OG description",
+        "ogImage": "OG cover image 1200×630",
+        "about": "About",
+        "column1Heading": "Column 1 heading",
+        "column2Heading": "Column 2 heading",
+        "publicCopyright": "Footer copyright",
+        "showSocial": "Show social links",
+        "facebookUrl": "Facebook URL",
+        "zaloUrl": "Zalo URL",
+        "sidebarSubtitle": "Sidebar subtitle",
+        "rightText": "Footer right text",
+        "dashboardCopyright": "Footer left copyright",
+        "showVersion": "Show version badge"
+      },
+      "hints": {
+        "titleLength": "Recommended 50–60 characters",
+        "titleTemplate": "Use %s for the child page title",
+        "descriptionLength": "Recommended 140–160 characters",
+        "keywords": "Separate keywords with commas",
+        "canonical": "Configured via NEXT_PUBLIC_SITE_URL environment variable",
+        "allowIndexing": "Turn off on staging/test sites to keep them out of Google results.",
+        "ogImage": "JPEG, PNG or WebP — used as og:image for the whole public site.",
+        "copyrightPlaceholders": "Placeholders: '{year}', '{site_name}', '{company_name}'"
+      },
+      "toasts": {
+        "saved": "Saved. The public website updates within about 1 minute.",
+        "conflict": "These settings were changed by someone else. The latest data has been reloaded.",
+        "error": "Could not save SEO & Footer settings.",
+        "uploadError": "Image upload failed. Please try again."
+      },
+      "errors": {
+        "tooLong": "Value is longer than allowed",
+        "verification": "Only letters, digits, hyphens and underscores are allowed",
+        "https": "Must be an https:// URL",
+        "template": "Title template must contain %s exactly once",
+        "keywordCount": "Maximum 20 keywords",
+        "keywordLength": "Each keyword must be 50 characters or fewer",
+        "required": "This field is required",
+        "invalid": "Invalid value"
+      }
     }
   },
   "postsAdmin": {
@@ -387,5 +455,27 @@
       "archive": "Archive (remove from public)",
       "archiveSuccess": "Article archived."
     }
+  },
+  "postManagement": {
+    "title": "All posts",
+    "description": "Every post on the platform, including drafts and archived ones. Published posts can be removed from the public site here.",
+    "filterAll": "All statuses",
+    "searchPlaceholder": "Search by title…",
+    "refresh": "Refresh",
+    "loadError": "Could not load the post list.",
+    "empty": "No posts found.",
+    "colTitle": "Title",
+    "colAuthor": "Author",
+    "colCategory": "Category",
+    "colStatus": "Status",
+    "colUpdated": "Updated",
+    "colActions": "Actions",
+    "updatedAt": "Updated",
+    "pendingRevision": "Revision pending review",
+    "viewPublic": "View post",
+    "archive": "Unpublish",
+    "archiveTitle": "Unpublish this post?",
+    "archiveDescription": "\"{title}\" will disappear from the public site immediately. It stays in this list as Archived.",
+    "archiveSuccess": "Post removed from the public site."
   }
 }

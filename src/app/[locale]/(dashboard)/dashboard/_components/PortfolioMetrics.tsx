@@ -48,6 +48,8 @@ export function PortfolioMetrics({
   const t = useTranslations("dashboard");
   const fmt = useFormat();
   const locale = useLocale() as AppLocale;
+  // Admin reads rent figures as tenant→owner money, not HeyRoom revenue.
+  const fk = role === "admin" ? "overview.portfolio.admin" : "overview.portfolio";
   const highestAmount = finance.trend.reduce((max, row) => {
     const issued = BigInt(row.issued.split(".")[0] || "0");
     const collected = BigInt(row.collected.split(".")[0] || "0");
@@ -145,26 +147,26 @@ export function PortfolioMetrics({
       <section aria-labelledby="portfolio-finance">
         <DashboardSectionTitle
           id="portfolio-finance"
-          title={t("overview.portfolio.financeTitle")}
-          description={t("overview.portfolio.financeDescription", {
+          title={t(`${fk}.financeTitle`)}
+          description={t(`${fk}.financeDescription`, {
             period: finance.trend.at(-1)?.period ?? t("overview.portfolio.currentPeriod"),
           })}
         />
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <DashboardMetric
-            label={t("overview.portfolio.collectedLabel")}
+            label={t(`${fk}.collectedLabel`)}
             value={fmt.vnd(finance.collected_period)}
             detail={t("overview.portfolio.collectedDetail")}
             icon={CircleDollarSign}
           />
           <DashboardMetric
-            label={t("overview.portfolio.issuedLabel")}
+            label={t(`${fk}.issuedLabel`)}
             value={fmt.vnd(finance.issued_period)}
             detail={t("overview.portfolio.issuedDetail", { count: finance.unpaid_bills })}
             icon={CircleDollarSign}
           />
           <DashboardMetric
-            label={t("overview.portfolio.outstandingLabel")}
+            label={t(`${fk}.outstandingLabel`)}
             value={fmt.vnd(finance.outstanding_total)}
             detail={t("overview.portfolio.outstandingDetail", {
               amount: fmt.vnd(finance.overdue_total),

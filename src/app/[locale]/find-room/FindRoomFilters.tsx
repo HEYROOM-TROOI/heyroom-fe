@@ -143,23 +143,24 @@ export function FindRoomFilters({
               triggerClassName="mt-1.5 h-11 w-full rounded-lg border-slate-200 bg-slate-50/70 shadow-none"
             />
           </div>
-          <div className="space-y-1">
-            <SearchableSelect
-              label={<span className="font-semibold text-slate-700">{t("wardLabel")}</span>}
-              options={communeOptions}
-              value={communeCode}
-              onValueChange={(value) => {
-                const commune = communesQuery.data?.find((item) => item.code === value);
-                setDraftFilters((current) => ({ ...current, ward: commune?.name ?? "" }));
-              }}
-              placeholder={provinceCode ? t("wardAllPlaceholder") : t("wardNeedCityFirst")}
-              searchPlaceholder={t("wardSearchPlaceholder")}
-              emptyText={communesQuery.isError ? t("listLoadFailed") : t("noResults")}
-              isLoading={communesQuery.isLoading}
-              disabled={!provinceCode}
-              triggerClassName="mt-1.5 h-11 w-full rounded-lg border-slate-200 bg-slate-50/70 shadow-none"
-            />
-          </div>
+          {provinceCode && (
+            <div className="space-y-1">
+              <SearchableSelect
+                label={<span className="font-semibold text-slate-700">{t("wardLabel")}</span>}
+                options={communeOptions}
+                value={communeCode}
+                onValueChange={(value) => {
+                  const commune = communesQuery.data?.find((item) => item.code === value);
+                  setDraftFilters((current) => ({ ...current, ward: commune?.name ?? "" }));
+                }}
+                placeholder={t("wardAllPlaceholder")}
+                searchPlaceholder={t("wardSearchPlaceholder")}
+                emptyText={communesQuery.isError ? t("listLoadFailed") : t("noResults")}
+                isLoading={communesQuery.isLoading}
+                triggerClassName="mt-1.5 h-11 w-full rounded-lg border-slate-200 bg-slate-50/70 shadow-none"
+              />
+            </div>
+          )}
           <fieldset className="border-t border-[#eee9e0] pt-4">
             <legend className="sr-only">{t("kindLabel")}</legend>
             <p aria-hidden="true" className="mb-2 text-sm font-semibold text-slate-800">
@@ -183,14 +184,14 @@ export function FindRoomFilters({
               ))}
             </div>
           </fieldset>
-          <AreaRangeFilter
-            minArea={draftFilters.minArea}
-            maxArea={draftFilters.maxArea}
-            onChange={(range) => setDraftFilters((current) => ({ ...current, ...range }))}
-          />
           <PriceRangeFilter
             minPrice={draftFilters.minPrice}
             maxPrice={draftFilters.maxPrice}
+            onChange={(range) => setDraftFilters((current) => ({ ...current, ...range }))}
+          />
+          <AreaRangeFilter
+            minArea={draftFilters.minArea}
+            maxArea={draftFilters.maxArea}
             onChange={(range) => setDraftFilters((current) => ({ ...current, ...range }))}
           />
         </div>

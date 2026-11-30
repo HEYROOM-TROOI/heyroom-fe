@@ -1,6 +1,7 @@
 "use client";
 
 import { Link, usePathname } from "@/i18n/navigation";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -22,7 +23,28 @@ import {
   type BillStatus,
 } from "@/lib/api/billing";
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const PERIOD_RE = /^\d{4}-\d{2}$/;
+const BILL_STATUSES = new Set(["DRAFT", "ISSUED", "OVERDUE", "PAID", "CANCELLED"]);
+
 export default function BillsPage() {
+  const searchParams = useSearchParams();
+  const statusParam = searchParams.get("status");
+  const propertyParam = searchParams.get("property_id");
+  const periodParam = searchParams.get("period");
+  const initial = {
+    status: statusParam && BILL_STATUSES.has(statusParam) ? statusParam : "",
+    propertyId: propertyParam && UUID_RE.test(propertyParam) ? propertyParam : "",
+    period: periodParam && PERIOD_RE.test(periodParam) ? periodParam : "",
+  };
+  return <BillsPageInner key={searchParams.toString()} initial={initial} />;
+}
+
+function BillsPageInner({
+  initial,
+}: {
+  initial: { status: string; propertyId: string; period: string };
+}) {
   const t = useTranslations("billing");
   const fmt = useFormat();
   const pathname = usePathname();
@@ -33,9 +55,9 @@ export default function BillsPage() {
     user?.roles?.some((role) => ["admin", "owner", "staff"].includes(role)),
   );
   const canWrite = canManage && !user?.roles?.includes("admin");
-  const [propertyId, setPropertyId] = useState("");
-  const [status, setStatus] = useState("");
-  const [period, setPeriod] = useState("");
+  const [propertyId, setPropertyId] = useState(initial.propertyId);
+  const [status, setStatus] = useState(initial.status);
+  const [period, setPeriod] = useState(initial.period);
   const [page, setPage] = useState(1);
   // formatBillingPeriod takes the generic translate signature; next-intl's t
   // narrows interpolation values, so adapt narrowly here.

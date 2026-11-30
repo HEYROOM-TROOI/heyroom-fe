@@ -1,10 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   CalendarClock,
   Check,
+  CheckCheck,
   Clock3,
+  ListFilter,
   Mail,
   MapPin,
   MessageCircle,
@@ -31,14 +34,38 @@ import { useFormat } from "@/lib/i18n/use-format";
 
 const STATUS_VALUES: InquiryStatus[] = ["PENDING", "ACCEPTED", "DECLINED", "COMPLETED"];
 
+const FILTER_STYLE: Record<InquiryStatus | "", { icon: typeof Check; dot: string }> = {
+  "": { icon: ListFilter, dot: "bg-slate-400" },
+  PENDING: { icon: Clock3, dot: "bg-amber-500" },
+  ACCEPTED: { icon: Check, dot: "bg-emerald-500" },
+  DECLINED: { icon: X, dot: "bg-rose-500" },
+  COMPLETED: { icon: CheckCheck, dot: "bg-sky-500" },
+};
+
 export default function PropertyInquiriesPage() {
+  const searchParams = useSearchParams();
+  const statusParam = searchParams.get("status");
+  const initialStatus =
+    statusParam && (STATUS_VALUES as readonly string[]).includes(statusParam)
+      ? (statusParam as InquiryStatus)
+      : null;
+  return (
+    <PropertyInquiriesPageInner key={searchParams.toString()} initialStatus={initialStatus} />
+  );
+}
+
+function PropertyInquiriesPageInner({
+  initialStatus,
+}: {
+  initialStatus: InquiryStatus | null;
+}) {
   const t = useTranslations("content");
   const fmt = useFormat();
   const pathname = usePathname();
   const workspace = workspaceFromPath(pathname);
   const isOwnerWorkspace = workspace === "owner";
-  const [status, setStatus] = useState<InquiryStatus | "">(() =>
-    isOwnerWorkspace ? "PENDING" : "",
+  const [status, setStatus] = useState<InquiryStatus | "">(
+    () => initialStatus ?? (isOwnerWorkspace ? "PENDING" : ""),
   );
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [actionErrors, setActionErrors] = useState<Record<string, string>>({});
@@ -50,7 +77,7 @@ export default function PropertyInquiriesPage() {
   // Filter values are raw API enums; labels resolve via t() at render time.
   const statusLabel = (value: InquiryStatus | ""): string =>
     value ? t(`propertyInquiries.status.${value}`) : t("propertyInquiries.status.all");
-  const filters = [...STATUS_VALUES, ""] as const;
+  const filters = ["", ...STATUS_VALUES] as const;
 
   function localDate(value: string | null): string {
     if (!value) return t("propertyInquiries.noTime");
@@ -130,22 +157,39 @@ export default function PropertyInquiriesPage() {
         </Button>
       </header>
 
-      <div
-        className="flex flex-wrap gap-2"
-        role="group"
-        aria-label={t("propertyInquiries.filterGroupLabel")}
-      >
-        {filters.map((value) => (
-          <button
-            key={value || "ALL"}
-            type="button"
-            aria-pressed={status === value}
-            onClick={() => setStatus(value)}
-            className={`min-h-10 border px-4 text-sm font-medium transition ${status === value ? "border-[#123b70] bg-[#123b70] text-white" : "border-slate-300 bg-white text-slate-700 hover:border-[#123b70]"}`}
-          >
-            {statusLabel(value)}
-          </button>
-        ))}
+      <div className="-mx-1 overflow-x-auto px-1 pb-1">
+        <div
+          className="inline-flex min-w-max items-center gap-1 rounded-xl border border-slate-200 bg-slate-100/80 p-1"
+          role="group"
+          aria-label={t("propertyInquiries.filterGroupLabel")}
+        >
+          {filters.map((value) => {
+            const { icon: Icon, dot } = FILTER_STYLE[value];
+            const active = status === value;
+            return (
+              <button
+                key={value || "ALL"}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setStatus(value)}
+                className={`inline-flex min-h-9 items-center gap-2 rounded-lg px-3.5 text-sm font-medium whitespace-nowrap transition-all focus-visible:ring-2 focus-visible:ring-[#123b70]/40 focus-visible:outline-none ${
+                  active
+                    ? "bg-white text-[#123b70] shadow-sm ring-1 ring-slate-200"
+                    : "text-slate-600 hover:bg-white/60 hover:text-slate-900"
+                }`}
+              >
+                <Icon
+                  className={`size-4 ${active ? "text-[#123b70]" : "text-slate-400"}`}
+                  aria-hidden="true"
+                />
+                {statusLabel(value)}
+                {active && value ? (
+                  <span className={`size-1.5 rounded-full ${dot}`} aria-hidden="true" />
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {inquiriesQuery.isLoading ? (

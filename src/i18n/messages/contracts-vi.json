@@ -54,7 +54,8 @@
       "ownerUnnamed": "Chủ trọ chưa cập nhật tên",
       "ownerUnknown": "Chủ trọ chưa xác định",
       "ownerListTitle": "Danh sách của chủ trọ",
-      "propertyIdFallback": "Cơ sở {id}"
+      "propertyIdFallback": "Cơ sở {id}",
+      "expiringWithin": "· sắp hết hạn trong {days} ngày"
     },
     "statuses": {
       "DRAFT": "Bản nháp",

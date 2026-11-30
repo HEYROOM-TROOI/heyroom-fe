@@ -20,7 +20,7 @@
   --radius: var(--radius-lg);
 
   /* ── Canvas & Surfaces ── */
-  --canvas: #f9fafb;
+  --canvas: #f5f7fa;
   --surface: #ffffff;
   --surface-subtle: #f2f4f7;
   --surface-raised: #ffffff;
@@ -33,6 +33,15 @@
   --navy-border: #e4e7ec;
   --navy-text: #667085;
   --navy-text-active: #2563eb;
+
+  /* ── Sidebar (Dark — dashboard shell) ── */
+  --sidebar-bg: #0f1b2e;
+  --sidebar-border: #1c2a40;
+  --sidebar-text: #cbd5e1;
+  --sidebar-muted: #64748b;
+  --sidebar-hover: rgba(255, 255, 255, 0.06);
+  --sidebar-active-bg: #2563eb;
+  --sidebar-active-text: #fff;
 
   /* ── Brand — Blue (#2563eb blue-600) ── */
   --primary: #2563eb;

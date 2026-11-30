@@ -25,6 +25,7 @@
       "searchPlaceholder": "Search by name or code...",
       "allProperties": "All properties",
       "allBuildings": "All buildings",
+      "allStatuses": "All statuses",
       "emptyTitle": "No rooms yet",
       "emptyDescription": "Create rooms directly in a property or attach them to a building.",
       "loadError": "Could not load the room list.",

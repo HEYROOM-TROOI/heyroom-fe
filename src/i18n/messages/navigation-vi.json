@@ -2,24 +2,32 @@
   "breadcrumbs": {
     "ariaLabel": "Điều hướng"
   },
+  "bottomNav": {
+    "ariaLabel": "Điều hướng chính",
+    "home": "Trang chủ",
+    "bills": "Hóa đơn",
+    "contracts": "Hợp đồng",
+    "notifications": "Thông báo"
+  },
   "sidebar": {
     "expand": "Mở rộng",
     "collapse": "Thu gọn",
     "expandAria": "Mở rộng sidebar",
     "collapseAria": "Thu gọn sidebar",
     "pendingBadgeAria": "{label}, {count} yêu cầu chờ xử lý",
-    "pendingBadgeTitle": "{label}: {count} yêu cầu chờ xử lý"
+    "pendingBadgeTitle": "{label}: {count} yêu cầu chờ xử lý",
+    "adminPill": "Quản trị viên"
   },
   "items": {
     "overview": "Tổng quan",
-    "platformOverview": "Tổng quan nền tảng",
+    "platformOverview": "Tổng quan",
     "operations": "VẬN HÀNH",
     "content": "NỘI DUNG",
     "system": "HỆ THỐNG",
-    "ownerUsers": "CHỦ TRỌ & NGƯỜI DÙNG",
-    "leaseRecords": "HỒ SƠ THUÊ",
-    "rentCollection": "THU TIỀN THUÊ",
-    "platformOperations": "VẬN HÀNH NỀN TẢNG",
+    "ownerUsers": "Chủ trọ và người dùng",
+    "leaseRecords": "Hồ sơ thuê",
+    "rentCollection": "Thu tiền thuê",
+    "platformOperations": "Vận hành nền tảng",
     "rentalAssets": "Tài sản cho thuê",
     "billsSection": "Hóa đơn",
     "incidentsSection": "Sự cố",
@@ -60,8 +68,61 @@
     "tenantDirectory": "Cư dân / người thuê",
     "settings": "Cấu hình",
     "systemSettings": "Cấu hình hệ thống",
+    "seoFooterSettings": "Cấu hình SEO & Footer",
     "auditLogs": "Nhật ký hệ thống",
-    "auditLogsAdmin": "Nhật ký kiểm toán"
+    "auditLogsAdmin": "Nhật ký kiểm toán",
+    "meterReadings": "Chỉ số điện nước",
+    "ownerSupport": "Hỗ trợ chủ trọ",
+    "supportCases": "Ca hỗ trợ",
+    "supportChat": "Chat hỗ trợ",
+    "postManagement": "Tất cả bài viết"
+  },
+  "unavailable": {
+    "label": "Chưa khả dụng",
+    "ariaSuffix": "Chưa khả dụng",
+    "backToDashboard": "Về trang tổng quan",
+    "conditionTitle": "Điều kiện mở",
+    "features": {
+      "incidents": "Sự cố",
+      "incidentTypes": "Loại sự cố",
+      "technicianBoard": "Bảng kỹ thuật viên",
+      "paymentReminders": "Nhắc nợ",
+      "roomCheckout": "Trả phòng",
+      "issues": "Vấn đề",
+      "meterReadings": "Chỉ số điện nước",
+      "ownerSupport": "Hỗ trợ chủ trọ",
+      "supportChat": "Chat hỗ trợ",
+      "apartments": "Căn hộ (cũ)"
+    },
+    "reasons": {
+      "incidents": "Chưa có API sự cố ở máy chủ.",
+      "incidentTypes": "Chưa có API loại sự cố.",
+      "technicianBoard": "Chưa có API phân công kỹ thuật.",
+      "paymentReminders": "Nhắc nợ tự động chưa có API và lịch chạy.",
+      "roomCheckout": "Quy trình trả phòng chưa có API.",
+      "issues": "Trang này đang dùng dữ liệu mẫu.",
+      "meterReadings": "Chỉ số điện nước hiện chỉ xem trên hóa đơn đã phát hành.",
+      "ownerSupport": "Phiên hỗ trợ có giới hạn (đồng ý của Chủ trọ, phạm vi một cơ sở, thời hạn, audit) chưa có hợp đồng API được nghiệm thu.",
+      "supportChat": "Chưa có API nhắn tin hai chiều.",
+      "apartments": "Màn hình kế thừa không có API tương ứng; HeyRoom dùng Cơ sở → Dãy → Phòng."
+    },
+    "conditions": {
+      "incidents": "Mở khi API sự cố, phân quyền và kiểm thử đạt.",
+      "incidentTypes": "Mở cùng module sự cố.",
+      "technicianBoard": "Mở sau module sự cố và phân quyền kỹ thuật viên.",
+      "paymentReminders": "Mở khi API nhắc nợ và scheduler được nghiệm thu.",
+      "roomCheckout": "Mở khi API trả phòng gắn với hợp đồng được nghiệm thu.",
+      "issues": "Mở cùng module sự cố.",
+      "meterReadings": "Mở khi có API quản lý đồng hồ.",
+      "ownerSupport": "Mở khi quyền hỗ trợ riêng, đồng ý/thu hồi, hết hạn và audit đều qua kiểm thử. Trong lúc chờ, liên hệ Chủ trọ qua trang Liên hệ.",
+      "supportChat": "Mở khi có luồng nhắn tin hai chiều gắn với ca hỗ trợ.",
+      "apartments": "Không có kế hoạch mở; dùng Cơ sở và Phòng."
+    },
+    "chatSearchPlaceholder": "Tìm cuộc trò chuyện",
+    "chatEmptyList": "Chưa có ca hỗ trợ",
+    "chatEmptyThread": "Chưa có tin nhắn trong cuộc trò chuyện này.",
+    "chatInputPlaceholder": "Nhập tin nhắn...",
+    "chatSend": "Gửi"
   },
   "workspace": {
     "admin": {
@@ -77,7 +138,7 @@
     "staff": {
       "title": "Không gian nhân viên",
       "description": "Công việc theo phạm vi được giao",
-      "action": "Xem công việc"
+      "action": "Xem phòng"
     },
     "tenant": {
       "title": "Không gian người thuê",
@@ -93,6 +154,7 @@
     "logout": "Đăng xuất",
     "workspaces": "Không gian làm việc",
     "workspaceCurrent": "Đang mở",
+    "tenantRooms": "{count} phòng",
     "workspaceRoles": {
       "admin": "Quản trị nền tảng",
       "owner": "Chủ trọ",

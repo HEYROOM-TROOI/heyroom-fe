@@ -103,6 +103,7 @@ export interface ContractQuery {
   property_id?: string;
   resident_id?: string;
   status?: ContractStatus;
+  expiring_within_days?: number;
 }
 
 export interface ContractDraftInput {

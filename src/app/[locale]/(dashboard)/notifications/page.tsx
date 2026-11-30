@@ -1,11 +1,12 @@
 "use client";
 import { useTranslations } from "next-intl";
 import { Send } from "lucide-react";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui";
 import { useAuthStore } from "@/lib/stores";
+import { workspaceFromPath } from "@/lib/auth/workspace-routes";
 import { useGetNotifications } from "@/api/endpoints/notifications";
 import { NotificationsQuickLinks } from "./_components/NotificationsQuickLinks";
 import { RecentNotifications } from "./_components/RecentNotifications";
@@ -13,8 +14,12 @@ import { PushSettingsCard } from "./_components/PushSettingsCard";
 
 export default function NotificationsPage() {
   const t = useTranslations("notifications");
+  const pathname = usePathname();
   const primaryRole = useAuthStore((state) => state.user?.primaryRole);
-  const isManager = primaryRole === "owner" || primaryRole === "staff";
+  // The workspace on the URL decides the variant: an owner+tenant account
+  // viewing /tenant/notifications sees the inbox, not the campaign tools.
+  const workspace = workspaceFromPath(pathname) ?? primaryRole;
+  const isManager = workspace === "owner" || workspace === "staff";
   const { data, isLoading } = useGetNotifications({
     page: 1,
     pageSize: 8,

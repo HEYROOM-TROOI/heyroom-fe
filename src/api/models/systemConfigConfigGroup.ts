@@ -10,4 +10,5 @@ export const SystemConfigConfigGroup = {
   INCIDENT: 'INCIDENT',
   PAYMENT: 'PAYMENT',
   BRAND: 'BRAND',
+  SEO: 'SEO',
 } as const;

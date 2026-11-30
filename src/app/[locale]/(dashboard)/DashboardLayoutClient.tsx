@@ -6,10 +6,14 @@ import { usePathname, useRouter } from "@/i18n/navigation";
 import { useAuthStore } from "@/lib/stores";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
+import { TenantBottomNav } from "@/components/layout/tenant-bottom-nav";
 import { getProfile } from "@/api/endpoints/authentication";
 import { mapPublicUser } from "@/lib/auth/user-mapper";
 import type { UserRole } from "@/lib/types/user";
 import { workspaceFallbackPath, workspaceFromPath } from "@/lib/auth/workspace-routes";
+import { unavailableFeatureFor } from "@/lib/navigation/unavailable-features";
+import { UnavailableFeaturePage } from "@/components/layout/unavailable-feature-page";
+import { DashboardFooter } from "@/components/layout/dashboard-footer";
 
 export default function DashboardLayoutClient({
   children,
@@ -85,18 +89,32 @@ export default function DashboardLayoutClient({
   if (sessionState === "unauthenticated" || workspaceForbidden || !isAuthenticated)
     return null;
 
+  const unavailableFeature = unavailableFeatureFor(pathname);
+
   return (
-    <div className="flex h-screen w-screen overflow-hidden">
+    <div className="fixed inset-0 flex overflow-hidden">
       <Sidebar mobileOpen={mobileMenuOpen} onMobileClose={() => setMobileMenuOpen(false)} />
-      <div className="flex h-full w-full flex-col overflow-hidden">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Header onMenuClick={() => setMobileMenuOpen(true)} />
         <main
-          className="h-full flex-1 overflow-y-auto p-4 md:p-6"
+          className={`min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-4 md:p-6 lg:p-8 ${
+            requestedWorkspace === "tenant"
+              ? "pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-8"
+              : ""
+          }`}
           style={{ background: "var(--canvas)" }}
         >
-          <div className="mx-auto max-w-[1600px]">{children}</div>
+          <div className="mx-auto max-w-[1440px]">
+            {unavailableFeature ? (
+              <UnavailableFeaturePage feature={unavailableFeature.key} />
+            ) : (
+              children
+            )}
+            <DashboardFooter />
+          </div>
         </main>
       </div>
+      {requestedWorkspace === "tenant" ? <TenantBottomNav /> : null}
     </div>
   );
 }

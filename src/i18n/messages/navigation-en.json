@@ -2,13 +2,21 @@
   "breadcrumbs": {
     "ariaLabel": "Breadcrumb navigation"
   },
+  "bottomNav": {
+    "ariaLabel": "Main navigation",
+    "home": "Home",
+    "bills": "Invoices",
+    "contracts": "Contracts",
+    "notifications": "Notifications"
+  },
   "sidebar": {
     "expand": "Expand",
     "collapse": "Collapse",
     "expandAria": "Expand sidebar",
     "collapseAria": "Collapse sidebar",
     "pendingBadgeAria": "{label}, {count} pending requests",
-    "pendingBadgeTitle": "{label}: {count} pending requests"
+    "pendingBadgeTitle": "{label}: {count} pending requests",
+    "adminPill": "Administrator"
   },
   "items": {
     "overview": "Overview",
@@ -60,8 +68,61 @@
     "tenantDirectory": "Residents / tenants",
     "settings": "Configuration",
     "systemSettings": "System configuration",
+    "seoFooterSettings": "SEO & Footer",
     "auditLogs": "System logs",
-    "auditLogsAdmin": "Audit logs"
+    "auditLogsAdmin": "Audit logs",
+    "meterReadings": "Meter readings",
+    "ownerSupport": "Owner support",
+    "supportCases": "Support cases",
+    "supportChat": "Support chat",
+    "postManagement": "All posts"
+  },
+  "unavailable": {
+    "label": "Not available yet",
+    "ariaSuffix": "Not available yet",
+    "backToDashboard": "Back to dashboard",
+    "conditionTitle": "Available when",
+    "features": {
+      "incidents": "Incidents",
+      "incidentTypes": "Incident types",
+      "technicianBoard": "Technician board",
+      "paymentReminders": "Payment reminders",
+      "roomCheckout": "Room checkout",
+      "issues": "Issues",
+      "meterReadings": "Meter readings",
+      "ownerSupport": "Owner support",
+      "supportChat": "Support chat",
+      "apartments": "Apartments (legacy)"
+    },
+    "reasons": {
+      "incidents": "No incident API on the server yet.",
+      "incidentTypes": "No incident-type API yet.",
+      "technicianBoard": "No technician-assignment API yet.",
+      "paymentReminders": "Automated payment reminders have no API or schedule yet.",
+      "roomCheckout": "The checkout workflow has no API yet.",
+      "issues": "This page still uses sample data.",
+      "meterReadings": "Meter readings are currently visible only on issued invoices.",
+      "ownerSupport": "Scoped support sessions (owner consent, single-property scope, expiry, audit) have no accepted API contract yet.",
+      "supportChat": "No two-way messaging API yet.",
+      "apartments": "This legacy screen has no matching API; HeyRoom uses Property → Building → Room."
+    },
+    "conditions": {
+      "incidents": "Opens once the incident API, permissions, and acceptance tests pass.",
+      "incidentTypes": "Opens together with the incidents module.",
+      "technicianBoard": "Opens after the incidents module and technician permissions.",
+      "paymentReminders": "Opens once the reminder API and scheduler are accepted.",
+      "roomCheckout": "Opens once the checkout API tied to contracts is accepted.",
+      "issues": "Opens together with the incidents module.",
+      "meterReadings": "Opens when a meter-management API exists.",
+      "ownerSupport": "Opens once the dedicated support permission, consent/revocation, expiry and audit all pass testing. Meanwhile, contact owners via the Contact page.",
+      "supportChat": "Opens when a two-way messaging flow tied to support cases exists.",
+      "apartments": "Not planned to open; use Properties and Rooms."
+    },
+    "chatSearchPlaceholder": "Search conversations",
+    "chatEmptyList": "No support cases yet",
+    "chatEmptyThread": "No messages in this conversation yet.",
+    "chatInputPlaceholder": "Type a message...",
+    "chatSend": "Send"
   },
   "workspace": {
     "admin": {
@@ -77,7 +138,7 @@
     "staff": {
       "title": "Staff workspace",
       "description": "Work assigned within your scope",
-      "action": "View work"
+      "action": "View rooms"
     },
     "tenant": {
       "title": "Tenant workspace",
@@ -93,6 +154,7 @@
     "logout": "Log out",
     "workspaces": "Workspaces",
     "workspaceCurrent": "Current",
+    "tenantRooms": "{count} rooms",
     "workspaceRoles": {
       "admin": "Platform admin",
       "owner": "Owner",

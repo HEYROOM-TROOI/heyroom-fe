@@ -2,6 +2,7 @@
 import type { OwnerDashboardDataFinanceCurrency } from './ownerDashboardDataFinanceCurrency';
 import type { OwnerDashboardDataFinanceDefinition } from './ownerDashboardDataFinanceDefinition';
 import type { OwnerDashboardDataFinanceTrendItem } from './ownerDashboardDataFinanceTrendItem';
+import type { OwnerDashboardDataFinanceAgingItem } from './ownerDashboardDataFinanceAgingItem';
 
 export type OwnerDashboardDataFinance = {
   currency: OwnerDashboardDataFinanceCurrency;
@@ -14,4 +15,5 @@ export type OwnerDashboardDataFinance = {
   unpaid_bills: number;
   pending_payment_reports: number;
   trend: OwnerDashboardDataFinanceTrendItem[];
+  aging: OwnerDashboardDataFinanceAgingItem[];
 };

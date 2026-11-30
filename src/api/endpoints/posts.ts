@@ -19,10 +19,12 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AdminPostListResponse,
   AdminPostReviewBody,
   AdminReviewQueueResponse,
   ErrorResponse,
   GetAdminPostReviewQueueParams,
+  GetAdminPostsParams,
   GetMyPostsParams,
   PostDetailResponse,
   PostMineListResponse,
@@ -476,6 +478,99 @@ export const useArchiveMyPost = <TError = ErrorResponse,
       return useMutation(mutationOptions, queryClient);
     }
     /**
+ * @summary List all non-deleted posts for the admin post library
+ */
+export const getAdminPosts = (
+    params?: GetAdminPostsParams,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mainInstance<AdminPostListResponse>(
+      {url: `/api/v1/admin/posts`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+  
+
+
+
+export const getGetAdminPostsQueryKey = (params?: GetAdminPostsParams,) => {
+    return [
+    `/api/v1/admin/posts`, ...(params ? [params]: [])
+    ] as const;
+    }
+
+    
+export const getGetAdminPostsQueryOptions = <TData = Awaited<ReturnType<typeof getAdminPosts>>, TError = ErrorResponse>(params?: GetAdminPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminPosts>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminPostsQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminPosts>>> = ({ signal }) => getAdminPosts(params, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminPosts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAdminPostsQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminPosts>>>
+export type GetAdminPostsQueryError = ErrorResponse
+
+
+export function useGetAdminPosts<TData = Awaited<ReturnType<typeof getAdminPosts>>, TError = ErrorResponse>(
+ params: undefined |  GetAdminPostsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminPosts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminPosts>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminPosts>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminPosts<TData = Awaited<ReturnType<typeof getAdminPosts>>, TError = ErrorResponse>(
+ params?: GetAdminPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminPosts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminPosts>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminPosts>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminPosts<TData = Awaited<ReturnType<typeof getAdminPosts>>, TError = ErrorResponse>(
+ params?: GetAdminPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminPosts>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List all non-deleted posts for the admin post library
+ */
+
+export function useGetAdminPosts<TData = Awaited<ReturnType<typeof getAdminPosts>>, TError = ErrorResponse>(
+ params?: GetAdminPostsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminPosts>>, TError, TData>>, }
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAdminPostsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
  * @summary List posts and revisions waiting for moderation
  */
 export const getAdminPostReviewQueue = (

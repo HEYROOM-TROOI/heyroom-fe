@@ -2,7 +2,13 @@ import type { LucideIcon } from "lucide-react";
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 
-export type NavLeaf = { label: string; href: string; icon?: LucideIcon; badge?: number };
+export type NavLeaf = {
+  label: string;
+  href: string;
+  icon?: LucideIcon;
+  badge?: number;
+  unavailable?: string;
+};
 export type NavGroup = {
   label: string;
   icon: LucideIcon;

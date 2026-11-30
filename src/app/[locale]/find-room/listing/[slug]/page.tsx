@@ -40,17 +40,25 @@ export async function generateMetadata({
     };
   }
 
+  const metaTitle = listing.seo_title?.trim() || listing.title;
+  const metaDescription =
+    listing.seo_description?.trim() ||
+    listing.description?.slice(0, 160) ||
+    t("metaDescriptionFallback", { city: listing.city });
+  // Layout title.template already appends the brand — do not append it here.
+  const coverMedia = listing.media?.find((item) => item.is_cover) ?? listing.media?.[0];
+  // Media URLs are BE-relative; absolute crawler URLs use the public BE origin
+  // (same rule as site-settings og-image — no /api proxy on the FE origin).
+  const ogImageUrl = coverMedia ? `${baseConfig.backendDomain}${coverMedia.url}` : null;
+
   return {
-    title: `${listing.title} · HeyRoom`,
-    description:
-      listing.description?.slice(0, 160) ||
-      t("metaDescriptionFallback", { city: listing.city }),
+    title: metaTitle,
+    description: metaDescription,
     alternates: { canonical: `/find-room/listing/${encodeURIComponent(listing.slug)}` },
     openGraph: {
-      title: `${listing.title} · HeyRoom`,
-      description:
-        listing.description?.slice(0, 160) ||
-        t("metaDescriptionFallback", { city: listing.city }),
+      title: metaTitle,
+      description: metaDescription,
+      ...(ogImageUrl ? { images: [{ url: ogImageUrl }] } : {}),
     },
   };
 }

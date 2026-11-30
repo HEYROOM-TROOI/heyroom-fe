@@ -1,5 +1,6 @@
 {
   "overview": {
+    "freshness": "Data as of {time} (Vietnam time)",
     "index": {
       "eyebrow": "YOUR WORKSPACES",
       "greeting": "Hello, {name}",
@@ -136,7 +137,96 @@
       "inquiriesDetail": "{count} requests waiting to be handled",
       "contractsTitle": "Contracts taking effect soon",
       "contractsDetail": "{count} signed contracts awaiting their start date",
-      "footnote": "Collection metrics are based on issued invoices and confirmed payments. Electricity and water figures are snapshots on the bill; the dashboard does not assume direct IoT meter data."
+      "footnote": "Collection metrics are based on issued invoices and confirmed payments. Electricity and water figures are snapshots on the bill; the dashboard does not assume direct IoT meter data.",
+      "viewing": "Viewing: {name}",
+      "allPropertiesScope": "All properties",
+      "emptyCta": "Create property",
+      "noRoomsNotice": "This property has no rooms yet — add a room to start tracking.",
+      "addRoomCta": "Add room",
+      "todayTitle": "Today's work",
+      "today": {
+        "pendingReports": "Transfers reported, waiting for your confirmation",
+        "overdueBills": "Overdue invoices",
+        "unpaidBills": "Invoices not fully paid",
+        "pendingInquiries": "Rental inquiries waiting",
+        "signedContracts": "Contracts signed, awaiting start date",
+        "contractsPendingSignature": "Contracts awaiting signature",
+        "draftBills": "Unissued draft invoices",
+        "missingBankInfo": "Bank transfer details missing — tenants won't see how to pay",
+        "missingUnitPrices": "Electricity/water unit prices missing — bills will lack utility charges",
+        "view": "View →",
+        "nothingToDo": "Nothing to do",
+        "done": "Done",
+        "endingContracts": "Contracts expiring within {days} days",
+        "billsAttention": "Draft bills needing review",
+        "contractsWithoutBill": "Contracts without a bill this period",
+        "invitesOpen": "Resident invitations awaiting acceptance",
+        "invitesExpired": "Resident invitations expired",
+        "invitesDeliveryFailed": "Resident invitations failed to deliver",
+        "accessPendingActivation": "Residents waiting for access activation",
+        "vacantRoomsNoListing": "Vacant rooms without a listing",
+        "viewingsTitle": "Upcoming viewings ({count})"
+      },
+      "collectedTitle": "Collected in {period}",
+      "outstandingTitle": "Still owed",
+      "outstandingDetail": "Of which overdue: {amount}",
+      "roomsTitle": "Room status",
+      "roomStatus": {
+        "occupied": "Occupied",
+        "vacant": "Vacant",
+        "reserved": "Reserved",
+        "maintenance": "Maintenance"
+      },
+      "roomsNote": "Counts follow contracts as of {asOf}; the room list shows current stored status.",
+      "shortcutsTitle": "Quick actions",
+      "shortcuts": {
+        "addRoom": "Add room",
+        "createBill": "Create invoice",
+        "viewPayments": "Review payment reports",
+        "sendNotification": "Notify residents",
+        "createListing": "Post a listing"
+      },
+      "helpTitle": "Need help?",
+      "helpDetail": "Not sure about the next step? Send your question to the HeyRoom team and we'll guide you.",
+      "helpCta": "Contact the HeyRoom team",
+      "detailsTitle": "View detailed report",
+      "subtitleToday": "Here's how {name} is doing today.",
+      "subtitleAll": "Here's how your properties are doing today.",
+      "scopeLabel": "Viewing",
+      "periodShort": "Period",
+      "kpiIssuedSub": "Issued {amount}",
+      "kpiOverdueSub": "Overdue {amount}",
+      "kpiNoOverdue": "No overdue amount",
+      "kpiOccupancy": "Occupancy",
+      "kpiOccupancySub": "{occupied}/{rentable} rooms let",
+      "kpiReports": "Transfer reports",
+      "kpiReportsSub": "Waiting for your confirmation",
+      "roomMapTitle": "Your rooms",
+      "roomMapSubtitle": "Each room by floor. Click a room for details.",
+      "roomMapFloor": "Floor {floor}",
+      "roomMapNoFloor": "No floor",
+      "roomMapCapped": "Showing the first 100 rooms; see the room list for all.",
+      "roomMapNote": "Tile colours use stored room status; the counters above follow contracts as of {asOf}.",
+      "trendTitle": "Collected per month",
+      "trendSubtitle": "Rent collected, last 6 periods.",
+      "trendAria": "Bar chart of rent collected per month",
+      "trendEmpty": "No collected payments in the last 6 periods.",
+      "trendMonthLabel": "M{month}",
+      "paymentsTitle": "Recent payments",
+      "paymentsEmpty": "No payments yet.",
+      "paymentsRowSub": "{date} · {method}",
+      "propertyStatusTitle": "Status by property",
+      "occupancyRoomsDisplay": "{occupied}/{total} rooms",
+      "agingTitle": "Receivables by age",
+      "agingSubtitle": "Remaining balance of issued bills",
+      "agingEmpty": "No open receivables",
+      "agingBuckets": {
+        "not_yet_due": "Not yet due",
+        "d1_30": "Overdue 1–30 days",
+        "d31_60": "Overdue 31–60 days",
+        "d61_90": "Overdue 61–90 days",
+        "d90_plus": "Overdue 90+ days"
+      }
     },
     "adminPanel": {
       "loadingLabel": "Loading admin dashboard",
@@ -153,7 +243,117 @@
       "residentsDetail": "Active residents",
       "pendingApplicationsLabel": "Landlord applications pending",
       "pendingApplicationsDetail": "Owner applications in PENDING status",
-      "footnote": "Payment data in this section is rent paid by tenants to landlords. It is not HeyRoom service revenue."
+      "footnote": "Payment data in this section is rent paid by tenants to landlords. It is not HeyRoom service revenue.",
+      "usersSectionTitle": "Platform users",
+      "queueTitle": "Work queue",
+      "queue": {
+        "openList": "Open list →",
+        "pendingApplications": {
+          "title": "Owner applications pending review",
+          "detail": "{count} applications waiting; approve or reject with a reason.",
+          "oldest": "Oldest application waiting since {date}"
+        },
+        "postReviews": {
+          "title": "Posts pending review",
+          "detail": "Open the queue to approve, request edits with a reason, or reject."
+        },
+        "platformNotifications": {
+          "title": "Platform notifications",
+          "detail": "Compose announcements, preview recipients, and review send history."
+        },
+        "auditLogs": {
+          "title": "Audit logs",
+          "detail": "Inspect admin actions and system data changes."
+        },
+        "deadLetters": {
+          "title": "{count} failed audit records need reprocessing"
+        },
+        "owners": {
+          "title": "Owner directory",
+          "detail": "Look up owner accounts, status, and property counts."
+        },
+        "accounts": {
+          "title": "Accounts & permissions",
+          "detail": "Look up platform user accounts and their roles."
+        },
+        "ownerSupport": {
+          "title": "Owner support"
+        },
+        "inquiriesPending": {
+          "title": "Pending rental inquiries"
+        },
+        "contractsPendingSignature": {
+          "title": "Contracts pending signature"
+        },
+        "contractsSigned": {
+          "title": "Signed contracts awaiting activation"
+        },
+        "contractsEnding": {
+          "title": "Contracts expiring soon"
+        },
+        "notificationFailures": {
+          "title": "{failed} failed, {expired} expired notifications (7 days)"
+        },
+        "statusConflicts": {
+          "title": "{count} rooms with mismatched data",
+          "dialogTitle": "{count} rooms with mismatched data platform-wide",
+          "loading": "Loading rooms…"
+        }
+      },
+      "definitions": {
+        "title": "Metric definitions",
+        "roomTerm": "Room",
+        "roomDef": "the rentable unit; occupancy rate uses room contracts in effect on {asOf} ({timezone}); maintenance rooms are excluded from rentable rooms.",
+        "residentsTerm": "People present",
+        "residentsDef": "open stays, counted separately from room/bed counts.",
+        "financeTerm": "Rent issued/collected/outstanding",
+        "financeDef": "issued bills for period {period} and confirmed payments; PENDING transfer reports are not counted as collected.",
+        "trendTerm": "Six-period series",
+        "trendDef": "grouped by billing period.",
+        "usersTerm": "Total users/owners/active tenants",
+        "usersDef": "account counts from the Admin API."
+      },
+      "pageTitle": "Platform overview",
+      "pageSubtitle": "Whole platform · as of {asOf}",
+      "periodShort": "Period",
+      "actionSendNotification": "Send platform notification",
+      "actionAuditLogs": "Audit log",
+      "actionReviewOwners": "Review owner applications",
+      "kpi": {
+        "properties": "Properties",
+        "propertiesSub": "{rooms} rooms",
+        "occupancy": "Occupancy rate",
+        "occupancySub": "{occupied} occupied · {vacant} vacant",
+        "residents": "Current residents",
+        "residentsSub": "{guests} guests",
+        "collected": "Rent collected",
+        "collectedSub": "Period {period}",
+        "outstanding": "Rent outstanding",
+        "outstandingSub": "Overdue {amount}",
+        "pendingApps": "Owner applications pending",
+        "pendingAppsSub": "From the owner sign-up form",
+        "users": "Total users",
+        "usersSub": "{owners} owners · {residents} residents",
+        "pendingReports": "Transfer reports pending",
+        "pendingReportsSub": "Not counted as collected",
+        "occupancyBarDisplay": "{occupied}/{rentable} rooms · {rate}%",
+        "trendBarDisplay": "{collected} / {issued}"
+      },
+      "panelOccupancy": "Occupancy by property",
+      "panelTrend": "Rent — last 6 periods",
+      "panelEmpty": "No data yet.",
+      "panelApplications": "Owner applications pending",
+      "panelApplicationsEmpty": "No pending applications.",
+      "panelPayments": "Recent transfer reports",
+      "panelPaymentsEmpty": "No transfer reports yet.",
+      "panelError": "Could not load data.",
+      "rowView": "View",
+      "footerNote": "Amounts are rent paid by tenants to owners, not HeyRoom revenue.",
+      "occupancyViewAll": "View all {count} properties",
+      "panelInquiries": "Rental inquiries by status",
+      "inquiriesOldest": "Oldest pending inquiry since {date}",
+      "panelListings": "Listings by status",
+      "listingsPublishedWithoutRoom": "Published listings without a rentable room"
     },
     "tenantPanel": {
       "loadingLabel": "Loading your rental information",
@@ -215,6 +415,76 @@
         "incidentUpdates": "repair request details and updates",
         "iotReadings": "direct IoT readings",
         "aiAssistant": "AI/RAG assistant over permitted documents"
+      },
+      "dueTitle": "Payment due",
+      "dueLabel": "Due {due}",
+      "viewBill": "View invoice",
+      "viewBillRejected": "See reason and report again",
+      "paymentPending": "Waiting for owner confirmation · {amount}",
+      "paymentPendingHint": "No need to report again; see details in the invoice.",
+      "paymentRejected": "Transfer report rejected",
+      "paymentRejectedReason": "Reason: {reason}",
+      "paymentPartial": "Partially paid · paid {amount}",
+      "utilRent": "Rent: {amount}",
+      "utilElectric": "Electricity: {usage} kWh · {amount}",
+      "utilElectricNone": "Electricity: not on this bill",
+      "utilWater": "Water: {usage} m³ · {amount}",
+      "utilWaterNone": "Water: not on this bill",
+      "utilOther": "Services & other charges: {amount}",
+      "utilNote": "From the issued bill",
+      "expiryBanner": "The contract for room {room} expires on {date}. Contact your landlord to renew.",
+      "transferAction": "Bank transfer",
+      "reportAction": "Report transfer",
+      "transferTitle": "Bank transfer",
+      "transferDescription": "Scan the QR code or copy the details below.",
+      "transferPendingNote": "You already reported {pending}, awaiting the owner's confirmation. This QR covers only the unreported amount: {reportable}.",
+      "transferAccountNumber": "Account number",
+      "transferAccountName": "Account name",
+      "transferAmount": "Amount",
+      "transferContent": "Transfer note",
+      "paymentsTitle": "Recent payments",
+      "notificationsTitle": "New notifications",
+      "notificationsEmpty": "No new notifications",
+      "allNotifications": "All notifications",
+      "noDueTitle": "You have nothing left to pay",
+      "billsHistoryLink": "View invoice history",
+      "allBills": "All invoices",
+      "billDetailLink": "View details",
+      "onboardingSteps": {
+        "pendingSignature": "{count} contracts need you to review and sign",
+        "pendingSignatureCta": "Review contract terms",
+        "signedPendingActivation": "{count} contracts signed, waiting for owner activation",
+        "signedPendingActivationCta": "View contract",
+        "pendingInvite": "Waiting for your landlord's invite",
+        "pendingReview": "Waiting for your landlord to link your profile",
+        "unlinked": "No rental profile linked yet",
+        "unlinkedHint": "Ask your landlord to send a profile-link invite."
+      },
+      "shortcutsTitle": "Quick actions",
+      "shortcuts": {
+        "profile": "My profile",
+        "notifications": "Notifications",
+        "help": "Help",
+        "repair": "Report a repair"
+      },
+      "helpTitle": "Need help?",
+      "helpDetail": "Not sure about the next step? Send your question to the HeyRoom team and we'll guide you.",
+      "helpCta": "Contact the HeyRoom team",
+      "headingGreeting": "Hi, {name}",
+      "headingSubtitle": "Your home in one screen.",
+      "heroDueLabel": "Amount due",
+      "heroBillLine": "Bill {code} · due {due}. Transfer following the instructions in your bill.",
+      "unpaidTitle": "Unpaid bills",
+      "unpaidEmpty": "No unpaid bills.",
+      "tiles": {
+        "bills": "Bills",
+        "billsUnpaid": "{count} unpaid",
+        "contracts": "Contracts",
+        "contractsEmpty": "No contract yet",
+        "notifications": "Notifications",
+        "unread": "{count} unread",
+        "notificationsEmpty": "View inbox",
+        "repair": "Report a repair"
       }
     },
     "portfolio": {
@@ -276,11 +546,29 @@
       "devicesOfflineLabel": "Offline or faulty",
       "devicesOfflineDetail": "{offline} offline · {faulty} need checking",
       "adminFootnote": "Bills and collected amounts here are rent between tenants and landlords, not HeyRoom revenue.",
+      "admin": {
+        "financeTitle": "Rent collection (Tenant → Owner)",
+        "financeDescription": "Period {period} · entire platform · based on issued bills and confirmed payments; not HeyRoom revenue.",
+        "collectedLabel": "Rent collected",
+        "issuedLabel": "Rent issued",
+        "outstandingLabel": "Rent outstanding"
+      },
       "notAvailable": {
         "incidentWorkflow": "incident assignment and lifecycle updates",
         "iotReadings": "direct IoT meter readings",
         "aiAssistant": "AI assistant"
-      }
+      },
+      "conflictType": {
+        "MAINTENANCE_WITH_OCCUPANCY": "This room is under maintenance but still has an active contract or open stay.",
+        "MARKED_OCCUPIED_BUT_EMPTY": "This room is marked occupied but has no active contract or open stay.",
+        "OCCUPIED_NOT_MARKED": "This room has an active contract or open stay but is not marked occupied."
+      },
+      "conflictFooter": "Data does not fix itself — open the room to check its contract and stay records."
+    },
+    "greeting": {
+      "morning": "Good morning, {name}",
+      "afternoon": "Good afternoon, {name}",
+      "evening": "Good evening, {name}"
     }
   },
   "accounts": {
@@ -347,6 +635,8 @@
     "colAccountStatus": "Account status",
     "colOwnerSince": "Granted Owner capability",
     "colProperties": "Properties",
+    "colActions": "Actions",
+    "supportAction": "Support",
     "noName": "Name not provided",
     "noPhone": "No phone number",
     "statuses": {

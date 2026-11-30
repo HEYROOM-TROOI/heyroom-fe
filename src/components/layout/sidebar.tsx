@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   LayoutDashboard,
   Users,
@@ -10,10 +10,8 @@ import {
   Megaphone,
   Bell,
   ShieldCheck,
-  ChevronDown,
   Wrench,
   ReceiptText,
-  Settings,
   ClipboardList,
   ClipboardCheck,
   CreditCard,
@@ -23,18 +21,26 @@ import {
   DoorOpen,
   Network,
   PanelLeftClose,
-  MoreHorizontal,
   MessageCircle,
   Trash2,
+  Gauge,
+  LifeBuoy,
+  Archive,
+  Globe,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { cn } from "@/lib/utils";
-import type { NavItem, NavGroup } from "./types";
+import type { NavItem, NavGroup, NavLeaf } from "./types";
+import { useSearchParams } from "next/navigation";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useAuthStore } from "@/lib/stores";
 import type { UserRole } from "@/lib/types";
 import { workspaceFromPath, workspaceHref } from "@/lib/auth/workspace-routes";
 import { usePropertyInquiries } from "@/lib/api/public-marketplace";
+import { unavailableFeatureFor } from "@/lib/navigation/unavailable-features";
+import { UnavailableBadge } from "@/components/ui/unavailable-badge";
+import { useSiteSettings } from "@/lib/site-settings/context";
+import { pickLocalized } from "@/lib/site-settings/render-template";
 
 const isSeparator = (item: NavItem): item is { type: "separator"; label: string } =>
   "type" in item && item.type === "separator";
@@ -85,7 +91,10 @@ const ROLE_HIDDEN_PATHS: Record<UserRole, readonly string[]> = {
 
 const canSeePath = (role: UserRole | undefined, href: string) => {
   if (!role) return false;
-  return !ROLE_HIDDEN_PATHS[role].some((path) => href === path || href.startsWith(`${path}/`));
+  const path = href.split("?")[0];
+  return !ROLE_HIDDEN_PATHS[role].some(
+    (hidden) => path === hidden || path.startsWith(`${hidden}/`),
+  );
 };
 
 /** Builds the nav graph with localized labels for the active workspace role. */
@@ -122,6 +131,7 @@ function useNavItems() {
         { label: t("bills"), href: "/bills", icon: FileText },
         { label: t("payments"), href: "/payments", icon: CreditCard },
         { label: t("paymentReminders"), href: "/payment-reminders", icon: AlarmClock },
+        { label: t("meterReadings"), href: "/meter-readings", icon: Gauge },
       ],
     },
     {
@@ -209,166 +219,118 @@ function useNavItems() {
           icon: MessageCircle,
         },
         { label: t("postsAdmin"), href: "/post-reviews", icon: Megaphone },
+        { label: t("postManagement"), href: "/post-management", icon: Archive },
         { label: t("platformNotifications"), href: "/platform-notifications", icon: Bell },
         { label: t("incidentsShort"), href: "/incidents", icon: AlertTriangle },
         { label: t("incidentTypes"), href: "/incident-types", icon: AlertTriangle },
         { label: t("technicianBoard"), href: "/technician-board", icon: Wrench },
         { label: t("systemSettings"), href: "/settings", icon: SlidersHorizontal },
+        { label: t("seoFooterSettings"), href: "/settings?tab=seo", icon: Globe },
         { label: t("auditLogsAdmin"), href: "/audit-logs", icon: ClipboardList },
+      ],
+    },
+    {
+      label: t("ownerSupport"),
+      icon: LifeBuoy,
+      children: [
+        { label: t("supportCases"), href: "/support-cases", icon: LifeBuoy },
+        { label: t("supportChat"), href: "/support-chat", icon: MessageCircle },
       ],
     },
   ];
 
-  return { items, adminItems };
+  return { items: markUnavailable(items), adminItems: markUnavailable(adminItems) };
 }
 
-function NavItemRow({
-  item,
-  depth = 0,
-  collapsed,
-  openSubmenu,
-  onToggleSubmenu,
-}: {
-  item: NavItem;
-  depth?: number;
-  collapsed: boolean;
-  openSubmenu: string | null;
-  onToggleSubmenu: (key: string) => void;
-}) {
+/** Tags nav leaves whose route has no backend API yet with its feature key. */
+function markUnavailable(navItems: NavItem[]): NavItem[] {
+  const markLeaf = (leaf: NavLeaf): NavLeaf => {
+    const key = unavailableFeatureFor(leaf.href)?.key;
+    return key ? { ...leaf, unavailable: key } : leaf;
+  };
+  return navItems.map((item) =>
+    isGroup(item)
+      ? { ...item, children: item.children.map(markLeaf) }
+      : isSeparator(item)
+        ? item
+        : markLeaf(item),
+  );
+}
+
+function UnavailableLeafButton({ item }: { item: NavLeaf }) {
+  const t = useTranslations("navigation.unavailable");
+  const reasonId = useId();
+  const reason = item.unavailable ? t(`reasons.${item.unavailable}`) : "";
+  return (
+    <button
+      type="button"
+      aria-disabled="true"
+      aria-describedby={reasonId}
+      title={reason}
+      className="flex h-9 w-full cursor-not-allowed items-center gap-3 rounded-lg px-3 text-sm"
+      style={{ color: "var(--sidebar-muted)" }}
+    >
+      {item.icon && <item.icon className="size-4 shrink-0" aria-hidden="true" />}
+      <span className="flex-1 truncate text-left">{item.label}</span>
+      <UnavailableBadge tone="dark" />
+      <span id={reasonId} className="sr-only">
+        {reason}
+      </span>
+    </button>
+  );
+}
+
+function UnavailableRailIcon({ label, icon: Icon }: { label: string; icon: NavLeaf["icon"] }) {
+  const t = useTranslations("navigation.unavailable");
+  const text = `${label} · ${t("label")}`;
+  return (
+    <button
+      type="button"
+      aria-disabled="true"
+      title={text}
+      aria-label={text}
+      className="relative mx-auto flex size-10 cursor-not-allowed items-center justify-center rounded-lg"
+      style={{ color: "var(--sidebar-muted)" }}
+    >
+      {Icon && <Icon className="size-4" aria-hidden="true" />}
+      <span
+        aria-hidden="true"
+        className="absolute top-1.5 right-1.5 size-2 rounded-full bg-red-500"
+      />
+    </button>
+  );
+}
+
+function SectionHeader({ label }: { label: string }) {
+  return (
+    <p
+      className="mt-5 mb-1 px-3 text-[11px] font-semibold tracking-wider uppercase"
+      style={{ color: "var(--sidebar-muted)" }}
+    >
+      {label}
+    </p>
+  );
+}
+
+function LeafRow({ item, collapsed }: { item: NavLeaf; collapsed: boolean }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const tSidebar = useTranslations("navigation.sidebar");
-  const submenuKey = `${depth}-${item.label}`;
 
-  if (isSeparator(item)) {
-    if (collapsed)
-      return (
-        <div className="my-3 flex justify-center">
-          <MoreHorizontal className="h-4 w-4" style={{ color: "#d0d5dd" }} />
-        </div>
-      );
-    return (
-      <div className="mt-5 mb-2 px-3">
-        <p
-          className="text-[11px] font-semibold tracking-wider uppercase"
-          style={{ color: "#98a2b3" }}
-        >
-          {item.label}
-        </p>
-      </div>
-    );
+  if (item.unavailable) {
+    if (collapsed) return <UnavailableRailIcon label={item.label} icon={item.icon} />;
+    return <UnavailableLeafButton item={item} />;
   }
 
-  if (isGroup(item)) {
-    const activeChildHref = item.children
-      .filter((child) => pathname === child.href || pathname.startsWith(child.href + "/"))
-      .sort((left, right) => right.href.length - left.href.length)[0]?.href;
-    const isGroupActive =
-      Boolean(activeChildHref) ||
-      Boolean(
-        item.activePrefixes?.some(
-          (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
-        ),
-      );
-    const isOpen = openSubmenu === submenuKey;
-
-    if (collapsed) {
-      return (
-        <Link
-          href={item.children[0].href}
-          title={item.label}
-          className="mx-auto flex items-center justify-center rounded-lg p-2.5 transition-colors"
-          style={
-            isGroupActive
-              ? { background: "var(--primary-light)", color: "var(--primary)" }
-              : { color: "var(--navy-text)" }
-          }
-          onMouseEnter={(e) => {
-            if (!isGroupActive) {
-              (e.currentTarget as HTMLElement).style.background = "var(--surface-subtle)";
-              (e.currentTarget as HTMLElement).style.color = "var(--text-secondary)";
-            }
-          }}
-          onMouseLeave={(e) => {
-            if (!isGroupActive) {
-              (e.currentTarget as HTMLElement).style.background = "transparent";
-              (e.currentTarget as HTMLElement).style.color = "var(--navy-text)";
-            }
-          }}
-        >
-          <item.icon className="h-5 w-5 shrink-0" />
-        </Link>
-      );
-    }
-
-    return (
-      <div>
-        <button
-          onClick={() => onToggleSubmenu(submenuKey)}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors"
-          style={
-            isGroupActive
-              ? { background: "var(--primary-light)", color: "var(--primary)" }
-              : { color: "var(--text-secondary)" }
-          }
-          onMouseEnter={(e) => {
-            if (!isGroupActive) {
-              (e.currentTarget as HTMLElement).style.background = "var(--surface-subtle)";
-            }
-          }}
-          onMouseLeave={(e) => {
-            if (!isGroupActive) {
-              (e.currentTarget as HTMLElement).style.background = "transparent";
-            }
-          }}
-        >
-          <item.icon
-            className="h-5 w-5 shrink-0"
-            style={{ color: isGroupActive ? "var(--primary)" : "var(--text-muted)" }}
-          />
-          <span className="flex-1 text-left">{item.label}</span>
-          <ChevronDown
-            className={cn("h-4 w-4 transition-transform duration-200", isOpen && "rotate-180")}
-            style={{ color: isGroupActive ? "var(--primary)" : "var(--text-muted)" }}
-          />
-        </button>
-        {isOpen && (
-          <div className="mt-1 ml-9 flex flex-col gap-1">
-            {item.children.map((child) => {
-              const childActive = activeChildHref === child.href;
-              return (
-                <Link
-                  key={child.href}
-                  href={child.href}
-                  className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
-                  style={
-                    childActive
-                      ? { background: "var(--primary-light)", color: "var(--primary)" }
-                      : { color: "var(--text-secondary)" }
-                  }
-                  onMouseEnter={(e) => {
-                    if (!childActive) {
-                      (e.currentTarget as HTMLElement).style.background =
-                        "var(--surface-subtle)";
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!childActive) {
-                      (e.currentTarget as HTMLElement).style.background = "transparent";
-                    }
-                  }}
-                >
-                  {child.icon && <child.icon className="h-4 w-4 shrink-0" />}
-                  <span className="flex-1">{child.label}</span>
-                </Link>
-              );
-            })}
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
+  // Leaves may carry a `?tab=` query (e.g. settings SEO tab): match path + tab.
+  const [itemPath, itemQuery] = item.href.split("?");
+  const currentTab = searchParams.get("tab");
+  const itemTab = itemQuery ? new URLSearchParams(itemQuery).get("tab") : null;
+  const isActive =
+    (pathname === itemPath || pathname.startsWith(itemPath + "/")) &&
+    (itemTab
+      ? currentTab === itemTab
+      : !(itemPath.endsWith("/settings") && currentTab === "seo"));
 
   if (collapsed) {
     return (
@@ -384,28 +346,23 @@ function NavItemRow({
             ? tSidebar("pendingBadgeAria", { label: item.label, count: item.badge })
             : item.label
         }
-        className="relative mx-auto flex items-center justify-center rounded-lg p-2.5 transition-colors"
+        className="relative mx-auto flex size-10 items-center justify-center rounded-lg transition-colors"
         style={
           isActive
-            ? { background: "var(--primary-light)", color: "var(--primary)" }
-            : { color: "var(--navy-text)" }
+            ? { background: "var(--sidebar-active-bg)", color: "var(--sidebar-active-text)" }
+            : { color: "var(--sidebar-text)" }
         }
         onMouseEnter={(e) => {
-          if (!isActive) {
-            (e.currentTarget as HTMLElement).style.background = "var(--surface-subtle)";
-            (e.currentTarget as HTMLElement).style.color = "var(--text-secondary)";
-          }
+          if (!isActive)
+            (e.currentTarget as HTMLElement).style.background = "var(--sidebar-hover)";
         }}
         onMouseLeave={(e) => {
-          if (!isActive) {
-            (e.currentTarget as HTMLElement).style.background = "transparent";
-            (e.currentTarget as HTMLElement).style.color = "var(--navy-text)";
-          }
+          if (!isActive) (e.currentTarget as HTMLElement).style.background = "transparent";
         }}
       >
-        {item.icon && <item.icon className="h-5 w-5 shrink-0" />}
+        {item.icon && <item.icon className="size-4 shrink-0" aria-hidden="true" />}
         {!!item.badge && (
-          <span className="absolute -top-1 -right-1 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] leading-none font-bold text-white">
+          <span className="absolute -top-0.5 -right-0.5 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] leading-none font-bold text-white">
             {item.badge > 99 ? "99+" : item.badge}
           </span>
         )}
@@ -416,30 +373,22 @@ function NavItemRow({
   return (
     <Link
       href={item.href}
-      className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors"
+      className="flex h-9 items-center gap-3 rounded-lg px-3 text-sm transition-colors"
       style={
         isActive
-          ? { background: "var(--primary-light)", color: "var(--primary)" }
-          : { color: "var(--text-secondary)" }
+          ? { background: "var(--sidebar-active-bg)", color: "var(--sidebar-active-text)" }
+          : { color: "var(--sidebar-text)" }
       }
       onMouseEnter={(e) => {
-        if (!isActive) {
-          (e.currentTarget as HTMLElement).style.background = "var(--surface-subtle)";
-        }
+        if (!isActive)
+          (e.currentTarget as HTMLElement).style.background = "var(--sidebar-hover)";
       }}
       onMouseLeave={(e) => {
-        if (!isActive) {
-          (e.currentTarget as HTMLElement).style.background = "transparent";
-        }
+        if (!isActive) (e.currentTarget as HTMLElement).style.background = "transparent";
       }}
     >
-      {item.icon && (
-        <item.icon
-          className="h-5 w-5 shrink-0"
-          style={{ color: isActive ? "var(--primary)" : "var(--text-muted)" }}
-        />
-      )}
-      <span className="flex-1">{item.label}</span>
+      {item.icon && <item.icon className="size-4 shrink-0" aria-hidden="true" />}
+      <span className="flex-1 truncate">{item.label}</span>
       {!!item.badge && (
         <span
           aria-hidden="true"
@@ -449,6 +398,87 @@ function NavItemRow({
         </span>
       )}
     </Link>
+  );
+}
+
+function NavItemRow({ item, collapsed }: { item: NavItem; collapsed: boolean }) {
+  const pathname = usePathname();
+
+  if (isSeparator(item)) {
+    if (collapsed)
+      return (
+        <div
+          className="mx-2 my-3 h-px"
+          style={{ background: "var(--sidebar-border)" }}
+          aria-hidden="true"
+        />
+      );
+    return <SectionHeader label={item.label} />;
+  }
+
+  if (isGroup(item)) {
+    if (collapsed) {
+      const firstAvailable = item.children.find((child) => !child.unavailable);
+      if (!firstAvailable) {
+        return <UnavailableRailIcon label={item.label} icon={item.icon} />;
+      }
+      const isGroupActive =
+        item.children.some(
+          (child) =>
+            !child.unavailable &&
+            (pathname === child.href || pathname.startsWith(child.href + "/")),
+        ) ||
+        Boolean(
+          item.activePrefixes?.some(
+            (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+          ),
+        );
+      return (
+        <Link
+          href={firstAvailable.href}
+          title={item.label}
+          aria-label={item.label}
+          className="mx-auto flex size-10 items-center justify-center rounded-lg transition-colors"
+          style={
+            isGroupActive
+              ? {
+                  background: "var(--sidebar-active-bg)",
+                  color: "var(--sidebar-active-text)",
+                }
+              : { color: "var(--sidebar-text)" }
+          }
+          onMouseEnter={(e) => {
+            if (!isGroupActive)
+              (e.currentTarget as HTMLElement).style.background = "var(--sidebar-hover)";
+          }}
+          onMouseLeave={(e) => {
+            if (!isGroupActive)
+              (e.currentTarget as HTMLElement).style.background = "transparent";
+          }}
+        >
+          {item.icon && <item.icon className="size-4 shrink-0" aria-hidden="true" />}
+        </Link>
+      );
+    }
+
+    return (
+      <li>
+        <SectionHeader label={item.label} />
+        <ul className="flex flex-col gap-0.5">
+          {item.children.map((child) => (
+            <li key={child.href}>
+              <LeafRow item={child} collapsed={false} />
+            </li>
+          ))}
+        </ul>
+      </li>
+    );
+  }
+
+  return (
+    <li>
+      <LeafRow item={item} collapsed={collapsed} />
+    </li>
   );
 }
 
@@ -462,41 +492,16 @@ export function Sidebar({
   const pathname = usePathname();
   // Mobile uses a full-width drawer; desktop can collapse to the icon rail.
   const [collapsed, setCollapsed] = useState(false);
-  const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
   const user = useAuthStore((state) => state.user);
   const role = workspaceFromPath(pathname) ?? user?.primaryRole ?? user?.role;
   const t = useTranslations("navigation");
+  const tHeader = useTranslations("navigation.header");
+  const locale = useLocale();
+  const siteSettings = useSiteSettings();
+  const sidebarSubtitle = siteSettings?.value
+    ? pickLocalized(siteSettings.value.dashboard_footer.sidebar_subtitle, locale)
+    : null;
   const { items, adminItems } = useNavItems();
-  const workspaceInfo: Record<
-    UserRole,
-    { titleKey: string; descriptionKey: string; href?: string; actionKey?: string }
-  > = {
-    admin: {
-      titleKey: "workspace.admin.title",
-      descriptionKey: "workspace.admin.description",
-      href: "/settings",
-      actionKey: "workspace.admin.action",
-    },
-    owner: {
-      titleKey: "workspace.owner.title",
-      descriptionKey: "workspace.owner.description",
-      href: "/properties",
-      actionKey: "workspace.owner.action",
-    },
-    staff: {
-      titleKey: "workspace.staff.title",
-      descriptionKey: "workspace.staff.description",
-      href: "/incidents",
-      actionKey: "workspace.staff.action",
-    },
-    tenant: {
-      titleKey: "workspace.tenant.title",
-      descriptionKey: "workspace.tenant.description",
-      href: "/dashboard",
-      actionKey: "workspace.tenant.action",
-    },
-  };
-  const activeWorkspace = role ? workspaceInfo[role] : null;
   const canLoadPendingInquiries =
     role === "owner" && (user?.dashboardCapabilities?.includes(role) ?? false);
   const pendingInquiriesQuery = usePropertyInquiries("PENDING", canLoadPendingInquiries);
@@ -506,7 +511,15 @@ export function Sidebar({
       if ("children" in item) {
         const children = item.children
           .filter((child) => canSeePath(role, child.href))
-          .map((child) => ({ ...child, href: workspaceHref(role ?? "tenant", child.href) }));
+          .map((child) => ({
+            ...child,
+            // /notifications is the send page for managers but the inbox for tenants.
+            label:
+              role === "tenant" && child.href === "/notifications"
+                ? t("items.notifications")
+                : child.label,
+            href: workspaceHref(role ?? "tenant", child.href),
+          }));
         return children.length
           ? {
               ...item,
@@ -529,11 +542,17 @@ export function Sidebar({
       }
       return item;
     })
-    .filter((item): item is NavItem => item !== null);
-
-  const handleToggleSubmenu = (key: string) => {
-    setOpenSubmenu((prev) => (prev === key ? null : key));
-  };
+    .filter((item): item is NavItem => item !== null)
+    // A separator section header only renders when a leaf row sits directly
+    // under it — groups title themselves, so a separator followed only by a
+    // group (or another separator/end) is an empty header.
+    .filter(
+      (item, index, arr) =>
+        !isSeparator(item) ||
+        (arr[index + 1] !== undefined &&
+          !isSeparator(arr[index + 1]) &&
+          !isGroup(arr[index + 1])),
+    );
 
   return (
     <>
@@ -551,127 +570,105 @@ export function Sidebar({
           mobileOpen
             ? "pointer-events-auto visible translate-x-0"
             : "pointer-events-none invisible -translate-x-full lg:pointer-events-auto lg:visible lg:translate-x-0",
-          collapsed ? "lg:w-[90px]" : "lg:w-[290px]",
+          collapsed ? "lg:w-20" : "lg:w-64",
         )}
         style={{
-          background: "var(--navy)",
-          borderRight: "1px solid var(--navy-border)",
+          background: "var(--sidebar-bg)",
+          borderRight: "1px solid var(--sidebar-border)",
         }}
       >
         {/* Header */}
-        <div className="flex h-16 shrink-0 items-center px-5">
-          {collapsed ? (
-            <button
-              onClick={() => setCollapsed(false)}
-              className="flex w-full items-center justify-center transition-colors"
-              style={{ color: "var(--text-secondary)" }}
-              title={t("sidebar.expand")}
-              aria-label={t("sidebar.expandAria")}
-              onMouseEnter={(e) =>
-                ((e.currentTarget as HTMLElement).style.color = "var(--primary)")
-              }
-              onMouseLeave={(e) =>
-                ((e.currentTarget as HTMLElement).style.color = "var(--text-secondary)")
-              }
-            >
-              <div
-                className="flex h-9 w-9 items-center justify-center rounded-xl"
-                style={{ background: "var(--gradient-brand)" }}
-              >
-                <Building2 className="h-5 w-5 text-white" />
-              </div>
-            </button>
-          ) : (
-            <div className="flex flex-1 items-center gap-2.5">
-              <div
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-                style={{
-                  background: "var(--gradient-brand)",
-                  boxShadow: "0 2px 8px rgba(70,95,255,0.3)",
-                }}
-              >
-                <Building2 className="h-5 w-5 text-white" />
-              </div>
-              <span
-                className="flex-1 truncate text-lg font-bold"
-                style={{ color: "var(--text-primary)" }}
-              >
-                HeyRoom
-              </span>
-              <button
-                onClick={() => {
-                  if (window.innerWidth < 1024) onMobileClose();
-                  else setCollapsed(true);
-                }}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors"
-                style={{ color: "var(--text-muted)", borderColor: "var(--border)" }}
-                title={t("sidebar.collapse")}
-                aria-label={t("sidebar.collapseAria")}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLElement).style.background = "var(--surface-subtle)";
-                  (e.currentTarget as HTMLElement).style.color = "var(--text-secondary)";
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLElement).style.background = "transparent";
-                  (e.currentTarget as HTMLElement).style.color = "var(--text-muted)";
-                }}
-              >
-                <PanelLeftClose className="h-4 w-4" />
-              </button>
+        <div
+          className="flex h-16 shrink-0 items-center gap-2.5 px-4"
+          style={{ borderBottom: "1px solid var(--sidebar-border)" }}
+        >
+          <button
+            type="button"
+            onClick={() => {
+              if (window.innerWidth < 1024) onMobileClose();
+              else if (collapsed) setCollapsed(false);
+              else setCollapsed(true);
+            }}
+            className="flex size-9 shrink-0 items-center justify-center rounded-xl"
+            style={{ background: "var(--gradient-brand)" }}
+            title={collapsed ? t("sidebar.expand") : t("sidebar.collapse")}
+            aria-label={collapsed ? t("sidebar.expandAria") : t("sidebar.collapseAria")}
+          >
+            <Building2 className="size-5 text-white" aria-hidden="true" />
+          </button>
+          {!collapsed && (
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-base font-bold text-white">HeyRoom</p>
+              {(sidebarSubtitle || role) && (
+                <p className="truncate text-[11px]" style={{ color: "var(--sidebar-muted)" }}>
+                  {sidebarSubtitle ?? tHeader(`workspaceRoles.${role}`)}
+                </p>
+              )}
             </div>
+          )}
+          {!collapsed && (
+            <button
+              type="button"
+              onClick={() => {
+                if (window.innerWidth < 1024) onMobileClose();
+                else setCollapsed(true);
+              }}
+              className="flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors"
+              style={{ color: "var(--sidebar-muted)" }}
+              title={t("sidebar.collapse")}
+              aria-label={t("sidebar.collapseAria")}
+              onMouseEnter={(e) => {
+                (e.currentTarget as HTMLElement).style.background = "var(--sidebar-hover)";
+              }}
+              onMouseLeave={(e) => {
+                (e.currentTarget as HTMLElement).style.background = "transparent";
+              }}
+            >
+              <PanelLeftClose className="size-4" aria-hidden="true" />
+            </button>
           )}
         </div>
 
+        {/* Workspace card */}
+        {!collapsed && (
+          <div
+            className="mx-3 mt-3 shrink-0 rounded-xl px-3.5 py-3"
+            style={{ background: "rgba(255,255,255,.05)" }}
+          >
+            <p className="truncate text-sm font-semibold text-white">
+              {user?.fullName || user?.email}
+            </p>
+            {role === "admin" ? (
+              <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-medium text-white">
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-emerald-400" />
+                {t("sidebar.adminPill")}
+              </span>
+            ) : (
+              role && (
+                <p
+                  className="mt-0.5 truncate text-xs"
+                  style={{ color: "var(--sidebar-muted)" }}
+                >
+                  {tHeader(`workspaceRoles.${role}`)}
+                </p>
+              )
+            )}
+          </div>
+        )}
+
         {/* Nav */}
         <nav
-          className="flex-1 overflow-y-auto px-3 py-2"
+          className="flex-1 overflow-y-auto px-3 pt-1 pb-4"
           onClick={(event) => {
             if ((event.target as HTMLElement).closest("a")) onMobileClose();
           }}
         >
-          <div className="flex flex-col gap-1">
+          <ul className="flex flex-col gap-0.5">
             {visibleNavItems.map((item, idx) => (
-              <NavItemRow
-                key={idx}
-                item={item}
-                collapsed={collapsed}
-                openSubmenu={openSubmenu}
-                onToggleSubmenu={handleToggleSubmenu}
-              />
+              <NavItemRow key={idx} item={item} collapsed={collapsed} />
             ))}
-          </div>
+          </ul>
         </nav>
-
-        {/* Workspace context */}
-        {!collapsed && activeWorkspace && (
-          <div className="mx-3 mb-4 rounded-2xl bg-[var(--surface-subtle)] px-4 py-5 text-center">
-            <h3
-              className="mb-1.5 text-sm font-semibold"
-              style={{ color: "var(--text-primary)" }}
-            >
-              {t(activeWorkspace.titleKey)}
-            </h3>
-            <p className="mb-3 text-xs" style={{ color: "var(--text-muted)" }}>
-              {t(activeWorkspace.descriptionKey)}
-            </p>
-            {activeWorkspace.href && activeWorkspace.actionKey && (
-              <Link
-                href={workspaceHref(role!, activeWorkspace.href)}
-                className="flex items-center justify-center rounded-lg px-3 py-2.5 text-sm font-medium text-white transition-colors"
-                style={{ background: "var(--primary)" }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLElement).style.background = "var(--primary-hover)";
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLElement).style.background = "var(--primary)";
-                }}
-              >
-                {role === "admin" && <Settings className="mr-2 h-4 w-4" />}
-                {t(activeWorkspace.actionKey)}
-              </Link>
-            )}
-          </div>
-        )}
       </aside>
     </>
   );

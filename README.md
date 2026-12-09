@@ -1,20 +1,97 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HeyRoom Frontend
 
-## Getting Started
+Web app for **HeyRoom — Trọ ơi!**, a rental-room marketplace and boarding-house management platform
+for Vietnam. One Next.js app serves the public site (home, room search, listing detail, blog, AI
+assistant) and the role workspaces for **admin**, **owner**, **staff** and **tenant**.
 
-First, run the development server:
+> Ứng dụng web của HeyRoom: trang công khai tìm phòng và các không gian làm việc theo vai trò
+> (admin, chủ trọ, nhân viên, người thuê). Tài liệu sản phẩm và trạng thái chức năng nằm ở repo
+> [`heyroom-workspace`](https://github.com/HEYROOM-TROOI/heyroom-workspace).
+
+## Stack
+
+| Layer        | Technology                                                    |
+| ------------ | ------------------------------------------------------------- |
+| Framework    | Next.js 16.2 (App Router), React 19.2, TypeScript             |
+| UI           | Tailwind CSS 4, shadcn/ui + Radix UI, lucide / Phosphor icons |
+| Server state | TanStack Query 5 + Orval-generated client (`src/api`)         |
+| Forms        | React Hook Form 7 + Zod 4                                     |
+| Client state | Zustand 5                                                     |
+| i18n         | next-intl (`vi`, `en`)                                        |
+| Maps         | trackasia-gl                                                  |
+| Charts       | Recharts                                                      |
+
+## Getting started
+
+Requires the backend (`heyroom-be`) running, by default on `http://localhost:3001`.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+cp .env.example .env
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>.
+
+## Environment
+
+All variables are listed in `.env.example`:
+
+| Variable                        | Purpose                                                              |
+| ------------------------------- | -------------------------------------------------------------------- |
+| `NEXT_PUBLIC_API_URL`           | Backend base URL, without `/api/v1` (local: `http://localhost:3001`) |
+| `NEXT_PUBLIC_FE`                | Frontend origin, sent as `Origin` when generating the API client     |
+| `NEXT_PUBLIC_SITE_URL`          | Public site URL (SEO, sitemap)                                       |
+| `NEXT_PUBLIC_APP_NAME`          | App name                                                             |
+| `NEXT_PUBLIC_TRACKASIA_MAP_KEY` | Browser-visible TrackAsia tiles key                                  |
+| `NEXT_PUBLIC_ADDRESS_KIT_URL`   | AddressKit base URL (public, no key)                                 |
+| `NEXT_PUBLIC_ONESIGNAL_APP_ID`  | OneSignal web-push App ID (public identifier)                        |
+| `NEXT_PUBLIC_WS_URL`            | Realtime WebSocket URL                                               |
+| `HEYROOM_SUPPORT_EMAIL`         | Optional support mailbox shown on the contact page                   |
+
+Secrets stay in the backend: the OneSignal API key and the TrackAsia Places key must never be added
+here or given a `NEXT_PUBLIC_` prefix.
+
+## Scripts
+
+| Command             | Description                                                                                                       |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`          | Development server                                                                                                |
+| `pnpm build`        | Production build                                                                                                  |
+| `pnpm start`        | Serve the production build                                                                                        |
+| `pnpm type-check`   | TypeScript check                                                                                                  |
+| `pnpm lint`         | ESLint (max 50 warnings)                                                                                          |
+| `pnpm format:check` | Prettier check                                                                                                    |
+| `pnpm i18n:check`   | `vi`/`en` message parity and key usage                                                                            |
+| `pnpm gen:api`      | Regenerate the Orval client from the backend's `/openapi.json` (backend must be running in a non-production mode) |
+
+The Husky pre-commit hook runs `scripts/pre-commit.js`. That script skips type-check and build when
+only generated `src/api/` files are staged; otherwise it runs a production build, so stop
+`pnpm dev` before committing.
+
+## Project layout
+
+```
+src/
+├── app/
+│   ├── [locale]/            # vi | en
+│   │   ├── page.tsx         # public home
+│   │   ├── find-room/       # search + listing/[slug]
+│   │   ├── blog/ about/ contact/ assistant/ privacy-policy/
+│   │   ├── account/ owner-application/ tenant-invitation/
+│   │   ├── (auth)/          # login, register
+│   │   └── (dashboard)/     # role workspaces
+│   ├── api/                 # health, address-kit proxy
+│   ├── robots.ts, sitemap.ts
+├── api/                     # Orval output (endpoints, models, mutator) — generated
+├── components/ lib/ providers/ i18n/
+└── proxy.ts
+```
+
+Role URLs such as `/owner/properties` or `/vi/tenant/dashboard` are rewritten to the shared
+`(dashboard)` pages in `next.config.ts`. Screens that have no backend yet are listed in
+`src/lib/navigation/unavailable-features.ts` and render an explanation page instead of calling an
+API.
 
 ## Third-party services
 
@@ -31,21 +108,16 @@ two-level administrative directory (province/city and commune/ward).
   handlers call AddressKit, avoiding a browser CORS dependency.
 - The integration uses the public `latest` endpoints and does not require an API key.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### TrackAsia and OneSignal
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Map tiles are rendered with `trackasia-gl` using `NEXT_PUBLIC_TRACKASIA_MAP_KEY`; address search goes
+through the backend. The OneSignal service worker is served from `public/OneSignalSDKWorker.js`.
 
-## Learn More
+## Docker
 
-To learn more about Next.js, take a look at the following resources:
+`Dockerfile` has `development` and `production` targets (`node:20-alpine`, port 3000, health check
+`GET /api/health`).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## License
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This repository does not contain a `LICENSE` file yet.

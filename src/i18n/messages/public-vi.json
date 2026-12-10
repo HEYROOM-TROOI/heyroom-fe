@@ -31,7 +31,7 @@
     "mega": {
       "rooms": {
         "eyebrow": "TÌM NƠI Ở PHÙ HỢP",
-        "imageAlt": "Người thuê tìm phòng trên HeyRoom",
+        "imageAlt": "Trang tìm phòng HeyRoom trên máy tính và điện thoại",
         "findCta": "Tìm phòng ngay",
         "typesEyebrow": "TÌM THEO LOẠI HÌNH",
         "room": "Phòng trọ",
@@ -128,8 +128,8 @@
     "ownerCardTitle": "Cho thuê và quản lý nhà trọ ở một nơi",
     "ownerCardDescription": "Đăng tin, theo dõi phòng, hợp đồng, hoá đơn và sự cố mà không cần bảng tính. <b>Bắt đầu chỉ trong vài phút.</b>",
     "ownerCta": "Trở thành chủ trọ",
-    "seekerImageAlt": "Người thuê xem phòng và đặt lịch ngay trên điện thoại với HeyRoom",
-    "ownerImageAlt": "Chủ trọ theo dõi tiền thuê, yêu cầu sửa chữa và lịch xem phòng trên HeyRoom",
+    "seekerImageAlt": "Trang tìm phòng HeyRoom với danh sách phòng trọ có ảnh thật, giá thuê và địa chỉ, trên máy tính và điện thoại",
+    "ownerImageAlt": "Bảng điều khiển chủ trọ HeyRoom: tiền thuê đã thu, tỷ lệ lấp đầy, phòng theo tầng và hoá đơn tháng trên điện thoại",
     "categoriesTitle": "Tìm đúng loại hình cho nhu cầu của bạn.",
     "categoriesDescription": "Chọn loại không gian trước, sau đó lọc theo khu vực và mức thuê.",
     "viewCatalog": "Xem danh mục",

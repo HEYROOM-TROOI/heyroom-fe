@@ -31,7 +31,7 @@
     "mega": {
       "rooms": {
         "eyebrow": "FIND A PLACE TO CALL HOME",
-        "imageAlt": "A renter finding a room on HeyRoom",
+        "imageAlt": "The HeyRoom room search on desktop and mobile",
         "findCta": "Find a room",
         "typesEyebrow": "BROWSE BY TYPE",
         "room": "Rooms",
@@ -128,8 +128,8 @@
     "ownerCardTitle": "List and manage your rentals in one place",
     "ownerCardDescription": "Publish listings and track rooms, leases, invoices and repairs without spreadsheets. <b>Get started in minutes.</b>",
     "ownerCta": "Become a landlord",
-    "seekerImageAlt": "A renter browsing rooms and booking a viewing on their phone with HeyRoom",
-    "ownerImageAlt": "A landlord tracking rent, repair requests and viewings on HeyRoom",
+    "seekerImageAlt": "HeyRoom room search listing real room photos, rent and address on desktop and mobile",
+    "ownerImageAlt": "HeyRoom landlord dashboard with collected rent, occupancy, rooms by floor and monthly invoices on mobile",
     "categoriesTitle": "Find the right type of space for your needs.",
     "categoriesDescription": "Pick a space type first, then filter by area and rent level.",
     "viewCatalog": "View catalog",

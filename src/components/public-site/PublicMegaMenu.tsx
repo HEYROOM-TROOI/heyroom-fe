@@ -224,7 +224,7 @@ export function PublicMegaMenu({
                 <p className={eyebrow}>{t("rooms.eyebrow")}</p>
                 <div className="relative mt-4 h-32 overflow-hidden rounded-md border border-slate-200">
                   <Image
-                    src="/landing/audience-seeker.webp"
+                    src="/landing/audience-seeker-v2.webp"
                     alt={t("rooms.imageAlt")}
                     fill
                     sizes="400px"

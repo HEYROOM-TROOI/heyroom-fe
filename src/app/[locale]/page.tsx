@@ -80,7 +80,7 @@ export default function RootPage() {
   const audiences = [
     {
       key: "seeker",
-      image: "/landing/audience-seeker.webp",
+      image: "/landing/audience-seeker-v2.webp",
       imageAlt: t("seekerImageAlt"),
       label: t("seekerLabel"),
       title: t("seekerTitle"),
@@ -92,7 +92,7 @@ export default function RootPage() {
     },
     {
       key: "owner",
-      image: "/landing/audience-owner.webp",
+      image: "/landing/audience-owner-v2.webp",
       imageAlt: t("ownerImageAlt"),
       label: t("ownerLabel"),
       title: t("ownerCardTitle"),

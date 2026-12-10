@@ -1,6 +1,7 @@
 "use client";
 
 import { X, FileText, Languages, AlignLeft } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -124,6 +125,19 @@ export function ContractTypeDetailDialog({
                   value={contractType.description}
                 />
               </div>
+              {contractType.template ? (
+                <Link
+                  href={`/print/contract-types/${contractType.id}`}
+                  target="_blank"
+                  className="mt-4 inline-flex rounded-lg bg-[#123b70] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0e2f59]"
+                >
+                  {t("contractTypes.detailDialog.previewTemplate")}
+                </Link>
+              ) : (
+                <p className="mt-4 text-sm text-slate-500">
+                  {t("contractTypes.detailDialog.noTemplate")}
+                </p>
+              )}
             </CardContent>
           </Card>
         </div>

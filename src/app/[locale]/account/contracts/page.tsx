@@ -225,6 +225,13 @@ function ContractCard({
           <FileText className="size-4" /> {t("downloadSigned")}
         </a>
       )}
+      <Link
+        href={`/print/contracts/${contract.id}`}
+        target="_blank"
+        className="mt-5 ml-4 inline-flex items-center gap-2 text-sm font-semibold text-[#123b70] hover:text-[#b85e15]"
+      >
+        <FileText className="size-4" /> {t("viewDocument")}
+      </Link>
       {contract.room_summary ? (
         <section className="mt-5 rounded-xl border border-[#dbe6f5] bg-[#f5f8fc] p-4 text-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">

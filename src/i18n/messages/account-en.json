@@ -122,7 +122,8 @@
     "roomPrice": "Room price: {price}",
     "terminationReasonLabel": "Reason for ending:",
     "ackToast": "Your review of the terms has been recorded. Please complete the paper signing with the landlord.",
-    "declineToast": "The contract was declined. It has ended and is kept in your history."
+    "declineToast": "The contract was declined. It has ended and is kept in your history.",
+    "viewDocument": "View contract document"
   },
   "favorites": {
     "backHome": "Back to home",

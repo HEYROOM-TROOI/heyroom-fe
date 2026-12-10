@@ -10,6 +10,8 @@ import { useGetProperties } from "@/api/endpoints/property";
 import { useGetRooms } from "@/api/endpoints/room";
 import { useGetOwnerDirectory } from "@/api/endpoints/owner-directory";
 import { useUploadMultipleFiles } from "@/api/endpoints/files";
+import { useGetContractTypes } from "@/api/endpoints/contract-types";
+import { Link } from "@/i18n/navigation";
 import { useResidents } from "@/lib/api/resident-domain";
 import {
   activateContract,
@@ -452,6 +454,15 @@ function ContractActionCard({
           {t("contracts.card.viewDraftPdf")}
         </a>
       ) : null}
+      {canDownload && (
+        <Link
+          className="mt-4 ml-4 inline-flex text-sm font-semibold text-[#123b70] hover:text-[#b85e15]"
+          href={`/print/contracts/${contract.id}`}
+          target="_blank"
+        >
+          {t("contracts.card.printContract")}
+        </Link>
+      )}
 
       {canManage && contract.status === "DRAFT" && (
         <div className="mt-5 rounded-xl border border-[#eee5d5] bg-[#fcfaf5] p-4">
@@ -822,6 +833,7 @@ export default function ContractsPage() {
   const [monthlyRent, setMonthlyRent] = useState<number>();
   const [depositAmount, setDepositAmount] = useState<number | undefined>(0);
   const [paymentDay, setPaymentDay] = useState("5");
+  const [contractTypeId, setContractTypeId] = useState("");
   const [createdContractId, setCreatedContractId] = useState<string | null>(null);
   const isInquiryHandoff = Boolean(
     searchParams.get("property_id") &&
@@ -844,6 +856,14 @@ export default function ContractsPage() {
   const rooms = useGetRooms(
     { page: 1, pageSize: 100, property_id: propertyId || undefined },
     { query: { enabled: canManage } },
+  );
+  // Annex templates (handover, extension, termination…) are printed from a contract, not chosen as its type.
+  const contractTypes = useGetContractTypes(
+    { page: 1, pageSize: 100 },
+    { query: { enabled: canManage, staleTime: 300_000 } },
+  );
+  const contractTypeOptions = (contractTypes.data?.data?.rows ?? []).filter(
+    (type) => (type.default_rules as { kind?: string } | null)?.kind !== "ANNEX",
   );
   const residents = useResidents(
     {
@@ -874,6 +894,7 @@ export default function ContractsPage() {
         monthly_rent: resolvedMonthlyRent ?? 0,
         deposit_amount: depositAmount ?? 0,
         payment_day: Number(paymentDay),
+        contract_type_id: contractTypeId || null,
       }),
     onSuccess: async (response) => {
       const contractId = response.data?.id ?? null;
@@ -1125,6 +1146,21 @@ export default function ContractsPage() {
                   <option key={resident.id} value={resident.id}>
                     {resident.full_name}
                     {resident.phone ? ` · ${resident.phone}` : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="text-sm font-medium">
+              {t("contracts.page.contractType")}
+              <select
+                value={contractTypeId}
+                onChange={(event) => setContractTypeId(event.target.value)}
+                className="mt-2 h-11 w-full rounded-lg border border-slate-300 bg-white px-3"
+              >
+                <option value="">{t("contracts.page.contractTypeDefault")}</option>
+                {contractTypeOptions.map((type) => (
+                  <option key={type.id} value={type.id}>
+                    {type.name_vi}
                   </option>
                 ))}
               </select>

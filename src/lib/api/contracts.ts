@@ -274,3 +274,34 @@ export function useContractTimeline(id: string) {
     enabled: Boolean(id),
   });
 }
+
+export interface ContractDocument {
+  contract_id: string;
+  contract_number: string;
+  template_id: string;
+  code: string;
+  title: string;
+  kind: "CONTRACT" | "ANNEX";
+  place_and_date: string;
+  signatures: {
+    left: string;
+    right: string;
+    left_name: string | null;
+    right_name: string | null;
+  };
+  content: string;
+}
+
+/** Printable contract (or annex from the same template library) filled from the contract. */
+export function useContractDocument(id: string, templateId?: string | null) {
+  return useQuery({
+    queryKey: ["/api/v1/contracts", id, "document", templateId ?? null],
+    queryFn: () =>
+      request<ApiEnvelope<ContractDocument>>({
+        url: `/api/v1/contracts/${encodeURIComponent(id)}/document`,
+        method: "GET",
+        params: templateId ? { template_id: templateId } : undefined,
+      }),
+    enabled: Boolean(id),
+  });
+}

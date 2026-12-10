@@ -122,7 +122,8 @@
     "roomPrice": "Giá phòng: {price}",
     "terminationReasonLabel": "Lý do kết thúc:",
     "ackToast": "Đã ghi nhận bạn đã xem điều khoản. Hãy hoàn tất ký giấy với chủ trọ.",
-    "declineToast": "Đã từ chối hợp đồng. Hợp đồng này đã kết thúc và được lưu trong lịch sử."
+    "declineToast": "Đã từ chối hợp đồng. Hợp đồng này đã kết thúc và được lưu trong lịch sử.",
+    "viewDocument": "Xem văn bản hợp đồng"
   },
   "favorites": {
     "backHome": "Về trang chủ",

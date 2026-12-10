@@ -55,7 +55,9 @@
       "ownerUnknown": "Unknown owner",
       "ownerListTitle": "Owner's list",
       "propertyIdFallback": "Property {id}",
-      "expiringWithin": "· expiring within {days} days"
+      "expiringWithin": "· expiring within {days} days",
+      "contractType": "Contract template",
+      "contractTypeDefault": "Room rental contract (default)"
     },
     "statuses": {
       "DRAFT": "Draft",
@@ -158,7 +160,16 @@
       "terminateSuccess": "Contract terminated",
       "terminateError": "Unable to terminate the contract",
       "cancelSuccess": "Contract process cancelled",
-      "cancelError": "Unable to cancel the contract"
+      "cancelError": "Unable to cancel the contract",
+      "printContract": "Print contract"
+    },
+    "document": {
+      "print": "Print / Save as PDF",
+      "signHint": "(Sign and write full name)",
+      "loading": "Preparing the contract document…",
+      "unavailable": "This document cannot be displayed. Check your access or the contract template content.",
+      "switchTemplate": "Document:",
+      "mainContract": "Main contract"
     }
   },
   "contractTypes": {
@@ -228,7 +239,9 @@
       "description": "Description",
       "edit": "Edit",
       "notFound": "Contract type not found",
-      "close": "Close"
+      "close": "Close",
+      "previewTemplate": "Preview and print template",
+      "noTemplate": "This contract type has no printable template yet."
     }
   },
   "residenceRecords": {

@@ -55,7 +55,9 @@
       "ownerUnknown": "Chủ trọ chưa xác định",
       "ownerListTitle": "Danh sách của chủ trọ",
       "propertyIdFallback": "Cơ sở {id}",
-      "expiringWithin": "· sắp hết hạn trong {days} ngày"
+      "expiringWithin": "· sắp hết hạn trong {days} ngày",
+      "contractType": "Mẫu hợp đồng",
+      "contractTypeDefault": "Hợp đồng thuê phòng trọ (mặc định)"
     },
     "statuses": {
       "DRAFT": "Bản nháp",
@@ -158,7 +160,16 @@
       "terminateSuccess": "Đã chấm dứt hợp đồng",
       "terminateError": "Không thể chấm dứt hợp đồng",
       "cancelSuccess": "Đã hủy quy trình hợp đồng",
-      "cancelError": "Không thể hủy hợp đồng"
+      "cancelError": "Không thể hủy hợp đồng",
+      "printContract": "In hợp đồng"
+    },
+    "document": {
+      "print": "In / Lưu PDF",
+      "signHint": "(Ký và ghi rõ họ tên)",
+      "loading": "Đang chuẩn bị văn bản hợp đồng…",
+      "unavailable": "Không thể hiển thị văn bản này. Hãy kiểm tra quyền truy cập hoặc nội dung mẫu hợp đồng.",
+      "switchTemplate": "Văn bản:",
+      "mainContract": "Hợp đồng chính"
     }
   },
   "contractTypes": {
@@ -228,7 +239,9 @@
       "description": "Mô tả",
       "edit": "Chỉnh sửa",
       "notFound": "Không tìm thấy loại hợp đồng",
-      "close": "Đóng"
+      "close": "Đóng",
+      "previewTemplate": "Xem và in mẫu",
+      "noTemplate": "Loại hợp đồng này chưa có nội dung mẫu để in."
     }
   },
   "residenceRecords": {

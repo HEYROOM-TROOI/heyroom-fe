@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   Building2,
   Camera,
+  FileSignature,
   FileText,
   KeyRound,
   Mail,
@@ -27,6 +28,7 @@ import {
   getAccountProfile,
   requestEmailChange,
   updateAccountProfile,
+  useLegalProfile,
   type AccountProfile,
 } from "@/lib/api/profile";
 import { useAuthStore } from "@/lib/stores";
@@ -72,6 +74,7 @@ export default function AccountPage() {
   const [requestingEmail, setRequestingEmail] = useState(false);
   const [confirmingEmail, setConfirmingEmail] = useState(false);
   const canManageOwnerWorkspace = authUser?.dashboardCapabilities?.includes("owner") ?? false;
+  const legalProfile = useLegalProfile(isHydrated && isAuthenticated);
 
   useEffect(() => {
     if (!isHydrated) return;
@@ -479,11 +482,36 @@ export default function AccountPage() {
                   {t("rentalProfileDescription")}
                 </p>
                 <Link
-                  href="/account/contracts"
+                  href="/account/rentals"
                   className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#123b70] hover:text-[#a44e13]"
                 >
                   <FileText className="size-4" />
                   {t("viewContracts")}
+                </Link>
+              </section>
+              <section className="rounded-3xl border border-[#e8e2d8] bg-white p-6 shadow-sm sm:p-7">
+                <div className="flex items-center gap-3">
+                  <FileSignature className="size-5 text-[#a44e13]" />
+                  <h2 className="text-lg font-semibold">{t("legalTitle")}</h2>
+                </div>
+                <p className="mt-3 text-sm leading-6 text-slate-600">
+                  {t("legalDescription")}
+                </p>
+                {legalProfile.data?.data ? (
+                  <p
+                    className={`mt-3 inline-flex rounded-full px-3 py-1 text-xs font-semibold ${legalProfile.data.data.complete ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"}`}
+                  >
+                    {legalProfile.data.data.complete
+                      ? t("legalComplete")
+                      : t("legalIncomplete")}
+                  </p>
+                ) : null}
+                <Link
+                  href="/account/legal"
+                  className="mt-4 flex items-center gap-2 text-sm font-semibold text-[#123b70] hover:text-[#a44e13]"
+                >
+                  <FileSignature className="size-4" />
+                  {t("legalCta")}
                 </Link>
               </section>
               {canManageOwnerWorkspace && (

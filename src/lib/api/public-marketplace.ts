@@ -28,7 +28,23 @@ export interface ApiEnvelope<T> {
   errors?: unknown[] | null;
 }
 export type { PublicListingMedia, PublicPropertyRoom };
-export type PublicProperty = PublicPropertyListing;
+/** Owner card on the listing detail (full phone via `getPublicListingContact`). */
+export interface PublicListingOwner {
+  display_name: string;
+  member_since: number | null;
+  verified: boolean;
+  phone_masked: string | null;
+  has_zalo: boolean;
+}
+export type PublicProperty = PublicPropertyListing & { owner?: PublicListingOwner | null };
+
+/** Signed-in visitors only; audited and rate-limited by the backend. */
+export function getPublicListingContact(slug: string) {
+  return mainInstance<{
+    success: boolean;
+    data?: { phone: string | null; zalo: string | null; email: string | null } | null;
+  }>({ url: `/api/v1/public/listings/${encodeURIComponent(slug)}/contact`, method: "GET" });
+}
 export interface PublicPropertyPage {
   count: number;
   rows: PublicProperty[];

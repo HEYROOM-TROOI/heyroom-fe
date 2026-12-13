@@ -61,8 +61,8 @@
     },
     "statuses": {
       "DRAFT": "Bản nháp",
-      "PENDING_SIGNATURE": "Chờ hoàn tất ký giấy",
-      "SIGNED": "Đã ghi nhận bản ký",
+      "PENDING_SIGNATURE": "Chờ ký",
+      "SIGNED": "Đã ký",
       "ACTIVE": "Đang hiệu lực",
       "ENDING_SOON": "Sắp kết thúc",
       "ENDED": "Đã hết hạn",
@@ -72,8 +72,8 @@
     },
     "filters": {
       "DRAFT": "Bản nháp",
-      "PENDING_SIGNATURE": "Chờ ký giấy",
-      "SIGNED": "Đã ghi nhận bản ký",
+      "PENDING_SIGNATURE": "Chờ ký",
+      "SIGNED": "Đã ký",
       "ACTIVE": "Đang hiệu lực",
       "ENDING_SOON": "Sắp kết thúc",
       "ENDED": "Đã hết hạn",
@@ -104,7 +104,7 @@
       "viewDraftPdf": "Xem PDF hợp đồng đã gửi",
       "draft": {
         "title": "Bản hợp đồng nháp",
-        "subtitle": "Có thể chỉnh sửa điều khoản trước khi gửi bản dự thảo để ký giấy.",
+        "subtitle": "Có thể chỉnh sửa điều khoản trước khi gửi ký.",
         "edit": "Chỉnh sửa bản nháp",
         "closeEdit": "Đóng chỉnh sửa",
         "endDate": "Ngày kết thúc",
@@ -161,15 +161,54 @@
       "terminateError": "Không thể chấm dứt hợp đồng",
       "cancelSuccess": "Đã hủy quy trình hợp đồng",
       "cancelError": "Không thể hủy hợp đồng",
-      "printContract": "In hợp đồng"
+      "printContract": "In hợp đồng",
+      "esign": {
+        "methodTitle": "Cách ký hợp đồng",
+        "methods": {
+          "IN_APP_SIGNATURE": {
+            "label": "Ký điện tử trên HeyRoom",
+            "description": "Bạn ký ngay tại đây, người thuê ký trên tài khoản của họ."
+          },
+          "PAPER_SCAN": {
+            "label": "Ký giấy (dự phòng)",
+            "description": "Hai bên ký bản giấy, bạn tải lên bản dự thảo và bản scan đã ký."
+          }
+        },
+        "submitDescription": "Hợp đồng được điền tự động từ mẫu, thông tin phòng và Thông tin pháp lý của hai bên. Khi bạn ký và gửi, nội dung được khóa lại; người thuê sẽ nhận thông báo để ký.",
+        "preview": "Xem trước hợp đồng",
+        "submit": "Ký và gửi cho người thuê",
+        "submitSuccess": "Bạn đã ký. Hợp đồng đã được gửi cho người thuê ký.",
+        "waitingTitle": "Đang chờ người thuê ký",
+        "waitingDescription": "Bên cho thuê đã ký điện tử. Khi người thuê ký trên HeyRoom, hợp đồng chuyển sang “Đã ký” và không thể chỉnh sửa."
+      }
     },
     "document": {
-      "print": "In / Lưu PDF",
+      "print": "In hợp đồng",
       "signHint": "(Ký và ghi rõ họ tên)",
       "loading": "Đang chuẩn bị văn bản hợp đồng…",
       "unavailable": "Không thể hiển thị văn bản này. Hãy kiểm tra quyền truy cập hoặc nội dung mẫu hợp đồng.",
       "switchTemplate": "Văn bản:",
-      "mainContract": "Hợp đồng chính"
+      "mainContract": "Hợp đồng chính",
+      "download": "Tải về PDF",
+      "downloadHint": "Để tải về, chọn “Lưu dưới dạng PDF” trong hộp thoại in.",
+      "signatureAlt": "Chữ ký của {name}",
+      "signedAt": "Đã ký điện tử lúc {time}",
+      "evidence": "Hợp đồng được ký điện tử trên HeyRoom. Mã SHA-256 của văn bản đã ký: {hash}. Văn bản này không thể chỉnh sửa sau khi ký."
+    },
+    "esign": {
+      "padLabel": "Ô ký tên",
+      "padHint": "Dùng chuột hoặc ngón tay để ký vào đây",
+      "clear": "Xóa, ký lại",
+      "profileIncompleteTitle": "Cần khai Thông tin pháp lý trước khi ký",
+      "profileIncompleteDescription": "Hợp đồng được điền từ thông tin pháp lý do chính bạn khai. Còn thiếu: {fields}.",
+      "completeProfile": "Khai Thông tin pháp lý",
+      "savedSignature": "Chữ ký đã lưu của bạn",
+      "savedSignatureAlt": "Chữ ký đã lưu",
+      "drawNew": "Ký chữ ký mới",
+      "drawTitle": "Ký tên của bạn",
+      "drawSaveNote": "Chữ ký này sẽ được lưu vào tài khoản để dùng cho các lần ký sau.",
+      "consent": "Tôi đã đọc toàn bộ hợp đồng, đồng ý với các điều khoản và đồng ý ký điện tử trên HeyRoom. Chữ ký, thời điểm ký, địa chỉ IP và mã băm văn bản được lưu làm bằng chứng; hợp đồng đã ký không thể chỉnh sửa.",
+      "signing": "Đang ký…"
     }
   },
   "contractTypes": {
@@ -410,6 +449,286 @@
         "rejectError": "Có lỗi xảy ra khi từ chối trả phòng",
         "rejectReasonRequired": "Lý do từ chối là bắt buộc"
       }
+    }
+  },
+  "rentals": {
+    "progress": "Đã hoàn thành {done}/{total} bước",
+    "stepperAria": "Các bước thuê phòng",
+    "steps": {
+      "REQUEST": {
+        "label": "Yêu cầu",
+        "owner": {
+          "todo": "Xem yêu cầu và xác nhận lịch hẹn với khách.",
+          "waiting": "Đang chờ phản hồi.",
+          "done": "Bạn đã chấp nhận yêu cầu."
+        }
+      },
+      "PROFILE": {
+        "label": "Hồ sơ người thuê",
+        "owner": {
+          "todo": "Lập hồ sơ từ tài khoản HeyRoom của khách, không cần gửi lời mời.",
+          "waiting": "Đang chờ người thuê nhận lời mời.",
+          "done": "Hồ sơ đã liên kết với tài khoản người thuê."
+        }
+      },
+      "TERMS": {
+        "label": "Điều khoản",
+        "owner": {
+          "todo": "Kiểm tra các điều khoản đã điền sẵn và tạo hợp đồng.",
+          "waiting": "Đang chờ.",
+          "done": "Đã tạo hợp đồng."
+        }
+      },
+      "LESSOR_SIGN": {
+        "label": "Chủ trọ ký",
+        "owner": {
+          "todo": "Ký điện tử và gửi hợp đồng cho người thuê.",
+          "waiting": "Đang chờ.",
+          "done": "Bạn đã ký và gửi hợp đồng."
+        }
+      },
+      "LESSEE_SIGN": {
+        "label": "Người thuê ký",
+        "owner": {
+          "todo": "Đang chờ người thuê ký.",
+          "waiting": "Đang chờ người thuê đọc và ký hợp đồng.",
+          "done": "Người thuê đã ký hợp đồng."
+        }
+      },
+      "PAYMENT": {
+        "label": "Thanh toán",
+        "owner": {
+          "todo": "Sắp có.",
+          "waiting": "Sắp có.",
+          "done": "Đã thanh toán."
+        }
+      },
+      "MOVE_IN": {
+        "label": "Nhận phòng",
+        "owner": {
+          "todo": "Bàn giao phòng và kích hoạt hợp đồng từ ngày bắt đầu.",
+          "waiting": "Đang chờ.",
+          "done": "Người thuê đã nhận phòng."
+        }
+      }
+    },
+    "states": {
+      "done": "Hoàn tất",
+      "current": "Đến lượt bạn",
+      "waiting": "Đang chờ",
+      "upcoming": "Chưa tới",
+      "soon": "Sắp có"
+    },
+    "loadError": "Không mở được quy trình thuê này.",
+    "backToList": "Tất cả quy trình thuê",
+    "ownerEyebrow": "Quy trình cho thuê",
+    "listTitle": "Khách thuê & quy trình thuê",
+    "listSubtitle": "Mỗi yêu cầu xem/thuê là một quy trình: xác nhận, lập hồ sơ, hợp đồng, ký và nhận phòng. Việc nào đến lượt bạn sẽ nằm ở tab “Cần xử lý”.",
+    "closedNotice": "Yêu cầu này đã bị từ chối. Quy trình đã đóng.",
+    "actionError": "Không thực hiện được thao tác",
+    "remindToast": "Đã gửi lời nhắc tới người thuê.",
+    "previewContract": "Xem / in hợp đồng",
+    "sentAt": "Gửi lúc {time}",
+    "openProcess": "Mở quy trình",
+    "badge": {
+      "yourTurn": "Đến lượt bạn",
+      "waitingTenant": "Đang chờ người thuê",
+      "IN_PROGRESS": "Đang thực hiện",
+      "COMPLETED": "Đã hoàn tất",
+      "CLOSED": "Đã đóng"
+    },
+    "tabs": {
+      "action": "Cần xử lý",
+      "waiting": "Đang chờ khách",
+      "done": "Đã hoàn tất"
+    },
+    "empty": {
+      "action": "Không có việc nào cần bạn xử lý",
+      "waiting": "Không có quy trình nào đang chờ khách",
+      "done": "Chưa có quy trình nào hoàn tất",
+      "hint": "Yêu cầu mới từ trang tin đăng sẽ xuất hiện ở đây. Gặp khách trực tiếp? Bấm “Khách mới”."
+    },
+    "request": {
+      "type": "Loại yêu cầu",
+      "types": {
+        "VIEWING": "Xem phòng",
+        "RENTAL": "Thuê phòng"
+      },
+      "contact": "Người liên hệ",
+      "email": "Email",
+      "preferredAt": "Thời gian mong muốn",
+      "moveIn": "Ngày muốn vào ở",
+      "occupants": "Số người ở",
+      "message": "Lời nhắn",
+      "sentAt": "Gửi lúc",
+      "noteLabel": "Lời nhắn cho khách (bắt buộc khi từ chối)",
+      "notePlaceholder": "Ví dụ: Em tới cổng gọi anh nhé.",
+      "decline": "Từ chối",
+      "accept": "Chấp nhận yêu cầu",
+      "reasonRequired": "Hãy nhập lý do trước khi từ chối.",
+      "acceptedToast": "Đã chấp nhận yêu cầu. Khách đã được thông báo.",
+      "declinedToast": "Đã từ chối yêu cầu.",
+      "yourNote": "Bạn đã nhắn:"
+    },
+    "profile": {
+      "missing": "Còn thiếu trong Thông tin pháp lý: {fields}",
+      "chips": {
+        "account": "Có tài khoản",
+        "legal": "Thông tin pháp lý",
+        "idScan": "Đã quét CCCD"
+      },
+      "linkedToast": "Đã lập hồ sơ người thuê.",
+      "legalPending": "Người thuê chưa khai đủ Thông tin pháp lý. Họ cần hoàn tất trước khi ký hợp đồng.",
+      "remindLegal": "Nhắc khai thông tin",
+      "invitationPending": "Đã gửi lời mời tới {email}. Khi người thuê đăng ký và nhận lời mời, bước này tự hoàn tất.",
+      "acceptFirst": "Hãy chấp nhận yêu cầu trước.",
+      "prefillTitle": "Điền sẵn thông tin người thuê (không bắt buộc)",
+      "prefillHint": "Người thuê sẽ thấy sẵn các ô này trong Thông tin pháp lý và chỉ cần xác nhận hoặc sửa khi ký.",
+      "link": "Lập hồ sơ từ tài khoản HeyRoom"
+    },
+    "terms": {
+      "template": "Mẫu hợp đồng",
+      "start": "Ngày bắt đầu",
+      "end": "Ngày kết thúc",
+      "paymentDay": "Ngày đóng tiền hằng tháng",
+      "rent": "Giá thuê / tháng",
+      "deposit": "Tiền cọc",
+      "prefillHint": "Đã điền sẵn từ giá phòng, mẫu hợp đồng (cọc 1 tháng) và ngày khách muốn vào ở. Bạn có thể sửa trước khi ký.",
+      "update": "Lưu điều khoản",
+      "create": "Tạo hợp đồng",
+      "savedToast": "Đã lưu điều khoản hợp đồng.",
+      "number": "Số hợp đồng",
+      "noEnd": "Không xác định",
+      "paymentDayValue": "Ngày {day} hằng tháng",
+      "profileFirst": "Hãy lập hồ sơ người thuê trước.",
+      "edit": "Sửa điều khoản",
+      "previousCancelled": "Hợp đồng {number} đã bị hủy hoặc từ chối. Hãy soạn lại điều khoản để tạo hợp đồng mới."
+    },
+    "lessor": {
+      "signedToast": "Bạn đã ký. Hợp đồng đã được gửi cho người thuê.",
+      "termsFirst": "Hãy tạo hợp đồng ở bước Điều khoản trước.",
+      "done": "Bạn đã ký điện tử và gửi hợp đồng cho người thuê.",
+      "hint": "Sau khi ký, nội dung hợp đồng được khóa lại. Hợp đồng có hiệu lực khi người thuê ký và bạn bàn giao phòng từ ngày {date}.",
+      "confirm": "Ký và gửi cho người thuê"
+    },
+    "lessee": {
+      "notYet": "Người thuê sẽ ký sau khi bạn ký và gửi hợp đồng.",
+      "done": "Người thuê đã ký lúc {time}.",
+      "waiting": "Người thuê đã nhận thông báo và có thể ký ngay trên HeyRoom.",
+      "waitingLegal": "Người thuê cần khai đủ Thông tin pháp lý trước khi ký.",
+      "remind": "Nhắc người thuê ký"
+    },
+    "payment": {
+      "title": "Thanh toán cọc và tháng đầu — sắp có",
+      "description": "Bước thanh toán (đặt cọc, tiền thuê tháng đầu) sẽ được bổ sung trong bản cập nhật tới. Hiện chưa chặn việc nhận phòng."
+    },
+    "moveIn": {
+      "activatedToast": "Đã kích hoạt hợp đồng. Người thuê đã có Không gian người thuê.",
+      "notYet": "Bàn giao phòng sau khi hai bên đã ký hợp đồng.",
+      "done": "Hợp đồng đang có hiệu lực. Người thuê đã vào Không gian người thuê.",
+      "reqStart": "Đến ngày bắt đầu thuê ({date})",
+      "reqId": "Có ảnh CCCD/hộ chiếu (người thuê quét trong Thông tin pháp lý)",
+      "idHint": "Nếu người thuê chưa quét CCCD, bạn có thể tải ảnh lên hồ sơ trong mục Người thuê.",
+      "activate": "Bàn giao phòng & kích hoạt hợp đồng"
+    },
+    "completed": {
+      "title": "Quy trình thuê đã hoàn tất",
+      "owner": "Hợp đồng đã có hiệu lực và được lưu trong kho hợp đồng.",
+      "vault": "Kho hợp đồng"
+    },
+    "walkIn": {
+      "open": "Khách mới",
+      "title": "Mở quy trình thuê cho khách mới",
+      "description": "Dùng khi gặp khách trực tiếp. Nếu khách đã có tài khoản HeyRoom, quy trình mở ngay; nếu chưa, khách nhận lời mời qua email để đăng ký rồi tiếp tục.",
+      "property": "Nhà trọ",
+      "propertyPlaceholder": "Chọn nhà trọ",
+      "room": "Phòng trống",
+      "roomPlaceholder": "Chọn phòng",
+      "noVacantRoom": "Không còn phòng trống",
+      "contact": "Email hoặc số điện thoại của khách",
+      "contactPlaceholder": "khach@gmail.com hoặc 0909…",
+      "emailHint": "Chưa có tài khoản sẽ nhận lời mời đăng ký qua email này.",
+      "phoneHint": "Số điện thoại chỉ tìm được tài khoản đã có. Khách chưa có tài khoản: nhập email.",
+      "name": "Họ tên (nếu có)",
+      "moveIn": "Ngày muốn vào ở",
+      "cancel": "Hủy",
+      "submit": "Mở quy trình",
+      "invitedToast": "Đã gửi lời mời đăng ký tới email của khách.",
+      "openedToast": "Đã mở quy trình thuê.",
+      "error": "Không mở được quy trình thuê"
+    },
+    "tenant": {
+      "backToAccount": "Hồ sơ tài khoản",
+      "eyebrow": "Quy trình thuê",
+      "listTitle": "Hoạt động thuê của tôi",
+      "listSubtitle": "Theo dõi từng yêu cầu xem/thuê: chủ trọ xác nhận, hồ sơ, hợp đồng, ký và nhận phòng. Dừng giữa chừng cũng không sao, lần sau mở lại sẽ tiếp tục đúng bước.",
+      "emptyTitle": "Bạn chưa có yêu cầu thuê nào",
+      "emptyDescription": "Tìm phòng phù hợp và gửi yêu cầu xem phòng, tiến trình sẽ hiện ở đây.",
+      "findRoom": "Tìm phòng",
+      "yourTurn": "Đến lượt bạn",
+      "waitingOwner": "Đang chờ chủ trọ",
+      "currentStep": "Bước hiện tại: {step}",
+      "continue": "Tiếp tục",
+      "backToList": "Hoạt động thuê của tôi",
+      "owner": "Chủ trọ:",
+      "closed": "Chủ trọ chưa thể nhận yêu cầu này.",
+      "ownerNote": "Chủ trọ nhắn: {note}",
+      "upcoming": "Bước này sẽ mở khi các bước trước hoàn tất.",
+      "request": {
+        "done": "Chủ trọ đã chấp nhận yêu cầu của bạn.",
+        "waiting": "Yêu cầu đã gửi. Chủ trọ sẽ xác nhận sớm, bạn sẽ nhận thông báo."
+      },
+      "profile": {
+        "waiting": "Chủ trọ đang lập hồ sơ thuê cho bạn từ tài khoản HeyRoom.",
+        "done": "Hồ sơ thuê đã được lập."
+      },
+      "sign": {
+        "done": "Bạn đã ký hợp đồng lúc {time}.",
+        "cta": "Đọc và ký hợp đồng"
+      },
+      "legal": {
+        "title": "Hoàn tất Thông tin pháp lý",
+        "missing": "Còn thiếu: {fields}. Hợp đồng được điền từ thông tin này.",
+        "cta": "Khai Thông tin pháp lý",
+        "complete": "Thông tin pháp lý đã đầy đủ.",
+        "review": "Xem lại"
+      },
+      "terms": {
+        "done": "Chủ trọ đã soạn và ký hợp đồng.",
+        "waiting": "Chủ trọ đang soạn hợp đồng cho bạn."
+      },
+      "moveIn": {
+        "done": "Chúc mừng! Hợp đồng đã có hiệu lực.",
+        "workspace": "Vào Không gian người thuê",
+        "waiting": "Chủ trọ sẽ bàn giao phòng và kích hoạt hợp đồng từ ngày {date}.",
+        "ended": "Hợp đồng thuê này đã kết thúc. Bạn vẫn xem và in lại được bản hợp đồng."
+      }
+    },
+    "details": {
+      "show": "Chi tiết thuê",
+      "hide": "Thu gọn chi tiết",
+      "title": "Thông tin thuê",
+      "room": "Phòng",
+      "roomName": "Phòng",
+      "address": "Địa chỉ",
+      "area": "Diện tích",
+      "capacity": "Sức chứa",
+      "people": "{count} người",
+      "listedRent": "Giá niêm yết",
+      "tenant": "Người thuê",
+      "owner": "Chủ trọ",
+      "name": "Họ tên",
+      "phone": "Điện thoại",
+      "email": "Email",
+      "legal": "Thông tin pháp lý",
+      "legalComplete": "Đã khai đủ",
+      "legalMissing": "Chưa khai đủ",
+      "request": "Yêu cầu",
+      "ownerNote": "Lời nhắn chủ trọ",
+      "contract": "Hợp đồng",
+      "status": "Trạng thái",
+      "term": "Thời hạn",
+      "signedAt": "Hai bên ký xong"
     }
   }
 }

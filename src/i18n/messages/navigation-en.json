@@ -75,7 +75,10 @@
     "ownerSupport": "Owner support",
     "supportCases": "Support cases",
     "supportChat": "Support chat",
-    "postManagement": "All posts"
+    "postManagement": "All posts",
+    "customersGroup": "Tenants",
+    "rentalProcesses": "Requests & rental process",
+    "contractsGroup": "Contracts"
   },
   "unavailable": {
     "label": "Not available yet",

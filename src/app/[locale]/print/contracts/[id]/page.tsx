@@ -71,7 +71,12 @@ export default function ContractPrintPage({ params }: { params: Promise<{ id: st
           right: data.signatures.right,
           leftName: data.signatures.left_name,
           rightName: data.signatures.right_name,
+          leftImage: data.signatures.left_image,
+          rightImage: data.signatures.right_image,
+          leftSignedAt: data.signatures.left_signed_at,
+          rightSignedAt: data.signatures.right_signed_at,
         }}
+        documentSha256={data.signatures.right_signed_at ? data.document_sha256 : null}
       />
     </>
   );

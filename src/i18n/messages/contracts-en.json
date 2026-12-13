@@ -61,8 +61,8 @@
     },
     "statuses": {
       "DRAFT": "Draft",
-      "PENDING_SIGNATURE": "Pending paper signing",
-      "SIGNED": "Signed copy recorded",
+      "PENDING_SIGNATURE": "Pending signature",
+      "SIGNED": "Signed",
       "ACTIVE": "Active",
       "ENDING_SOON": "Ending soon",
       "ENDED": "Expired",
@@ -72,8 +72,8 @@
     },
     "filters": {
       "DRAFT": "Draft",
-      "PENDING_SIGNATURE": "Pending signing",
-      "SIGNED": "Signed copy recorded",
+      "PENDING_SIGNATURE": "Pending signature",
+      "SIGNED": "Signed",
       "ACTIVE": "Active",
       "ENDING_SOON": "Ending soon",
       "ENDED": "Expired",
@@ -104,7 +104,7 @@
       "viewDraftPdf": "View submitted contract PDF",
       "draft": {
         "title": "Contract draft",
-        "subtitle": "Terms can be edited before submitting the draft for paper signing.",
+        "subtitle": "Terms can be edited before sending for signature.",
         "edit": "Edit draft",
         "closeEdit": "Close editor",
         "endDate": "End date",
@@ -161,15 +161,54 @@
       "terminateError": "Unable to terminate the contract",
       "cancelSuccess": "Contract process cancelled",
       "cancelError": "Unable to cancel the contract",
-      "printContract": "Print contract"
+      "printContract": "Print contract",
+      "esign": {
+        "methodTitle": "How to sign",
+        "methods": {
+          "IN_APP_SIGNATURE": {
+            "label": "Sign electronically on HeyRoom",
+            "description": "You sign here; the tenant signs from their own account."
+          },
+          "PAPER_SCAN": {
+            "label": "Paper signing (fallback)",
+            "description": "Both parties sign on paper; you upload the draft and the signed scan."
+          }
+        },
+        "submitDescription": "The contract is filled from the template, the room and both parties' legal profiles. Signing and sending locks the content; the tenant is notified to sign.",
+        "preview": "Preview contract",
+        "submit": "Sign and send to tenant",
+        "submitSuccess": "You signed. The contract was sent to the tenant to sign.",
+        "waitingTitle": "Waiting for the tenant to sign",
+        "waitingDescription": "The lessor has signed electronically. Once the tenant signs on HeyRoom the contract becomes “Signed” and can no longer be edited."
+      }
     },
     "document": {
-      "print": "Print / Save as PDF",
+      "print": "Print contract",
       "signHint": "(Sign and write full name)",
       "loading": "Preparing the contract document…",
       "unavailable": "This document cannot be displayed. Check your access or the contract template content.",
       "switchTemplate": "Document:",
-      "mainContract": "Main contract"
+      "mainContract": "Main contract",
+      "download": "Download PDF",
+      "downloadHint": "To download, choose “Save as PDF” in the print dialog.",
+      "signatureAlt": "Signature of {name}",
+      "signedAt": "Signed electronically at {time}",
+      "evidence": "Signed electronically on HeyRoom. SHA-256 of the signed text: {hash}. This document cannot be edited after signing."
+    },
+    "esign": {
+      "padLabel": "Signature box",
+      "padHint": "Sign here with your mouse or finger",
+      "clear": "Clear and sign again",
+      "profileIncompleteTitle": "Complete your legal profile before signing",
+      "profileIncompleteDescription": "Contracts are filled from the legal profile you declare yourself. Missing: {fields}.",
+      "completeProfile": "Complete legal profile",
+      "savedSignature": "Your saved signature",
+      "savedSignatureAlt": "Saved signature",
+      "drawNew": "Draw a new signature",
+      "drawTitle": "Sign your name",
+      "drawSaveNote": "This signature is saved to your account for future contracts.",
+      "consent": "I have read the whole contract, agree to its terms and agree to sign electronically on HeyRoom. My signature, signing time, IP address and the document hash are stored as evidence; a signed contract cannot be edited.",
+      "signing": "Signing…"
     }
   },
   "contractTypes": {
@@ -410,6 +449,286 @@
         "rejectError": "An error occurred while rejecting the checkout",
         "rejectReasonRequired": "The rejection reason is required"
       }
+    }
+  },
+  "rentals": {
+    "progress": "{done}/{total} steps completed",
+    "stepperAria": "Rental steps",
+    "steps": {
+      "REQUEST": {
+        "label": "Request",
+        "owner": {
+          "todo": "Review the request and confirm the viewing.",
+          "waiting": "Waiting for a reply.",
+          "done": "You accepted the request."
+        }
+      },
+      "PROFILE": {
+        "label": "Tenant file",
+        "owner": {
+          "todo": "Create the file from the tenant's HeyRoom account — no invitation needed.",
+          "waiting": "Waiting for the tenant to accept the invitation.",
+          "done": "The file is linked to the tenant account."
+        }
+      },
+      "TERMS": {
+        "label": "Terms",
+        "owner": {
+          "todo": "Check the prefilled terms and create the contract.",
+          "waiting": "Waiting.",
+          "done": "Contract created."
+        }
+      },
+      "LESSOR_SIGN": {
+        "label": "Landlord signs",
+        "owner": {
+          "todo": "Sign electronically and send the contract to the tenant.",
+          "waiting": "Waiting.",
+          "done": "You signed and sent the contract."
+        }
+      },
+      "LESSEE_SIGN": {
+        "label": "Tenant signs",
+        "owner": {
+          "todo": "Waiting for the tenant to sign.",
+          "waiting": "Waiting for the tenant to read and sign.",
+          "done": "The tenant signed the contract."
+        }
+      },
+      "PAYMENT": {
+        "label": "Payment",
+        "owner": {
+          "todo": "Coming soon.",
+          "waiting": "Coming soon.",
+          "done": "Paid."
+        }
+      },
+      "MOVE_IN": {
+        "label": "Move-in",
+        "owner": {
+          "todo": "Hand over the room and activate the contract from the start date.",
+          "waiting": "Waiting.",
+          "done": "The tenant has moved in."
+        }
+      }
+    },
+    "states": {
+      "done": "Done",
+      "current": "Your turn",
+      "waiting": "Waiting",
+      "upcoming": "Not yet",
+      "soon": "Coming soon"
+    },
+    "loadError": "This rental process could not be opened.",
+    "backToList": "All rental processes",
+    "ownerEyebrow": "Rental process",
+    "listTitle": "Tenants & rental processes",
+    "listSubtitle": "Each viewing/rental request is one process: confirm, tenant file, contract, signatures and move-in. Whatever needs you sits in “Needs action”.",
+    "closedNotice": "This request was declined. The process is closed.",
+    "actionError": "The action could not be completed",
+    "remindToast": "Reminder sent to the tenant.",
+    "previewContract": "View / print contract",
+    "sentAt": "Sent {time}",
+    "openProcess": "Open process",
+    "badge": {
+      "yourTurn": "Your turn",
+      "waitingTenant": "Waiting for tenant",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed",
+      "CLOSED": "Closed"
+    },
+    "tabs": {
+      "action": "Needs action",
+      "waiting": "Waiting for tenant",
+      "done": "Completed"
+    },
+    "empty": {
+      "action": "Nothing needs your action",
+      "waiting": "No process is waiting for a tenant",
+      "done": "No completed process yet",
+      "hint": "New requests from your listings appear here. Met someone in person? Click “New tenant”."
+    },
+    "request": {
+      "type": "Request type",
+      "types": {
+        "VIEWING": "Viewing",
+        "RENTAL": "Rental"
+      },
+      "contact": "Contact",
+      "email": "Email",
+      "preferredAt": "Preferred time",
+      "moveIn": "Move-in date",
+      "occupants": "Occupants",
+      "message": "Message",
+      "sentAt": "Sent",
+      "noteLabel": "Message to the applicant (required when declining)",
+      "notePlaceholder": "e.g. Call me when you reach the gate.",
+      "decline": "Decline",
+      "accept": "Accept request",
+      "reasonRequired": "Enter a reason before declining.",
+      "acceptedToast": "Request accepted. The applicant was notified.",
+      "declinedToast": "Request declined.",
+      "yourNote": "Your message:"
+    },
+    "profile": {
+      "missing": "Missing in the legal profile: {fields}",
+      "chips": {
+        "account": "Has account",
+        "legal": "Legal profile",
+        "idScan": "ID scanned"
+      },
+      "linkedToast": "Tenant file created.",
+      "legalPending": "The tenant has not completed their legal profile. It is required before signing.",
+      "remindLegal": "Remind to complete",
+      "invitationPending": "Invitation sent to {email}. This step completes once they register and accept it.",
+      "acceptFirst": "Accept the request first.",
+      "prefillTitle": "Prefill tenant details (optional)",
+      "prefillHint": "The tenant sees these values in their legal profile and only confirms or corrects them when signing.",
+      "link": "Create file from HeyRoom account"
+    },
+    "terms": {
+      "template": "Contract template",
+      "start": "Start date",
+      "end": "End date",
+      "paymentDay": "Monthly payment day",
+      "rent": "Rent / month",
+      "deposit": "Deposit",
+      "prefillHint": "Prefilled from the room price, the template (1-month deposit) and the requested move-in date. Edit before signing if needed.",
+      "update": "Save terms",
+      "create": "Create contract",
+      "savedToast": "Contract terms saved.",
+      "number": "Contract no.",
+      "noEnd": "Open-ended",
+      "paymentDayValue": "Day {day} of each month",
+      "profileFirst": "Create the tenant file first.",
+      "edit": "Edit terms",
+      "previousCancelled": "Contract {number} was cancelled or declined. Prepare the terms again to create a new contract."
+    },
+    "lessor": {
+      "signedToast": "You signed. The contract was sent to the tenant.",
+      "termsFirst": "Create the contract in the Terms step first.",
+      "done": "You signed electronically and sent the contract to the tenant.",
+      "hint": "Signing locks the contract text. It takes effect once the tenant signs and you hand over the room from {date}.",
+      "confirm": "Sign and send to tenant"
+    },
+    "lessee": {
+      "notYet": "The tenant signs after you sign and send the contract.",
+      "done": "The tenant signed at {time}.",
+      "waiting": "The tenant was notified and can sign right away on HeyRoom.",
+      "waitingLegal": "The tenant must complete their legal profile before signing.",
+      "remind": "Remind tenant to sign"
+    },
+    "payment": {
+      "title": "Deposit and first month — coming soon",
+      "description": "The payment step (deposit, first month's rent) arrives in the next update. It does not block move-in yet."
+    },
+    "moveIn": {
+      "activatedToast": "Contract activated. The tenant now has the tenant workspace.",
+      "notYet": "Hand over the room once both parties have signed.",
+      "done": "The contract is active. The tenant has their tenant workspace.",
+      "reqStart": "Start date reached ({date})",
+      "reqId": "ID card photos available (scanned by the tenant in their legal profile)",
+      "idHint": "If the tenant has not scanned their ID, you can upload a photo to their file under Tenants.",
+      "activate": "Hand over room & activate contract"
+    },
+    "completed": {
+      "title": "Rental process completed",
+      "owner": "The contract is active and stored in your contract vault.",
+      "vault": "Contract vault"
+    },
+    "walkIn": {
+      "open": "New tenant",
+      "title": "Open a rental for a new tenant",
+      "description": "For tenants you meet in person. With a HeyRoom account the process opens immediately; otherwise they get an e-mail invitation to register and continue.",
+      "property": "Property",
+      "propertyPlaceholder": "Select a property",
+      "room": "Vacant room",
+      "roomPlaceholder": "Select a room",
+      "noVacantRoom": "No vacant room",
+      "contact": "Tenant e-mail or phone",
+      "contactPlaceholder": "tenant@gmail.com or 0909…",
+      "emailHint": "Without an account they receive a registration invitation at this e-mail.",
+      "phoneHint": "A phone number only finds existing accounts. No account yet: enter an e-mail.",
+      "name": "Full name (optional)",
+      "moveIn": "Move-in date",
+      "cancel": "Cancel",
+      "submit": "Open process",
+      "invitedToast": "Registration invitation sent to the tenant's e-mail.",
+      "openedToast": "Rental process opened.",
+      "error": "Could not open the rental process"
+    },
+    "tenant": {
+      "backToAccount": "Account profile",
+      "eyebrow": "Rental process",
+      "listTitle": "My rental activity",
+      "listSubtitle": "Follow each viewing/rental request: landlord confirmation, file, contract, signatures and move-in. Stop anytime — you resume at the same step.",
+      "emptyTitle": "No rental requests yet",
+      "emptyDescription": "Find a room and send a viewing request; its progress will show here.",
+      "findRoom": "Find a room",
+      "yourTurn": "Your turn",
+      "waitingOwner": "Waiting for landlord",
+      "currentStep": "Current step: {step}",
+      "continue": "Continue",
+      "backToList": "My rental activity",
+      "owner": "Landlord:",
+      "closed": "The landlord could not take this request.",
+      "ownerNote": "Landlord's note: {note}",
+      "upcoming": "This step opens once the previous ones are done.",
+      "request": {
+        "done": "The landlord accepted your request.",
+        "waiting": "Request sent. The landlord will confirm soon; you will be notified."
+      },
+      "profile": {
+        "waiting": "The landlord is creating your rental file from your HeyRoom account.",
+        "done": "Your rental file is ready."
+      },
+      "sign": {
+        "done": "You signed the contract at {time}.",
+        "cta": "Read and sign the contract"
+      },
+      "legal": {
+        "title": "Complete your legal profile",
+        "missing": "Missing: {fields}. The contract is filled from this information.",
+        "cta": "Complete legal profile",
+        "complete": "Your legal profile is complete.",
+        "review": "Review"
+      },
+      "terms": {
+        "done": "The landlord prepared and signed the contract.",
+        "waiting": "The landlord is preparing your contract."
+      },
+      "moveIn": {
+        "done": "Congratulations! Your contract is active.",
+        "workspace": "Open tenant workspace",
+        "waiting": "The landlord will hand over the room and activate the contract from {date}.",
+        "ended": "This rental contract has ended. You can still view and print it."
+      }
+    },
+    "details": {
+      "show": "Rental details",
+      "hide": "Hide details",
+      "title": "Rental information",
+      "room": "Room",
+      "roomName": "Room",
+      "address": "Address",
+      "area": "Area",
+      "capacity": "Capacity",
+      "people": "{count} people",
+      "listedRent": "Listed rent",
+      "tenant": "Tenant",
+      "owner": "Landlord",
+      "name": "Full name",
+      "phone": "Phone",
+      "email": "Email",
+      "legal": "Legal profile",
+      "legalComplete": "Complete",
+      "legalMissing": "Incomplete",
+      "request": "Request",
+      "ownerNote": "Landlord note",
+      "contract": "Contract",
+      "status": "Status",
+      "term": "Term",
+      "signedAt": "Fully signed"
     }
   }
 }

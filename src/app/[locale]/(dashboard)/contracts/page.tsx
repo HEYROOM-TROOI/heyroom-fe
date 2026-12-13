@@ -29,6 +29,7 @@ import {
   type ContractStatus,
 } from "@/lib/api/contracts";
 import { PageHeader } from "@/components/layout/page-header";
+import { SignatureCapture } from "@/components/contracts/SignatureCapture";
 import { Pagination } from "@/components/ui/pagination";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -237,6 +238,10 @@ function ContractActionCard({
   const [draftRent, setDraftRent] = useState<number>(Number(contract.monthly_rent));
   const [draftDeposit, setDraftDeposit] = useState<number>(Number(contract.deposit_amount));
   const [draftPaymentDay, setDraftPaymentDay] = useState(String(contract.payment_day));
+  const [signMethod, setSignMethod] = useState<"IN_APP_SIGNATURE" | "PAPER_SCAN">(
+    "IN_APP_SIGNATURE",
+  );
+  const pathname = usePathname();
   const today = vietnamDateString();
 
   const refresh = async () =>
@@ -250,6 +255,20 @@ function ContractActionCard({
       }),
     onSuccess: async () => {
       toast.success(t("contracts.card.draft.submitSuccess"));
+      await refresh();
+    },
+    onError: (error: unknown) => toast.apiError(error, t("contracts.card.draft.submitError")),
+  });
+  const inAppSubmitMutation = useMutation({
+    mutationFn: (signatureImage?: string) =>
+      submitContract(contract.id, {
+        version: contract.version,
+        signature_method: "IN_APP_SIGNATURE",
+        consent: true,
+        ...(signatureImage ? { signature_image: signatureImage } : {}),
+      }),
+    onSuccess: async () => {
+      toast.success(t("contracts.card.esign.submitSuccess"));
       await refresh();
     },
     onError: (error: unknown) => toast.apiError(error, t("contracts.card.draft.submitError")),
@@ -387,6 +406,7 @@ function ContractActionCard({
   const busy =
     upload.isPending ||
     submitMutation.isPending ||
+    inAppSubmitMutation.isPending ||
     executionMutation.isPending ||
     cancelMutation.isPending ||
     updateDraftMutation.isPending ||
@@ -546,106 +566,174 @@ function ContractActionCard({
               </Button>
             </div>
           ) : null}
-          <h3 className="font-semibold">{t("contracts.card.draft.submitTitle")}</h3>
-          <p className="mt-1 text-sm leading-6 text-slate-600">
-            {t("contracts.card.draft.submitDescription")}
-          </p>
-          <div className="mt-4 max-w-xl">
-            <label className="block text-sm font-medium">
-              {t("contracts.card.draft.pdfLabel")} <span className="text-rose-600">*</span>
-              <input
-                type="file"
-                disabled={busy}
-                accept="application/pdf,.pdf"
-                onChange={(event) => {
-                  setDraftFile(event.target.files?.[0] ?? null);
-                  setDraftFileId(null);
-                }}
-                className="mt-2 block w-full text-sm text-slate-600 file:mr-3 file:rounded-full file:border-0 file:bg-white file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#123b70]"
-              />
-              {draftFile ? (
-                <span className="mt-2 block text-xs font-normal text-emerald-700">
-                  {t("contracts.card.draft.selectedFile", {
-                    name: draftFile.name,
-                    size: fmt.bytes(draftFile.size),
-                  })}
-                </span>
-              ) : null}
-            </label>
-          </div>
-          <Button
-            type="button"
-            disabled={busy || (!draftFile && !draftFileId)}
-            onClick={() => void handleSubmitForSignature()}
-            className="mt-4 rounded-full"
-            leftIcon={<FileSignature className="size-4" />}
+          <h3 className="font-semibold">{t("contracts.card.esign.methodTitle")}</h3>
+          <div
+            role="radiogroup"
+            aria-label={t("contracts.card.esign.methodTitle")}
+            className="mt-3 grid gap-2 sm:grid-cols-2"
           >
-            {submitMutation.isPending
-              ? t("contracts.card.draft.sending")
-              : t("contracts.card.draft.submit")}
-          </Button>
+            {(["IN_APP_SIGNATURE", "PAPER_SCAN"] as const).map((method) => (
+              <label
+                key={method}
+                className={`flex cursor-pointer items-start gap-2.5 rounded-xl border bg-white p-3 text-sm ${signMethod === method ? "border-[#123b70] ring-2 ring-[#123b70]/15" : "border-slate-200"}`}
+              >
+                <input
+                  type="radio"
+                  name={`sign-method-${contract.id}`}
+                  checked={signMethod === method}
+                  onChange={() => setSignMethod(method)}
+                  className="mt-1 accent-[#123b70]"
+                />
+                <span>
+                  <span className="block font-semibold">
+                    {t(`contracts.card.esign.methods.${method}.label`)}
+                  </span>
+                  <span className="mt-0.5 block text-slate-600">
+                    {t(`contracts.card.esign.methods.${method}.description`)}
+                  </span>
+                </span>
+              </label>
+            ))}
+          </div>
+          {signMethod === "IN_APP_SIGNATURE" ? (
+            <div className="mt-5 max-w-xl">
+              <p className="text-sm leading-6 text-slate-600">
+                {t("contracts.card.esign.submitDescription")}{" "}
+                <Link
+                  href={`/print/contracts/${contract.id}`}
+                  target="_blank"
+                  className="font-semibold text-[#123b70] hover:text-[#b85e15]"
+                >
+                  {t("contracts.card.esign.preview")}
+                </Link>
+              </p>
+              <div className="mt-4">
+                <SignatureCapture
+                  returnTo={pathname}
+                  confirmLabel={t("contracts.card.esign.submit")}
+                  pending={inAppSubmitMutation.isPending}
+                  disabled={busy}
+                  onConfirm={(image) => inAppSubmitMutation.mutate(image)}
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="mt-5">
+              <h3 className="font-semibold">{t("contracts.card.draft.submitTitle")}</h3>
+              <p className="mt-1 text-sm leading-6 text-slate-600">
+                {t("contracts.card.draft.submitDescription")}
+              </p>
+              <div className="mt-4 max-w-xl">
+                <label className="block text-sm font-medium">
+                  {t("contracts.card.draft.pdfLabel")} <span className="text-rose-600">*</span>
+                  <input
+                    type="file"
+                    disabled={busy}
+                    accept="application/pdf,.pdf"
+                    onChange={(event) => {
+                      setDraftFile(event.target.files?.[0] ?? null);
+                      setDraftFileId(null);
+                    }}
+                    className="mt-2 block w-full text-sm text-slate-600 file:mr-3 file:rounded-full file:border-0 file:bg-white file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#123b70]"
+                  />
+                  {draftFile ? (
+                    <span className="mt-2 block text-xs font-normal text-emerald-700">
+                      {t("contracts.card.draft.selectedFile", {
+                        name: draftFile.name,
+                        size: fmt.bytes(draftFile.size),
+                      })}
+                    </span>
+                  ) : null}
+                </label>
+              </div>
+              <Button
+                type="button"
+                disabled={busy || (!draftFile && !draftFileId)}
+                onClick={() => void handleSubmitForSignature()}
+                className="mt-4 rounded-full"
+                leftIcon={<FileSignature className="size-4" />}
+              >
+                {submitMutation.isPending
+                  ? t("contracts.card.draft.sending")
+                  : t("contracts.card.draft.submit")}
+              </Button>
+            </div>
+          )}
         </div>
       )}
 
-      {canManage && contract.status === "PENDING_SIGNATURE" && (
-        <div className="mt-5 rounded-xl border border-[#dbe6f5] bg-[#f5f8fc] p-4">
-          <h3 className="font-semibold">{t("contracts.card.execution.title")}</h3>
-          <p className="mt-1 text-sm leading-6 text-slate-600">
-            {t("contracts.card.execution.description")}
-          </p>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <label className="block text-sm font-medium">
-              {t("contracts.card.execution.pdfLabel")}
-              <input
-                type="file"
-                disabled={busy}
-                accept="application/pdf,.pdf"
-                onChange={(event) => {
-                  setExecutedFile(event.target.files?.[0] ?? null);
-                  setExecutedFileId(null);
-                }}
-                className="mt-2 block w-full text-sm text-slate-600 file:mr-3 file:rounded-full file:border-0 file:bg-white file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#123b70]"
-              />
-              {executedFile ? (
-                <span className="mt-2 block text-xs font-normal text-emerald-700">
-                  {t("contracts.card.draft.selectedFile", {
-                    name: executedFile.name,
-                    size: fmt.bytes(executedFile.size),
-                  })}
-                </span>
-              ) : null}
-            </label>
-            {contract.signature_method === "EXTERNAL_ESIGN" && (
-              <label className="block text-sm font-medium">
-                {t("contracts.card.execution.providerRef")}
-                <input
-                  value={providerReference}
-                  onChange={(event) => setProviderReference(event.target.value)}
-                  maxLength={255}
-                  className="mt-2 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
-                />
-              </label>
-            )}
+      {contract.status === "PENDING_SIGNATURE" &&
+        contract.signature_method === "IN_APP_SIGNATURE" && (
+          <div className="mt-5 rounded-xl border border-[#dbe6f5] bg-[#f5f8fc] p-4">
+            <h3 className="font-semibold">{t("contracts.card.esign.waitingTitle")}</h3>
+            <p className="mt-1 text-sm leading-6 text-slate-600">
+              {t("contracts.card.esign.waitingDescription")}
+            </p>
           </div>
-          <Button
-            type="button"
-            disabled={busy || (!executedFile && !executedFileId)}
-            onClick={() => void handleRecordExecution()}
-            className="mt-4 rounded-full"
-            leftIcon={<Upload className="size-4" />}
-          >
-            {upload.isPending
-              ? t("contracts.card.execution.uploading")
-              : t("contracts.card.execution.submit")}
-          </Button>
-        </div>
-      )}
+        )}
+
+      {canManage &&
+        contract.status === "PENDING_SIGNATURE" &&
+        contract.signature_method !== "IN_APP_SIGNATURE" && (
+          <div className="mt-5 rounded-xl border border-[#dbe6f5] bg-[#f5f8fc] p-4">
+            <h3 className="font-semibold">{t("contracts.card.execution.title")}</h3>
+            <p className="mt-1 text-sm leading-6 text-slate-600">
+              {t("contracts.card.execution.description")}
+            </p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <label className="block text-sm font-medium">
+                {t("contracts.card.execution.pdfLabel")}
+                <input
+                  type="file"
+                  disabled={busy}
+                  accept="application/pdf,.pdf"
+                  onChange={(event) => {
+                    setExecutedFile(event.target.files?.[0] ?? null);
+                    setExecutedFileId(null);
+                  }}
+                  className="mt-2 block w-full text-sm text-slate-600 file:mr-3 file:rounded-full file:border-0 file:bg-white file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#123b70]"
+                />
+                {executedFile ? (
+                  <span className="mt-2 block text-xs font-normal text-emerald-700">
+                    {t("contracts.card.draft.selectedFile", {
+                      name: executedFile.name,
+                      size: fmt.bytes(executedFile.size),
+                    })}
+                  </span>
+                ) : null}
+              </label>
+              {contract.signature_method === "EXTERNAL_ESIGN" && (
+                <label className="block text-sm font-medium">
+                  {t("contracts.card.execution.providerRef")}
+                  <input
+                    value={providerReference}
+                    onChange={(event) => setProviderReference(event.target.value)}
+                    maxLength={255}
+                    className="mt-2 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
+                  />
+                </label>
+              )}
+            </div>
+            <Button
+              type="button"
+              disabled={busy || (!executedFile && !executedFileId)}
+              onClick={() => void handleRecordExecution()}
+              className="mt-4 rounded-full"
+              leftIcon={<Upload className="size-4" />}
+            >
+              {upload.isPending
+                ? t("contracts.card.execution.uploading")
+                : t("contracts.card.execution.submit")}
+            </Button>
+          </div>
+        )}
 
       {canManage &&
         (contract.status === "PENDING_SIGNATURE" ||
           (contract.status === "SIGNED" &&
-            contract.signature_method === "PAPER_SCAN" &&
-            Boolean(contract.signed_file_id) &&
+            (contract.signature_method === "IN_APP_SIGNATURE" ||
+              (contract.signature_method === "PAPER_SCAN" &&
+                Boolean(contract.signed_file_id))) &&
             contract.start_date > today)) && (
           <div className="mt-4 border-t border-slate-200 pt-4">
             <label className="block text-sm font-medium">

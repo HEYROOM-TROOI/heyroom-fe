@@ -26,7 +26,9 @@
       "logout": "Log out",
       "accountAria": "Account {name}",
       "fallbackName": "yours",
-      "assistant": "Find-room assistant"
+      "assistant": "Find-room assistant",
+      "rentalActivity": "View all rental activity",
+      "ownerRequests": "Open rental requests in dashboard"
     },
     "mega": {
       "rooms": {
@@ -651,15 +653,25 @@
     "step3Desc": "Visit the room and confirm the details face to face.",
     "step4Title": "Sign and move in",
     "step4Desc": "Complete the contract, required documents and the move-in date.",
-    "contactEyebrow": "SEND A REQUEST VIA HEYROOM",
+    "contactEyebrow": "LANDLORD",
     "contactTitle": "Contact the landlord",
-    "contactIntro": "Pick a room and send a viewing or rental request through the form. The landlord accepts requests inside HeyRoom.",
+    "contactIntro": "Call, chat on Zalo or send a viewing request through HeyRoom to track your rental.",
     "contactPrivacy": "The landlord's private contact details are not shown publicly. You can send a request through the form below.",
-    "contactCta": "Pick a room and send a rental request",
+    "contactCta": "Send a viewing / rental request",
     "contactDisclaimer": "A request is an introduction, not a room hold. Once accepted, the landlord will contact you and discuss directly.",
     "formEyebrow": "CONTACT",
     "formTitle": "Send a rental request",
-    "formIntro": "Pick a room and leave your contact details for the landlord to accept. You do not need to upload identity documents at this step."
+    "formIntro": "Pick a room and leave your contact details for the landlord to accept. You do not need to upload identity documents at this step.",
+    "owner": {
+      "verified": "Verified landlord",
+      "memberSince": "On HeyRoom since {year}",
+      "reveal": "Show number",
+      "loginToReveal": "Sign in to view",
+      "zalo": "Chat with the landlord on Zalo",
+      "guestHint": "Sign in to see the full number and chat on Zalo.",
+      "noPhone": "The landlord has not published a phone number. Send a request through HeyRoom.",
+      "revealError": "Could not load the contact number"
+    }
   },
   "about": {
     "metaTitle": "About the room-finding and rental management platform",

@@ -26,7 +26,9 @@
       "logout": "Đăng xuất",
       "accountAria": "Tài khoản {name}",
       "fallbackName": "của bạn",
-      "assistant": "Trợ lý tìm phòng"
+      "assistant": "Trợ lý tìm phòng",
+      "rentalActivity": "Xem tất cả hoạt động thuê",
+      "ownerRequests": "Mở yêu cầu thuê trong dashboard"
     },
     "mega": {
       "rooms": {
@@ -651,15 +653,25 @@
     "step3Desc": "Đến xem phòng và xác nhận thông tin ngoài đời.",
     "step4Title": "Ký và nhận phòng",
     "step4Desc": "Hoàn tất hợp đồng, hồ sơ cần thiết và thời điểm nhận phòng.",
-    "contactEyebrow": "GỬI YÊU CẦU QUA HEYROOM",
+    "contactEyebrow": "CHỦ TRỌ",
     "contactTitle": "Liên hệ chủ nhà",
-    "contactIntro": "Chọn phòng và gửi yêu cầu xem hoặc thuê qua biểu mẫu. Chủ nhà sẽ tiếp nhận yêu cầu trong HeyRoom.",
+    "contactIntro": "Gọi điện, nhắn Zalo hoặc gửi yêu cầu xem phòng qua HeyRoom để theo dõi tiến trình thuê.",
     "contactPrivacy": "Thông tin liên hệ riêng của chủ nhà không hiển thị công khai. Bạn có thể gửi yêu cầu qua biểu mẫu bên dưới.",
-    "contactCta": "Chọn phòng và gửi yêu cầu thuê",
+    "contactCta": "Gửi yêu cầu xem / thuê phòng",
     "contactDisclaimer": "Yêu cầu là lời liên hệ, chưa giữ phòng. Khi được tiếp nhận, chủ nhà sẽ liên hệ và trao đổi trực tiếp với bạn.",
     "formEyebrow": "LIÊN HỆ",
     "formTitle": "Gửi yêu cầu thuê phòng",
-    "formIntro": "Chọn phòng và để lại thông tin liên hệ để chủ nhà tiếp nhận. Bạn chưa cần tải giấy tờ tùy thân ở bước này."
+    "formIntro": "Chọn phòng và để lại thông tin liên hệ để chủ nhà tiếp nhận. Bạn chưa cần tải giấy tờ tùy thân ở bước này.",
+    "owner": {
+      "verified": "Chủ trọ đã xác minh",
+      "memberSince": "Tham gia HeyRoom từ {year}",
+      "reveal": "Hiện số",
+      "loginToReveal": "Đăng nhập để xem",
+      "zalo": "Chat Zalo với chủ trọ",
+      "guestHint": "Đăng nhập để xem số đầy đủ và nhắn Zalo.",
+      "noPhone": "Chủ trọ chưa công khai số điện thoại. Hãy gửi yêu cầu qua HeyRoom.",
+      "revealError": "Không lấy được số liên hệ"
+    }
   },
   "about": {
     "metaTitle": "Giới thiệu nền tảng tìm trọ và quản lý nhà cho thuê",

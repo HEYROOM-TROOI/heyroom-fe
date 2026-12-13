@@ -75,7 +75,10 @@
     "ownerSupport": "Hỗ trợ chủ trọ",
     "supportCases": "Ca hỗ trợ",
     "supportChat": "Chat hỗ trợ",
-    "postManagement": "Tất cả bài viết"
+    "postManagement": "Tất cả bài viết",
+    "customersGroup": "Khách thuê",
+    "rentalProcesses": "Yêu cầu & quy trình thuê",
+    "contractsGroup": "Hợp đồng"
   },
   "unavailable": {
     "label": "Chưa khả dụng",

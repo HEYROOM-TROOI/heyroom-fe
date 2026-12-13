@@ -17,6 +17,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Avatar } from "@/components/ui/avatar";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { NotificationBell } from "@/components/layout/notification-bell";
+import { LegalProfileReminder } from "@/components/account/LegalProfileReminder";
 import { useAuthStore } from "@/lib/stores";
 import { useAiCapabilities } from "@/lib/api/assistant";
 import { useInvalidate } from "@/lib/query/invalidate";
@@ -153,6 +154,7 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
 
         {/* Notification (Task 43): unread badge + inbox + web-push opt-in */}
         <NotificationBell />
+        <LegalProfileReminder />
 
         {/* User Dropdown */}
         <DropdownMenu.Root>

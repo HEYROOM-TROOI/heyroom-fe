@@ -57,6 +57,7 @@ const ROLE_HIDDEN_PATHS: Record<UserRole, readonly string[]> = {
     "/technician-board",
   ],
   staff: [
+    "/rentals",
     "/accounts",
     "/owner-applications",
     "/property-inquiries",
@@ -67,6 +68,7 @@ const ROLE_HIDDEN_PATHS: Record<UserRole, readonly string[]> = {
     "/audit-logs",
   ],
   tenant: [
+    "/rentals",
     "/tenants",
     "/residence-records",
     "/contract-types",
@@ -103,15 +105,25 @@ function useNavItems() {
 
   const items: NavItem[] = [
     { label: t("overview"), href: "/dashboard", icon: LayoutDashboard },
+    // Ordered like the rental journey: requests → tenants → contracts.
     {
-      label: t("operations"),
-      icon: Network,
+      label: t("customersGroup"),
+      icon: Users,
+      activePrefixes: ["/rentals", "/tenants", "/room-checkout-requests"],
       children: [
+        { label: t("rentalProcesses"), href: "/rentals", icon: MessageCircle },
         { label: t("tenants"), href: "/tenants", icon: Users },
-        { label: t("residenceRecords"), href: "/residence-records", icon: ClipboardCheck },
-        { label: t("contracts"), href: "/contracts", icon: ReceiptText },
-        { label: t("contractTypes"), href: "/contract-types", icon: FileText },
         { label: t("roomCheckoutRequests"), href: "/room-checkout-requests", icon: DoorOpen },
+      ],
+    },
+    {
+      label: t("contractsGroup"),
+      icon: ReceiptText,
+      activePrefixes: ["/contracts", "/contract-types", "/residence-records"],
+      children: [
+        { label: t("contractVault"), href: "/contracts", icon: ReceiptText },
+        { label: t("contractTemplates"), href: "/contract-types", icon: FileText },
+        { label: t("residenceRecords"), href: "/residence-records", icon: ClipboardCheck },
       ],
     },
     {
@@ -144,7 +156,6 @@ function useNavItems() {
       ],
     },
     { type: "separator", label: t("content") },
-    { label: t("propertyInquiries"), href: "/property-inquiries", icon: MessageCircle },
     { label: t("posts"), href: "/posts", icon: Megaphone },
     {
       label: t("notifications"),
@@ -513,6 +524,9 @@ export function Sidebar({
           .filter((child) => canSeePath(role, child.href))
           .map((child) => ({
             ...child,
+            ...(child.href === "/rentals" && pendingInquiryCount > 0
+              ? { badge: pendingInquiryCount }
+              : {}),
             // /notifications is the send page for managers but the inbox for tenants.
             label:
               role === "tenant" && child.href === "/notifications"

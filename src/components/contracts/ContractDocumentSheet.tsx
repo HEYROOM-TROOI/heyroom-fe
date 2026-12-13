@@ -1,8 +1,9 @@
 "use client";
 
-import { Printer } from "lucide-react";
+import { Download, Printer } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { PostContent } from "@/components/public-site/PostContent";
+import { useFormat } from "@/lib/i18n/use-format";
 
 export interface ContractDocumentSheetProps {
   title: string;
@@ -14,7 +15,15 @@ export interface ContractDocumentSheetProps {
     right: string;
     leftName?: string | null;
     rightName?: string | null;
+    leftImage?: string | null;
+    rightImage?: string | null;
+    leftSignedAt?: string | null;
+    rightSignedAt?: string | null;
   };
+  /** In-app signed documents: SHA-256 of the signed text, printed as evidence. */
+  documentSha256?: string | null;
+  /** Hide the print toolbar (e.g. the signing page has its own actions). */
+  hideToolbar?: boolean;
 }
 
 /**
@@ -28,12 +37,18 @@ export function ContractDocumentSheet({
   placeAndDate,
   content,
   signatures,
+  documentSha256,
+  hideToolbar = false,
 }: ContractDocumentSheetProps) {
   const t = useTranslations("contracts.contracts");
+  const fmt = useFormat();
   return (
     <div className="min-h-screen bg-slate-100 py-8 print:bg-white print:py-0">
       <style>{`@page { size: A4; margin: 18mm 16mm; }`}</style>
-      <div className="mx-auto mb-4 flex max-w-[210mm] justify-end px-4 print:hidden">
+      <div
+        className={`mx-auto mb-4 flex max-w-[210mm] flex-wrap items-center justify-end gap-3 px-4 print:hidden ${hideToolbar ? "hidden" : ""}`}
+      >
+        <p className="text-xs text-slate-500">{t("document.downloadHint")}</p>
         <button
           type="button"
           onClick={() => window.print()}
@@ -42,8 +57,20 @@ export function ContractDocumentSheet({
           <Printer className="h-4 w-4" aria-hidden />
           {t("document.print")}
         </button>
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="inline-flex items-center gap-2 rounded-lg border border-[#123b70] bg-white px-4 py-2 text-sm font-semibold text-[#123b70] hover:bg-[#edf3fb]"
+        >
+          <Download className="h-4 w-4" aria-hidden />
+          {t("document.download")}
+        </button>
       </div>
-      <article className="mx-auto max-w-[210mm] bg-white px-[16mm] py-[18mm] font-serif text-[15px] leading-7 text-slate-900 shadow-sm print:max-w-none print:p-0 print:shadow-none">
+      <article
+        // Georgia (first in Tailwind's font-serif) lacks Vietnamese glyphs such as ố/ồ/ề.
+        style={{ fontFamily: '"Times New Roman", Times, "Noto Serif", serif' }}
+        className="mx-auto max-w-[210mm] bg-white px-5 py-8 text-[15px] leading-7 text-slate-900 shadow-sm sm:px-[16mm] sm:py-[18mm] print:max-w-none print:p-0 print:shadow-none"
+      >
         <header className="text-center">
           <p className="font-bold uppercase">Cộng hòa xã hội chủ nghĩa Việt Nam</p>
           <p className="font-semibold">Độc lập - Tự do - Hạnh phúc</p>
@@ -57,16 +84,45 @@ export function ContractDocumentSheet({
         {placeAndDate ? <p className="mt-8 text-right italic">{placeAndDate}</p> : null}
         <div className="mt-6 grid break-inside-avoid grid-cols-2 gap-8 text-center">
           {[
-            [signatures.left, signatures.leftName],
-            [signatures.right, signatures.rightName],
-          ].map(([label, name]) => (
+            [
+              signatures.left,
+              signatures.leftName,
+              signatures.leftImage,
+              signatures.leftSignedAt,
+            ],
+            [
+              signatures.right,
+              signatures.rightName,
+              signatures.rightImage,
+              signatures.rightSignedAt,
+            ],
+          ].map(([label, name, image, signedAt]) => (
             <div key={label}>
               <p className="font-bold">{label}</p>
               <p className="text-sm italic">{t("document.signHint")}</p>
-              <p className="mt-24 font-semibold">{name ?? ""}</p>
+              {image ? (
+                <img
+                  src={image}
+                  alt={t("document.signatureAlt", { name: name ?? "" })}
+                  className="mx-auto mt-2 h-20 max-w-full object-contain"
+                />
+              ) : (
+                <div className="mt-24" />
+              )}
+              <p className="font-semibold">{name ?? ""}</p>
+              {signedAt ? (
+                <p className="text-xs text-slate-600">
+                  {t("document.signedAt", { time: fmt.dateTime(signedAt) })}
+                </p>
+              ) : null}
             </div>
           ))}
         </div>
+        {documentSha256 ? (
+          <p className="mt-8 border-t border-slate-300 pt-2 text-[11px] leading-5 break-all text-slate-500">
+            {t("document.evidence", { hash: documentSha256 })}
+          </p>
+        ) : null}
       </article>
     </div>
   );

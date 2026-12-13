@@ -24,6 +24,7 @@ import { sortPublicListingRooms } from "@/lib/public-listing-room";
 import { useFormat } from "@/lib/i18n/use-format";
 import { formatPublicListingAddress } from "@/lib/public-listing-location";
 import { Link } from "@/i18n/navigation";
+import { ListingOwnerCard } from "@/components/public-site/ListingOwnerCard";
 
 const ListingInquiryForm = dynamic(
   () =>
@@ -348,9 +349,15 @@ export function LiveListingDetail({
                 <Clock3 className="size-5 text-[#123b70]" />
               </div>
               <p className="mt-3 text-sm leading-6 text-slate-600">{t("contactIntro")}</p>
-              <div className="mt-5 border-y border-slate-200 py-4 text-sm text-slate-500">
-                {t("contactPrivacy")}
-              </div>
+              {listing.owner ? (
+                <div className="mt-5">
+                  <ListingOwnerCard slug={slug} owner={listing.owner} />
+                </div>
+              ) : (
+                <div className="mt-5 border-y border-slate-200 py-4 text-sm text-slate-500">
+                  {t("contactPrivacy")}
+                </div>
+              )}
               <a
                 href="#gui-yeu-cau"
                 className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#123b70] px-4 py-3 text-sm font-semibold text-white hover:bg-[#0d2f5b]"

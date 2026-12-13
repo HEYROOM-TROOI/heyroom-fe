@@ -13,7 +13,11 @@ export type ContractStatus =
   | "ARCHIVED"
   | "CANCELLED";
 
-export type ContractSignatureMethod = "IN_APP_ACCEPTANCE" | "PAPER_SCAN" | "EXTERNAL_ESIGN";
+export type ContractSignatureMethod =
+  | "IN_APP_SIGNATURE"
+  | "IN_APP_ACCEPTANCE"
+  | "PAPER_SCAN"
+  | "EXTERNAL_ESIGN";
 
 export function contractFileUrl(id: string): string {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
@@ -166,16 +170,39 @@ export function updateContractDraft(
 
 export function submitContract(
   id: string,
-  data: {
-    version: number;
-    draft_file_id: string;
-    signature_method: "PAPER_SCAN";
-  },
+  data:
+    | { version: number; draft_file_id: string; signature_method: "PAPER_SCAN" }
+    | {
+        version: number;
+        signature_method: "IN_APP_SIGNATURE";
+        signature_image?: string;
+        consent: true;
+      },
 ) {
   return request<ApiEnvelope<ContractRecord>>({
     url: `/api/v1/contracts/${id}/submit`,
     method: "POST",
     data,
+  });
+}
+
+/** Tenant signs the frozen in-app document whose hash they just read. */
+export function signContract(
+  id: string,
+  data: { version: number; document_sha256: string; signature_image?: string; consent: true },
+) {
+  return request<ApiEnvelope<ContractRecord>>({
+    url: `/api/v1/contracts/${id}/sign`,
+    method: "POST",
+    data,
+  });
+}
+
+export function useContract(id: string) {
+  return useQuery({
+    queryKey: ["/api/v1/contracts", id],
+    queryFn: () => getContract(id),
+    enabled: Boolean(id),
   });
 }
 
@@ -288,8 +315,17 @@ export interface ContractDocument {
     right: string;
     left_name: string | null;
     right_name: string | null;
+    left_image: string | null;
+    right_image: string | null;
+    left_signed_at: string | null;
+    right_signed_at: string | null;
   };
   content: string;
+  signature_method: ContractSignatureMethod | null;
+  /** In-app documents: hash of `content`, echoed back when the Tenant signs. */
+  document_sha256: string | null;
+  /** In-app documents awaiting the Tenant: legal-profile fields still to declare. */
+  lessee_missing_fields: string[];
 }
 
 /** Printable contract (or annex from the same template library) filled from the contract. */

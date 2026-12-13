@@ -305,7 +305,8 @@
     "pushDeniedHint": "Notifications are blocked in this browser. Re-allow them from the site settings.",
     "pushNotConfigured": "Push notifications are not configured",
     "pushSubscriptionPending": "Browser permission granted but the subscription is not ready — try again shortly",
-    "pushRegisterFailed": "Device registration with the server failed — push may not arrive; try again"
+    "pushRegisterFailed": "Device registration with the server failed — push may not arrive; try again",
+    "openAriaUnread": "Open notifications, {count} unread"
   },
   "platform": {
     "description": "Platform notifications per role cohort — separate from the Owner sending area",

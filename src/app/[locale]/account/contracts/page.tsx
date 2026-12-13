@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { ArrowLeft, CalendarDays, FileText, MapPin } from "lucide-react";
+import { ArrowLeft, CalendarDays, FileSignature, FileText, MapPin } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { PublicSiteFooter } from "@/components/public-site/PublicSiteFooter";
@@ -36,7 +36,9 @@ function ContractCard({
   // says PENDING_SIGNATURE.
   const reviewedQuery = useQuery({
     queryKey: ["contract-timeline", contract.id],
-    enabled: contract.status === "PENDING_SIGNATURE",
+    enabled:
+      contract.status === "PENDING_SIGNATURE" &&
+      contract.signature_method !== "IN_APP_SIGNATURE",
     queryFn: () => getContractTimeline(contract.id),
     staleTime: 15_000,
   });
@@ -120,7 +122,9 @@ function ContractCard({
           </h3>
           <p className="mt-2 text-sm leading-6 text-slate-600">
             {contract.status === "PENDING_SIGNATURE"
-              ? t("termsPendingDescription")
+              ? contract.signature_method === "IN_APP_SIGNATURE"
+                ? t("termsPendingInAppDescription")
+                : t("termsPendingDescription")
               : contract.status === "TERMINATED"
                 ? t("termsTerminatedDescription")
                 : t("termsSavedDescription")}
@@ -177,7 +181,15 @@ function ContractCard({
               {t("downloadDraft")}
             </a>
           )}
-          {contract.status === "PENDING_SIGNATURE" ? (
+          {contract.status === "PENDING_SIGNATURE" &&
+          contract.signature_method === "IN_APP_SIGNATURE" ? (
+            <Link
+              href={`/account/contracts/${contract.id}/sign`}
+              className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-full bg-[#c0262d] px-5 py-2 text-sm font-semibold text-white hover:bg-[#a51f25]"
+            >
+              <FileSignature className="size-4" /> {t("signCta")}
+            </Link>
+          ) : contract.status === "PENDING_SIGNATURE" ? (
             hasReviewedCurrentVersion ? (
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <p className="rounded-full bg-[#eef6ee] px-3 py-1.5 text-xs font-semibold text-[#2f6b3a]">

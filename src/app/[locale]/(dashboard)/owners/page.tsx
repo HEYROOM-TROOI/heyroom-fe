@@ -1,5 +1,6 @@
 "use client";
 
+import { personName } from "@/lib/utils";
 import { useState } from "react";
 import { Building2, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -87,9 +88,7 @@ export default function OwnersPage() {
                 <TableRow key={row.user_id}>
                   <TableCell>
                     <div className="font-medium text-slate-900">
-                      {[row.first_name, row.last_name].filter(Boolean).join(" ") ||
-                        row.username ||
-                        t("owners.noName")}
+                      {personName(row) || row.username || t("owners.noName")}
                     </div>
                     <div className="text-xs text-slate-500">{row.email}</div>
                   </TableCell>

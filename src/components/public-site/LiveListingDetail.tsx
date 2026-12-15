@@ -4,6 +4,7 @@ import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { PROPERTY_TYPE_LABEL_KEYS } from "@/components/public-site/PublicListingCard";
 import {
   ArrowLeft,
   CalendarDays,
@@ -53,6 +54,7 @@ export function LiveListingDetail({
   initialListing?: PublicProperty;
 }) {
   const t = useTranslations("public.listingDetail");
+  const tCard = useTranslations("public.listingCard");
   const fmt = useFormat();
   const listingQuery = usePublicListing(slug, initialListing);
   const listing = listingQuery.data?.data;
@@ -241,7 +243,12 @@ export function LiveListingDetail({
                 )}
                 <dl className="mt-6 grid grid-cols-2 gap-px border border-[#e8e2d8] bg-[#e8e2d8] sm:grid-cols-3">
                   {[
-                    [t("infoType"), listing.property_type],
+                    [
+                      t("infoType"),
+                      tCard(
+                        PROPERTY_TYPE_LABEL_KEYS[listing.property_type] ?? "propertyTypeOther",
+                      ),
+                    ],
                     [t("infoArea"), listing.district ?? listing.city],
                     [t("infoRooms"), String(listing.rooms.length)],
                     ...(listing.available_from

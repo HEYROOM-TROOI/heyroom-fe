@@ -128,7 +128,9 @@
       "estimateRooms": "You will start with <strong>{count} rooms</strong>. Room names and codes are pre-filled and can be changed later.",
       "createdToast": "Created {name} with {count} rooms",
       "partialWarning": "The property was created but the room structure is incomplete. You can continue from the dashboard.",
-      "submit": "Create and view overview"
+      "submit": "Create and view overview",
+      "quotaExceeded": "Your plan has {left} rooms left (limit {limit}). Reduce the room count or",
+      "quotaUpgrade": "upgrade your plan"
     },
     "form": {
       "cardTitle": "Property information",

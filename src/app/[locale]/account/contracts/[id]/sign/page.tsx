@@ -3,6 +3,7 @@
 import { use, useEffect, useState } from "react";
 import { ArrowLeft, FileSignature, Printer } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -36,6 +37,7 @@ export default function SignContractPage({ params }: { params: Promise<{ id: str
   const t = useTranslations("account.contracts.sign");
   const tf = useTranslations("account.legal.fields");
   const router = useRouter();
+  const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isHydrated = useAuthStore((state) => state.isHydrated);
@@ -46,6 +48,9 @@ export default function SignContractPage({ params }: { params: Promise<{ id: str
   const contract = contractQuery.data?.data;
   const doc = documentQuery.data?.data;
   const selfPath = `/account/contracts/${id}/sign`;
+  // Only in-app paths: back to the rental process so the tenant lands on the payment step.
+  const returnParam = searchParams.get("returnTo");
+  const returnTo = returnParam?.startsWith("/account/") ? returnParam : "/account/rentals";
 
   useEffect(() => {
     if (isHydrated && !isAuthenticated)
@@ -68,6 +73,7 @@ export default function SignContractPage({ params }: { params: Promise<{ id: str
       toast.success(t("signedToast"));
       setSignOpen(false);
       await done();
+      router.push(returnTo);
     },
     onError: async (error: unknown) => {
       toast.apiError(error, t("signError"));
@@ -110,7 +116,7 @@ export default function SignContractPage({ params }: { params: Promise<{ id: str
       <div className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur print:hidden">
         <div className="mx-auto flex max-w-[210mm] items-center justify-between gap-3 px-4 py-3">
           <Link
-            href="/account/rentals"
+            href={returnTo}
             className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-[#b85e15]"
           >
             <ArrowLeft className="size-4" /> {t("backToContracts")}

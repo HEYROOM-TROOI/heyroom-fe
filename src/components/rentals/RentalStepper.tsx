@@ -12,16 +12,21 @@ import type { RentalStepKey, RentalStepState } from "@/lib/api/rentals";
  * finished step and the active checkpoint breathes. On narrow screens the line
  * scrolls sideways and keeps the selected step in view.
  */
-export function RentalStepper({
+export function RentalStepper<K extends string = RentalStepKey>({
   steps,
   selected,
   onSelect,
+  label,
 }: {
-  steps: { key: RentalStepKey; state: RentalStepState }[];
-  selected?: RentalStepKey | null;
-  onSelect?: (key: RentalStepKey) => void;
+  steps: { key: K; state: RentalStepState }[];
+  selected?: K | null;
+  onSelect?: (key: K) => void;
+  /** Other step lines (e.g. owner onboarding) bring their own labels; states/progress texts are shared. */
+  label?: (key: K) => string;
 }) {
   const t = useTranslations("contracts.rentals");
+  const stepLabel = (key: K) =>
+    label ? label(key) : t(`steps.${key as RentalStepKey}.label`);
   const scroller = useRef<HTMLOListElement>(null);
   // Start empty for one frame so the line visibly draws up to the reached step.
   const [drawn, setDrawn] = useState(false);
@@ -101,7 +106,7 @@ export function RentalStepper({
                 type="button"
                 onClick={() => onSelect?.(step.key)}
                 aria-current={active ? "step" : undefined}
-                aria-label={`${index + 1}. ${t(`steps.${step.key}.label`)} — ${t(`states.${step.state}`)}`}
+                aria-label={`${index + 1}. ${stepLabel(step.key)} — ${t(`states.${step.state}`)}`}
                 className={cn(
                   "group relative z-10 flex size-10 items-center justify-center rounded-full border-2 text-sm font-bold transition-[transform,box-shadow,background-color] duration-300 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] motion-reduce:transition-none",
                   step.state === "done" &&
@@ -148,7 +153,7 @@ export function RentalStepper({
                     "underline decoration-[#b85e15] decoration-2 underline-offset-4",
                 )}
               >
-                {t(`steps.${step.key}.label`)}
+                {stepLabel(step.key)}
               </span>
               <span
                 className={cn(

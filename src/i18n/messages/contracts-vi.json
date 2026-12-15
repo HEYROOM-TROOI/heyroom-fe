@@ -352,104 +352,192 @@
     }
   },
   "checkout": {
-    "list": {
-      "adminTitle": "Lịch sử yêu cầu Tenant trả phòng",
-      "title": "Yêu cầu trả phòng",
-      "adminDescription": "Theo dõi yêu cầu rời phòng giữa Tenant và Owner trên toàn nền tảng. Yêu cầu Owner chấm dứt dịch vụ HeyRoom là quy trình riêng.",
-      "description": "Các yêu cầu rời phòng thuộc cơ sở bạn được cấp quyền; Owner xử lý bàn giao, công nợ và ngày kết thúc thuê.",
-      "searchPlaceholder": "Tìm theo tên, email, SĐT, CCCD...",
-      "statusAll": "Tất cả trạng thái",
-      "statuses": {
-        "pending": "Đang xử lý",
-        "approved": "Đã chấp nhận",
-        "rejected": "Đã từ chối"
-      },
-      "empty": "Không có yêu cầu trả phòng nào",
-      "columns": {
-        "resident": "Cư dân",
-        "email": "Email",
-        "phone": "SĐT",
-        "requestedDate": "Ngày dự kiến",
-        "status": "Trạng thái",
-        "createdAt": "Ngày tạo"
-      },
-      "pageInfo": "Trang {page} / {total}",
-      "previous": "Trước",
-      "next": "Sau"
+    "title": "Trả phòng & hoàn cọc",
+    "description": "Theo dõi từng lượt trả phòng: duyệt yêu cầu, lập biên bản bàn giao, gửi bảng trừ cọc và hoàn cọc cho người thuê.",
+    "descriptionTenant": "Báo trả phòng trước 30 ngày, bàn giao, xem bảng trừ cọc và nhận lại tiền cọc.",
+    "startTenant": "Báo trả phòng",
+    "startOwner": "Chấm dứt hợp đồng",
+    "startTenantHint": "Theo hợp đồng, báo trước ít nhất 30 ngày. Trả trước hạn hợp đồng mà không báo đủ 30 ngày có thể mất tiền cọc.",
+    "startOwnerHint": "Chủ trọ chấm dứt hợp đồng cần ghi rõ lý do; người thuê nhận thông báo ngay.",
+    "tabs": {
+      "OPEN": "Đang xử lý",
+      "COMPLETED": "Đã xong",
+      "ALL": "Tất cả"
     },
-    "detail": {
-      "title": "Chi tiết yêu cầu trả phòng",
-      "description": "ID: {id}",
-      "back": "Quay lại",
-      "createdAt": "Tạo lúc: {dateTime}",
-      "notFound": "Không tìm thấy yêu cầu",
-      "notFoundDescription": "Yêu cầu trả phòng không tồn tại hoặc bạn không có quyền truy cập.",
-      "statuses": {
-        "pending": "Đang xử lý",
-        "approved": "Đã chấp nhận",
-        "rejected": "Đã từ chối"
+    "statuses": {
+      "PENDING": "Chờ chủ trọ duyệt",
+      "ACCEPTED": "Chờ bàn giao",
+      "REJECTED": "Bị từ chối",
+      "CANCELLED": "Đã rút",
+      "HANDED_OVER": "Chờ bảng trừ cọc",
+      "STATEMENT_SENT": "Chờ người thuê xác nhận",
+      "DISPUTED": "Đang khiếu nại",
+      "REFUND_DUE": "Chờ hoàn cọc",
+      "REFUND_SENT": "Chờ xác nhận nhận tiền",
+      "COMPLETED": "Hoàn tất"
+    },
+    "steps": {
+      "REQUEST": "Yêu cầu",
+      "HANDOVER": "Bàn giao",
+      "STATEMENT": "Trừ cọc",
+      "REFUND": "Hoàn cọc",
+      "DONE": "Hoàn tất"
+    },
+    "emptyTitle": "Chưa có lượt trả phòng nào",
+    "emptyTenant": "Khi muốn chuyển đi, bấm “Báo trả phòng” để chủ trọ sắp xếp bàn giao và hoàn cọc.",
+    "emptyOwner": "Yêu cầu trả phòng của người thuê sẽ hiện ở đây.",
+    "moveOutDate": "Ngày trả phòng",
+    "notice": "Báo trước",
+    "noticeDays": "{count, plural, other {# ngày}}",
+    "shortNotice": "dưới 30 ngày",
+    "early": "trước hạn hợp đồng",
+    "refund": {
+      "title": "Hoàn cọc {amount}",
+      "due": "Hạn hoàn cọc: {date} (7 ngày sau bàn giao).",
+      "overdue": "Đã quá hạn hoàn cọc.",
+      "issue": "Người thuê báo chưa nhận được:",
+      "accountTitle": "Tài khoản nhận tiền hoàn cọc của bạn",
+      "bank": "Ngân hàng",
+      "bankPlaceholder": "Chọn ngân hàng",
+      "accountNumber": "Số tài khoản",
+      "accountName": "Tên chủ tài khoản",
+      "saveAccount": "Lưu tài khoản",
+      "qrAlt": "Mã VietQR hoàn cọc",
+      "downloadQr": "Tải mã QR",
+      "content": "Nội dung",
+      "reference": "Mã giao dịch ngân hàng (không bắt buộc)",
+      "proof": "Ảnh biên lai",
+      "markPaid": "Đã hoàn cọc",
+      "waitingAccount": "Người thuê chưa khai tài khoản nhận hoàn cọc. HeyRoom đã nhắc người thuê.",
+      "sentAt": "Chủ trọ đã chuyển lúc {time}",
+      "issuePlaceholder": "Nếu chưa nhận được, mô tả vấn đề",
+      "issueNeedsNote": "Mô tả vấn đề (ít nhất 5 ký tự).",
+      "notReceived": "Chưa nhận được",
+      "received": "Đã nhận đủ",
+      "tenantWaiting": "Đã có tài khoản. Chủ trọ sẽ chuyển khoản trong hạn."
+    },
+    "initiator": "Bên đề nghị",
+    "byOwner": "Chủ trọ chấm dứt",
+    "contract": "Hợp đồng",
+    "contractPlaceholder": "Chọn hợp đồng",
+    "noActiveContract": "Không có hợp đồng đang hiệu lực.",
+    "shortNoticeTenant": "Bạn đang báo trước {days} ngày (dưới 30 ngày). Nếu trả trước hạn hợp đồng, chủ trọ có thể giữ tiền cọc.",
+    "shortNoticeOwner": "Báo trước {days} ngày, ít hơn 30 ngày theo hợp đồng. Hãy thoả thuận với người thuê.",
+    "reasonOptional": "Lý do (không bắt buộc)",
+    "reasonRequired": "Lý do chấm dứt (bắt buộc)",
+    "cancel": "Huỷ",
+    "send": "Gửi",
+    "startedToast": "Đã gửi thông báo trả phòng.",
+    "startError": "Không gửi được yêu cầu trả phòng",
+    "loadError": "Không mở được lượt trả phòng này.",
+    "backToList": "Tất cả lượt trả phòng",
+    "residentLine": "Người thuê: {name}",
+    "depositHeld": "Tiền cọc đang giữ",
+    "ownerReason": "Lý do chủ trọ chấm dứt",
+    "tenantReason": "Lý do của người thuê",
+    "actionError": "Không thực hiện được thao tác",
+    "savedToast": "Đã cập nhật.",
+    "handoverToast": "Đã lưu biên bản bàn giao và kết thúc hợp đồng.",
+    "statementToast": "Đã gửi bảng trừ cọc cho người thuê.",
+    "accountToast": "Đã lưu tài khoản nhận hoàn cọc.",
+    "refundSentToast": "Đã ghi nhận hoàn cọc.",
+    "removePhoto": "Xoá ảnh",
+    "uploading": "Đang tải…",
+    "uploadError": "Không tải được ảnh",
+    "yes": "Có",
+    "no": "Không",
+    "request": {
+      "ownerTitle": "Duyệt yêu cầu trả phòng",
+      "ownerBody": "Đồng ý để hẹn ngày bàn giao, hoặc từ chối kèm lý do.",
+      "shortNoticeHint": "Người thuê báo trước {days} ngày, ít hơn 30 ngày theo hợp đồng. Bạn vẫn có thể đồng ý; khoản mất cọc (nếu có) được ghi ở bảng trừ cọc.",
+      "notePlaceholder": "Lời nhắn cho người thuê (bắt buộc khi từ chối)",
+      "reject": "Từ chối",
+      "accept": "Đồng ý trả phòng",
+      "rejectNeedsNote": "Nhập lý do (ít nhất 5 ký tự) trước khi từ chối.",
+      "waitingTitle": "Đang chờ chủ trọ duyệt",
+      "waitingBody": "Chủ trọ nhận được thông báo và sẽ hẹn ngày bàn giao với bạn.",
+      "withdraw": "Rút yêu cầu, tiếp tục ở",
+      "doneTitle": "Đã thống nhất ngày trả phòng",
+      "acceptedBody": "Chủ trọ đã đồng ý. Hai bên gặp nhau đúng ngày để bàn giao phòng.",
+      "byOwnerBody": "Chủ trọ đã thông báo chấm dứt hợp đồng."
+    },
+    "handover": {
+      "ownerTitle": "Biên bản bàn giao phòng",
+      "ownerBody": "Kiểm tra từng tài sản cùng người thuê, chụp ảnh chỗ hư hỏng, ghi chỉ số điện nước cuối. Lưu biên bản sẽ kết thúc hợp đồng và trả phòng về trạng thái trống.",
+      "date": "Ngày bàn giao",
+      "electricity": "Chỉ số điện cuối",
+      "water": "Chỉ số nước cuối",
+      "lastReading": "Lần chốt trước: {value}",
+      "meterNote": "Chỉ số điện nước hiện nhập tay; khi có đồng hồ IoT, HeyRoom sẽ tự điền.",
+      "itemName": "Tên tài sản",
+      "itemNote": "Mô tả hư hỏng / thiếu",
+      "removeItem": "Xoá dòng",
+      "addItem": "Thêm tài sản",
+      "addPhoto": "Thêm ảnh",
+      "roomPhotos": "Ảnh tổng thể phòng khi bàn giao",
+      "keysReturned": "Người thuê đã trả đủ chìa khoá",
+      "keys": "Trả chìa khoá",
+      "notePlaceholder": "Ghi chú thêm (không bắt buộc)",
+      "submit": "Lưu biên bản & kết thúc hợp đồng",
+      "conditions": {
+        "OK": "Tốt",
+        "DAMAGED": "Hư hỏng",
+        "MISSING": "Thiếu"
       },
-      "residentInfo": "Thông tin cư dân",
-      "resident": {
-        "fullName": "Họ tên",
-        "email": "Email",
-        "phone": "SĐT",
-        "idCard": "CCCD",
-        "status": "Trạng thái cư dân",
-        "statusActive": "Đang hoạt động",
-        "statusInactive": "Không hoạt động",
-        "nationality": "Quốc tịch"
+      "doneTitle": "Đã bàn giao ngày {date}",
+      "waitingTitle": "Chờ bàn giao phòng",
+      "waitingBody": "Hẹn chủ trọ ngày {date} để kiểm tra phòng và trả chìa khoá."
+    },
+    "statement": {
+      "ownerTitle": "Bảng trừ cọc",
+      "ownerBody": "Hoá đơn chưa thanh toán được trừ tự động. Thêm các khoản khác (điện nước cuối kỳ, tiền thuê ngày lẻ, hư hỏng có ảnh, vệ sinh). Người thuê có 3 ngày để xác nhận hoặc khiếu nại; quá hạn coi như đồng ý.",
+      "deposit": "Tiền cọc",
+      "unpaid": "Hoá đơn chưa thanh toán",
+      "unpaidAuto": "Hoá đơn chưa thanh toán ({count})",
+      "forfeitHint": "Người thuê trả trước hạn hợp đồng và báo trước dưới 30 ngày. Theo hợp đồng, bạn có thể giữ tiền cọc.",
+      "forfeitLabel": "Mất cọc do trả phòng trước hạn, báo trước dưới 30 ngày",
+      "addForfeit": "Áp dụng mất cọc",
+      "utilityHint": "Gợi ý: điện {electricity} ₫/kWh × (chỉ số cuối {eFinal} − lần chốt trước {eLast}); nước {water} ₫/m³ × ({wFinal} − {wLast}).",
+      "type": "Loại",
+      "label": "Nội dung",
+      "labelPlaceholder": "Ví dụ: Tiền điện 12/2026",
+      "amount": "Số tiền",
+      "remove": "Xoá dòng",
+      "damagePhoto": "Ảnh hư hỏng (bắt buộc)",
+      "addLine": "Thêm khoản trừ",
+      "notePlaceholder": "Ghi chú cho người thuê (không bắt buộc)",
+      "refund": "Hoàn lại cho người thuê",
+      "owes": "Người thuê còn phải trả",
+      "send": "Gửi bảng trừ cọc",
+      "types": {
+        "UNPAID_BILLS": "Hoá đơn còn nợ",
+        "UTILITY": "Điện nước cuối kỳ",
+        "RENT": "Tiền thuê",
+        "DAMAGE": "Hư hỏng",
+        "CLEANING": "Vệ sinh",
+        "FORFEIT": "Mất cọc",
+        "OTHER": "Khác"
       },
-      "requestInfo": "Thông tin yêu cầu",
-      "reason": "Lý do",
-      "note": "Ghi chú",
-      "requestedDate": "Ngày dự kiến trả",
-      "actualDate": "Ngày trả thực tế",
-      "adminNote": "Ghi chú admin",
-      "staysTitle": "Vị trí ({count} nơi ở)",
-      "stay": {
-        "building": "Tòa nhà",
-        "apartment": "Căn hộ",
-        "room": "Phòng",
-        "bed": "Giường",
-        "moveIn": "Ngày vào",
-        "moveOut": "Ngày ra"
-      },
-      "residenceRecordTitle": "Hồ sơ cư trú",
-      "residenceRecord": {
-        "code": "Mã hồ sơ",
-        "status": "Trạng thái"
-      },
-      "contractsTitle": "Hợp đồng ({count})",
-      "contract": {
-        "number": "Số hợp đồng",
-        "name": "Tên hợp đồng",
-        "type": "Loại",
-        "rent": "Tiền thuê",
-        "deposit": "Tiền cọc",
-        "status": "Trạng thái"
-      },
-      "actions": {
-        "title": "Hành động duyệt",
-        "approve": "Chấp nhận",
-        "reject": "Từ chối",
-        "adminNoteOptional": "Ghi chú admin (tùy chọn)",
-        "approveNotePlaceholder": "VD: Đã hoàn tất bàn giao phòng và chìa khóa",
-        "actualMoveOut": "Thời điểm trả thực tế (tùy chọn)",
-        "confirmApprove": "Xác nhận chấp nhận",
-        "rejectReason": "Lý do từ chối",
-        "rejectNotePlaceholder": "VD: Cư dân chưa hoàn tất nghĩa vụ thanh toán",
-        "confirmReject": "Xác nhận từ chối",
-        "cancel": "Hủy"
-      },
-      "messages": {
-        "approveSuccess": "Chấp nhận trả phòng thành công",
-        "approveError": "Có lỗi xảy ra khi chấp nhận trả phòng",
-        "rejectSuccess": "Từ chối trả phòng thành công",
-        "rejectError": "Có lỗi xảy ra khi từ chối trả phòng",
-        "rejectReasonRequired": "Lý do từ chối là bắt buộc"
-      }
-    }
+      "disputeFrom": "Người thuê khiếu nại:",
+      "waitingTitle": "Chờ chủ trọ gửi bảng trừ cọc",
+      "waitingBody": "Chủ trọ đang tổng hợp các khoản. Bạn sẽ có 3 ngày để xem và xác nhận.",
+      "title": "Bảng trừ cọc",
+      "dueBody": "Xác nhận hoặc khiếu nại trước {time}. Quá hạn, bảng trừ cọc được coi là bạn đã đồng ý.",
+      "autoAccepted": "Quá 3 ngày không phản hồi nên bảng trừ cọc được coi là đã đồng ý.",
+      "disputedBody": "Người thuê đã khiếu nại; chủ trọ đang xem lại.",
+      "acceptedBody": "Người thuê đã đồng ý bảng trừ cọc.",
+      "replyPlaceholder": "Ghi chú hoặc khoản bạn không đồng ý (bắt buộc khi khiếu nại)",
+      "dispute": "Khiếu nại",
+      "accept": "Đồng ý",
+      "disputeNeedsNote": "Ghi rõ khoản không đồng ý (ít nhất 5 ký tự)."
+    },
+    "done": {
+      "title": "Trả phòng hoàn tất",
+      "body": "Hoàn tất ngày {date}. Tiền cọc hoàn lại: {amount}.",
+      "owes": "Người thuê còn nợ {amount} sau khi trừ cọc."
+    },
+    "refundsTitle": "Hoàn cọc khi trả phòng",
+    "refundsEmpty": "Chưa có khoản hoàn cọc nào."
   },
   "rentals": {
     "progress": "Đã hoàn thành {done}/{total} bước",
@@ -498,9 +586,9 @@
       "PAYMENT": {
         "label": "Thanh toán",
         "owner": {
-          "todo": "Sắp có.",
-          "waiting": "Sắp có.",
-          "done": "Đã thanh toán."
+          "todo": "Gửi khoản cọc + tiền thuê tháng đầu và xác nhận khi nhận được tiền.",
+          "waiting": "Đang chờ người thuê thanh toán.",
+          "done": "Đã thu khoản nhận phòng."
         }
       },
       "MOVE_IN": {
@@ -620,7 +708,9 @@
     },
     "payment": {
       "title": "Thanh toán cọc và tháng đầu — sắp có",
-      "description": "Bước thanh toán (đặt cọc, tiền thuê tháng đầu) sẽ được bổ sung trong bản cập nhật tới. Hiện chưa chặn việc nhận phòng."
+      "description": "Bước thanh toán (đặt cọc, tiền thuê tháng đầu) sẽ được bổ sung trong bản cập nhật tới. Hiện chưa chặn việc nhận phòng.",
+      "notYet": "Bước thanh toán mở sau khi hai bên ký hợp đồng.",
+      "legacy": "Hợp đồng đã kích hoạt trước khi có bước thanh toán trên HeyRoom."
     },
     "moveIn": {
       "activatedToast": "Đã kích hoạt hợp đồng. Người thuê đã có Không gian người thuê.",
@@ -629,7 +719,9 @@
       "reqStart": "Đến ngày bắt đầu thuê ({date})",
       "reqId": "Có ảnh CCCD/hộ chiếu (người thuê quét trong Thông tin pháp lý)",
       "idHint": "Nếu người thuê chưa quét CCCD, bạn có thể tải ảnh lên hồ sơ trong mục Người thuê.",
-      "activate": "Bàn giao phòng & kích hoạt hợp đồng"
+      "activate": "Bàn giao phòng & kích hoạt hợp đồng",
+      "reqPayment": "Đã thu đủ khoản nhận phòng (cọc + tiền thuê tháng đầu)",
+      "reqPaymentDeferred": "Cho nhận phòng trước, thu sau (đã ghi lý do)"
     },
     "completed": {
       "title": "Quy trình thuê đã hoàn tất",
@@ -702,6 +794,9 @@
         "workspace": "Vào Không gian người thuê",
         "waiting": "Chủ trọ sẽ bàn giao phòng và kích hoạt hợp đồng từ ngày {date}.",
         "ended": "Hợp đồng thuê này đã kết thúc. Bạn vẫn xem và in lại được bản hợp đồng."
+      },
+      "payment": {
+        "done": "Khoản thanh toán khi nhận phòng đã hoàn tất."
       }
     },
     "details": {

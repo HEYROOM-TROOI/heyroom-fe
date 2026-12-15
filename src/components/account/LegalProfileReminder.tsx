@@ -19,7 +19,9 @@ export function LegalProfileReminder() {
   const pathname = usePathname();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isHydrated = useAuthStore((state) => state.isHydrated);
-  const legal = useLegalProfile(isHydrated && isAuthenticated);
+  // Platform admins never sign rental contracts: no reminder for them.
+  const isAdmin = useAuthStore((state) => state.user?.roles?.includes("admin") ?? false);
+  const legal = useLegalProfile(isHydrated && isAuthenticated && !isAdmin);
   const incomplete = legal.data?.data ? !legal.data.data.complete : false;
   const onLegalPage = pathname.startsWith("/account/legal");
 

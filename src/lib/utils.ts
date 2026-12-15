@@ -62,3 +62,10 @@ export function getInitials(name: string): string {
     .map((w) => w[0].toUpperCase())
     .join("");
 }
+
+/** Vietnamese order "Họ Tên" (last_name = họ, first_name = tên), same as the BE contract/rental documents. */
+export function personName(
+  person?: { first_name?: string | null; last_name?: string | null } | null,
+): string {
+  return [person?.last_name, person?.first_name].filter(Boolean).join(" ").trim();
+}

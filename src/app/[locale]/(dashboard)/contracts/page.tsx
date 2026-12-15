@@ -1,5 +1,6 @@
 "use client";
 
+import { personName } from "@/lib/utils";
 import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
@@ -1066,10 +1067,7 @@ export default function ContractsPage() {
         (ownerDirectory.data?.data?.rows ?? []).map((owner) => [
           owner.user_id,
           {
-            name:
-              [owner.first_name, owner.last_name].filter(Boolean).join(" ") ||
-              owner.username ||
-              t("contracts.page.ownerUnnamed"),
+            name: personName(owner) || owner.username || t("contracts.page.ownerUnnamed"),
             email: owner.email,
           },
         ]),

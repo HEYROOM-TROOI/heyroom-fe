@@ -16,7 +16,8 @@
     "collapseAria": "Collapse sidebar",
     "pendingBadgeAria": "{label}, {count} pending requests",
     "pendingBadgeTitle": "{label}: {count} pending requests",
-    "adminPill": "Administrator"
+    "adminPill": "Administrator",
+    "homeAria": "Go to HeyRoom home"
   },
   "items": {
     "overview": "Overview",
@@ -38,16 +39,20 @@
     "contractTypes": "Contract types",
     "contractTemplates": "Templates & contract types",
     "contractVault": "Contract vault",
-    "roomCheckoutRequests": "Room checkout requests",
-    "roomCheckoutHistory": "Room checkout history",
+    "roomCheckoutRequests": "Move-out & refund",
+    "roomCheckoutHistory": "Move-out & refund",
     "properties": "Rental properties",
     "propertyListings": "Listing promotion",
     "trash": "Trash",
     "bills": "Bills",
     "billsTenantOwner": "Tenant → Owner rent bills",
-    "payments": "Payment transactions",
-    "paymentReports": "Rent payment reports",
+    "payments": "Payment ledger",
+    "paymentReports": "Rent payment ledger",
     "paymentReminders": "Payment reminder settings",
+    "paymentAccounts": "Payout accounts",
+    "subscription": "Plan",
+    "servicePlans": "Plans & revenue",
+    "billingSettings": "Billing settings",
     "incidents": "All incidents",
     "incidentTypes": "Incident types",
     "incidentsShort": "Incidents",
@@ -75,7 +80,11 @@
     "ownerSupport": "Owner support",
     "supportCases": "Support cases",
     "supportChat": "Support chat",
-    "postManagement": "All posts"
+    "postManagement": "All posts",
+    "customersGroup": "Tenants",
+    "rentalProcesses": "Requests & rental process",
+    "contractsGroup": "Contracts",
+    "platformFinance": "Cash flow & SePay"
   },
   "unavailable": {
     "label": "Not available yet",

@@ -4,6 +4,7 @@ import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { PROPERTY_TYPE_LABEL_KEYS } from "@/components/public-site/PublicListingCard";
 import {
   ArrowLeft,
   CalendarDays,
@@ -24,6 +25,7 @@ import { sortPublicListingRooms } from "@/lib/public-listing-room";
 import { useFormat } from "@/lib/i18n/use-format";
 import { formatPublicListingAddress } from "@/lib/public-listing-location";
 import { Link } from "@/i18n/navigation";
+import { ListingOwnerCard } from "@/components/public-site/ListingOwnerCard";
 
 const ListingInquiryForm = dynamic(
   () =>
@@ -52,6 +54,7 @@ export function LiveListingDetail({
   initialListing?: PublicProperty;
 }) {
   const t = useTranslations("public.listingDetail");
+  const tCard = useTranslations("public.listingCard");
   const fmt = useFormat();
   const listingQuery = usePublicListing(slug, initialListing);
   const listing = listingQuery.data?.data;
@@ -240,7 +243,12 @@ export function LiveListingDetail({
                 )}
                 <dl className="mt-6 grid grid-cols-2 gap-px border border-[#e8e2d8] bg-[#e8e2d8] sm:grid-cols-3">
                   {[
-                    [t("infoType"), listing.property_type],
+                    [
+                      t("infoType"),
+                      tCard(
+                        PROPERTY_TYPE_LABEL_KEYS[listing.property_type] ?? "propertyTypeOther",
+                      ),
+                    ],
                     [t("infoArea"), listing.district ?? listing.city],
                     [t("infoRooms"), String(listing.rooms.length)],
                     ...(listing.available_from
@@ -348,9 +356,15 @@ export function LiveListingDetail({
                 <Clock3 className="size-5 text-[#123b70]" />
               </div>
               <p className="mt-3 text-sm leading-6 text-slate-600">{t("contactIntro")}</p>
-              <div className="mt-5 border-y border-slate-200 py-4 text-sm text-slate-500">
-                {t("contactPrivacy")}
-              </div>
+              {listing.owner ? (
+                <div className="mt-5">
+                  <ListingOwnerCard slug={slug} owner={listing.owner} />
+                </div>
+              ) : (
+                <div className="mt-5 border-y border-slate-200 py-4 text-sm text-slate-500">
+                  {t("contactPrivacy")}
+                </div>
+              )}
               <a
                 href="#gui-yeu-cau"
                 className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#123b70] px-4 py-3 text-sm font-semibold text-white hover:bg-[#0d2f5b]"

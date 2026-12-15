@@ -305,7 +305,8 @@
     "pushDeniedHint": "Quyền thông báo đang bị chặn trong trình duyệt. Mở cài đặt trang web để cấp lại.",
     "pushNotConfigured": "Chưa cấu hình thông báo đẩy",
     "pushSubscriptionPending": "Đã cấp quyền trình duyệt nhưng subscription chưa tạo — thử lại sau vài giây",
-    "pushRegisterFailed": "Chưa đăng ký được thiết bị với máy chủ — Push có thể chưa nhận; thử lại"
+    "pushRegisterFailed": "Chưa đăng ký được thiết bị với máy chủ — Push có thể chưa nhận; thử lại",
+    "openAriaUnread": "Mở hộp thông báo, {count} thông báo chưa đọc"
   },
   "platform": {
     "description": "Thông báo nền tảng gửi theo nhóm vai trò — tách khỏi khu vực gửi của Chủ trọ",

@@ -20,6 +20,10 @@ import type { MapAddressPlace } from "@/lib/api/map-address";
 import { useAddressKitCommunes, useAddressKitProvinces } from "@/lib/hooks/use-address-kit";
 import { matchAddressOption } from "@/lib/maps/address-options";
 import { useInvalidate } from "@/lib/query";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@/i18n/navigation";
+import { SUBSCRIPTION_QUERY_KEY, getMySubscription } from "@/lib/api/owner-applications";
+import { useAuthStore } from "@/lib/stores";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/utils/toast";
 import {
@@ -120,6 +124,14 @@ export function RentalSetupForm() {
     control,
     formState: { errors, isSubmitting },
   } = form;
+  // Plan room limit: warn before creating rooms the server would refuse (owners only).
+  const isOwner = useAuthStore((state) => state.user?.roles?.includes("owner") ?? false);
+  const subscription = useQuery({
+    queryKey: SUBSCRIPTION_QUERY_KEY,
+    queryFn: getMySubscription,
+    enabled: isOwner,
+  });
+  const quota = subscription.data?.data?.current;
   const floorCount = useWatch({ control, name: "floorCount" });
   const roomCountsByFloor = useWatch({ control, name: "roomCountsByFloor" });
   const roomCount = useWatch({ control, name: "roomCount" });
@@ -626,12 +638,27 @@ export function RentalSetupForm() {
         </CardContent>
       </Card>
 
+      {quota && estimatedRooms > quota.room_limit - quota.rooms_used && (
+        <p
+          role="alert"
+          className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
+        >
+          {t("create.quotaExceeded", {
+            left: Math.max(0, quota.room_limit - quota.rooms_used),
+            limit: quota.room_limit,
+          })}{" "}
+          <Link href="/subscription" className="font-semibold underline">
+            {t("create.quotaUpgrade")}
+          </Link>
+        </p>
+      )}
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" onClick={() => router.push("/properties")}>
           {t("common.cancel")}
         </Button>
         <Button
           type="submit"
+          disabled={Boolean(quota && estimatedRooms > quota.room_limit - quota.rooms_used)}
           loading={isSubmitting || propertyMutation.isPending || buildingMutation.isPending}
         >
           {t("create.submit")}

@@ -169,19 +169,19 @@ export default function RegisterPage() {
           <form onSubmit={handleSubmit(onSubmit)} className="mt-9 space-y-5" noValidate>
             <div className="grid gap-5 sm:grid-cols-2">
               <Input
-                label={t("firstNameLabel")}
-                autoComplete="given-name"
-                placeholder={t("firstNamePlaceholder")}
-                error={errors.firstName?.message}
-                leftElement={<UserRound className="size-4" />}
-                {...register("firstName")}
-              />
-              <Input
                 label={t("lastNameLabel")}
                 autoComplete="family-name"
                 placeholder={t("lastNamePlaceholder")}
                 error={errors.lastName?.message}
+                leftElement={<UserRound className="size-4" />}
                 {...register("lastName")}
+              />
+              <Input
+                label={t("firstNameLabel")}
+                autoComplete="given-name"
+                placeholder={t("firstNamePlaceholder")}
+                error={errors.firstName?.message}
+                {...register("firstName")}
               />
             </div>
             <Input

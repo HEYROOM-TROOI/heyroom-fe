@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { useFormat } from "@/lib/i18n/use-format";
 import { useQueryClient } from "@tanstack/react-query";
 import { Bell, BellRing, CheckCheck } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
@@ -18,21 +19,26 @@ import { useInvalidate } from "@/lib/query/invalidate";
 import { currentPushPermission, enableWebPush, isPushConfigured } from "@/lib/onesignal";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-
-const TIME_OPTIONS: Intl.DateTimeFormatOptions = {
-  hour: "2-digit",
-  minute: "2-digit",
-  day: "2-digit",
-  month: "2-digit",
-};
+import { cn } from "@/lib/utils";
 
 /**
  * Dashboard notification bell (Task 43 §7.2): unread badge from the API,
  * recent in-app receipts, mark-read (single + all) and an explicit web-push
  * opt-in action — the native permission prompt only opens after this click.
  */
-export function NotificationBell() {
+export function NotificationBell({
+  tone = "dashboard",
+  viewAllHref = "/notifications",
+  viewAllLabel,
+}: {
+  /** "light"/"dark": public site header over a photo / on white. */
+  tone?: "dashboard" | "light" | "dark";
+  viewAllHref?: string;
+  viewAllLabel?: string;
+} = {}) {
   const t = useTranslations("notifications.bell");
+  // Same "HH:mm dd/MM/yyyy" as the rest of the app, in the UI language (not the browser default).
+  const fmt = useFormat();
   const tRoot = useTranslations("notifications");
   const router = useRouter();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -42,7 +48,14 @@ export function NotificationBell() {
   const [pushState, setPushState] = useState<"idle" | "requesting">("idle");
 
   const { data: unreadData } = useGetUnreadNotificationCount({
-    query: { enabled: isAuthenticated, refetchInterval: 60_000 },
+    // 15 s while the tab is visible (TanStack pauses intervals in background
+    // tabs) plus a refetch when the user comes back to the tab.
+    query: {
+      enabled: isAuthenticated,
+      refetchInterval: 15_000,
+      refetchIntervalInBackground: false,
+      refetchOnWindowFocus: true,
+    },
   });
   const { data: inboxData, isLoading } = useGetNotifications(
     { page: 1, pageSize: 6 },
@@ -130,15 +143,38 @@ export function NotificationBell() {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button
-          aria-label={t("openAria")}
-          className="relative flex h-10 w-10 items-center justify-center rounded-lg border transition-colors"
-          style={{ color: "var(--text-muted)", borderColor: "var(--border)" }}
+          type="button"
+          aria-label={
+            unreadCount > 0 ? t("openAriaUnread", { count: unreadCount }) : t("openAria")
+          }
+          className={cn(
+            "relative flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
+            tone === "dashboard" && "h-10 w-10 rounded-lg border",
+            tone === "dark" &&
+              "size-11 rounded-full text-slate-700 hover:bg-slate-100 hover:text-[#123b70] focus-visible:outline-[#123b70]",
+            tone === "light" &&
+              "size-11 rounded-full text-white hover:bg-white/10 focus-visible:outline-white",
+          )}
+          style={
+            tone === "dashboard"
+              ? { color: "var(--text-muted)", borderColor: "var(--border)" }
+              : undefined
+          }
         >
           <Bell className="h-5 w-5" />
           {unreadCount > 0 && (
             <span
-              className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-semibold text-white"
-              style={{ background: "var(--danger)" }}
+              className={cn(
+                "absolute flex items-center justify-center rounded-full px-1 text-[10px] font-semibold text-white",
+                tone === "dashboard"
+                  ? "-top-1.5 -right-1.5 h-5 min-w-5"
+                  : "h-[18px] min-w-[18px] ring-2 ring-white",
+              )}
+              style={{
+                background: "var(--danger, #dc2626)",
+                // Public header: sit on the bell's top-right corner.
+                ...(tone === "dashboard" ? {} : { top: 6, left: 23 }),
+              }}
             >
               {unreadCount > 99 ? "99+" : unreadCount}
             </span>
@@ -214,7 +250,7 @@ export function NotificationBell() {
                   </span>
                 )}
                 <span className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                  {new Date(item.created_at).toLocaleString(undefined, TIME_OPTIONS)}
+                  {fmt.dateTime(item.created_at)}
                 </span>
               </button>
             ))
@@ -249,10 +285,10 @@ export function NotificationBell() {
             size="sm"
             onClick={() => {
               setOpen(false);
-              router.push("/notifications");
+              router.push(viewAllHref);
             }}
           >
-            {tRoot("recent.viewAll")}
+            {viewAllLabel ?? tRoot("recent.viewAll")}
           </Button>
         </div>
       </PopoverContent>

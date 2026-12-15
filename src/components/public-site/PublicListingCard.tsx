@@ -11,7 +11,7 @@ import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 
 /** Raw API property_type values → catalog label keys (vi source of truth). */
-const PROPERTY_TYPE_LABEL_KEYS: Record<string, string> = {
+export const PROPERTY_TYPE_LABEL_KEYS: Record<string, string> = {
   DORM: "propertyTypeDorm",
   MINI_APARTMENT: "propertyTypeMiniApartment",
   HOUSE: "propertyTypeHouse",

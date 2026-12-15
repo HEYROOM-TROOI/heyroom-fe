@@ -117,6 +117,15 @@ body {
   overflow-x: hidden;
 }
 
+/* The 100% height turns body into a scroll box; printing would clip to one viewport. */
+@media print {
+  html,
+  body {
+    height: auto;
+    overflow: visible;
+  }
+}
+
 @theme inline {
   --font-heading: var(--font-geist-sans);
   --font-sans: var(--font-geist-sans);
@@ -206,3 +215,6 @@ body {
     @apply font-sans;
   }
 }
+
+/* Turbopack dev re-runs Tailwind only when this file changes: if new utility
+   classes do not show up in `pnpm dev`, edit this comment (or clear .next). */

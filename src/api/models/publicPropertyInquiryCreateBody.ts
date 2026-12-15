@@ -18,6 +18,12 @@ export interface PublicPropertyInquiryCreateBody {
    */
   contact_phone: string;
   preferred_at?: string;
+  move_in_date?: string;
+  /**
+   * @minimum 1
+   * @maximum 20
+   */
+  occupant_count?: number;
   /**
    * @maxLength 3000
    * @nullable

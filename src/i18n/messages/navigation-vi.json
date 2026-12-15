@@ -16,7 +16,8 @@
     "collapseAria": "Thu gọn sidebar",
     "pendingBadgeAria": "{label}, {count} yêu cầu chờ xử lý",
     "pendingBadgeTitle": "{label}: {count} yêu cầu chờ xử lý",
-    "adminPill": "Quản trị viên"
+    "adminPill": "Quản trị viên",
+    "homeAria": "Về trang chủ HeyRoom"
   },
   "items": {
     "overview": "Tổng quan",
@@ -38,16 +39,20 @@
     "contractTypes": "Loại hợp đồng",
     "contractTemplates": "Mẫu & loại hợp đồng",
     "contractVault": "Kho hợp đồng",
-    "roomCheckoutRequests": "Yêu cầu trả phòng",
-    "roomCheckoutHistory": "Lịch sử trả phòng",
+    "roomCheckoutRequests": "Trả phòng & hoàn cọc",
+    "roomCheckoutHistory": "Trả phòng & hoàn cọc",
     "properties": "Danh sách nơi cho thuê",
     "propertyListings": "Quảng bá địa điểm",
     "trash": "Mục đã xóa",
     "bills": "Danh sách hóa đơn",
     "billsTenantOwner": "Hóa đơn thuê Tenant → Owner",
-    "payments": "Giao dịch thanh toán",
-    "paymentReports": "Báo thanh toán tiền thuê",
+    "payments": "Sổ thu",
+    "paymentReports": "Sổ thu tiền thuê",
     "paymentReminders": "Cài đặt nhắc nợ",
+    "paymentAccounts": "Tài khoản nhận tiền",
+    "subscription": "Gói dịch vụ",
+    "servicePlans": "Gói & doanh thu HeyRoom",
+    "billingSettings": "Thiết lập thu phí",
     "incidents": "Tất cả sự cố",
     "incidentTypes": "Loại sự cố",
     "incidentsShort": "Sự cố",
@@ -75,7 +80,11 @@
     "ownerSupport": "Hỗ trợ chủ trọ",
     "supportCases": "Ca hỗ trợ",
     "supportChat": "Chat hỗ trợ",
-    "postManagement": "Tất cả bài viết"
+    "postManagement": "Tất cả bài viết",
+    "customersGroup": "Khách thuê",
+    "rentalProcesses": "Yêu cầu & quy trình thuê",
+    "contractsGroup": "Hợp đồng",
+    "platformFinance": "Dòng tiền & SePay"
   },
   "unavailable": {
     "label": "Chưa khả dụng",

@@ -1,5 +1,6 @@
 "use client";
 
+import { personName } from "@/lib/utils";
 import { useState, useMemo } from "react";
 import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { Search, UserPlus, Loader2 } from "lucide-react";
@@ -161,10 +162,7 @@ export default function AccountsPage() {
           id: ur.id,
           user_id: ur.user_id,
           role_id: ur.role_id,
-          userName:
-            [user?.first_name, user?.last_name].filter(Boolean).join(" ") ||
-            user?.email ||
-            ur.user_id,
+          userName: personName(user) || user?.email || ur.user_id,
           userEmail: user?.email || "-",
           roleName: role?.name || ur.role_id,
           status: user?.status || "unknown",
@@ -193,7 +191,7 @@ export default function AccountsPage() {
     () =>
       users.map((u) => ({
         value: u.id,
-        label: [u.first_name, u.last_name].filter(Boolean).join(" ") || u.username || u.email,
+        label: personName(u) || u.username || u.email,
       })),
     [users],
   );

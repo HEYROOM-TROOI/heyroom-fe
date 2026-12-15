@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { mainInstance } from "@/api/mutator/custom-instance";
 
 export interface AccountProfile {
@@ -56,6 +57,66 @@ export function confirmEmailChange(data: { code: string }) {
   return mainInstance<ApiEnvelope<{ success: boolean; sessions_revoked: boolean }>>({
     url: "/api/v1/auth/profile/email-change/confirm",
     method: "POST",
+    data,
+  });
+}
+
+export type LegalGender = "MALE" | "FEMALE" | "OTHER";
+
+/** Identity printed on and signed into contracts (self-declared, shared by owner and tenant). */
+export interface LegalProfile {
+  saved: boolean;
+  complete: boolean;
+  missing_fields: string[];
+  full_name: string | null;
+  date_of_birth: string | null;
+  gender: LegalGender | null;
+  id_number: string | null;
+  id_issued_date: string | null;
+  id_issued_place: string | null;
+  permanent_address: string | null;
+  phone: string | null;
+  signature_image: string | null;
+  signature_updated_at: string | null;
+  id_front_file_id: string | null;
+  id_back_file_id: string | null;
+  id_source: "QR_SCAN" | "MANUAL" | null;
+  updated_at: string | null;
+}
+
+export interface LegalProfileInput {
+  full_name: string;
+  date_of_birth: string;
+  gender: LegalGender;
+  id_number: string;
+  id_issued_date: string;
+  id_issued_place: string;
+  permanent_address: string;
+  phone: string;
+  signature_image?: string | null;
+  id_front_file_id?: string | null;
+  id_back_file_id?: string | null;
+  id_source?: "QR_SCAN" | "MANUAL";
+}
+
+export const LEGAL_PROFILE_QUERY_KEY = ["/api/v1/auth/profile/legal"];
+
+export function useLegalProfile(enabled = true) {
+  return useQuery({
+    queryKey: LEGAL_PROFILE_QUERY_KEY,
+    queryFn: () =>
+      mainInstance<ApiEnvelope<LegalProfile>>({
+        url: "/api/v1/auth/profile/legal",
+        method: "GET",
+      }),
+    enabled,
+  });
+}
+
+export function updateLegalProfile(data: LegalProfileInput) {
+  return mainInstance<ApiEnvelope<LegalProfile>>({
+    url: "/api/v1/auth/profile/legal",
+    method: "PUT",
     data,
   });
 }

@@ -353,7 +353,39 @@
       "panelInquiries": "Rental inquiries by status",
       "inquiriesOldest": "Oldest pending inquiry since {date}",
       "panelListings": "Listings by status",
-      "listingsPublishedWithoutRoom": "Published listings without a rentable room"
+      "listingsPublishedWithoutRoom": "Published listings without a rentable room",
+      "v2": {
+        "newThisMonth": "{count} new this month",
+        "collectionRate": "{rate}% of issued collected",
+        "vsLastMonth": "vs last month",
+        "platformRevenue": "HeyRoom revenue",
+        "platformRevenueSub": "Plan fees this month · 6 months {total}",
+        "trendSubtitle": "Rent issued vs collected over 6 months (paid directly to landlords)",
+        "issued": "Issued",
+        "collected": "Collected",
+        "roomsTitle": "Room status",
+        "roomsSubtitle": "{total} rooms on the platform",
+        "occupied": "occupied",
+        "room": {
+          "occupied": "Occupied",
+          "reserved": "Reserved",
+          "maintenance": "Maintenance",
+          "vacant": "Vacant"
+        },
+        "growthTitle": "Platform growth",
+        "growthSubtitle": "New sign-ups, owners and leases per month",
+        "growth": {
+          "new_users": "New users",
+          "new_owners": "New owners",
+          "new_contracts": "New leases"
+        },
+        "plansTitle": "Owner plans",
+        "plansSubtitle": "{count} owners on a plan",
+        "revenue6m": "Plan revenue, 6 months",
+        "queueSubtitle": "{count} queues need action",
+        "marketTitle": "Marketplace",
+        "marketSubtitle": "{count} rental requests"
+      }
     },
     "tenantPanel": {
       "loadingLabel": "Loading your rental information",
@@ -484,7 +516,9 @@
         "notifications": "Notifications",
         "unread": "{count} unread",
         "notificationsEmpty": "View inbox",
-        "repair": "Report a repair"
+        "repair": "Report a repair",
+        "moveOut": "Move out",
+        "moveOutHint": "Give notice, track your refund"
       }
     },
     "portfolio": {
@@ -569,6 +603,30 @@
       "morning": "Good morning, {name}",
       "afternoon": "Good afternoon, {name}",
       "evening": "Good evening, {name}"
+    },
+    "ownerOnboarding": {
+      "title": "Finish your landlord setup",
+      "subtitle": "Complete these steps so tenants can find your rooms, sign and pay straight into your account.",
+      "progress": "{done}/{total} done",
+      "done": "Done",
+      "steps": {
+        "legal": {
+          "title": "Legal profile",
+          "body": "Name, ID card and permanent address — filled into every contract you sign."
+        },
+        "property": {
+          "title": "Property and rooms",
+          "body": "Create a row house or building; the room list is generated for you."
+        },
+        "payout": {
+          "title": "Payout account",
+          "body": "Save it once; every charge shows a VietQR code to the tenant."
+        },
+        "listing": {
+          "title": "Publish a listing",
+          "body": "Put vacant rooms on the search page to receive rental requests."
+        }
+      }
     }
   },
   "accounts": {
@@ -648,38 +706,68 @@
   },
   "ownerApplications": {
     "title": "Landlord applications",
-    "description": "Verify applications before granting the owner role. Approval adds the owner role and does not create properties automatically.",
+    "description": "Check the legal profile, plan, payment and the agreement the applicant signed. Approving countersigns for HeyRoom (Party A), grants landlord access and starts the plan.",
     "refresh": "Refresh",
-    "statusFilters": {
-      "PENDING": "Pending review",
-      "APPROVED": "Approved",
-      "REJECTED": "Rejected",
-      "all": "All"
-    },
     "statuses": {
-      "PENDING": "Pending",
+      "DRAFT": "Drafting",
+      "AWAITING_PAYMENT": "Awaiting payment",
+      "PENDING": "To review",
       "APPROVED": "Approved",
       "REJECTED": "Rejected",
       "WITHDRAWN": "Withdrawn"
     },
+    "agreementStatus": {
+      "PENDING_OWNER": "Awaiting applicant",
+      "SIGNED_BY_OWNER": "Signed by applicant",
+      "EXECUTED": "In effect",
+      "CANCELLED": "Cancelled"
+    },
+    "paymentStatus": {
+      "PENDING": "Awaiting transfer",
+      "PAID": "Received",
+      "CANCELLED": "Cancelled",
+      "REFUND_REQUIRED": "Refund due",
+      "REFUNDED": "Refunded"
+    },
     "emptyTitle": "No applications",
-    "emptyDescription": "Landlord applications will appear here after users submit a registration.",
+    "emptyDescription": "Applications appear here once a user picks a plan and signs the service agreement.",
     "colApplicant": "Applicant",
-    "colContact": "Contact",
-    "colArea": "Area / scale",
-    "colExtraInfo": "Additional information",
+    "colLegal": "Legal",
+    "colPlan": "Plan",
+    "colAgreement": "Agreement",
+    "colPayment": "Payment",
     "colStatus": "Status",
-    "colReview": "Review",
     "fallbackApplicantName": "User",
-    "noCity": "Not provided",
-    "expectedProperties": "{count} properties planned",
-    "unknownScale": "Scale unknown",
-    "notePlaceholder": "Note; required when rejecting",
-    "approve": "Approve",
+    "legalMissing": "Legal incomplete",
+    "rooms": "{count} rooms",
+    "months": "{count, plural, one {# month} other {# months}}",
+    "free": "Free",
+    "review": "Review",
+    "view": "View",
+    "expectedProperties": "{count} expected properties",
+    "notePlaceholder": "Note to the applicant; required when rejecting",
+    "approve": "Approve & sign",
     "reject": "Reject",
-    "alreadyReviewed": "Handled by an administrator",
-    "rejectRequiresNote": "Enter a reason before rejecting the application.",
-    "approveSuccess": "Application approved and owner capability granted.",
-    "rejectSuccess": "Application rejected."
+    "approveHint": "Rejecting a paid application moves the fee to “Refund due” under Plans & revenue.",
+    "rejectRequiresNote": "Enter a reason before rejecting.",
+    "approveSuccess": "Agreement signed, landlord access granted and plan started.",
+    "rejectSuccess": "Application rejected.",
+    "reviewError": "Could not process the application",
+    "loadingAgreement": "Loading the agreement…",
+    "noAgreement": "No plan chosen yet, so no agreement.",
+    "countersignTitle": "Countersign for HeyRoom",
+    "countersignBody": "Your signature goes in the Party A box. The agreement takes effect when you sign; the applicant gets a notification and an email.",
+    "countersignConfirm": "Sign and approve",
+    "detail": {
+      "title": "Review landlord application",
+      "subtitle": "Compare the legal details with the agreement before signing. Every opening of the agreement is logged.",
+      "applicant": "Account",
+      "phone": "Contact phone",
+      "legal": "Name · ID",
+      "area": "Area · scale",
+      "plan": "Plan",
+      "payment": "Payment",
+      "message": "Applicant note"
+    }
   }
 }

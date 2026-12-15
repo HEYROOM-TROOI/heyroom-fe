@@ -42,7 +42,7 @@ const workspaceContent: Record<UserRole, { actions: WorkspaceAction[] }> = {
   owner: {
     actions: [
       { key: "properties", href: "/properties", icon: Building2 },
-      { key: "inquiries", href: "/property-inquiries", icon: MessageCircle },
+      { key: "inquiries", href: "/rentals", icon: MessageCircle },
       { key: "tenants", href: "/tenants", icon: Users },
       { key: "contracts", href: "/contracts", icon: FileText },
       { key: "bills", href: "/bills", icon: CreditCard },

@@ -24,6 +24,7 @@ import { useGetRooms } from "@/api/endpoints/room";
 import type { Room } from "@/api/models/room";
 import { billingQueryKeys, getBillingPayments, getBillingSettings } from "@/lib/api/billing";
 import { workspaceHref } from "@/lib/auth/workspace-routes";
+import { OwnerOnboardingChecklist } from "./OwnerOnboardingChecklist";
 import { useFormat } from "@/lib/i18n/use-format";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
@@ -207,7 +208,7 @@ export function OwnerDashboardPanel() {
       key: "pendingInquiries",
       value: fmt.number(data.actions.pending_inquiries),
       active: data.actions.pending_inquiries > 0,
-      href: dash("/property-inquiries", { status: "PENDING" }),
+      href: dash("/rentals"),
     },
     {
       key: "signedContracts",
@@ -414,6 +415,11 @@ export function OwnerDashboardPanel() {
             </Link>
           </>
         }
+      />
+
+      <OwnerOnboardingChecklist
+        roomCount={roomsQuery.data?.data?.count ?? 0}
+        roomsLoading={roomsQuery.isLoading}
       />
 
       <p className="text-xs text-slate-500">
@@ -863,7 +869,7 @@ export function OwnerDashboardPanel() {
                               ? `${viewing.property_name} · ${viewing.room_name}`
                               : viewing.property_name
                           }
-                          href={dash("/property-inquiries", { status: "ACCEPTED" })}
+                          href={dash("/rentals")}
                         />
                       </li>
                     ))}

@@ -353,7 +353,39 @@
       "panelInquiries": "Yêu cầu thuê theo trạng thái",
       "inquiriesOldest": "Yêu cầu chờ lâu nhất từ {date}",
       "panelListings": "Tin đăng theo trạng thái",
-      "listingsPublishedWithoutRoom": "Tin đã đăng nhưng không còn phòng thuê được"
+      "listingsPublishedWithoutRoom": "Tin đã đăng nhưng không còn phòng thuê được",
+      "v2": {
+        "newThisMonth": "{count} người mới tháng này",
+        "collectionRate": "Đã thu {rate}% số phát hành",
+        "vsLastMonth": "so với tháng trước",
+        "platformRevenue": "Doanh thu HeyRoom",
+        "platformRevenueSub": "Phí gói tháng này · 6 tháng {total}",
+        "trendSubtitle": "Tiền thuê phát hành và đã thu 6 tháng gần nhất (chủ trọ thu trực tiếp)",
+        "issued": "Phát hành",
+        "collected": "Đã thu",
+        "roomsTitle": "Tình trạng phòng",
+        "roomsSubtitle": "Tổng {total} phòng trên nền tảng",
+        "occupied": "lấp đầy",
+        "room": {
+          "occupied": "Đang thuê",
+          "reserved": "Đã giữ chỗ",
+          "maintenance": "Bảo trì",
+          "vacant": "Trống"
+        },
+        "growthTitle": "Tăng trưởng nền tảng",
+        "growthSubtitle": "Đăng ký mới, chủ trọ mới và hợp đồng mới theo tháng",
+        "growth": {
+          "new_users": "Người dùng mới",
+          "new_owners": "Chủ trọ mới",
+          "new_contracts": "Hợp đồng mới"
+        },
+        "plansTitle": "Gói dịch vụ chủ trọ",
+        "plansSubtitle": "{count} chủ trọ đang có gói",
+        "revenue6m": "Doanh thu phí gói 6 tháng",
+        "queueSubtitle": "{count} hàng đợi đang có việc",
+        "marketTitle": "Tìm trọ & tin đăng",
+        "marketSubtitle": "{count} yêu cầu thuê từ khách"
+      }
     },
     "tenantPanel": {
       "loadingLabel": "Đang tải thông tin thuê trọ",
@@ -484,7 +516,9 @@
         "notifications": "Thông báo",
         "unread": "{count} chưa đọc",
         "notificationsEmpty": "Xem hộp thư",
-        "repair": "Báo sửa chữa"
+        "repair": "Báo sửa chữa",
+        "moveOut": "Trả phòng",
+        "moveOutHint": "Báo trả phòng, xem hoàn cọc"
       }
     },
     "portfolio": {
@@ -569,6 +603,30 @@
       "morning": "Chào buổi sáng, {name}",
       "afternoon": "Chào buổi chiều, {name}",
       "evening": "Chào buổi tối, {name}"
+    },
+    "ownerOnboarding": {
+      "title": "Hoàn tất thiết lập chủ trọ",
+      "subtitle": "Làm xong các bước này để người thuê tìm thấy phòng, ký hợp đồng và chuyển tiền thẳng vào tài khoản của bạn.",
+      "progress": "Đã xong {done}/{total}",
+      "done": "Đã xong",
+      "steps": {
+        "legal": {
+          "title": "Thông tin pháp lý",
+          "body": "Họ tên, CCCD, địa chỉ thường trú — tự điền vào hợp đồng bạn ký."
+        },
+        "property": {
+          "title": "Nơi cho thuê và phòng",
+          "body": "Tạo dãy trọ hoặc toà nhà, hệ thống tự lập danh sách phòng."
+        },
+        "payout": {
+          "title": "Tài khoản nhận tiền",
+          "body": "Lưu một lần, mọi khoản thu tự hiện mã VietQR cho người thuê."
+        },
+        "listing": {
+          "title": "Công khai tin cho thuê",
+          "body": "Đưa phòng trống lên trang tìm phòng để nhận yêu cầu thuê."
+        }
+      }
     }
   },
   "accounts": {
@@ -647,39 +705,69 @@
     "propertyActive": "{count} đang hoạt động"
   },
   "ownerApplications": {
-    "title": "Yêu cầu đăng ký chủ trọ",
-    "description": "Xác minh yêu cầu trước khi cấp quyền owner. Duyệt sẽ thêm role owner, không tự tạo tài sản.",
+    "title": "Hồ sơ đăng ký chủ trọ",
+    "description": "Kiểm tra Thông tin pháp lý, gói, thanh toán và hợp đồng dịch vụ chủ trọ đã ký. Duyệt = HeyRoom ký đối ứng (Bên A), mở quyền chủ trọ và kích hoạt gói.",
     "refresh": "Làm mới",
-    "statusFilters": {
-      "PENDING": "Đang chờ duyệt",
-      "APPROVED": "Đã duyệt",
-      "REJECTED": "Đã từ chối",
-      "all": "Tất cả"
-    },
     "statuses": {
-      "PENDING": "Đang chờ",
+      "DRAFT": "Đang soạn",
+      "AWAITING_PAYMENT": "Chờ thanh toán",
+      "PENDING": "Chờ duyệt",
       "APPROVED": "Đã duyệt",
       "REJECTED": "Từ chối",
-      "WITHDRAWN": "Đã rút"
+      "WITHDRAWN": "Đã huỷ"
     },
-    "emptyTitle": "Không có yêu cầu",
-    "emptyDescription": "Yêu cầu chủ trọ sẽ xuất hiện tại đây sau khi người dùng gửi đăng ký.",
+    "agreementStatus": {
+      "PENDING_OWNER": "Chờ chủ trọ ký",
+      "SIGNED_BY_OWNER": "Chủ trọ đã ký",
+      "EXECUTED": "Có hiệu lực",
+      "CANCELLED": "Đã huỷ"
+    },
+    "paymentStatus": {
+      "PENDING": "Chờ chuyển khoản",
+      "PAID": "Đã nhận",
+      "CANCELLED": "Đã huỷ",
+      "REFUND_REQUIRED": "Cần hoàn tiền",
+      "REFUNDED": "Đã hoàn"
+    },
+    "emptyTitle": "Không có hồ sơ",
+    "emptyDescription": "Hồ sơ sẽ hiện ở đây khi người dùng chọn gói và ký hợp đồng dịch vụ.",
     "colApplicant": "Người đăng ký",
-    "colContact": "Liên hệ",
-    "colArea": "Khu vực / quy mô",
-    "colExtraInfo": "Thông tin thêm",
+    "colLegal": "Pháp lý",
+    "colPlan": "Gói",
+    "colAgreement": "Hợp đồng",
+    "colPayment": "Thanh toán",
     "colStatus": "Trạng thái",
-    "colReview": "Xử lý",
     "fallbackApplicantName": "Người dùng",
-    "noCity": "Chưa cung cấp",
-    "expectedProperties": "{count} cơ sở dự kiến",
-    "unknownScale": "Chưa rõ quy mô",
-    "notePlaceholder": "Ghi chú; bắt buộc nếu từ chối",
-    "approve": "Duyệt",
+    "legalMissing": "Chưa đủ pháp lý",
+    "rooms": "{count} phòng",
+    "months": "{count, plural, other {# tháng}}",
+    "free": "Miễn phí",
+    "review": "Xét duyệt",
+    "view": "Xem",
+    "expectedProperties": "{count} nơi cho thuê dự kiến",
+    "notePlaceholder": "Ghi chú cho chủ trọ; bắt buộc khi từ chối",
+    "approve": "Duyệt & ký",
     "reject": "Từ chối",
-    "alreadyReviewed": "Đã xử lý bởi quản trị viên",
-    "rejectRequiresNote": "Nhập lý do trước khi từ chối yêu cầu.",
-    "approveSuccess": "Đã duyệt và cấp quyền chủ trọ.",
-    "rejectSuccess": "Đã từ chối yêu cầu."
+    "approveHint": "Từ chối hồ sơ đã thanh toán sẽ chuyển khoản phí sang trạng thái “Cần hoàn tiền” trong Gói & doanh thu.",
+    "rejectRequiresNote": "Nhập lý do trước khi từ chối.",
+    "approveSuccess": "Đã ký hợp đồng, mở quyền chủ trọ và kích hoạt gói.",
+    "rejectSuccess": "Đã từ chối hồ sơ.",
+    "reviewError": "Không xử lý được hồ sơ",
+    "loadingAgreement": "Đang tải hợp đồng…",
+    "noAgreement": "Người đăng ký chưa chọn gói, chưa có hợp đồng.",
+    "countersignTitle": "Ký đối ứng thay mặt HeyRoom",
+    "countersignBody": "Chữ ký của bạn được đặt ở ô Bên A. Hợp đồng có hiệu lực ngay khi bạn ký; chủ trọ nhận thông báo và email.",
+    "countersignConfirm": "Ký và duyệt",
+    "detail": {
+      "title": "Xét duyệt hồ sơ chủ trọ",
+      "subtitle": "Đối chiếu thông tin pháp lý với hợp đồng trước khi ký. Mỗi lần mở hợp đồng đều được ghi nhật ký.",
+      "applicant": "Tài khoản",
+      "phone": "Điện thoại liên hệ",
+      "legal": "Họ tên · CCCD",
+      "area": "Khu vực · quy mô",
+      "plan": "Gói",
+      "payment": "Thanh toán",
+      "message": "Ghi chú của người đăng ký"
+    }
   }
 }

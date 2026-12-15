@@ -5,11 +5,9 @@ import { PublicMegaMenu, PublicMegaMenuMobile } from "./PublicMegaMenu";
 import { useTranslations } from "next-intl";
 import {
   ChevronDown,
-  FileText,
   Heart,
   LayoutDashboard,
   LogOut,
-  MessageCircle,
   Menu,
   Sparkles,
   UserRound,
@@ -22,6 +20,8 @@ import { Avatar } from "@/components/ui/avatar";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { useAiCapabilities } from "@/lib/api/assistant";
 import { FloatingAssistant } from "@/components/assistant/FloatingAssistant";
+import { LegalProfileReminder } from "@/components/account/LegalProfileReminder";
+import { NotificationBell } from "@/components/layout/notification-bell";
 import { useLogout } from "@/api/endpoints/authentication";
 import { useAuthStore } from "@/lib/stores";
 import { cn } from "@/lib/utils";
@@ -136,24 +136,6 @@ function AccountMenu({
               </Link>
             </DropdownMenu.Item>
           )}
-          <DropdownMenu.Item asChild>
-            <Link
-              href="/account/contracts"
-              onClick={onNavigate}
-              className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition outline-none hover:bg-[#f5f1e9] focus:bg-[#f5f1e9]"
-            >
-              <FileText className="size-4 text-slate-500" /> {t("contracts")}
-            </Link>
-          </DropdownMenu.Item>
-          <DropdownMenu.Item asChild>
-            <Link
-              href="/account/requests"
-              onClick={onNavigate}
-              className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition outline-none hover:bg-[#f5f1e9] focus:bg-[#f5f1e9]"
-            >
-              <MessageCircle className="size-4 text-slate-500" /> {t("requests")}
-            </Link>
-          </DropdownMenu.Item>
           {capabilities.length > 0 && (
             <DropdownMenu.Separator className="my-1 h-px bg-[#eee8de]" />
           )}
@@ -230,6 +212,13 @@ export function PublicSiteHeader({ overlay = false }: { overlay?: boolean }) {
   }, [overlay]);
 
   const solid = !overlay || scrolled || menuOpen || megaOpen;
+  const isOwner = useAuthStore(
+    (state) => state.user?.dashboardCapabilities?.includes("owner") ?? false,
+  );
+  // Owners handle requests in their dashboard; renters follow them in their account.
+  const bellFooter = isOwner
+    ? { viewAllHref: "/rentals", viewAllLabel: t("account.ownerRequests") }
+    : { viewAllHref: "/account/rentals", viewAllLabel: t("account.rentalActivity") };
   const tone = solid ? "dark" : "light";
 
   const handleLoginNavigation = () => {
@@ -288,7 +277,10 @@ export function PublicSiteHeader({ overlay = false }: { overlay?: boolean }) {
         <div className="hidden items-center gap-5 lg:flex">
           <LanguageSwitcher variant={tone === "light" ? "dark" : "minimal"} />
           {isHydrated && isAuthenticated ? (
-            <AccountMenu tone={tone} />
+            <div className="flex items-center gap-2">
+              <NotificationBell tone={tone} {...bellFooter} />
+              <AccountMenu tone={tone} />
+            </div>
           ) : overlay ? (
             <div className="flex items-center gap-3">
               <button
@@ -316,21 +308,24 @@ export function PublicSiteHeader({ overlay = false }: { overlay?: boolean }) {
           )}
         </div>
 
-        <button
-          type="button"
-          aria-label={menuOpen ? t("closeMenu") : t("openMenu")}
-          aria-expanded={menuOpen}
-          aria-controls="public-mobile-menu"
-          onClick={() => setMenuOpen((open) => !open)}
-          className={cn(
-            "inline-flex size-11 items-center justify-center rounded-full border lg:hidden",
-            tone === "light"
-              ? "border-white/70 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              : "border-slate-300 text-slate-800",
-          )}
-        >
-          {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-        </button>
+        <div className="flex items-center gap-1 lg:hidden">
+          {isHydrated && isAuthenticated && <NotificationBell tone={tone} {...bellFooter} />}
+          <button
+            type="button"
+            aria-label={menuOpen ? t("closeMenu") : t("openMenu")}
+            aria-expanded={menuOpen}
+            aria-controls="public-mobile-menu"
+            onClick={() => setMenuOpen((open) => !open)}
+            className={cn(
+              "inline-flex size-11 items-center justify-center rounded-full border lg:hidden",
+              tone === "light"
+                ? "border-white/70 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                : "border-slate-300 text-slate-800",
+            )}
+          >
+            {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
+        </div>
       </div>
 
       {menuOpen && (
@@ -371,6 +366,7 @@ export function PublicSiteHeader({ overlay = false }: { overlay?: boolean }) {
         </div>
       )}
       <FloatingAssistant />
+      {isHydrated && isAuthenticated && <LegalProfileReminder />}
     </header>
   );
 }

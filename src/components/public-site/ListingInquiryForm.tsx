@@ -58,6 +58,8 @@ function createRentalRequestSchema(messages: Record<RentalRequestMessageKey, str
         .max(25)
         .regex(/^[+()\d\s.-]+$/, messages.phoneInvalid),
       preferredTime: z.string(),
+      moveInDate: z.string(),
+      occupants: z.string(),
       message: z.string().max(3000, messages.messageMax),
     })
     .superRefine((value, ctx) => {
@@ -141,6 +143,8 @@ export function ListingInquiryForm({
       contactEmail: "",
       contactPhone: "",
       preferredTime: "",
+      moveInDate: "",
+      occupants: "",
       message: "",
     },
   });
@@ -202,6 +206,12 @@ export function ListingInquiryForm({
         contact_name: values.contactName.trim(),
         contact_email: values.contactEmail.trim(),
         contact_phone: values.contactPhone.trim(),
+        ...(values.requestType === "RENTAL" && values.moveInDate
+          ? { move_in_date: values.moveInDate }
+          : {}),
+        ...(values.requestType === "RENTAL" && Number(values.occupants) > 0
+          ? { occupant_count: Number(values.occupants) }
+          : {}),
         message: values.message.trim() || null,
       });
       if (!response.data?.id) throw new Error(t("missingReceiptId"));
@@ -221,12 +231,12 @@ export function ListingInquiryForm({
         </h3>
         <p className="mt-1 text-sm leading-6 text-emerald-900">
           {t.rich("successBody", {
-            id: receiptId,
+            id: receiptId.slice(0, 8).toUpperCase(),
             mono: (chunks) => <span className="font-mono">{chunks}</span>,
           })}
         </p>
         <Link
-          href="/account/requests"
+          href="/account/rentals"
           className="mt-4 inline-block text-sm font-semibold text-emerald-950 underline underline-offset-4"
         >
           {t("trackRequest")}
@@ -273,6 +283,30 @@ export function ListingInquiryForm({
             </span>
           )}
         </label>
+      )}
+      {requestType === "RENTAL" && (
+        <div className="grid grid-cols-2 gap-3">
+          <label className="block text-sm font-medium text-slate-700">
+            {t("moveInDateLabel")}
+            <input
+              {...register("moveInDate")}
+              type="date"
+              min={new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10)}
+              className="mt-2 h-11 w-full border border-slate-300 bg-white px-3 text-sm outline-none focus:border-[#123b70]"
+            />
+          </label>
+          <label className="block text-sm font-medium text-slate-700">
+            {t("occupantsLabel")}
+            <input
+              {...register("occupants")}
+              type="number"
+              min={1}
+              max={20}
+              inputMode="numeric"
+              className="mt-2 h-11 w-full border border-slate-300 bg-white px-3 text-sm outline-none focus:border-[#123b70]"
+            />
+          </label>
+        </div>
       )}
       <label className="block text-sm font-medium text-slate-700">
         {t("roomLabel")} <span className="text-rose-600">*</span>

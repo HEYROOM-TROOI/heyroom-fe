@@ -13,7 +13,7 @@ import {
   LifeBuoy,
   ReceiptText,
   User,
-  Wrench,
+  DoorOpen,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { getTenantDashboard } from "@/lib/api/dashboard";
@@ -36,7 +36,6 @@ import {
 } from "@/api/endpoints/notifications";
 import { useAuthStore } from "@/lib/stores";
 import { toast } from "@/lib/utils/toast";
-import { UnavailableBadge } from "@/components/ui/unavailable-badge";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import {
   CONTRACT_EXPIRY_WINDOW_DAYS,
@@ -76,7 +75,6 @@ export function TenantDashboardPanel() {
   const t = useTranslations("dashboard");
   const tBilling = useTranslations("billing");
   const tCommon = useTranslations("common");
-  const tUnavailable = useTranslations("navigation.unavailable");
   const fmt = useFormat();
   const locale = useLocale();
   const user = useAuthStore((state) => state.user);
@@ -336,24 +334,23 @@ export function TenantDashboardPanel() {
             : t("overview.tenantPanel.tiles.notificationsEmpty")}
         </p>
       </Link>
-      <div
-        aria-disabled="true"
-        className="rounded-2xl border border-slate-200/80 bg-slate-50 p-4"
+      <Link
+        href={workspaceHref("tenant", "/room-checkout-requests")}
+        className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,.04)] transition-shadow outline-none hover:shadow-md focus-visible:ring-2 focus-visible:ring-[#2563eb]/40"
       >
         <span
           aria-hidden="true"
-          className="flex size-9 items-center justify-center rounded-full bg-slate-100 text-slate-400"
+          className="flex size-9 items-center justify-center rounded-full bg-amber-50 text-amber-600"
         >
-          <Wrench className="size-4" />
+          <DoorOpen className="size-4" />
         </span>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <p className="text-sm font-semibold text-slate-500">
-            {t("overview.tenantPanel.tiles.repair")}
-          </p>
-          <UnavailableBadge />
-        </div>
-        <span className="sr-only">{tUnavailable("reasons.incidents")}</span>
-      </div>
+        <p className="mt-3 text-sm font-semibold text-slate-900">
+          {t("overview.tenantPanel.tiles.moveOut")}
+        </p>
+        <p className="mt-0.5 text-xs text-slate-500">
+          {t("overview.tenantPanel.tiles.moveOutHint")}
+        </p>
+      </Link>
     </div>
   );
 

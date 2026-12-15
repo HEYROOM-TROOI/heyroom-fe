@@ -51,7 +51,7 @@ export function TenantInvitationForm({ token }: { token: string }) {
         emergency_contact_phone: emergencyPhone.trim() || null,
       });
       setCompleted(true);
-      router.replace("/account?onboarding=pending");
+      router.replace("/account/rentals");
     } catch (caught) {
       // The shared mutator rejects a plain { status, message, data } object,
       // not an AxiosError, so read the status from either shape.

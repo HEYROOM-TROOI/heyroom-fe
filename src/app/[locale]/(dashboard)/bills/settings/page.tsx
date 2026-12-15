@@ -1,5 +1,8 @@
 "use client";
 
+import { SepayConnectCard } from "@/components/payments/SepayConnectCard";
+import { useAuthStore } from "@/lib/stores/auth.store";
+
 import { Link } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -12,8 +15,10 @@ import { Input } from "@/components/ui/input";
 import { FormattedNumberInput } from "@/components/ui/formatted-number-input";
 import { Select } from "@/components/ui/select";
 import { toast } from "@/lib/utils/toast";
+import { bankName } from "@/lib/banks";
 import {
   billingQueryKeys,
+  getPaymentAccounts,
   getBillingProperties,
   getBillingSettings,
   saveBillingSettings,
@@ -27,6 +32,41 @@ interface FormState {
   bankBin: string;
   accountNumber: string;
   accountName: string;
+  /** Linked owner payout account id, "legacy" for a manually typed account, "" for none. */
+  account: string;
+}
+
+/** Bank fields sent with the settings: a linked account wins on the server, a legacy typed account is kept as is. */
+function bankFieldsFor(
+  form: FormState,
+  accounts: Array<{
+    id: string;
+    bank_bin: string;
+    account_number: string;
+    account_name: string;
+  }>,
+) {
+  const account = accounts.find((row) => row.id === form.account);
+  if (account)
+    return {
+      payment_account_id: account.id,
+      bank_bin: account.bank_bin,
+      bank_account_number: account.account_number,
+      bank_account_name: account.account_name,
+    };
+  if (form.account === "legacy")
+    return {
+      payment_account_id: null,
+      bank_bin: form.bankBin,
+      bank_account_number: form.accountNumber,
+      bank_account_name: form.accountName,
+    };
+  return {
+    payment_account_id: null,
+    bank_bin: null,
+    bank_account_number: null,
+    bank_account_name: null,
+  };
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -39,6 +79,7 @@ const EMPTY_FORM: FormState = {
   bankBin: "",
   accountNumber: "",
   accountName: "",
+  account: "",
 };
 
 function toFormState(
@@ -53,11 +94,13 @@ function toFormState(
     bankBin: value.bank_bin ?? "",
     accountNumber: value.bank_account_number ?? "",
     accountName: value.bank_account_name ?? "",
+    account: value.payment_account_id ?? (value.bank_account_number ? "legacy" : ""),
   };
 }
 
 export default function BillingSettingsPage() {
   const t = useTranslations("billing");
+  const user = useAuthStore((state) => state.user);
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
   const [propertyId, setPropertyId] = useState(() => {
@@ -83,6 +126,13 @@ export default function BillingSettingsPage() {
     enabled: Boolean(propertyId),
   });
 
+  const accounts = useQuery({
+    queryKey: billingQueryKeys.paymentAccounts,
+    queryFn: ({ signal }) => getPaymentAccounts(signal),
+    enabled: user?.roles?.includes("owner") ?? false,
+  });
+  const accountRows = accounts.data?.data?.rows ?? [];
+
   const serverForm = settings.data?.data ? toFormState(settings.data.data) : EMPTY_FORM;
   const form = formDraft?.propertyId === propertyId ? formDraft.form : serverForm;
 
@@ -94,9 +144,7 @@ export default function BillingSettingsPage() {
         water_unit_price: form.water.trim() ? Number(form.water) : null,
         service_amount: Number(form.service || 0),
         due_day: Number(form.dueDay),
-        bank_bin: form.bankBin.trim() || null,
-        bank_account_number: form.accountNumber.trim() || null,
-        bank_account_name: form.accountName.trim() || null,
+        ...bankFieldsFor(form, accountRows),
       }),
     onSuccess: async () => {
       toast.success(t("settings.savedToast"));
@@ -116,22 +164,26 @@ export default function BillingSettingsPage() {
   const numericFieldsValid = [form.electricity, form.water, form.service, form.dueDay].every(
     (value) => value === "" || (/^\d+$/.test(value) && Number.isSafeInteger(Number(value))),
   );
-  const bankCount = [form.bankBin, form.accountNumber, form.accountName].filter((value) =>
-    value.trim(),
-  ).length;
-  const bankFieldsValid =
-    bankCount === 0 ||
-    (bankCount === 3 &&
-      /^\d{6}$/.test(form.bankBin) &&
-      /^[A-Za-z0-9]{6,34}$/.test(form.accountNumber) &&
-      form.accountName.trim().length >= 5);
+  const accountOptions = [
+    ...accountRows.map((row) => ({
+      value: row.id,
+      label: `${bankName(row.bank_bin)} · ${row.account_number} · ${row.label || row.account_name}${row.is_default ? ` (${t("accounts.default")})` : ""}`,
+    })),
+    ...(serverForm.account === "legacy"
+      ? [
+          {
+            value: "legacy",
+            label: `${bankName(serverForm.bankBin)} · ${serverForm.accountNumber} · ${serverForm.accountName}`,
+          },
+        ]
+      : []),
+    { value: "none", label: t("accounts.settingsNone") },
+  ];
   const formValid =
-    propertyId &&
-    numericFieldsValid &&
-    bankFieldsValid &&
-    Number(form.dueDay) >= 1 &&
-    Number(form.dueDay) <= 31;
+    propertyId && numericFieldsValid && Number(form.dueDay) >= 1 && Number(form.dueDay) <= 31;
 
+  // SePay is connected per owner account (staff manage tariffs only).
+  const isOwner = user?.roles?.includes("owner") ?? false;
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -145,6 +197,11 @@ export default function BillingSettingsPage() {
           </Link>
         }
       />
+      {isOwner && (
+        <div className="max-w-3xl">
+          <SepayConnectCard />
+        </div>
+      )}
       <section className="max-w-3xl rounded-2xl border bg-white p-6">
         <div className="grid gap-5 sm:grid-cols-2">
           <Select
@@ -199,33 +256,46 @@ export default function BillingSettingsPage() {
         </div>
 
         <div className="mt-8 border-t pt-6">
-          <h2 className="text-base font-semibold">{t("settings.bankTitle")}</h2>
-          <p className="mt-1 text-sm leading-6 text-gray-600">{t("settings.bankNote")}</p>
-          <div className="mt-4 grid gap-5 sm:grid-cols-2">
-            <Input
-              label={t("settings.bankBinLabel")}
-              inputMode="numeric"
-              disabled={!propertyId || settings.isLoading}
-              value={form.bankBin}
-              onChange={(event) => set("bankBin", event.target.value)}
-              placeholder={t("settings.bankBinPlaceholder")}
-            />
-            <Input
-              label={t("settings.accountNumberLabel")}
-              disabled={!propertyId || settings.isLoading}
-              value={form.accountNumber}
-              onChange={(event) => set("accountNumber", event.target.value)}
-            />
-            <Input
-              label={t("settings.accountNameLabel")}
-              disabled={!propertyId || settings.isLoading}
-              value={form.accountName}
-              onChange={(event) => set("accountName", event.target.value)}
-              className="sm:col-span-2"
-            />
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-base font-semibold">{t("settings.bankTitle")}</h2>
+              <p className="mt-1 text-sm leading-6 text-gray-600">{t("settings.bankNote")}</p>
+            </div>
+            {isOwner && (
+              <Link
+                href="/payment-accounts"
+                className="text-sm font-semibold text-[#123b70] hover:underline"
+              >
+                {t("accounts.settingsManage")}
+              </Link>
+            )}
           </div>
-          {bankCount > 0 && bankCount < 3 && (
-            <p className="mt-2 text-sm text-red-600">{t("settings.bankIncompleteWarning")}</p>
+          {isOwner && accountRows.length === 0 && accounts.isSuccess ? (
+            <p className="mt-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
+              {t("accounts.settingsNoAccount")}{" "}
+              <Link href="/payment-accounts" className="font-semibold underline">
+                {t("accounts.add")}
+              </Link>
+            </p>
+          ) : (
+            <div className="mt-4 max-w-xl">
+              <Select
+                label={t("accounts.settingsAccountLabel")}
+                options={accountOptions}
+                value={form.account || "none"}
+                disabled={!propertyId || settings.isLoading || !isOwner}
+                onValueChange={(value) => set("account", value === "none" ? "" : value)}
+                placeholder={t("accounts.settingsAccountPlaceholder")}
+              />
+              {form.account === "legacy" && (
+                <p className="mt-2 text-xs leading-5 text-amber-800">
+                  {t("accounts.settingsLegacy", {
+                    bank: bankName(form.bankBin),
+                    account: form.accountNumber,
+                  })}
+                </p>
+              )}
+            </div>
           )}
         </div>
 

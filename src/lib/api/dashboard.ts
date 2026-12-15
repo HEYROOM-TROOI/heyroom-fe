@@ -148,6 +148,14 @@ export interface AdminDashboard extends DashboardPortfolio {
   };
   notifications: { failed_7d: number; expired_7d: number };
   audit: { dead_letters: number };
+  growth: Array<{
+    period: string;
+    new_users: number;
+    new_owners: number;
+    new_contracts: number;
+    platform_revenue: number;
+  }>;
+  plans: Array<{ code: string; name: string; owners: number }>;
   finance_context: "tenant_to_landlord_not_heyroom_revenue";
 }
 

@@ -9,4 +9,6 @@ export type AuditLogListData = {
   rows: AuditLogItem[];
   page: number;
   pageSize: number;
+  /** Row count per severity for the same filters */
+  by_severity?: Record<string, number>;
 } | null;

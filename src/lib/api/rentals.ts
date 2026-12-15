@@ -55,6 +55,17 @@ export interface RentalProcess {
     signature_method: string | null;
     signed_at: string | null;
   } | null;
+  move_in_bill: {
+    id: string;
+    state: "ISSUED" | "REPORTED" | "PAID" | "DEFERRED";
+    status: string;
+    total_amount: number;
+    paid_amount: number;
+    remaining_amount: number;
+    due_date: string;
+    deferred_reason: string | null;
+    pending_count: number;
+  } | null;
   steps: { key: RentalStepKey; state: RentalStepState }[];
   current_step: RentalStepKey | null;
   viewer: "owner" | "tenant" | "admin";
@@ -65,6 +76,9 @@ export interface RentalProcess {
   invitation_pending?: boolean;
   last_cancelled?: { contract_number: string; cancelled_at: string } | null;
   owner?: { name: string | null; phone: string | null };
+  move_in_preview?:
+    | { item_type: "DEPOSIT" | "RENT"; description: string; amount: number }[]
+    | null;
   defaults?: {
     contract_type_id: string | null;
     start_date: string;

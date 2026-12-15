@@ -3,6 +3,21 @@ import { mainInstance } from "@/api/mutator/custom-instance";
 export type BillStatus = "DRAFT" | "ISSUED" | "OVERDUE" | "PAID" | "CANCELLED";
 export type PaymentStatus = "PENDING" | "PARTIAL" | "CONFIRMED" | "FAILED" | "REFUNDED";
 export type PaymentMethod = "BANK_TRANSFER" | "CASH" | "OTHER";
+export type PaymentSource = "TENANT_REPORT" | "OWNER_RECORD" | "SEPAY";
+export type TenantAckStatus = "PENDING" | "ACKNOWLEDGED" | "DISPUTED";
+export type BillKind = "MONTHLY" | "MOVE_IN";
+
+/** Two-way confirmation: after 3 days without an answer the record stays valid but is flagged. */
+export const TENANT_ACK_GRACE_DAYS = 3;
+export function tenantAckOverdue(payment: {
+  tenant_ack_status: TenantAckStatus | null;
+  confirmed_at: string | null;
+}): boolean {
+  if (payment.tenant_ack_status !== "PENDING" || !payment.confirmed_at) return false;
+  return (
+    Date.now() - new Date(payment.confirmed_at).getTime() > TENANT_ACK_GRACE_DAYS * 86_400_000
+  );
+}
 
 /**
  * Bill status labels live in the `billing` namespace (`billing.status.<key>`)
@@ -89,11 +104,19 @@ export interface BillListItem {
   due_date: string;
   version: number;
   created_at: string;
+  kind: BillKind;
 }
 
 export interface BillItem {
   id: string;
-  item_type: "RENT" | "ELECTRICITY" | "WATER" | "SERVICE" | "SURCHARGE" | "DISCOUNT";
+  item_type:
+    | "RENT"
+    | "ELECTRICITY"
+    | "WATER"
+    | "SERVICE"
+    | "SURCHARGE"
+    | "DISCOUNT"
+    | "DEPOSIT";
   description: string;
   quantity: number | string;
   unit_price: number | string;
@@ -109,14 +132,25 @@ export interface BillingPayment {
   status: PaymentStatus;
   paid_at: string | null;
   confirmed_at: string | null;
+  created_at: string;
   note: string | null;
   rejection_reason: string | null;
+  source: PaymentSource;
+  receipt_number: string | null;
+  tenant_ack_status: TenantAckStatus | null;
+  tenant_ack_at: string | null;
+  tenant_ack_note: string | null;
+  evidence_file_id: string | null;
+  provider: string | null;
+  provider_reference: string | null;
 }
 
 export interface BillDetail extends BillListItem {
   issued_at: string | null;
   paid_at: string | null;
   reviewed_at: string | null;
+  settlement_deferred_at: string | null;
+  settlement_deferred_reason: string | null;
   items: BillItem[];
   payments: BillingPayment[];
   invoice: {
@@ -145,25 +179,128 @@ export interface BillingSettings {
   bank_bin: string | null;
   bank_account_number: string | null;
   bank_account_name: string | null;
+  payment_account_id?: string | null;
+}
+
+/** "Tài khoản nhận tiền": an owner's receiving bank account, linked to properties. */
+export interface PaymentAccount {
+  id: string;
+  bank_bin: string;
+  account_number: string;
+  account_name: string;
+  label: string | null;
+  is_default: boolean;
+  properties: Array<{ id: string; name: string }>;
+  owner_id?: string;
+  owner_name?: string | null;
+  owner_email?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PaymentAccountInput {
+  bank_bin: string;
+  account_number: string;
+  account_name: string;
+  label?: string | null;
+  is_default?: boolean;
 }
 
 export interface PaymentListItem {
   id: string;
   bill_id: string;
   bill_code: string;
+  bill_kind: BillKind;
+  period: string;
   property_id: string;
   property_name: string;
   room_name: string;
   resident_id: string;
   resident_name: string;
+  owner_name: string | null;
   amount: number | string;
   method: PaymentMethod;
   status: PaymentStatus;
+  source: PaymentSource;
+  receipt_number: string | null;
+  tenant_ack_status: TenantAckStatus | null;
+  tenant_ack_at: string | null;
+  evidence_file_id: string | null;
+  provider_reference: string | null;
+  /** Receiving account masked to the last 4 digits. */
+  destination_account: string | null;
   created_at: string;
   paid_at: string | null;
   confirmed_at: string | null;
   note: string | null;
   rejection_reason: string | null;
+}
+
+export interface PaymentLedgerSummary {
+  confirmed_total: number;
+  confirmed_count: number;
+  pending_total: number;
+  pending_count: number;
+  cash_total: number;
+  transfer_total: number;
+  disputed_count: number;
+}
+
+export interface PaymentDetail extends PaymentListItem {
+  resident_phone: string | null;
+  destination: { bank_bin: string; account_number: string; account_name: string } | null;
+  created_by_name: string | null;
+  confirmed_by_name: string | null;
+  tenant_ack_note: string | null;
+  sepay: {
+    transaction_id: string;
+    account_number: string | null;
+    content: string | null;
+    reference: string | null;
+    bank: string | null;
+    transaction_date: string | null;
+  } | null;
+  events: Array<{ event_type: string; created_at: string; actor_name: string | null }>;
+}
+
+export interface LedgerFilters {
+  property_id?: string;
+  status?: PaymentStatus;
+  method?: PaymentMethod;
+  source?: PaymentSource;
+  kind?: BillKind;
+  from?: string;
+  to?: string;
+  q?: string;
+}
+
+export interface SepayStatus {
+  connected: boolean;
+  status: "ACTIVE" | "ERROR" | null;
+  token_hint: string | null;
+  last_synced_at: string | null;
+  last_error: string | null;
+  created_at: string | null;
+  matched_count: number;
+  unmatched_count: number;
+}
+
+export interface SepayTransaction {
+  id: string;
+  external_id: string | null;
+  gateway: string | null;
+  transaction_date: string | null;
+  account_number: string | null;
+  transfer_amount: number;
+  content: string | null;
+  reference_code: string | null;
+  processing_status: "RECEIVED" | "MATCHED" | "IGNORED" | "FAILED";
+  match_reason: string | null;
+  matched_bill_id: string | null;
+  matched_payment_id: string | null;
+  bill_code: string | null;
+  receipt_number: string | null;
+  created_at: string;
 }
 
 export interface BillingPage<T> {
@@ -185,7 +322,40 @@ export const billingQueryKeys = {
   payments: ["/api/v1/payments"] as const,
   settings: (propertyId: string) =>
     ["/api/v1/properties", propertyId, "billing-settings"] as const,
+  paymentAccounts: ["/api/v1/payment-accounts"] as const,
 };
+
+export function getPaymentAccounts(signal?: AbortSignal) {
+  return mainInstance<
+    ApiEnvelope<{
+      rows: PaymentAccount[];
+      unlinked_properties: Array<{ id: string; name: string }>;
+    }>
+  >({ url: "/api/v1/payment-accounts", method: "GET", signal });
+}
+
+export function savePaymentAccount(body: PaymentAccountInput, id?: string) {
+  return mainInstance<ApiEnvelope<PaymentAccount>>({
+    url: id ? `/api/v1/payment-accounts/${id}` : "/api/v1/payment-accounts",
+    method: id ? "PUT" : "POST",
+    data: body,
+  });
+}
+
+export function deletePaymentAccount(id: string) {
+  return mainInstance<ApiEnvelope<{ id: string; deleted: boolean }>>({
+    url: `/api/v1/payment-accounts/${id}`,
+    method: "DELETE",
+  });
+}
+
+/** VietQR preview of a receiving account (no amount: the tenant's bill adds it). */
+export function accountQrUrl(
+  account: Pick<PaymentAccount, "bank_bin" | "account_number" | "account_name">,
+) {
+  const query = new URLSearchParams({ accountName: account.account_name });
+  return `https://img.vietqr.io/image/${encodeURIComponent(account.bank_bin)}-${encodeURIComponent(account.account_number)}-compact2.png?${query.toString()}`;
+}
 
 export function getBillingBills(
   params: {
@@ -257,7 +427,13 @@ export function issueBillingBill(id: string, version: number) {
 
 export function reportBillingPayment(
   id: string,
-  body: { amount: number; method: PaymentMethod; note?: string; idempotency_key: string },
+  body: {
+    amount: number;
+    method: PaymentMethod;
+    note?: string;
+    idempotency_key: string;
+    evidence_file_id?: string | null;
+  },
 ) {
   return mainInstance<ApiEnvelope<BillingPayment>>({
     url: `/api/v1/bills/${id}/payments`,
@@ -331,16 +507,12 @@ export function saveBillingSettings(propertyId: string, body: BillingSettings) {
 }
 
 export function getBillingPayments(
-  params: {
-    property_id?: string;
-    status?: PaymentStatus;
-    method?: PaymentMethod;
-    page: number;
-    pageSize: number;
-  },
+  params: LedgerFilters & { page: number; pageSize: number },
   signal?: AbortSignal,
 ) {
-  return mainInstance<ApiEnvelope<BillingPage<PaymentListItem>>>({
+  return mainInstance<
+    ApiEnvelope<BillingPage<PaymentListItem> & { summary: PaymentLedgerSummary }>
+  >({
     url: "/api/v1/payments",
     method: "GET",
     params,
@@ -357,4 +529,125 @@ export function getBillingProperties(signal?: AbortSignal) {
     params: { page: 1, pageSize: 100, sortField: "name", sortOrder: "asc" },
     signal,
   });
+}
+
+export function getBillingPayment(id: string, signal?: AbortSignal) {
+  return mainInstance<ApiEnvelope<PaymentDetail>>({
+    url: `/api/v1/payments/${id}`,
+    method: "GET",
+    signal,
+  });
+}
+
+/** Up to 5000 ledger rows for the spreadsheet export (audited by the backend). */
+export function exportBillingPayments(params: LedgerFilters) {
+  return mainInstance<
+    ApiEnvelope<BillingPage<PaymentListItem> & { summary: PaymentLedgerSummary }>
+  >({ url: "/api/v1/payment-ledger/export", method: "GET", params });
+}
+
+export function acknowledgeBillingPayment(
+  id: string,
+  body: { decision: "ACKNOWLEDGE" | "DISPUTE"; note?: string },
+) {
+  return mainInstance<ApiEnvelope<BillingPayment>>({
+    url: `/api/v1/payments/${id}/acknowledge`,
+    method: "POST",
+    data: body,
+  });
+}
+
+export function withdrawBillingPayment(id: string, reason: string) {
+  return mainInstance<ApiEnvelope<BillingPayment>>({
+    url: `/api/v1/payments/${id}/withdraw`,
+    method: "POST",
+    data: { reason },
+  });
+}
+
+export function createMoveInBill(
+  contractId: string,
+  body: {
+    due_date: string;
+    extra_items: Array<{
+      item_type: "SERVICE" | "SURCHARGE" | "DISCOUNT";
+      description: string;
+      amount: number;
+    }>;
+  },
+) {
+  return mainInstance<ApiEnvelope<BillDetail>>({
+    url: `/api/v1/contracts/${contractId}/move-in-bill`,
+    method: "POST",
+    data: body,
+  });
+}
+
+export function deferMoveInBill(billId: string, reason: string) {
+  return mainInstance<ApiEnvelope<BillDetail>>({
+    url: `/api/v1/bills/${billId}/defer`,
+    method: "POST",
+    data: { reason },
+  });
+}
+
+export function cancelMoveInBill(billId: string) {
+  return mainInstance<ApiEnvelope<BillDetail>>({
+    url: `/api/v1/bills/${billId}/cancel`,
+    method: "POST",
+  });
+}
+
+export const sepayQueryKey = ["/api/v1/payment-integrations/sepay"] as const;
+
+export function getSepayStatus(signal?: AbortSignal) {
+  return mainInstance<ApiEnvelope<SepayStatus>>({
+    url: "/api/v1/payment-integrations/sepay",
+    method: "GET",
+    signal,
+  });
+}
+
+export function connectSepay(token: string) {
+  return mainInstance<ApiEnvelope<SepayStatus>>({
+    url: "/api/v1/payment-integrations/sepay",
+    method: "PUT",
+    data: { token },
+  });
+}
+
+export function disconnectSepay() {
+  return mainInstance<ApiEnvelope<SepayStatus>>({
+    url: "/api/v1/payment-integrations/sepay",
+    method: "DELETE",
+  });
+}
+
+export function syncSepay() {
+  return mainInstance<ApiEnvelope<SepayStatus>>({
+    url: "/api/v1/payment-integrations/sepay/sync",
+    method: "POST",
+  });
+}
+
+export function getSepayTransactions(unmatched: boolean, signal?: AbortSignal) {
+  return mainInstance<ApiEnvelope<{ rows: SepayTransaction[] }>>({
+    url: "/api/v1/payment-integrations/sepay/transactions",
+    method: "GET",
+    params: { unmatched: String(unmatched) },
+    signal,
+  });
+}
+
+/** VietQR image for an arbitrary amount (move-in bills, partial payments). */
+export function vietQrUrl(
+  transfer: NonNullable<BillDetail["bank_transfer"]>,
+  amount: number,
+): string {
+  const query = new URLSearchParams({
+    amount: String(amount),
+    addInfo: transfer.reference,
+    accountName: transfer.bank_account_name,
+  });
+  return `https://img.vietqr.io/image/${encodeURIComponent(transfer.bank_bin)}-${encodeURIComponent(transfer.bank_account_number)}-compact2.png?${query.toString()}`;
 }

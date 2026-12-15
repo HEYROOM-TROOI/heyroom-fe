@@ -285,14 +285,14 @@ export default function AccountPage() {
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Input
                       label={t("lastNameLabel")}
-                      value={firstName}
-                      onChange={(event) => setFirstName(event.target.value)}
+                      value={lastName}
+                      onChange={(event) => setLastName(event.target.value)}
                       maxLength={100}
                     />
                     <Input
                       label={t("firstNameLabel")}
-                      value={lastName}
-                      onChange={(event) => setLastName(event.target.value)}
+                      value={firstName}
+                      onChange={(event) => setFirstName(event.target.value)}
                       maxLength={100}
                     />
                   </div>

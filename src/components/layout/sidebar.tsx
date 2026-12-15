@@ -21,9 +21,12 @@ import {
   DoorOpen,
   Network,
   PanelLeftClose,
+  PanelLeftOpen,
   MessageCircle,
   Trash2,
   Gauge,
+  Landmark,
+  Crown,
   LifeBuoy,
   Archive,
   Globe,
@@ -49,6 +52,8 @@ const isGroup = (item: NavItem): item is NavGroup => "children" in item;
 const ROLE_HIDDEN_PATHS: Record<UserRole, readonly string[]> = {
   admin: [],
   owner: [
+    "/platform-finance",
+    "/service-plans",
     "/accounts",
     "/owner-applications",
     "/settings",
@@ -57,7 +62,11 @@ const ROLE_HIDDEN_PATHS: Record<UserRole, readonly string[]> = {
     "/technician-board",
   ],
   staff: [
+    "/platform-finance",
     "/rentals",
+    "/payment-accounts",
+    "/subscription",
+    "/service-plans",
     "/accounts",
     "/owner-applications",
     "/property-inquiries",
@@ -68,7 +77,12 @@ const ROLE_HIDDEN_PATHS: Record<UserRole, readonly string[]> = {
     "/audit-logs",
   ],
   tenant: [
+    "/platform-finance",
     "/rentals",
+    "/payment-accounts",
+    "/subscription",
+    "/service-plans",
+    "/bills/settings",
     "/tenants",
     "/residence-records",
     "/contract-types",
@@ -142,6 +156,9 @@ function useNavItems() {
       children: [
         { label: t("bills"), href: "/bills", icon: FileText },
         { label: t("payments"), href: "/payments", icon: CreditCard },
+        { label: t("paymentAccounts"), href: "/payment-accounts", icon: Landmark },
+        { label: t("billingSettings"), href: "/bills/settings", icon: SlidersHorizontal },
+        { label: t("subscription"), href: "/subscription", icon: Crown },
         { label: t("paymentReminders"), href: "/payment-reminders", icon: AlarmClock },
         { label: t("meterReadings"), href: "/meter-readings", icon: Gauge },
       ],
@@ -195,6 +212,8 @@ function useNavItems() {
           href: "/owner-applications",
           icon: ClipboardCheck,
         },
+        { label: t("servicePlans"), href: "/service-plans", icon: Crown },
+        { label: t("platformFinance"), href: "/platform-finance", icon: Landmark },
         { label: t("trash"), href: "/properties/trash", icon: Trash2 },
       ],
     },
@@ -218,6 +237,7 @@ function useNavItems() {
       children: [
         { label: t("billsTenantOwner"), href: "/bills", icon: FileText },
         { label: t("paymentReports"), href: "/payments", icon: CreditCard },
+        { label: t("paymentAccounts"), href: "/payment-accounts", icon: Landmark },
       ],
     },
     {
@@ -591,56 +611,65 @@ export function Sidebar({
           borderRight: "1px solid var(--sidebar-border)",
         }}
       >
-        {/* Header */}
+        {/* Header: the HeyRoom logo always leads home; the panel button collapses/expands. */}
         <div
-          className="flex h-16 shrink-0 items-center gap-2.5 px-4"
+          className={cn(
+            "flex shrink-0 items-center px-4",
+            collapsed ? "h-auto flex-col gap-2 py-3 lg:px-2" : "h-16 gap-2",
+          )}
           style={{ borderBottom: "1px solid var(--sidebar-border)" }}
         >
+          <Link
+            href="/"
+            aria-label={t("sidebar.homeAria")}
+            title={sidebarSubtitle ?? (role ? tHeader(`workspaceRoles.${role}`) : "HeyRoom")}
+            className="flex min-w-0 flex-1 items-center gap-2 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          >
+            {collapsed ? (
+              // eslint-disable-next-line @next/next/no-img-element -- tiny static SVG mark
+              <img
+                src="/branding/heyroom-mark.svg"
+                alt="HeyRoom"
+                className="mx-auto size-10"
+              />
+            ) : (
+              <span className="flex min-w-0 flex-col">
+                {/* eslint-disable-next-line @next/next/no-img-element -- static brand asset, sized by CSS */}
+                <img
+                  src="/branding/heyroom-logo-on-dark.png"
+                  alt="HeyRoom"
+                  width={640}
+                  height={223}
+                  className="h-[30px] w-auto self-start"
+                />
+                {(sidebarSubtitle || role) && (
+                  <span
+                    className="mt-1 truncate text-[10px] leading-3"
+                    style={{ color: "var(--sidebar-muted)" }}
+                  >
+                    {sidebarSubtitle ?? tHeader(`workspaceRoles.${role}`)}
+                  </span>
+                )}
+              </span>
+            )}
+          </Link>
           <button
             type="button"
             onClick={() => {
               if (window.innerWidth < 1024) onMobileClose();
-              else if (collapsed) setCollapsed(false);
-              else setCollapsed(true);
+              else setCollapsed(!collapsed);
             }}
-            className="flex size-9 shrink-0 items-center justify-center rounded-xl"
-            style={{ background: "var(--gradient-brand)" }}
+            className="flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-[var(--sidebar-hover)]"
+            style={{ color: "var(--sidebar-muted)" }}
             title={collapsed ? t("sidebar.expand") : t("sidebar.collapse")}
             aria-label={collapsed ? t("sidebar.expandAria") : t("sidebar.collapseAria")}
           >
-            <Building2 className="size-5 text-white" aria-hidden="true" />
-          </button>
-          {!collapsed && (
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-base font-bold text-white">HeyRoom</p>
-              {(sidebarSubtitle || role) && (
-                <p className="truncate text-[11px]" style={{ color: "var(--sidebar-muted)" }}>
-                  {sidebarSubtitle ?? tHeader(`workspaceRoles.${role}`)}
-                </p>
-              )}
-            </div>
-          )}
-          {!collapsed && (
-            <button
-              type="button"
-              onClick={() => {
-                if (window.innerWidth < 1024) onMobileClose();
-                else setCollapsed(true);
-              }}
-              className="flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors"
-              style={{ color: "var(--sidebar-muted)" }}
-              title={t("sidebar.collapse")}
-              aria-label={t("sidebar.collapseAria")}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.background = "var(--sidebar-hover)";
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.background = "transparent";
-              }}
-            >
+            {collapsed ? (
+              <PanelLeftOpen className="size-4" aria-hidden="true" />
+            ) : (
               <PanelLeftClose className="size-4" aria-hidden="true" />
-            </button>
-          )}
+            )}
+          </button>
         </div>
 
         {/* Workspace card */}

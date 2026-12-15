@@ -23,6 +23,7 @@ import { Input } from "@/components/ui/input";
 import { FormattedNumberInput } from "@/components/ui/formatted-number-input";
 import { SignatureCapture } from "@/components/contracts/SignatureCapture";
 import { RentalWorkspace } from "@/components/rentals/RentalWorkspace";
+import { MoveInPayment } from "@/components/payments/MoveInPayment";
 import { Link, usePathname } from "@/i18n/navigation";
 import {
   activateContract,
@@ -102,7 +103,7 @@ export default function OwnerRentalPage({ params }: { params: Promise<{ id: stri
             {active === "TERMS" && <TermsPanel rental={rental} />}
             {active === "LESSOR_SIGN" && <LessorSignPanel rental={rental} />}
             {active === "LESSEE_SIGN" && <LesseeSignPanel rental={rental} />}
-            {active === "PAYMENT" && <PaymentPanel />}
+            {active === "PAYMENT" && <PaymentPanel rental={rental} />}
             {active === "MOVE_IN" && <MoveInPanel rental={rental} />}
           </div>
         </section>
@@ -735,14 +736,18 @@ function LesseeSignPanel({ rental }: { rental: RentalProcess }) {
   );
 }
 
-function PaymentPanel() {
+function PaymentPanel({ rental }: { rental: RentalProcess }) {
   const t = useTranslations("contracts.rentals");
-  return (
-    <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm leading-6 text-slate-600">
-      <p className="font-semibold text-slate-800">{t("payment.title")}</p>
-      <p className="mt-1">{t("payment.description")}</p>
-    </div>
-  );
+  const state = rental.steps.find((step) => step.key === "PAYMENT")!.state;
+  if (state === "upcoming")
+    return <p className="text-sm text-slate-500">{t("payment.notYet")}</p>;
+  if (
+    !rental.move_in_bill &&
+    rental.contract &&
+    ["ACTIVE", "ENDING_SOON", "ENDED", "TERMINATED"].includes(rental.contract.status)
+  )
+    return <p className="text-sm text-slate-600">{t("payment.legacy")}</p>;
+  return <MoveInPayment rental={rental} viewer="owner" />;
 }
 
 function MoveInPanel({ rental }: { rental: RentalProcess }) {
@@ -771,6 +776,16 @@ function MoveInPanel({ rental }: { rental: RentalProcess }) {
           text={t("moveIn.reqStart", { date: fmt.date(rental.contract!.start_date) })}
         />
         <Requirement ok={rental.tenant.id_scanned} text={t("moveIn.reqId")} />
+        <Requirement
+          ok={Boolean(
+            rental.move_in_bill && ["PAID", "DEFERRED"].includes(rental.move_in_bill.state),
+          )}
+          text={
+            rental.move_in_bill?.state === "DEFERRED"
+              ? t("moveIn.reqPaymentDeferred")
+              : t("moveIn.reqPayment")
+          }
+        />
       </ul>
       {!rental.tenant.id_scanned && (
         <p className="text-xs text-slate-500">{t("moveIn.idHint")}</p>

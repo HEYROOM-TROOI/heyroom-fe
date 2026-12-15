@@ -1,219 +1,257 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { DoorOpen } from "lucide-react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
-import { DataTablePage } from "@/components/layout/data-table-page";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { DoorOpen, Plus } from "lucide-react";
+import { useGetContracts } from "@/api/endpoints/contracts";
+import { PageHeader } from "@/components/layout/page-header";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
-import { Spinner } from "@/components/ui";
-import { useDebounce } from "@/lib/hooks/use-debounce";
-import { useListRoomCheckoutRequests } from "@/api/endpoints/room-checkout-requests";
-import type { RoomCheckoutRequestListResponseDataRowsItem } from "@/api/models";
+import { Textarea } from "@/components/ui/textarea";
+import { Link, useRouter } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
+import { toast } from "@/lib/utils/toast";
 import { useFormat } from "@/lib/i18n/use-format";
+import { useAuthStore } from "@/lib/stores/auth.store";
+import {
+  CHECKOUT_STATUS_VARIANT,
+  checkoutKeys,
+  createCheckout,
+  useCheckoutList,
+} from "@/lib/api/checkout";
 
-const statusLabelKeys: Record<string, string> = {
-  pending: "checkout.list.statuses.pending",
-  approved: "checkout.list.statuses.approved",
-  rejected: "checkout.list.statuses.rejected",
-};
+const TABS = ["OPEN", "COMPLETED", ""] as const;
 
-const statusVariants: Record<string, "warning" | "success" | "danger" | "default"> = {
-  pending: "warning",
-  approved: "success",
-  rejected: "danger",
-};
-
+/** Move-outs: tenants announce one, owners follow each from request to deposit refund. */
 export default function RoomCheckoutRequestsPage() {
-  const t = useTranslations("contracts");
+  const t = useTranslations("contracts.checkout");
   const fmt = useFormat();
-  const pathname = usePathname();
-  const isAdminWorkspace = pathname.startsWith("/admin/");
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
-  const debouncedSearch = useDebounce(search, 500);
-  const limit = 20;
-
-  const params = useMemo(
-    () => ({
-      page,
-      limit,
-      ...(statusFilter ? { status: statusFilter as "pending" | "approved" | "rejected" } : {}),
-      ...(debouncedSearch ? { search: debouncedSearch } : {}),
-    }),
-    [page, statusFilter, debouncedSearch],
-  );
-
-  const { data, isLoading } = useListRoomCheckoutRequests(params);
-
-  const rows = data?.data?.rows ?? [];
-  const totalPages = data?.data?.total_pages ?? 0;
-
-  const statusOptions = useMemo(
-    () => [
-      { value: "", label: t("checkout.list.statusAll") },
-      ...Object.keys(statusLabelKeys).map((value) => ({
-        value,
-        label: t(statusLabelKeys[value]),
-      })),
-    ],
-    [t],
-  );
+  const user = useAuthStore((state) => state.user);
+  const role = user?.primaryRole ?? user?.role;
+  const [tab, setTab] = useState<(typeof TABS)[number]>("OPEN");
+  const [creating, setCreating] = useState(false);
+  const list = useCheckoutList(tab ? { status: tab } : {});
+  const rows = list.data?.data?.rows ?? [];
+  const canStart = role === "tenant" || role === "owner";
 
   return (
-    <DataTablePage
-      title={isAdminWorkspace ? t("checkout.list.adminTitle") : t("checkout.list.title")}
-      description={
-        isAdminWorkspace ? t("checkout.list.adminDescription") : t("checkout.list.description")
-      }
-      icon={<DoorOpen className="h-5 w-5" />}
-    >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-1 flex-col gap-3 sm:flex-row">
-          <Input
-            placeholder={t("checkout.list.searchPlaceholder")}
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            className="sm:max-w-xs"
-          />
-          <Select
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
-              setPage(1);
-            }}
-            options={statusOptions}
-            className="sm:max-w-[200px]"
-          />
-        </div>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title={t("title")}
+        description={role === "tenant" ? t("descriptionTenant") : t("description")}
+        actions={
+          canStart ? (
+            <Button leftIcon={<Plus />} onClick={() => setCreating(true)}>
+              {role === "tenant" ? t("startTenant") : t("startOwner")}
+            </Button>
+          ) : undefined
+        }
+      />
+      <div className="flex flex-wrap gap-2" role="tablist">
+        {TABS.map((key) => (
+          <button
+            key={key || "all"}
+            type="button"
+            role="tab"
+            aria-selected={tab === key}
+            onClick={() => setTab(key)}
+            className={cn(
+              "rounded-full px-4 py-1.5 text-sm font-medium",
+              tab === key
+                ? "bg-[#123b70] text-white"
+                : "bg-slate-100 text-slate-700 hover:bg-slate-200",
+            )}
+          >
+            {t(`tabs.${key || "ALL"}`)}
+          </button>
+        ))}
       </div>
-
-      {isLoading ? (
-        <div className="flex justify-center py-12">
-          <Spinner />
-        </div>
+      {list.isLoading ? (
+        <div className="h-40 animate-pulse rounded-2xl bg-slate-100" />
       ) : rows.length === 0 ? (
-        <div className="py-12 text-center text-sm" style={{ color: "var(--text-muted)" }}>
-          {t("checkout.list.empty")}
+        <div className="flex flex-col items-center rounded-2xl border border-dashed bg-white px-6 py-14 text-center">
+          <DoorOpen className="size-10 text-slate-300" aria-hidden />
+          <p className="mt-3 font-semibold text-slate-800">{t("emptyTitle")}</p>
+          <p className="mt-1 max-w-md text-sm text-slate-500">
+            {role === "tenant" ? t("emptyTenant") : t("emptyOwner")}
+          </p>
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b" style={{ borderColor: "var(--border-subtle)" }}>
-                <th
-                  className="px-4 py-3 text-left font-medium"
-                  style={{ color: "var(--text-muted)" }}
-                >
-                  {t("checkout.list.columns.resident")}
-                </th>
-                <th
-                  className="px-4 py-3 text-left font-medium"
-                  style={{ color: "var(--text-muted)" }}
-                >
-                  {t("checkout.list.columns.email")}
-                </th>
-                <th
-                  className="px-4 py-3 text-left font-medium"
-                  style={{ color: "var(--text-muted)" }}
-                >
-                  {t("checkout.list.columns.phone")}
-                </th>
-                <th
-                  className="px-4 py-3 text-left font-medium"
-                  style={{ color: "var(--text-muted)" }}
-                >
-                  {t("checkout.list.columns.requestedDate")}
-                </th>
-                <th
-                  className="px-4 py-3 text-left font-medium"
-                  style={{ color: "var(--text-muted)" }}
-                >
-                  {t("checkout.list.columns.status")}
-                </th>
-                <th
-                  className="px-4 py-3 text-left font-medium"
-                  style={{ color: "var(--text-muted)" }}
-                >
-                  {t("checkout.list.columns.createdAt")}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((item: RoomCheckoutRequestListResponseDataRowsItem) => {
-                return (
-                  <tr
-                    key={item.id}
-                    className="border-b transition-colors hover:bg-[var(--surface-subtle)]"
-                    style={{ borderColor: "var(--border-subtle)" }}
+        <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+          {rows.map((row) => (
+            <Link
+              key={row.id}
+              href={`/room-checkout-requests/${row.id}`}
+              className="group rounded-2xl border bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-slate-900">{row.resident_name}</p>
+                  <p className="truncate text-sm text-slate-500">
+                    {row.room_name} · {row.property_name}
+                  </p>
+                </div>
+                <Badge variant={CHECKOUT_STATUS_VARIANT[row.status]}>
+                  {t(`statuses.${row.status}`)}
+                </Badge>
+              </div>
+              <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                <div>
+                  <dt className="text-xs text-slate-500">{t("moveOutDate")}</dt>
+                  <dd className="font-medium text-slate-800">
+                    {fmt.date(row.requested_move_out_date)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-slate-500">{t("notice")}</dt>
+                  <dd
+                    className={cn(
+                      "font-medium",
+                      row.short_notice ? "text-amber-700" : "text-slate-800",
+                    )}
                   >
-                    <td className="px-4 py-3">
-                      <Link
-                        href={`/room-checkout-requests/${item.id}`}
-                        className="font-medium hover:underline"
-                        style={{ color: "var(--text-primary)" }}
-                      >
-                        {item.resident.full_name}
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3" style={{ color: "var(--text-muted)" }}>
-                      {item.resident.email}
-                    </td>
-                    <td className="px-4 py-3" style={{ color: "var(--text-muted)" }}>
-                      {item.resident.phone}
-                    </td>
-                    <td className="px-4 py-3" style={{ color: "var(--text-muted)" }}>
-                      {item.requested_move_out_at ? fmt.date(item.requested_move_out_at) : "—"}
-                    </td>
-                    <td className="px-4 py-3">
-                      <Badge variant={statusVariants[item.status] ?? "default"}>
-                        {item.status in statusLabelKeys
-                          ? t(statusLabelKeys[item.status])
-                          : item.status}
-                      </Badge>
-                    </td>
-                    <td className="px-4 py-3" style={{ color: "var(--text-muted)" }}>
-                      {fmt.date(item.created_at)}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                    {t("noticeDays", { count: row.notice_days })}
+                  </dd>
+                </div>
+                {row.deposit_refund_amount != null && (
+                  <div>
+                    <dt className="text-xs text-slate-500">{t("refund")}</dt>
+                    <dd className="font-medium text-slate-800">
+                      {fmt.vnd(row.deposit_refund_amount)}
+                    </dd>
+                  </div>
+                )}
+                {row.initiated_by_role === "OWNER" && (
+                  <div>
+                    <dt className="text-xs text-slate-500">{t("initiator")}</dt>
+                    <dd className="font-medium text-slate-800">{t("byOwner")}</dd>
+                  </div>
+                )}
+              </dl>
+            </Link>
+          ))}
         </div>
       )}
+      {creating && (
+        <StartDialog
+          role={role === "tenant" ? "tenant" : "owner"}
+          onClose={() => setCreating(false)}
+        />
+      )}
+    </div>
+  );
+}
 
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between">
-          <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-            {t("checkout.list.pageInfo", { page, total: totalPages })}
-          </p>
-          <div className="flex gap-2">
-            <button
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page <= 1}
-              className="rounded-md border px-3 py-1.5 text-sm disabled:opacity-50"
-              style={{ borderColor: "var(--border-subtle)" }}
-            >
-              {t("checkout.list.previous")}
-            </button>
-            <button
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              disabled={page >= totalPages}
-              className="rounded-md border px-3 py-1.5 text-sm disabled:opacity-50"
-              style={{ borderColor: "var(--border-subtle)" }}
-            >
-              {t("checkout.list.next")}
-            </button>
-          </div>
+function StartDialog({ role, onClose }: { role: "tenant" | "owner"; onClose: () => void }) {
+  const t = useTranslations("contracts.checkout");
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const contracts = useGetContracts(
+    { page: 1, pageSize: 100 },
+    { query: { staleTime: 60_000 } },
+  );
+  const active = (contracts.data?.data?.rows ?? []).filter((row) =>
+    ["ACTIVE", "ENDING_SOON"].includes(String(row.status)),
+  );
+  const [contractId, setContractId] = useState("");
+  const [date, setDate] = useState("");
+  const [reason, setReason] = useState("");
+  const chosen =
+    active.find((row) => row.id === contractId) ??
+    (active.length === 1 ? active[0] : undefined);
+  const [today] = useState(() =>
+    new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10),
+  );
+  const noticeDays = date
+    ? Math.round((Date.parse(date) - Date.parse(today)) / 86_400_000)
+    : null;
+  const create = useMutation({
+    mutationFn: () =>
+      createCheckout({
+        contract_id: chosen!.id,
+        requested_move_out_date: date,
+        reason: reason.trim() || null,
+      }),
+    onSuccess: async (response) => {
+      await queryClient.invalidateQueries({ queryKey: checkoutKeys.list });
+      toast.success(t("startedToast"));
+      onClose();
+      if (response.data) router.push(`/room-checkout-requests/${response.data.id}`);
+    },
+    onError: (error) => toast.apiError(error, t("startError")),
+  });
+  const valid = chosen && date >= today && (role === "tenant" || reason.trim().length >= 5);
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{role === "tenant" ? t("startTenant") : t("startOwner")}</DialogTitle>
+          <DialogDescription>
+            {role === "tenant" ? t("startTenantHint") : t("startOwnerHint")}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4">
+          {active.length === 0 && !contracts.isLoading ? (
+            <p className="rounded-xl bg-slate-50 p-3 text-sm text-slate-600">
+              {t("noActiveContract")}
+            </p>
+          ) : (
+            <Select
+              label={t("contract")}
+              options={active.map((row) => ({
+                value: row.id,
+                label: `${row.contract_number ?? ""} · ${row.start_date ?? ""} → ${row.end_date ?? "…"}`,
+              }))}
+              value={chosen?.id ?? ""}
+              onValueChange={setContractId}
+              placeholder={t("contractPlaceholder")}
+            />
+          )}
+          <Input
+            label={t("moveOutDate")}
+            type="date"
+            min={today}
+            max={chosen?.end_date ?? undefined}
+            value={date}
+            onChange={(event) => setDate(event.target.value)}
+          />
+          {noticeDays !== null && noticeDays >= 0 && noticeDays < 30 && (
+            <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+              {role === "tenant"
+                ? t("shortNoticeTenant", { days: noticeDays })
+                : t("shortNoticeOwner", { days: noticeDays })}
+            </p>
+          )}
+          <label className="block space-y-1.5 text-sm font-medium text-slate-700">
+            {role === "tenant" ? t("reasonOptional") : t("reasonRequired")}
+            <Textarea
+              rows={3}
+              maxLength={1000}
+              value={reason}
+              onChange={(event) => setReason(event.target.value)}
+            />
+          </label>
         </div>
-      )}
-    </DataTablePage>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            {t("cancel")}
+          </Button>
+          <Button loading={create.isPending} disabled={!valid} onClick={() => create.mutate()}>
+            {t("send")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

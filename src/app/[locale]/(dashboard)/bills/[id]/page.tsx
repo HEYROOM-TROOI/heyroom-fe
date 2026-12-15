@@ -25,20 +25,19 @@ import { FormattedNumberInput } from "@/components/ui/formatted-number-input";
 import type { BadgeVariant } from "@/components/ui/badge";
 import { useFormat } from "@/lib/i18n/use-format";
 import { toast } from "@/lib/utils/toast";
+import { BillPaymentList } from "@/components/payments/BillPaymentList";
 import { useAuthStore } from "@/lib/stores/auth.store";
 import {
   billPendingReportAmount,
   billReportableAmount,
   billingNumber,
   billingQueryKeys,
-  confirmBillingPayment,
   formatBillingPeriod,
   getBillingBill,
   issueBillingBill,
   qrImageUrl,
   reissueBillingStatement,
   reportBillingPayment,
-  rejectBillingPayment,
   reviewBillingDraft,
   updateBillingDraft,
   voidBillingStatement,
@@ -231,14 +230,6 @@ export default function BillDetailPage({ params }: { params: Promise<{ id: strin
       await refresh();
     },
     onError: (error) => toast.apiError(error, tToast("paymentError")),
-  });
-  const confirmPayment = useMutation({
-    mutationFn: confirmBillingPayment,
-    onSuccess: async () => {
-      toast.success(tToast("confirmReceived"));
-      await refresh();
-    },
-    onError: (error) => toast.apiError(error, tToast("confirmError")),
   });
   const voidStatement = useMutation({
     mutationFn: () =>
@@ -577,73 +568,13 @@ export default function BillDetailPage({ params }: { params: Promise<{ id: strin
               <CardTitle>{t("billDetail.historyTitle")}</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex flex-col divide-y">
-                {bill.payments.length === 0 && (
-                  <p className="py-3 text-sm text-gray-500">{t("billDetail.noPayments")}</p>
-                )}
-                {bill.payments.map((payment) => (
-                  <div
-                    key={payment.id}
-                    className="flex flex-wrap items-start justify-between gap-3 py-3"
-                  >
-                    <div>
-                      <p className="font-medium">
-                        {fmt.vnd(billingNumber(payment.amount))} ·{" "}
-                        {t(`paymentMethod.${payment.method}`)}
-                      </p>
-                      <p className="mt-1 text-xs text-gray-500">
-                        {payment.note || t("billDetail.noNote")} ·{" "}
-                        {payment.confirmed_at
-                          ? fmt.date(payment.confirmed_at)
-                          : payment.status === "FAILED"
-                            ? t("billDetail.failedBadge")
-                            : t("paymentStatus.PENDING")}
-                      </p>
-                      {payment.rejection_reason && (
-                        <p className="mt-1 text-sm text-red-700">
-                          {t("billDetail.rejectionReason", {
-                            reason: payment.rejection_reason,
-                          })}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-3">
-                      <Badge
-                        variant={
-                          payment.status === "CONFIRMED"
-                            ? "success"
-                            : payment.status === "PENDING"
-                              ? "warning"
-                              : payment.status === "FAILED"
-                                ? "danger"
-                                : "secondary"
-                        }
-                      >
-                        {payment.status === "CONFIRMED"
-                          ? t("paymentStatus.CONFIRMED")
-                          : payment.status === "PENDING"
-                            ? t("billDetail.pendingBadge")
-                            : payment.status === "FAILED"
-                              ? t("billDetail.failedBadge")
-                              : payment.status}
-                      </Badge>
-                      {canManage && payment.status === "PENDING" && (
-                        <>
-                          <Button
-                            size="sm"
-                            leftIcon={<Check />}
-                            loading={confirmPayment.isPending}
-                            onClick={() => confirmPayment.mutate(payment.id)}
-                          >
-                            {t("billDetail.confirmReceivedCta")}
-                          </Button>
-                          <RejectPaymentAction billId={id} paymentId={payment.id} />
-                        </>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              {/* Shared list: owner confirms/rejects/withdraws, tenant confirms or disputes cash records. */}
+              <BillPaymentList
+                bill={bill}
+                viewer={isSupportAdmin ? "admin" : canManage ? "owner" : "tenant"}
+                allowRecord={false}
+                onChanged={() => void refresh()}
+              />
             </CardContent>
           </Card>
         </div>
@@ -839,48 +770,6 @@ function Info({ label, value }: { label: string; value: string }) {
     <div className="flex items-start justify-between gap-4 border-b pb-2 last:border-0">
       <span className="text-gray-500">{label}</span>
       <span className="text-right font-medium">{value}</span>
-    </div>
-  );
-}
-
-function RejectPaymentAction({ billId, paymentId }: { billId: string; paymentId: string }) {
-  const t = useTranslations("billing");
-  const tToast = useTranslations("billing.toast");
-  const queryClient = useQueryClient();
-  const [reason, setReason] = useState("");
-  const reject = useMutation({
-    mutationFn: () => rejectBillingPayment(paymentId, reason.trim()),
-    onSuccess: async () => {
-      toast.success(tToast("reportRejected"));
-      setReason("");
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: billingQueryKeys.bill(billId) }),
-        queryClient.invalidateQueries({ queryKey: billingQueryKeys.bills }),
-        queryClient.invalidateQueries({ queryKey: billingQueryKeys.payments }),
-      ]);
-    },
-    onError: (error) => toast.apiError(error, tToast("reportRejectError")),
-  });
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <input
-        aria-label={t("billDetail.aria.rejectReason")}
-        className="h-9 min-w-48 rounded-md border px-2 text-sm"
-        minLength={5}
-        maxLength={1000}
-        value={reason}
-        onChange={(event) => setReason(event.target.value)}
-        placeholder={t("billDetail.rejectPlaceholder")}
-      />
-      <Button
-        size="sm"
-        variant="danger"
-        loading={reject.isPending}
-        disabled={reason.trim().length < 5}
-        onClick={() => reject.mutate()}
-      >
-        {t("billDetail.rejectCta")}
-      </Button>
     </div>
   );
 }

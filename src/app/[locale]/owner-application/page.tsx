@@ -1,85 +1,144 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Building2, CheckCircle2, Clock3, ShieldCheck } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  ArrowLeft,
+  Check,
+  CheckCircle2,
+  Clock3,
+  FileSignature,
+  ScrollText,
+  ShieldCheck,
+  XCircle,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { PublicSiteHeader } from "@/components/public-site/PublicSiteHeader";
 import { PublicSiteFooter } from "@/components/public-site/PublicSiteFooter";
+import { ContractDocumentSheet } from "@/components/contracts/ContractDocumentSheet";
+import { SignatureCapture } from "@/components/contracts/SignatureCapture";
+import { RentalStepper } from "@/components/rentals/RentalStepper";
+import { PlatformPayPanel } from "@/components/payments/PlatformPayPanel";
+import { mapPublicUser } from "@/lib/auth/user-mapper";
+import type { UserPublic } from "@/api/models/userPublic";
+import { getAccountProfile } from "@/lib/api/profile";
 import { useAuthStore } from "@/lib/stores";
 import { toast } from "@/lib/utils/toast";
+import { cn } from "@/lib/utils";
 import { useFormat } from "@/lib/i18n/use-format";
 import { Link, useRouter } from "@/i18n/navigation";
+import type { RentalStepState } from "@/lib/api/rentals";
 import {
+  ONBOARDING_QUERY_KEY,
+  checkOnboardingPayment,
   getMyOwnerApplication,
-  submitOwnerApplication,
-  type OwnerApplication,
+  getServiceAgreement,
+  saveOwnerApplication,
+  signServiceAgreement,
+  withdrawOwnerApplication,
+  type OwnerOnboardingState,
 } from "@/lib/api/owner-applications";
+
+type StepKey = "LEGAL" | "PLAN" | "SIGN" | "PAY" | "REVIEW";
+const SELF = "/owner-application";
+
+/** Step states derive from the server; nothing is kept in the browser. */
+function stepsOf(state: OwnerOnboardingState): { key: StepKey; state: RentalStepState }[] {
+  const app = state.application;
+  const live =
+    app && ["DRAFT", "AWAITING_PAYMENT", "PENDING", "APPROVED"].includes(app.status)
+      ? app
+      : null;
+  const signed =
+    state.agreement && ["SIGNED_BY_OWNER", "EXECUTED"].includes(state.agreement.status);
+  const free = Number(live?.amount ?? 0) === 0;
+  const paid = free
+    ? Boolean(signed)
+    : state.payment?.status === "PAID" || state.payment?.status === "REFUND_REQUIRED";
+  const legal = state.legal.complete;
+  return [
+    { key: "LEGAL", state: legal ? "done" : "current" },
+    { key: "PLAN", state: live ? "done" : legal ? "current" : "upcoming" },
+    {
+      key: "SIGN",
+      state: signed ? "done" : live?.status === "DRAFT" ? "current" : "upcoming",
+    },
+    {
+      key: "PAY",
+      state: paid ? "done" : live?.status === "AWAITING_PAYMENT" ? "current" : "upcoming",
+    },
+    {
+      key: "REVIEW",
+      state:
+        live?.status === "APPROVED"
+          ? "done"
+          : live?.status === "PENDING"
+            ? "waiting"
+            : "upcoming",
+    },
+  ];
+}
 
 export default function OwnerApplicationPage() {
   const router = useRouter();
   const t = useTranslations("public.ownerApplication");
-  const fmt = useFormat();
   const user = useAuthStore((state) => state.user);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isHydrated = useAuthStore((state) => state.isHydrated);
-  const [application, setApplication] = useState<OwnerApplication | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const [phone, setPhone] = useState<string | null>(null);
-  const [city, setCity] = useState("");
-  const [propertyCount, setPropertyCount] = useState("");
-  const [message, setMessage] = useState("");
+  const queryClient = useQueryClient();
   const ownerEnabled = user?.dashboardCapabilities?.includes("owner") ?? false;
 
   useEffect(() => {
-    if (!isHydrated) return;
-    if (!isAuthenticated) {
-      router.replace(`/login?returnTo=${encodeURIComponent("/owner-application")}`);
-      return;
-    }
-    let active = true;
-    void getMyOwnerApplication()
-      .then((response) => {
-        if (active) setApplication(response.data ?? null);
-      })
-      .catch((error) => toast.apiError(error, t("loadError")))
-      .finally(() => active && setLoading(false));
-    return () => {
-      active = false;
-    };
-  }, [isAuthenticated, isHydrated, router, t]);
+    if (isHydrated && !isAuthenticated)
+      router.replace(`/login?returnTo=${encodeURIComponent(SELF)}`);
+  }, [isAuthenticated, isHydrated, router]);
 
-  const phoneValue = phone ?? user?.phone ?? "";
-
-  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setSubmitting(true);
-    try {
-      const response = await submitOwnerApplication({
-        contact_phone: phoneValue.trim(),
-        city: city.trim() || null,
-        property_count: propertyCount ? Number(propertyCount) : null,
-        message: message.trim() || null,
-      });
-      if (response.data) setApplication(response.data);
-      toast.success(t("submitSuccess"));
-    } catch (error) {
-      toast.apiError(error, t("submitError"));
-    } finally {
-      setSubmitting(false);
-    }
+  const query = useQuery({
+    queryKey: ONBOARDING_QUERY_KEY,
+    queryFn: getMyOwnerApplication,
+    enabled: isHydrated && isAuthenticated,
+    // Coming back from Thông tin pháp lý must show the new state, not the cached one.
+    refetchOnMount: "always",
+    // While money is on its way the server reads HeyRoom's transfers; poll so the page settles by itself.
+    refetchInterval: (q) => {
+      const status = q.state.data?.data?.application?.status;
+      return status === "AWAITING_PAYMENT" ? 10_000 : status === "PENDING" ? 30_000 : false;
+    },
+  });
+  const state = query.data?.data ?? null;
+  const steps = useMemo(() => (state ? stepsOf(state) : []), [state]);
+  const active =
+    steps.find((step) => step.state === "current" || step.state === "waiting")?.key ??
+    (steps.at(-1)?.key as StepKey | undefined);
+  const [picked, setPicked] = useState<StepKey | null>(null);
+  const selected =
+    picked && steps.some((step) => step.key === picked && step.state !== "upcoming")
+      ? picked
+      : active;
+  const setState = (next?: OwnerOnboardingState | null) => {
+    if (next) queryClient.setQueryData(ONBOARDING_QUERY_KEY, { success: true, data: next });
+    setPicked(null);
   };
 
-  const canApply =
-    !ownerEnabled && (!application || ["REJECTED", "WITHDRAWN"].includes(application.status));
+  // Approval adds the owner role: refresh the session so the dashboard link works right away.
+  const approved = state?.application?.status === "APPROVED";
+  useEffect(() => {
+    if (!approved || ownerEnabled) return;
+    void getAccountProfile().then((response) => {
+      if (response.data)
+        useAuthStore.getState().setAuth(mapPublicUser(response.data as unknown as UserPublic));
+    });
+  }, [approved, ownerEnabled]);
 
   return (
     <main className="min-h-screen bg-[#fbfaf7] text-slate-900">
       <PublicSiteHeader />
-      <div className="mx-auto max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
+      <div className="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
         <Link
           href="/account"
           className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-[#b85e15]"
@@ -87,107 +146,587 @@ export default function OwnerApplicationPage() {
           <ArrowLeft className="size-4" />
           {t("backToAccount")}
         </Link>
-        <div className="mt-8 rounded-3xl border border-[#e8e2d8] bg-white p-6 shadow-sm sm:p-9">
-          <div className="flex size-12 items-center justify-center rounded-2xl bg-[#f8eee2] text-[#a44e13]">
-            <Building2 className="size-6" />
-          </div>
-          <p className="mt-6 text-xs font-bold tracking-[.18em] text-[#a44e13]">
-            HEYROOM PARTNER
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t("title")}</h1>
-          <p className="mt-3 leading-7 text-slate-600">{t("intro")}</p>
+        <p className="mt-6 text-xs font-bold tracking-[.18em] text-[#a44e13]">
+          {t("eyebrow")}
+        </p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t("title")}</h1>
+        <p className="mt-2 max-w-3xl leading-7 text-slate-600">{t("intro")}</p>
 
-          {loading ? (
-            <div className="mt-8 h-24 animate-pulse rounded-2xl bg-slate-100" />
-          ) : ownerEnabled ? (
-            <div className="mt-8 rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
-              <CheckCircle2 className="size-5 text-emerald-700" />
-              <p className="mt-3 font-semibold text-emerald-900">{t("alreadyOwner")}</p>
-              <Link href="/dashboard/owner" className="mt-4 inline-flex">
-                <Button>{t("goOwnerDashboard")}</Button>
-              </Link>
+        {query.isLoading || !state ? (
+          <div className="mt-8 h-40 animate-pulse rounded-3xl bg-slate-100" />
+        ) : ownerEnabled && !approved ? (
+          <div className="mt-8 rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+            <CheckCircle2 className="size-5 text-emerald-700" />
+            <p className="mt-3 font-semibold text-emerald-900">{t("alreadyOwner")}</p>
+            <Link href="/owner/dashboard" className="mt-4 inline-flex">
+              <Button>{t("goOwnerDashboard")}</Button>
+            </Link>
+          </div>
+        ) : (
+          <>
+            <div className="mt-8">
+              <RentalStepper<StepKey>
+                steps={steps}
+                selected={selected}
+                onSelect={(key) => setPicked(key)}
+                label={(key) => t(`steps.${key}`)}
+              />
             </div>
-          ) : application?.status === "PENDING" ? (
-            <div className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-5">
-              <Clock3 className="size-5 text-amber-700" />
-              <p className="mt-3 font-semibold text-amber-950">{t("pendingTitle")}</p>
-              <p className="mt-1 text-sm leading-6 text-amber-900">
-                {t("pendingBody", { date: fmt.date(application.created_at) })}
-              </p>
-            </div>
-          ) : application?.status === "APPROVED" ? (
-            <div className="mt-8 rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
-              <CheckCircle2 className="size-5 text-emerald-700" />
-              <p className="mt-3 font-semibold text-emerald-900">{t("approvedTitle")}</p>
-              <Link href="/dashboard/owner" className="mt-4 inline-flex">
-                <Button>{t("goOwnerDashboard")}</Button>
-              </Link>
-            </div>
-          ) : (
-            <>
-              {application?.status === "REJECTED" && (
-                <div className="mt-7 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
-                  {application.review_note
-                    ? t("rejectedWithNote", { note: application.review_note })
-                    : t("rejectedNoNote")}
-                </div>
+            <section
+              key={selected}
+              className="animate-in fade-in slide-in-from-bottom-2 mt-8 rounded-3xl border border-[#e8e2d8] bg-white p-5 shadow-sm duration-300 motion-reduce:animate-none sm:p-8"
+            >
+              {selected === "LEGAL" && <LegalStep state={state} />}
+              {selected === "PLAN" && <PlanStep state={state} onSaved={setState} />}
+              {selected === "SIGN" && (
+                <SignStep
+                  state={state}
+                  onSigned={setState}
+                  onChangePlan={() => setPicked("PLAN")}
+                />
               )}
-              {canApply && (
-                <form onSubmit={(event) => void submit(event)} className="mt-8 space-y-5">
-                  <Input
-                    label={t("phoneLabel")}
-                    type="tel"
-                    value={phoneValue}
-                    onChange={(event) => setPhone(event.target.value)}
-                    required
-                    minLength={8}
-                    maxLength={25}
-                    placeholder="09xx xxx xxx"
-                  />
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <Input
-                      label={t("cityLabel")}
-                      value={city}
-                      onChange={(event) => setCity(event.target.value)}
-                      maxLength={100}
-                      placeholder={t("cityPlaceholder")}
-                    />
-                    <Input
-                      label={t("propertyCountLabel")}
-                      type="number"
-                      min={1}
-                      max={10000}
-                      value={propertyCount}
-                      onChange={(event) => setPropertyCount(event.target.value)}
-                      placeholder={t("propertyCountPlaceholder")}
-                    />
-                  </div>
-                  <label className="block space-y-1.5 text-sm font-medium text-slate-700">
-                    {t("messageLabel")}
-                    <Textarea
-                      rows={4}
-                      maxLength={3000}
-                      value={message}
-                      onChange={(event) => setMessage(event.target.value)}
-                      placeholder={t("messagePlaceholder")}
-                    />
-                  </label>
-                  <div className="flex gap-3 rounded-2xl bg-slate-50 p-4 text-sm leading-6 text-slate-600">
-                    <ShieldCheck className="mt-0.5 size-5 shrink-0 text-[#123b70]" />
-                    <p>{t("reviewNote")}</p>
-                  </div>
-                  <div className="flex justify-end">
-                    <Button type="submit" disabled={submitting}>
-                      {submitting ? t("submitting") : t("submit")}
-                    </Button>
-                  </div>
-                </form>
+              {selected === "PAY" && <PayStep state={state} onChecked={setState} />}
+              {selected === "REVIEW" && (
+                <ReviewStep state={state} onReapply={() => setPicked("PLAN")} />
               )}
-            </>
-          )}
-        </div>
+            </section>
+            {state.application &&
+              ["DRAFT", "AWAITING_PAYMENT"].includes(state.application.status) && (
+                <WithdrawButton onDone={setState} />
+              )}
+          </>
+        )}
       </div>
       <PublicSiteFooter />
     </main>
+  );
+}
+
+function StepHeader({
+  icon: Icon,
+  title,
+  subtitle,
+}: {
+  icon: typeof ShieldCheck;
+  title: string;
+  subtitle?: string;
+}) {
+  return (
+    <header className="flex items-start gap-4">
+      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#f8eee2] text-[#a44e13]">
+        <Icon className="size-5" aria-hidden />
+      </span>
+      <div>
+        <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
+        {subtitle && (
+          <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600">{subtitle}</p>
+        )}
+      </div>
+    </header>
+  );
+}
+
+function LegalStep({ state }: { state: OwnerOnboardingState }) {
+  const t = useTranslations("public.ownerApplication.legal");
+  const tf = useTranslations("account.legal.fields");
+  const done = state.legal.complete;
+  return (
+    <div>
+      <StepHeader
+        icon={ShieldCheck}
+        title={t("title")}
+        subtitle={done ? t("doneBody") : t("missingBody")}
+      />
+      {!done && state.legal.missing_fields.length > 0 && (
+        <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+          {t("missingList", {
+            fields: state.legal.missing_fields.map((field) => tf(field as never)).join(", "),
+          })}
+        </p>
+      )}
+      <Link
+        href={`/account/legal?returnTo=${encodeURIComponent(SELF)}`}
+        className="mt-5 inline-flex"
+      >
+        <Button variant={done ? "outline" : "primary"} className="rounded-full">
+          {done ? t("review") : t("cta")}
+        </Button>
+      </Link>
+    </div>
+  );
+}
+
+function PlanStep({
+  state,
+  onSaved,
+}: {
+  state: OwnerOnboardingState;
+  onSaved: (next?: OwnerOnboardingState | null) => void;
+}) {
+  const t = useTranslations("public.ownerApplication.plan");
+  const fmt = useFormat();
+  const user = useAuthStore((s) => s.user);
+  const app =
+    state.application && !["REJECTED", "WITHDRAWN"].includes(state.application.status)
+      ? state.application
+      : null;
+  const [planCode, setPlanCode] = useState(app?.plan_code ?? "FREE");
+  const [period, setPeriod] = useState(app?.period_months ?? 12);
+  const [phone, setPhone] = useState(app?.contact_phone ?? user?.phone ?? "");
+  const [city, setCity] = useState(app?.city ?? "");
+  const [propertyCount, setPropertyCount] = useState(
+    app?.property_count ? String(app.property_count) : "",
+  );
+  const [message, setMessage] = useState(app?.message ?? "");
+  const plan = state.plans.find((item) => item.code === planCode);
+  const paid = (plan?.monthly_price ?? 0) > 0;
+  const price = (code: string) =>
+    state.plans
+      .find((item) => item.code === code)
+      ?.prices?.find((item) => item.period_months === period)?.amount ?? 0;
+  const save = useMutation({
+    mutationFn: () =>
+      saveOwnerApplication({
+        plan_code: planCode,
+        period_months: paid ? period : null,
+        contact_phone: phone.trim(),
+        city: city.trim() || null,
+        property_count: propertyCount ? Number(propertyCount) : null,
+        message: message.trim() || null,
+      }),
+    onSuccess: (response) => onSaved(response.data),
+    onError: (error) => toast.apiError(error, t("saveError")),
+  });
+  const periodLabel = (count: number) => t("months", { count });
+  const locked = app?.status === "PENDING" || app?.status === "APPROVED";
+
+  return (
+    <div>
+      <StepHeader icon={ScrollText} title={t("title")} subtitle={t("subtitle")} />
+      <div
+        className="mt-6 flex flex-wrap items-center gap-2"
+        role="radiogroup"
+        aria-label={t("period")}
+      >
+        <span className="mr-1 text-sm font-medium text-slate-600">{t("period")}</span>
+        {[1, 6, 12].map((count) => (
+          <button
+            key={count}
+            type="button"
+            role="radio"
+            aria-checked={period === count}
+            disabled={locked}
+            onClick={() => setPeriod(count)}
+            className={cn(
+              "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
+              period === count
+                ? "border-[#123b70] bg-[#123b70] text-white"
+                : "border-slate-200 bg-white text-slate-700 hover:border-[#123b70]/40",
+            )}
+          >
+            {periodLabel(count)}
+            {count > 1 && (
+              <span
+                className={cn(
+                  "ml-2 text-xs",
+                  period === count ? "text-white/80" : "text-emerald-700",
+                )}
+              >
+                {t("discount", { percent: count === 6 ? 10 : 20 })}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+      <div
+        className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        role="radiogroup"
+        aria-label={t("title")}
+      >
+        {state.plans.map((item) => {
+          const chosen = item.code === planCode;
+          const free = item.monthly_price === 0;
+          return (
+            <button
+              key={item.code}
+              type="button"
+              role="radio"
+              aria-checked={chosen}
+              disabled={locked}
+              onClick={() => setPlanCode(item.code)}
+              className={cn(
+                "group relative flex flex-col rounded-2xl border bg-white p-5 text-left transition-all",
+                chosen
+                  ? "border-[#123b70] shadow-md ring-2 ring-[#123b70]/15"
+                  : "border-slate-200 hover:-translate-y-0.5 hover:border-[#123b70]/40 hover:shadow-sm",
+              )}
+            >
+              <span className="flex items-center justify-between">
+                <span className="text-base font-semibold text-slate-900">{item.name}</span>
+                <span
+                  className={cn(
+                    "grid size-5 place-items-center rounded-full border",
+                    chosen ? "border-[#123b70] bg-[#123b70] text-white" : "border-slate-300",
+                  )}
+                >
+                  {chosen && <Check className="size-3.5" aria-hidden />}
+                </span>
+              </span>
+              <span className="mt-1 text-sm text-[#a44e13]">
+                {t("upTo", { count: item.room_limit })}
+              </span>
+              <span className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
+                {free ? t("free") : fmt.vnd(item.monthly_price)}
+                {!free && (
+                  <span className="text-sm font-medium text-slate-500">{t("perMonth")}</span>
+                )}
+              </span>
+              <span className="mt-1 text-xs text-slate-500">
+                {free
+                  ? t("freeTotal")
+                  : t("total", {
+                      amount: fmt.vnd(price(item.code)),
+                      period: periodLabel(period),
+                    })}
+              </span>
+              <ul className="mt-4 space-y-1.5 border-t pt-3 text-sm text-slate-600">
+                {item.features.map((feature) => (
+                  <li key={feature} className="flex gap-2">
+                    <Check className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden />
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+            </button>
+          );
+        })}
+      </div>
+
+      <h3 className="mt-8 text-base font-semibold">{t("contactTitle")}</h3>
+      <form
+        className="mt-3 grid gap-4 sm:grid-cols-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          save.mutate();
+        }}
+      >
+        <Input
+          label={t("phoneLabel")}
+          type="tel"
+          required
+          minLength={8}
+          maxLength={25}
+          value={phone}
+          disabled={locked}
+          onChange={(event) => setPhone(event.target.value)}
+        />
+        <Input
+          label={t("cityLabel")}
+          value={city}
+          maxLength={100}
+          disabled={locked}
+          placeholder={t("cityPlaceholder")}
+          onChange={(event) => setCity(event.target.value)}
+        />
+        <Input
+          label={t("propertyCountLabel")}
+          type="number"
+          min={1}
+          max={10000}
+          value={propertyCount}
+          disabled={locked}
+          placeholder={t("propertyCountPlaceholder")}
+          onChange={(event) => setPropertyCount(event.target.value)}
+        />
+        <label className="block space-y-1.5 text-sm font-medium text-slate-700 sm:col-span-3">
+          {t("messageLabel")}
+          <Textarea
+            rows={3}
+            maxLength={3000}
+            value={message}
+            disabled={locked}
+            placeholder={t("messagePlaceholder")}
+            onChange={(event) => setMessage(event.target.value)}
+          />
+        </label>
+        {!locked && (
+          <div className="flex justify-end sm:col-span-3">
+            <Button
+              type="submit"
+              className="rounded-full"
+              loading={save.isPending}
+              disabled={!state.legal.complete || phone.trim().length < 8}
+            >
+              {save.isPending ? t("saving") : t("submit")}
+            </Button>
+          </div>
+        )}
+      </form>
+    </div>
+  );
+}
+
+function SignStep({
+  state,
+  onSigned,
+  onChangePlan,
+}: {
+  state: OwnerOnboardingState;
+  onSigned: (next?: OwnerOnboardingState | null) => void;
+  onChangePlan: () => void;
+}) {
+  const t = useTranslations("public.ownerApplication.sign");
+  const tPlan = useTranslations("public.ownerApplication.plan");
+  const fmt = useFormat();
+  const [open, setOpen] = useState(false);
+  const doc = useQuery({
+    queryKey: [
+      "/api/v1/owner-applications/me/agreement",
+      state.agreement?.id,
+      state.agreement?.status,
+    ],
+    queryFn: () => getServiceAgreement(),
+    enabled: Boolean(state.agreement),
+  });
+  const sign = useMutation({
+    mutationFn: (image?: string) =>
+      signServiceAgreement({
+        document_sha256: doc.data!.data!.document_sha256,
+        consent: true,
+        ...(image ? { signature_image: image } : {}),
+      }),
+    onSuccess: (response) => {
+      toast.success(t("signedToast"));
+      setOpen(false);
+      onSigned(response.data);
+    },
+    onError: (error) => toast.apiError(error, t("signError")),
+  });
+  const agreement = state.agreement;
+  const document = doc.data?.data;
+  const awaiting = agreement?.status === "PENDING_OWNER";
+  const plan = agreement?.plan;
+  return (
+    <div>
+      <StepHeader icon={FileSignature} title={t("title")} subtitle={t("subtitle")} />
+      {plan && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-3 text-sm">
+          <span className="font-medium text-slate-800">
+            {t("summary", {
+              plan: plan.name,
+              rooms: plan.room_limit,
+              period: plan.period_months
+                ? tPlan("months", { count: plan.period_months })
+                : tPlan("freeTotal"),
+              amount: plan.amount ? fmt.vnd(plan.amount) : tPlan("free"),
+            })}
+          </span>
+          {awaiting && (
+            <button
+              type="button"
+              onClick={onChangePlan}
+              className="font-semibold text-[#123b70] hover:underline"
+            >
+              {t("changePlan")}
+            </button>
+          )}
+        </div>
+      )}
+      <div className="mt-5 max-h-[70vh] overflow-y-auto rounded-2xl border border-slate-200">
+        {document ? (
+          <ContractDocumentSheet
+            hideToolbar
+            title={document.title}
+            contractNumber={document.agreement_number}
+            placeAndDate={document.place_and_date}
+            content={document.content}
+            signatures={{
+              left: document.signatures.left,
+              right: document.signatures.right,
+              leftName: document.signatures.left_name,
+              rightName: document.signatures.right_name,
+              leftImage: document.signatures.left_image,
+              rightImage: document.signatures.right_image,
+              leftSignedAt: document.signatures.left_signed_at,
+              rightSignedAt: document.signatures.right_signed_at,
+            }}
+            documentSha256={document.owner_signed_at ? document.document_sha256 : null}
+          />
+        ) : (
+          <div className="h-96 animate-pulse bg-slate-100" />
+        )}
+      </div>
+      <div className="mt-5 flex flex-wrap items-center justify-end gap-3">
+        {agreement?.owner_signed_at && (
+          <p className="mr-auto flex items-center gap-2 text-sm text-emerald-700">
+            <CheckCircle2 className="size-4" aria-hidden />{" "}
+            {t("signed", { time: fmt.dateTime(agreement.owner_signed_at) })}
+          </p>
+        )}
+        {awaiting && (
+          <Button
+            className="rounded-full bg-[#c0262d] hover:bg-[#a51f25]"
+            leftIcon={<FileSignature className="size-4" />}
+            disabled={!document}
+            onClick={() => setOpen(true)}
+          >
+            {t("signNow")}
+          </Button>
+        )}
+      </div>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{t("signNow")}</DialogTitle>
+          </DialogHeader>
+          <SignatureCapture
+            returnTo={SELF}
+            confirmLabel={t("confirm")}
+            pending={sign.isPending}
+            disabled={!document}
+            onConfirm={(image) => sign.mutate(image)}
+          />
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function PayStep({
+  state,
+  onChecked,
+}: {
+  state: OwnerOnboardingState;
+  onChecked: (next?: OwnerOnboardingState | null) => void;
+}) {
+  const t = useTranslations("public.ownerApplication.pay");
+  const check = useMutation({
+    mutationFn: checkOnboardingPayment,
+    onSuccess: (response) => {
+      if (response.data?.payment?.status === "PENDING") toast.info(t("notFoundYet"));
+      onChecked(response.data);
+    },
+    onError: (error) => toast.apiError(error, t("notFoundYet")),
+  });
+  const free = Number(state.application?.amount ?? 0) === 0;
+  return (
+    <div>
+      <StepHeader
+        icon={ShieldCheck}
+        title={t("title")}
+        subtitle={free ? t("freeBody") : t("subtitle")}
+      />
+      {!free && state.payment && (
+        <div className="mt-6">
+          <PlatformPayPanel
+            payment={state.payment}
+            checking={check.isPending}
+            onCheck={() => check.mutate()}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ReviewStep({
+  state,
+  onReapply,
+}: {
+  state: OwnerOnboardingState;
+  onReapply: () => void;
+}) {
+  const t = useTranslations("public.ownerApplication.review");
+  const tRoot = useTranslations("public.ownerApplication");
+  const fmt = useFormat();
+  const app = state.application;
+  if (app?.status === "APPROVED") {
+    return (
+      <div className="text-center">
+        <span className="mx-auto grid size-16 place-items-center rounded-full bg-emerald-100 text-emerald-700">
+          <CheckCircle2 className="size-8" aria-hidden />
+        </span>
+        <h2 className="mt-4 text-2xl font-semibold tracking-tight">{t("approvedTitle")}</h2>
+        {state.agreement?.platform_signed_at && (
+          <p className="mt-2 text-slate-600">
+            {t("approvedBody", { time: fmt.dateTime(state.agreement.platform_signed_at) })}
+          </p>
+        )}
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Link href="/owner/dashboard">
+            <Button className="rounded-full">{tRoot("goOwnerDashboard")}</Button>
+          </Link>
+          <Link href="/print/service-agreement" target="_blank">
+            <Button variant="outline" className="rounded-full">
+              {tRoot("sign.openPrint")}
+            </Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+  if (app?.status === "REJECTED") {
+    return (
+      <div>
+        <StepHeader
+          icon={XCircle}
+          title={t("rejectedTitle")}
+          subtitle={app.review_note ? t("rejectedNote", { note: app.review_note }) : undefined}
+        />
+        {state.payment?.status === "REFUND_REQUIRED" && (
+          <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+            {t("refundNote")}
+          </p>
+        )}
+        <Button className="mt-5 rounded-full" onClick={onReapply}>
+          {t("reapply")}
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <StepHeader
+      icon={Clock3}
+      title={t("title")}
+      subtitle={
+        app?.status === "PENDING"
+          ? t("waitingBody", { time: fmt.dateTime(app.submitted_at ?? app.updated_at) })
+          : t("upcoming")
+      }
+    />
+  );
+}
+
+function WithdrawButton({ onDone }: { onDone: (next?: OwnerOnboardingState | null) => void }) {
+  const t = useTranslations("public.ownerApplication");
+  const [open, setOpen] = useState(false);
+  const withdraw = useMutation({
+    mutationFn: withdrawOwnerApplication,
+    onSuccess: (response) => {
+      setOpen(false);
+      onDone(response.data);
+    },
+    onError: (error) => toast.apiError(error, t("loadError")),
+  });
+  return (
+    <div className="mt-4 text-right">
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="text-sm font-medium text-slate-500 hover:text-rose-600"
+      >
+        {t("withdraw")}
+      </button>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        variant="warning"
+        title={t("withdrawConfirmTitle")}
+        description={t("withdrawConfirmBody")}
+        confirmLabel={t("withdraw")}
+        isLoading={withdraw.isPending}
+        onConfirm={() => withdraw.mutate()}
+      />
+    </div>
   );
 }

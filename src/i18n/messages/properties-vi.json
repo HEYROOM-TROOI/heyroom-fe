@@ -128,7 +128,9 @@
       "estimateRooms": "Bạn sẽ bắt đầu với <strong>{count} phòng</strong>. Tên và mã phòng sẽ được điền sẵn, bạn có thể chỉnh lại sau.",
       "createdToast": "Đã tạo {name} và {count} phòng",
       "partialWarning": "Tài sản đã được tạo nhưng cấu trúc phòng chưa hoàn tất. Bạn có thể tiếp tục trong trang tổng quan.",
-      "submit": "Tạo và xem tổng quan"
+      "submit": "Tạo và xem tổng quan",
+      "quotaExceeded": "Gói hiện tại chỉ còn {left} phòng (tối đa {limit}). Giảm số phòng hoặc",
+      "quotaUpgrade": "nâng cấp gói"
     },
     "form": {
       "cardTitle": "Thông tin tài sản",

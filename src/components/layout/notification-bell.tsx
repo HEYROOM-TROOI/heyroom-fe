@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { useFormat } from "@/lib/i18n/use-format";
 import { useQueryClient } from "@tanstack/react-query";
 import { Bell, BellRing, CheckCheck } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
@@ -20,13 +21,6 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
-const TIME_OPTIONS: Intl.DateTimeFormatOptions = {
-  hour: "2-digit",
-  minute: "2-digit",
-  day: "2-digit",
-  month: "2-digit",
-};
-
 /**
  * Dashboard notification bell (Task 43 §7.2): unread badge from the API,
  * recent in-app receipts, mark-read (single + all) and an explicit web-push
@@ -43,6 +37,8 @@ export function NotificationBell({
   viewAllLabel?: string;
 } = {}) {
   const t = useTranslations("notifications.bell");
+  // Same "HH:mm dd/MM/yyyy" as the rest of the app, in the UI language (not the browser default).
+  const fmt = useFormat();
   const tRoot = useTranslations("notifications");
   const router = useRouter();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -254,7 +250,7 @@ export function NotificationBell({
                   </span>
                 )}
                 <span className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                  {new Date(item.created_at).toLocaleString(undefined, TIME_OPTIONS)}
+                  {fmt.dateTime(item.created_at)}
                 </span>
               </button>
             ))

@@ -13,6 +13,7 @@ import {
 import { PublicSiteFooter } from "@/components/public-site/PublicSiteFooter";
 import { PublicSiteHeader } from "@/components/public-site/PublicSiteHeader";
 import { RentalWorkspace } from "@/components/rentals/RentalWorkspace";
+import { MoveInPayment } from "@/components/payments/MoveInPayment";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useRental, type RentalProcess, type RentalStepKey } from "@/lib/api/rentals";
 import { useFormat } from "@/lib/i18n/use-format";
@@ -135,10 +136,15 @@ function TenantPanel({ rental, step }: { rental: RentalProcess; step: RentalStep
   const legalHref = `/account/legal?returnTo=${encodeURIComponent(`/account/rentals/${rental.id}`)}`;
   const text = (key: string) => <p className="text-sm leading-6 text-slate-600">{key}</p>;
 
-  if (state === "soon") return text(t("payment.description"));
   if (state === "upcoming") return text(t("tenant.upcoming"));
 
   switch (step) {
+    case "PAYMENT":
+      return state === "done" && !rental.move_in_bill ? (
+        text(t("tenant.payment.done"))
+      ) : (
+        <MoveInPayment rental={rental} viewer="tenant" />
+      );
     case "REQUEST":
       return (
         <div className="space-y-2 text-sm text-slate-700">
@@ -191,7 +197,7 @@ function TenantPanel({ rental, step }: { rental: RentalProcess; step: RentalStep
           )}
           {step === "LESSEE_SIGN" && rental.contract && (
             <Link
-              href={`/account/contracts/${rental.contract.id}/sign`}
+              href={`/account/contracts/${rental.contract.id}/sign?returnTo=${encodeURIComponent(`/account/rentals/${rental.id}`)}`}
               aria-disabled={needsLegal}
               className={`inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white ${needsLegal ? "pointer-events-none bg-slate-300" : "bg-[#c0262d] hover:bg-[#a51f25]"}`}
             >

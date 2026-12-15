@@ -1,3 +1,4 @@
+import { personName } from "@/lib/utils";
 import type { UserPublic } from "@/api/models/userPublic";
 import type { User, UserRole, UserStatus } from "@/lib/types/user";
 
@@ -49,10 +50,7 @@ export function mapPublicUser(source: UserPublic): User {
     id: source.id,
     email: source.email,
     phone: source.phone?.trim() || undefined,
-    fullName:
-      [source.first_name, source.last_name].filter(Boolean).join(" ") ||
-      source.username ||
-      source.email,
+    fullName: personName(source) || source.username || source.email,
     avatar: source.avatar_url ?? source.avatar_id ?? undefined,
     role,
     roles,

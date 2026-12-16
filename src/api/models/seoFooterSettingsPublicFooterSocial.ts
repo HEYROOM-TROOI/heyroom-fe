@@ -11,4 +11,29 @@ export type SeoFooterSettingsPublicFooterSocial = {
    * @nullable
    */
   zalo_url: string | null;
+  /**
+   * @maxLength 300
+   * @nullable
+   */
+  instagram_url: string | null;
+  /**
+   * @maxLength 300
+   * @nullable
+   */
+  tiktok_url: string | null;
+  /**
+   * @maxLength 300
+   * @nullable
+   */
+  youtube_url: string | null;
+  /**
+   * @maxLength 300
+   * @nullable
+   */
+  x_url: string | null;
+  /**
+   * @maxLength 300
+   * @nullable
+   */
+  telegram_url: string | null;
 };

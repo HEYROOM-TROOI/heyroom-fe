@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import {
   LayoutDashboard,
+  LayoutTemplate,
   Users,
   Building2,
   FileText,
@@ -53,6 +54,7 @@ const ROLE_HIDDEN_PATHS: Record<UserRole, readonly string[]> = {
   admin: [],
   owner: [
     "/platform-finance",
+    "/homepage-content",
     "/service-plans",
     "/accounts",
     "/owner-applications",
@@ -63,6 +65,7 @@ const ROLE_HIDDEN_PATHS: Record<UserRole, readonly string[]> = {
   ],
   staff: [
     "/platform-finance",
+    "/homepage-content",
     "/rentals",
     "/payment-accounts",
     "/subscription",
@@ -78,6 +81,7 @@ const ROLE_HIDDEN_PATHS: Record<UserRole, readonly string[]> = {
   ],
   tenant: [
     "/platform-finance",
+    "/homepage-content",
     "/rentals",
     "/payment-accounts",
     "/subscription",
@@ -249,6 +253,7 @@ function useNavItems() {
           href: "/property-inquiries",
           icon: MessageCircle,
         },
+        { label: t("homepageContent"), href: "/homepage-content", icon: LayoutTemplate },
         { label: t("postsAdmin"), href: "/post-reviews", icon: Megaphone },
         { label: t("postManagement"), href: "/post-management", icon: Archive },
         { label: t("platformNotifications"), href: "/platform-notifications", icon: Bell },

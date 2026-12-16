@@ -59,6 +59,10 @@ const catalogs = {
     vi: () => import("./messages/billing-vi.json"),
     en: () => import("./messages/billing-en.json"),
   },
+  promotions: {
+    vi: () => import("./messages/promotions-vi.json"),
+    en: () => import("./messages/promotions-en.json"),
+  },
   notifications: {
     vi: () => import("./messages/notifications-vi.json"),
     en: () => import("./messages/notifications-en.json"),

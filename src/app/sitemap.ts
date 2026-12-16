@@ -14,6 +14,7 @@ const PUBLIC_PATHS = [
   "",
   "/find-room",
   "/blog",
+  "/pricing",
   "/about",
   "/contact",
   "/privacy-policy",

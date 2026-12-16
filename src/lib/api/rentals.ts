@@ -52,6 +52,8 @@ export interface RentalProcess {
     monthly_rent: number;
     deposit_amount: number;
     payment_day: number;
+    occupant_count?: number;
+    vehicle_count?: number;
     signature_method: string | null;
     signed_at: string | null;
   } | null;
@@ -86,6 +88,8 @@ export interface RentalProcess {
     monthly_rent: number;
     deposit_amount: number;
     payment_day: number;
+    occupant_count?: number;
+    vehicle_count?: number;
   } | null;
 }
 

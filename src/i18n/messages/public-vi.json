@@ -97,7 +97,8 @@
         "promoText": "Những điều nên kiểm tra trước khi đặt cọc: ánh sáng, khoá cửa, điện nước và các khoản phí.",
         "promoLink": "Đọc cẩm nang »"
       }
-    }
+    },
+    "pricing": "Bảng giá"
   },
   "landing": {
     "heroEyebrow": "Nền tảng thuê trọ HeyRoom",
@@ -489,6 +490,7 @@
     "privacy": "Chính sách bảo mật",
     "copyright": "© 2026 HeyRoom · Nền tảng tìm trọ và quản lý nhà cho thuê.",
     "about": "Giới thiệu",
+    "pricing": "Bảng giá",
     "phone": "Điện thoại",
     "email": "Email",
     "address": "Địa chỉ",
@@ -773,6 +775,128 @@
     "ownerBody": "Gửi hồ sơ để đăng ký đăng tin và quản lý chỗ thuê trên HeyRoom.",
     "ownerLink": "Đăng ký làm chủ nhà",
     "supportTitle": "Hỗ trợ qua email"
+  },
+  "pricing": {
+    "metaTitle": "Bảng giá HeyRoom — phần mềm quản lý nhà trọ theo số phòng",
+    "metaDescription": "Bắt đầu miễn phí, trả theo số phòng. Hợp đồng điện tử, hoá đơn tháng tự động, thu tiền VietQR, trả phòng & hoàn cọc trong mọi gói.",
+    "eyebrow": "BẢNG GIÁ",
+    "title": "Trả theo số phòng. Bắt đầu miễn phí.",
+    "intro": "Mọi gói đều có đủ tính năng quản lý nhà trọ của HeyRoom. Gói Miễn phí dùng mãi cho tối đa {rooms} phòng; khi có thêm phòng, chọn gói lớn hơn.",
+    "trust": {
+      "noCard": "Không cần thẻ tín dụng",
+      "noAutoRenew": "Không tự gia hạn, không phí ẩn",
+      "keepData": "Hết hạn vẫn giữ nguyên dữ liệu"
+    },
+    "unavailable": "Bảng giá đang được cập nhật, vui lòng quay lại sau.",
+    "periodLabel": "Kỳ thanh toán",
+    "months": "{count, plural, other {# tháng}}",
+    "periodHint": "Trả trước 12 tháng tiết kiệm đến {percent}%.",
+    "calculatorLabel": "Bạn đang quản lý bao nhiêu phòng?",
+    "roomsUnit": "phòng",
+    "calculatorResult": "nên chọn gói {plan}",
+    "calculatorAbove": "Hơn 200 phòng? Liên hệ HeyRoom để có gói riêng cho chuỗi phòng trọ của bạn.",
+    "fitBadge": "Vừa {rooms} phòng",
+    "free": "Miễn phí",
+    "perMonth": "₫/tháng",
+    "perMonthShort": "/tháng",
+    "freeNote": "Dùng mãi, không cần thanh toán.",
+    "billedAs": "Thanh toán {total} cho {months} tháng.",
+    "saved": "Tiết kiệm {amount}",
+    "rooms": "{count, plural, other {Tối đa # phòng}}",
+    "roomsHint": "Tính trên tổng số phòng của mọi nơi cho thuê",
+    "ctaOwner": "Quản lý gói của tôi",
+    "ctaFree": "Bắt đầu miễn phí",
+    "ctaPaid": "Chọn gói này",
+    "everythingIn": "Mọi tính năng gói {plan}, thêm:",
+    "compareTitle": "So sánh các gói",
+    "compareSubtitle": "Tính năng như nhau ở mọi gói — khác nhau ở số phòng và mức hỗ trợ.",
+    "compareFeature": "Hạng mục",
+    "compareRooms": "Số phòng tối đa",
+    "comparePrice": "Giá mỗi tháng (kỳ {months} tháng)",
+    "compareTotal": "Tổng thanh toán {months} tháng",
+    "compareCore": "Tính năng quản lý",
+    "compareExtras": "Hỗ trợ & tiện ích thêm",
+    "included": "Có",
+    "notIncluded": "Không có",
+    "coreTitle": "Gói nào cũng có đủ những thứ này",
+    "coreSubtitle": "Không khoá tính năng sau gói đắt tiền. Chủ trọ 5 phòng hay 200 phòng đều quản lý theo cùng một quy trình chuyên nghiệp.",
+    "core": {
+      "rental": {
+        "title": "Quy trình thuê từ A–Z",
+        "body": "Nhận yêu cầu thuê, hồ sơ người thuê, điều khoản, ký, thu tiền và bàn giao theo từng bước."
+      },
+      "contract": {
+        "title": "Hợp đồng điện tử",
+        "body": "Ký trên HeyRoom, tự điền thông tin pháp lý hai bên, khoá văn bản sau khi ký, in hoặc tải về."
+      },
+      "autoBilling": {
+        "title": "Hoá đơn tháng tự động",
+        "body": "Đến ngày chốt sổ, hoá đơn tự lập từ hợp đồng, chỉ số và các khoản thu cố định."
+      },
+      "vietqr": {
+        "title": "Thu tiền VietQR & Sổ thu",
+        "body": "Tiền vào thẳng tài khoản của bạn. Mọi khoản thu có phiếu thu và lưu trong Sổ thu."
+      },
+      "meters": {
+        "title": "Chỉ số điện nước",
+        "body": "Người thuê chụp đồng hồ gửi lên, bạn chỉ cần duyệt. Sẵn sàng cho đồng hồ IoT."
+      },
+      "checkout": {
+        "title": "Trả phòng & hoàn cọc",
+        "body": "Biên bản bàn giao có ảnh, bảng trừ cọc minh bạch, hoàn cọc bằng VietQR."
+      },
+      "listing": {
+        "title": "Tin đăng tìm phòng",
+        "body": "Đăng phòng trống lên trang tìm phòng của HeyRoom để người thuê liên hệ trực tiếp."
+      },
+      "notifications": {
+        "title": "Thông báo & nhắc nợ",
+        "body": "Thông báo trong ứng dụng, email và nhắc hạn thanh toán tự động cho người thuê."
+      }
+    },
+    "rentDirectTitle": "HeyRoom không giữ tiền thuê của bạn.",
+    "rentDirectBody": "Người thuê chuyển khoản thẳng vào tài khoản ngân hàng của chủ trọ; HeyRoom chỉ thu phí sử dụng phần mềm theo gói.",
+    "faqTitle": "Câu hỏi thường gặp",
+    "faqSubtitle": "Chưa thấy câu trả lời bạn cần? Đội ngũ HeyRoom luôn sẵn sàng hỗ trợ.",
+    "faqContact": "Liên hệ HeyRoom",
+    "faq": {
+      "free": {
+        "q": "Gói Miễn phí có giới hạn thời gian không?",
+        "a": "Không. Gói Miễn phí dùng mãi cho tối đa {rooms} phòng, với đầy đủ hợp đồng điện tử, hoá đơn tự động và thu tiền VietQR."
+      },
+      "payment": {
+        "q": "Tôi thanh toán phí gói bằng cách nào?",
+        "a": "Bạn chuyển khoản bằng mã VietQR hiện trên màn hình đăng ký hoặc trang Gói dịch vụ. HeyRoom tự xác nhận khi tiền về, thường chỉ sau vài phút, và gửi biên nhận cho bạn."
+      },
+      "expire": {
+        "q": "Hết hạn gói thì sao?",
+        "a": "Gói không tự gia hạn nên không bao giờ tự trừ tiền. Khi hết hạn, tài khoản về hạn mức gói Miễn phí; mọi dữ liệu, hợp đồng, hoá đơn vẫn giữ nguyên, chỉ không tạo thêm phòng vượt hạn mức."
+      },
+      "upgrade": {
+        "q": "Tôi có thể nâng cấp giữa kỳ không?",
+        "a": "Có. Nâng cấp lên gói nhiều phòng hơn có hiệu lực ngay khi HeyRoom nhận tiền. Gia hạn cùng gói sẽ nối tiếp ngày hết hạn hiện tại."
+      },
+      "rent": {
+        "q": "HeyRoom có thu hộ tiền thuê không?",
+        "a": "Không. Tiền thuê và tiền cọc đi thẳng từ người thuê vào tài khoản của chủ trọ. HeyRoom chỉ ghi nhận, đối soát và lưu Sổ thu cho bạn."
+      },
+      "limit": {
+        "q": "Nếu tôi có nhiều phòng hơn hạn mức?",
+        "a": "Hệ thống báo trước khi bạn tạo phòng vượt hạn mức. Bạn nâng cấp gói ngay trong trang Gói dịch vụ là có thể thêm phòng."
+      },
+      "receipt": {
+        "q": "Tôi có nhận chứng từ khi trả phí không?",
+        "a": "Mỗi lần trả phí bạn nhận biên nhận thanh toán điện tử kèm hợp đồng dịch vụ đã ký giữa bạn và HeyRoom."
+      },
+      "refund": {
+        "q": "Chính sách hoàn tiền thế nào?",
+        "a": "Nếu hồ sơ đăng ký chủ trọ không được duyệt sau khi bạn đã trả phí, HeyRoom hoàn lại toàn bộ số tiền vào tài khoản bạn đã chuyển."
+      }
+    },
+    "ctaTitle": "Sẵn sàng số hoá nhà trọ của bạn?",
+    "ctaBody": "Đăng ký làm chủ trọ trong vài phút. Bắt đầu với gói Miễn phí cho {rooms} phòng, nâng cấp khi cần.",
+    "ctaPrimary": "Đăng ký làm chủ trọ",
+    "ctaSecondary": "Nói chuyện với HeyRoom"
   },
   "promotions": {
     "title": "Ưu đãi đang diễn ra",

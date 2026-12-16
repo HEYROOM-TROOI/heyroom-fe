@@ -97,7 +97,8 @@
         "promoText": "What to check before paying a deposit: light, locks, utilities and fees.",
         "promoLink": "Read the guide »"
       }
-    }
+    },
+    "pricing": "Pricing"
   },
   "landing": {
     "heroEyebrow": "The HeyRoom rental platform",
@@ -489,6 +490,7 @@
     "privacy": "Privacy policy",
     "copyright": "© 2026 HeyRoom · Room search and rental property management platform.",
     "about": "About",
+    "pricing": "Pricing",
     "phone": "Phone",
     "email": "Email",
     "address": "Address",
@@ -773,6 +775,128 @@
     "ownerBody": "Submit an application to list and manage your rentals on HeyRoom.",
     "ownerLink": "Apply as a landlord",
     "supportTitle": "Email support"
+  },
+  "pricing": {
+    "metaTitle": "HeyRoom pricing — boarding-house software priced by rooms",
+    "metaDescription": "Start free, pay by rooms. E-contracts, automatic monthly bills, VietQR collection, move-out and deposit refunds in every plan.",
+    "eyebrow": "PRICING",
+    "title": "Pay by rooms. Start free.",
+    "intro": "Every plan includes all of HeyRoom's management features. The Free plan is free forever for up to {rooms} rooms; pick a bigger plan as you grow.",
+    "trust": {
+      "noCard": "No credit card",
+      "noAutoRenew": "No auto-renewal, no hidden fees",
+      "keepData": "Your data stays when a plan ends"
+    },
+    "unavailable": "Pricing is being updated, please check back soon.",
+    "periodLabel": "Billing period",
+    "months": "{count, plural, one {# month} other {# months}}",
+    "periodHint": "Prepay 12 months and save up to {percent}%.",
+    "calculatorLabel": "How many rooms do you manage?",
+    "roomsUnit": "rooms",
+    "calculatorResult": "choose {plan}",
+    "calculatorAbove": "More than 200 rooms? Contact HeyRoom for a custom plan.",
+    "fitBadge": "Fits {rooms} rooms",
+    "free": "Free",
+    "perMonth": "₫/month",
+    "perMonthShort": "/month",
+    "freeNote": "Free forever, no payment needed.",
+    "billedAs": "Billed {total} for {months} months.",
+    "saved": "Save {amount}",
+    "rooms": "{count, plural, one {Up to # room} other {Up to # rooms}}",
+    "roomsHint": "Counted across all your properties",
+    "ctaOwner": "Manage my plan",
+    "ctaFree": "Start free",
+    "ctaPaid": "Choose this plan",
+    "everythingIn": "Everything in {plan}, plus:",
+    "compareTitle": "Compare plans",
+    "compareSubtitle": "Same features in every plan — they differ in rooms and support.",
+    "compareFeature": "Item",
+    "compareRooms": "Maximum rooms",
+    "comparePrice": "Price per month ({months}-month term)",
+    "compareTotal": "Total for {months} months",
+    "compareCore": "Management features",
+    "compareExtras": "Support & extras",
+    "included": "Included",
+    "notIncluded": "Not included",
+    "coreTitle": "Every plan includes all of this",
+    "coreSubtitle": "No features locked behind expensive tiers. 5 rooms or 200, you run the same professional workflow.",
+    "core": {
+      "rental": {
+        "title": "End-to-end rental flow",
+        "body": "Requests, tenant profile, terms, signing, payment and handover, step by step."
+      },
+      "contract": {
+        "title": "Electronic contracts",
+        "body": "Sign in HeyRoom with both parties' legal details filled in; locked after signing, printable."
+      },
+      "autoBilling": {
+        "title": "Automatic monthly bills",
+        "body": "On the closing day bills are created from the lease, meter readings and recurring fees."
+      },
+      "vietqr": {
+        "title": "VietQR collection & ledger",
+        "body": "Money goes straight to your account; every payment gets a receipt in your ledger."
+      },
+      "meters": {
+        "title": "Meter readings",
+        "body": "Tenants photograph their meters, you approve. Ready for IoT meters."
+      },
+      "checkout": {
+        "title": "Move-out & refunds",
+        "body": "Handover record with photos, transparent deductions, deposit refund by VietQR."
+      },
+      "listing": {
+        "title": "Room listings",
+        "body": "Publish vacant rooms on HeyRoom's search so tenants contact you directly."
+      },
+      "notifications": {
+        "title": "Notifications & reminders",
+        "body": "In-app, email and automatic payment reminders for tenants."
+      }
+    },
+    "rentDirectTitle": "HeyRoom never holds your rent.",
+    "rentDirectBody": "Tenants transfer straight to the landlord's bank account; HeyRoom only charges the software plan.",
+    "faqTitle": "Frequently asked questions",
+    "faqSubtitle": "Can't find your answer? The HeyRoom team is happy to help.",
+    "faqContact": "Contact HeyRoom",
+    "faq": {
+      "free": {
+        "q": "Is the Free plan time-limited?",
+        "a": "No. It is free forever for up to {rooms} rooms, with e-contracts, automatic bills and VietQR collection."
+      },
+      "payment": {
+        "q": "How do I pay for a plan?",
+        "a": "Transfer with the VietQR code shown during sign-up or on the plan page. HeyRoom confirms automatically when the money arrives, usually within minutes, and sends a receipt."
+      },
+      "expire": {
+        "q": "What happens when a plan ends?",
+        "a": "Plans never auto-renew, so nothing is charged automatically. Your account falls back to the Free limit; all data, contracts and bills stay, you just cannot add rooms beyond the limit."
+      },
+      "upgrade": {
+        "q": "Can I upgrade mid-term?",
+        "a": "Yes. Upgrading to more rooms takes effect as soon as HeyRoom receives the payment. Renewing the same plan continues from the current end date."
+      },
+      "rent": {
+        "q": "Does HeyRoom collect rent for me?",
+        "a": "No. Rent and deposits go straight from tenants to the landlord's account. HeyRoom records and reconciles them in your ledger."
+      },
+      "limit": {
+        "q": "What if I have more rooms than my plan?",
+        "a": "You are warned before creating a room beyond the limit. Upgrade from the plan page to add more."
+      },
+      "receipt": {
+        "q": "Do I get a receipt?",
+        "a": "Every payment comes with an electronic receipt and the service agreement signed between you and HeyRoom."
+      },
+      "refund": {
+        "q": "What is the refund policy?",
+        "a": "If your landlord application is not approved after you paid, HeyRoom refunds the full amount to the account you paid from."
+      }
+    },
+    "ctaTitle": "Ready to run your rooms online?",
+    "ctaBody": "Become a HeyRoom landlord in minutes. Start with the Free plan for {rooms} rooms and upgrade when you need.",
+    "ctaPrimary": "Become a landlord",
+    "ctaSecondary": "Talk to HeyRoom"
   },
   "promotions": {
     "title": "Current offers",

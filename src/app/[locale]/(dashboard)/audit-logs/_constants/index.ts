@@ -161,6 +161,46 @@ export const ACTION_CONFIG: Record<string, { labelKey: string; variant: BadgeVar
     labelKey: "auditLogs.actionNames.PLATFORM_SEPAY_SYNCED",
     variant: "default",
   },
+  BILLING_AUTO_RUN: {
+    labelKey: "auditLogs.actionNames.BILLING_AUTO_RUN",
+    variant: "info",
+  },
+  BILLING_SETTINGS_UPDATED: {
+    labelKey: "auditLogs.actionNames.BILLING_SETTINGS_UPDATED",
+    variant: "warning",
+  },
+  METER_READING_SUBMITTED: {
+    labelKey: "auditLogs.actionNames.METER_READING_SUBMITTED",
+    variant: "default",
+  },
+  METER_READING_RECORDED: {
+    labelKey: "auditLogs.actionNames.METER_READING_RECORDED",
+    variant: "default",
+  },
+  METER_READING_APPROVED: {
+    labelKey: "auditLogs.actionNames.METER_READING_APPROVED",
+    variant: "success",
+  },
+  METER_READING_REJECTED: {
+    labelKey: "auditLogs.actionNames.METER_READING_REJECTED",
+    variant: "danger",
+  },
+  CONTRACT_OCCUPANCY_UPDATED: {
+    labelKey: "auditLogs.actionNames.CONTRACT_OCCUPANCY_UPDATED",
+    variant: "default",
+  },
+  SERVICE_PLAN_CREATED: {
+    labelKey: "auditLogs.actionNames.SERVICE_PLAN_CREATED",
+    variant: "success",
+  },
+  SERVICE_PLAN_REORDERED: {
+    labelKey: "auditLogs.actionNames.SERVICE_PLAN_REORDERED",
+    variant: "default",
+  },
+  SERVICE_PLAN_DELETED: {
+    labelKey: "auditLogs.actionNames.SERVICE_PLAN_DELETED",
+    variant: "danger",
+  },
   PLATFORM_PAYMENT_RECEIVED: {
     labelKey: "auditLogs.actionNames.PLATFORM_PAYMENT_RECEIVED",
     variant: "success",

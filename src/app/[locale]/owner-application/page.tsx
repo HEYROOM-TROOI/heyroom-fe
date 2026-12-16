@@ -273,15 +273,24 @@ function PlanStep({
     state.application && !["REJECTED", "WITHDRAWN"].includes(state.application.status)
       ? state.application
       : null;
-  // The homepage links here with ?voucher=CODE; a saved draft keeps the code it was priced with.
-  const linkedVoucher = useSearchParams().get("voucher")?.trim().toUpperCase() ?? "";
+  // The homepage links here with ?voucher=CODE and the pricing page with ?plan=CODE&period=N;
+  // a saved draft keeps what it was priced with.
+  const searchParams = useSearchParams();
+  const linkedVoucher = searchParams.get("voucher")?.trim().toUpperCase() ?? "";
+  const wantedPlan = searchParams.get("plan");
+  const wantedPeriod = Number(searchParams.get("period"));
   // Codes only work on paid plans, so a visitor arriving with one starts on the first of those.
   const [planCode, setPlanCode] = useState(
     app?.plan_code ??
+      (wantedPlan && state.plans.some((item) => item.code === wantedPlan)
+        ? wantedPlan
+        : null) ??
       (linkedVoucher ? state.plans.find((item) => item.monthly_price > 0)?.code : null) ??
       "FREE",
   );
-  const [period, setPeriod] = useState(app?.period_months ?? 12);
+  const [period, setPeriod] = useState(
+    app?.period_months ?? ([1, 6, 12].includes(wantedPeriod) ? wantedPeriod : 12),
+  );
   const [phone, setPhone] = useState(app?.contact_phone ?? user?.phone ?? "");
   const [city, setCity] = useState(app?.city ?? "");
   const [propertyCount, setPropertyCount] = useState(

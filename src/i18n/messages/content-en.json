@@ -353,7 +353,17 @@
       "PAYMENT_OFFSET_FROM_DEPOSIT": "Bill paid from deposit",
       "SEPAY_WEBHOOK_REJECTED": "SePay webhook rejected",
       "PLATFORM_PAYMENT_MATCHED_MANUALLY": "Fee matched manually",
-      "PLATFORM_SEPAY_SYNCED": "HeyRoom SePay synced"
+      "PLATFORM_SEPAY_SYNCED": "HeyRoom SePay synced",
+      "BILLING_AUTO_RUN": "Automatic billing run",
+      "BILLING_SETTINGS_UPDATED": "Billing settings updated",
+      "METER_READING_SUBMITTED": "Tenant sent reading",
+      "METER_READING_RECORDED": "Owner recorded reading",
+      "METER_READING_APPROVED": "Reading approved",
+      "METER_READING_REJECTED": "Reading returned",
+      "CONTRACT_OCCUPANCY_UPDATED": "People / vehicles updated",
+      "SERVICE_PLAN_CREATED": "Plan created",
+      "SERVICE_PLAN_REORDERED": "Plans reordered",
+      "SERVICE_PLAN_DELETED": "Plan deleted"
     },
     "severityNames": {
       "LOW": "Low",

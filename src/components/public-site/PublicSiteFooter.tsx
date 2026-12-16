@@ -103,6 +103,7 @@ export function FooterView({
           links: [
             { label: t("findRoom"), href: "/find-room" },
             { label: t("guides"), href: "/blog" },
+            { label: t("pricing"), href: "/pricing" },
             { label: t("forLandlords"), href: "/owner-application" },
             { label: t("about"), href: "/about" },
             { label: t("contact"), href: "/contact" },

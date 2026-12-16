@@ -353,7 +353,17 @@
       "PAYMENT_OFFSET_FROM_DEPOSIT": "Trừ hóa đơn vào tiền cọc",
       "SEPAY_WEBHOOK_REJECTED": "Từ chối webhook SePay",
       "PLATFORM_PAYMENT_MATCHED_MANUALLY": "Khớp phí gói thủ công",
-      "PLATFORM_SEPAY_SYNCED": "Đồng bộ SePay HeyRoom"
+      "PLATFORM_SEPAY_SYNCED": "Đồng bộ SePay HeyRoom",
+      "BILLING_AUTO_RUN": "Lập hoá đơn tự động",
+      "BILLING_SETTINGS_UPDATED": "Sửa thiết lập thu phí",
+      "METER_READING_SUBMITTED": "Người thuê gửi chỉ số",
+      "METER_READING_RECORDED": "Chủ trọ ghi chỉ số",
+      "METER_READING_APPROVED": "Duyệt chỉ số",
+      "METER_READING_REJECTED": "Trả lại chỉ số",
+      "CONTRACT_OCCUPANCY_UPDATED": "Sửa số người / xe",
+      "SERVICE_PLAN_CREATED": "Thêm gói dịch vụ",
+      "SERVICE_PLAN_REORDERED": "Sắp xếp gói dịch vụ",
+      "SERVICE_PLAN_DELETED": "Xoá gói dịch vụ"
     },
     "severityNames": {
       "LOW": "Thấp",

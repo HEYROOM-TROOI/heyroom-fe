@@ -79,7 +79,10 @@ export function VouchersPanel() {
   } | null>(null);
   const [deleting, setDeleting] = useState<Voucher | null>(null);
   const query = useQuery({ queryKey: VOUCHERS_QUERY_KEY, queryFn: listVouchers });
-  const plans = useQuery({ queryKey: ["/api/v1/service-plans"], queryFn: getServicePlans });
+  const plans = useQuery({
+    queryKey: ["/api/v1/service-plans"],
+    queryFn: () => getServicePlans(),
+  });
   const paidPlans = (plans.data?.data ?? []).filter((plan) => plan.monthly_price > 0);
   const vouchers = query.data?.data ?? [];
   const refresh = () => queryClient.invalidateQueries({ queryKey: VOUCHERS_QUERY_KEY });

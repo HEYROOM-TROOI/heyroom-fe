@@ -690,7 +690,12 @@
       "paymentDayValue": "Ngày {day} hằng tháng",
       "profileFirst": "Hãy lập hồ sơ người thuê trước.",
       "edit": "Sửa điều khoản",
-      "previousCancelled": "Hợp đồng {number} đã bị hủy hoặc từ chối. Hãy soạn lại điều khoản để tạo hợp đồng mới."
+      "previousCancelled": "Hợp đồng {number} đã bị hủy hoặc từ chối. Hãy soạn lại điều khoản để tạo hợp đồng mới.",
+      "occupants": "Số người ở",
+      "vehicles": "Số xe gửi",
+      "occupancyHint": "Dùng để tính các khoản theo người, theo xe và tiền nước khoán trên hoá đơn tháng.",
+      "occupancy": "Người ở / xe",
+      "occupancyValue": "{people} người · {vehicles} xe"
     },
     "lessor": {
       "signedToast": "Bạn đã ký. Hợp đồng đã được gửi cho người thuê.",

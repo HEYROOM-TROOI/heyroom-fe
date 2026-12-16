@@ -12,7 +12,6 @@ export const UNAVAILABLE_FEATURES = [
   { path: "/technician-board", key: "technicianBoard" },
   { path: "/payment-reminders", key: "paymentReminders" },
   { path: "/issues", key: "issues" },
-  { path: "/meter-readings", key: "meterReadings" },
   { path: "/support-cases", key: "ownerSupport" },
   { path: "/support-chat", key: "supportChat" },
   { path: "/apartments", key: "apartments" },

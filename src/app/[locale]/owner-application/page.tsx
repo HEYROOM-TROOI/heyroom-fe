@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -24,6 +25,7 @@ import { ContractDocumentSheet } from "@/components/contracts/ContractDocumentSh
 import { SignatureCapture } from "@/components/contracts/SignatureCapture";
 import { RentalStepper } from "@/components/rentals/RentalStepper";
 import { PlatformPayPanel } from "@/components/payments/PlatformPayPanel";
+import { VoucherField, useVoucherPrice } from "@/components/payments/VoucherField";
 import { mapPublicUser } from "@/lib/auth/user-mapper";
 import type { UserPublic } from "@/api/models/userPublic";
 import { getAccountProfile } from "@/lib/api/profile";
@@ -264,13 +266,21 @@ function PlanStep({
   onSaved: (next?: OwnerOnboardingState | null) => void;
 }) {
   const t = useTranslations("public.ownerApplication.plan");
+  const tv = useTranslations("promotions.field");
   const fmt = useFormat();
   const user = useAuthStore((s) => s.user);
   const app =
     state.application && !["REJECTED", "WITHDRAWN"].includes(state.application.status)
       ? state.application
       : null;
-  const [planCode, setPlanCode] = useState(app?.plan_code ?? "FREE");
+  // The homepage links here with ?voucher=CODE; a saved draft keeps the code it was priced with.
+  const linkedVoucher = useSearchParams().get("voucher")?.trim().toUpperCase() ?? "";
+  // Codes only work on paid plans, so a visitor arriving with one starts on the first of those.
+  const [planCode, setPlanCode] = useState(
+    app?.plan_code ??
+      (linkedVoucher ? state.plans.find((item) => item.monthly_price > 0)?.code : null) ??
+      "FREE",
+  );
   const [period, setPeriod] = useState(app?.period_months ?? 12);
   const [phone, setPhone] = useState(app?.contact_phone ?? user?.phone ?? "");
   const [city, setCity] = useState(app?.city ?? "");
@@ -278,17 +288,27 @@ function PlanStep({
     app?.property_count ? String(app.property_count) : "",
   );
   const [message, setMessage] = useState(app?.message ?? "");
+  const [voucherCode, setVoucherCode] = useState(app?.voucher_code ?? linkedVoucher);
   const plan = state.plans.find((item) => item.code === planCode);
   const paid = (plan?.monthly_price ?? 0) > 0;
   const price = (code: string) =>
     state.plans
       .find((item) => item.code === code)
       ?.prices?.find((item) => item.period_months === period)?.amount ?? 0;
+  const locked = app?.status === "PENDING" || app?.status === "APPROVED";
+  const voucher = useVoucherPrice({
+    code: voucherCode,
+    planCode,
+    periodMonths: period,
+    purpose: "ONBOARDING",
+    enabled: paid && !locked,
+  });
   const save = useMutation({
     mutationFn: () =>
       saveOwnerApplication({
         plan_code: planCode,
         period_months: paid ? period : null,
+        voucher_code: voucher.price?.code ?? null,
         contact_phone: phone.trim(),
         city: city.trim() || null,
         property_count: propertyCount ? Number(propertyCount) : null,
@@ -298,7 +318,6 @@ function PlanStep({
     onError: (error) => toast.apiError(error, t("saveError")),
   });
   const periodLabel = (count: number) => t("months", { count });
-  const locked = app?.status === "PENDING" || app?.status === "APPROVED";
 
   return (
     <div>
@@ -402,6 +421,30 @@ function PlanStep({
         })}
       </div>
 
+      {paid && !locked && (
+        <div className="mt-5 space-y-3">
+          <VoucherField code={voucherCode} onCodeChange={setVoucherCode} {...voucher} />
+          <dl className="flex flex-wrap items-baseline justify-end gap-x-6 gap-y-1 text-sm text-slate-600">
+            {voucher.price && (
+              <>
+                <div className="flex gap-2">
+                  <dt>{tv("listAmount")}</dt>
+                  <dd className="line-through">{fmt.vnd(voucher.price.list_amount)}</dd>
+                </div>
+                <div className="flex gap-2 text-emerald-800">
+                  <dt>{tv("discount")}</dt>
+                  <dd>-{fmt.vnd(voucher.price.discount_amount)}</dd>
+                </div>
+              </>
+            )}
+            <div className="flex items-baseline gap-2 font-semibold text-slate-900">
+              <dt>{tv("total")}</dt>
+              <dd className="text-xl">{fmt.vnd(voucher.price?.amount ?? price(planCode))}</dd>
+            </div>
+          </dl>
+        </div>
+      )}
+
       <h3 className="mt-8 text-base font-semibold">{t("contactTitle")}</h3>
       <form
         className="mt-3 grid gap-4 sm:grid-cols-3"
@@ -455,7 +498,11 @@ function PlanStep({
               type="submit"
               className="rounded-full"
               loading={save.isPending}
-              disabled={!state.legal.complete || phone.trim().length < 8}
+              disabled={
+                !state.legal.complete ||
+                phone.trim().length < 8 ||
+                (paid && (voucher.loading || voucher.error !== null))
+              }
             >
               {save.isPending ? t("saving") : t("submit")}
             </Button>

@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-export type SeoFooterSettingsPublicFooterColumn2Heading = {
+export type SeoFooterSettingsPublicFooterColumnsItemHeading = {
   /**
    * @maxLength 60
    * @nullable

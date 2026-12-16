@@ -1,15 +1,17 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import Form from "next/form";
-import { Building2, MapPin, Search, Wallet } from "lucide-react";
+import { Building2, ChevronDown, MapPin, Search, Wallet } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import {
   SearchableSelect,
   type SearchableSelectOption,
 } from "@/components/ui/searchable-select";
 import { useAddressKitProvinces } from "@/lib/hooks/use-address-kit";
+import { shortCityName } from "@/lib/home/facets";
+import { cn } from "@/lib/utils";
 
 const budgetRanges = [
   { value: "", labelKey: "budgetAny", minPrice: "", maxPrice: "" },
@@ -20,16 +22,53 @@ const budgetRanges = [
   { value: "over-10m", labelKey: "budgetOver10m", minPrice: "10000000", maxPrice: "" },
 ] as const;
 
-function normalizeProvinceName(name: string): string {
-  return name.replace(/^(tỉnh|thành phố)\s+/i, "").trim();
-}
+const TRIGGER =
+  "h-6 min-h-6 rounded-none border-0 bg-transparent px-0 py-0 text-[15px] font-semibold text-slate-900 shadow-none focus-visible:border-transparent focus-visible:ring-0";
+const CONTENT =
+  "mt-3 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border-slate-100 p-1 shadow-xl";
 
-export function HomeSearchForm({ variant = "default" }: { variant?: "default" | "hero" }) {
+/**
+ * The hero search. Once it scrolls under the header it becomes a compact centred bar pinned below it
+ * (one form, so what the visitor picked stays); on small screens the bar is a summary that opens it.
+ */
+export function HomeSearchForm() {
   const t = useTranslations("public.homeSearch");
   const provincesQuery = useAddressKitProvinces();
   const [city, setCity] = useState("");
   const [kind, setKind] = useState("");
   const [budget, setBudget] = useState("");
+  const slotRef = useRef<HTMLDivElement>(null);
+  const [pin, setPin] = useState<{ top: number; height: number } | null>(null);
+  const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    const slot = slotRef.current;
+    const header = document.querySelector<HTMLElement>("[data-site-header]");
+    if (!slot || !header) return;
+    let observer: IntersectionObserver | undefined;
+    const observe = () => {
+      observer?.disconnect();
+      const top = header.offsetHeight;
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          const passed = entry.boundingClientRect.top < top;
+          setPin((current) =>
+            passed ? { top, height: current?.height ?? slot.offsetHeight } : null,
+          );
+          if (!passed) setExpanded(false);
+        },
+        // Fires when the top edge of the form crosses the bottom edge of the header.
+        { rootMargin: `-${top}px 0px 0px 0px`, threshold: [0, 0.99, 1] },
+      );
+      observer.observe(slot);
+    };
+    observe();
+    window.addEventListener("resize", observe);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", observe);
+    };
+  }, []);
 
   const popularLocations: SearchableSelectOption[] = [
     { value: "Hồ Chí Minh", label: t("cityHcm"), description: t("cityHcmDesc") },
@@ -58,7 +97,7 @@ export function HomeSearchForm({ variant = "default" }: { variant?: "default" | 
   const popularValues = new Set(popularLocations.map((option) => option.value));
   const provinces = (provincesQuery.data ?? [])
     .map((province) => {
-      const value = normalizeProvinceName(province.name);
+      const value = shortCityName(province.name);
       const isHoChiMinh = value.toLocaleLowerCase("vi-VN").includes("hồ chí minh");
       return {
         value: isHoChiMinh ? "Hồ Chí Minh" : value,
@@ -73,91 +112,133 @@ export function HomeSearchForm({ variant = "default" }: { variant?: "default" | 
     minPrice: "",
     maxPrice: "",
   };
+  const labelOf = (options: SearchableSelectOption[], value: string) =>
+    options.find((option) => option.value === value)?.label;
+  const summary = [
+    (city && labelOf(locationOptions, city)) || t("summaryAnywhere"),
+    labelOf(roomTypes, kind),
+    labelOf(budgetOptions, budget),
+  ].join(" · ");
+  const pinned = pin !== null;
 
   return (
     <div
-      className={
-        variant === "hero"
-          ? "relative z-20 w-full"
-          : "relative z-20 mt-8 w-full max-w-[1140px] lg:col-span-2 xl:-mt-[11rem]"
-      }
+      ref={slotRef}
+      className="relative w-full"
+      style={pin ? { height: pin.height } : undefined}
     >
-      <Form
-        action="/find-room"
-        id="home-search"
-        className="flex w-full flex-col gap-1 rounded-[1.75rem] border border-slate-100 bg-white p-3 shadow-[0_20px_55px_-36px_rgba(15,23,42,0.45)] sm:p-4 lg:flex-row lg:items-center lg:gap-0 lg:rounded-full lg:p-2"
+      <div
+        className={cn(
+          pinned &&
+            "animate-in slide-in-from-top-2 fade-in fixed inset-x-0 z-30 border-b border-slate-200/80 bg-white/95 px-4 py-2.5 shadow-[0_10px_30px_-22px_rgba(15,23,42,0.55)] backdrop-blur duration-200 motion-reduce:animate-none sm:px-8",
+        )}
+        style={pin ? { top: pin.top } : undefined}
       >
-        <SearchField icon={MapPin} label={t("locationLabel")} className="lg:flex-[1.35]">
-          <SearchableSelect
-            id="home-search-location"
-            label={<span className="sr-only">{t("locationSr")}</span>}
-            options={locationOptions}
-            value={city}
-            onValueChange={setCity}
-            placeholder={t("cityPlaceholder")}
-            searchPlaceholder={t("citySearchPlaceholder")}
-            emptyText={provincesQuery.isError ? t("listLoadFailed") : t("noResults")}
-            clearable={false}
-            triggerClassName="h-7 min-h-7 rounded-none border-0 bg-transparent px-0 py-0 text-[15px] font-semibold text-slate-900 shadow-none focus-visible:border-transparent focus-visible:ring-0"
-            contentClassName="mt-3 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border-slate-100 p-1 shadow-xl"
-          />
-          {city ? <input type="hidden" name="city" value={city} readOnly /> : null}
-        </SearchField>
-
-        <SearchField
-          icon={Building2}
-          label={t("kindLabel")}
-          className="border-t border-slate-100 lg:flex-[0.95] lg:border-t-0 lg:border-l"
+        {pinned && (
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls="home-search"
+            onClick={() => setExpanded((open) => !open)}
+            className="flex h-12 w-full items-center gap-3 rounded-full border border-slate-200 bg-white pr-4 pl-1.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] lg:hidden"
+          >
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#123b70] text-white">
+              <Search className="size-4" aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="sr-only">{t("openFilters")}: </span>
+              <span className="block truncate text-sm font-semibold text-slate-800">
+                {summary}
+              </span>
+            </span>
+            <ChevronDown
+              className={cn(
+                "size-4 shrink-0 text-slate-500 transition-transform motion-reduce:transition-none",
+                expanded && "rotate-180",
+              )}
+              aria-hidden="true"
+            />
+          </button>
+        )}
+        <Form
+          action="/find-room"
+          id="home-search"
+          data-pinned={pinned || undefined}
+          className={cn(
+            "group/search w-full flex-col gap-1 bg-white lg:flex lg:flex-row lg:items-center lg:gap-0 lg:rounded-full lg:p-2",
+            pinned
+              ? "mx-auto max-w-[960px] lg:border lg:border-slate-200 lg:p-1.5"
+              : "rounded-[1.75rem] p-3 shadow-[0_24px_60px_-28px_rgba(8,30,58,0.65)] ring-1 ring-white/60",
+            pinned && !expanded ? "hidden" : "flex",
+            pinned && expanded && "mt-2 max-h-[70dvh] overflow-y-auto lg:mt-0",
+          )}
         >
-          <SearchableSelect
-            id="home-search-kind"
-            label={<span className="sr-only">{t("kindSr")}</span>}
-            options={roomTypes}
-            value={kind}
-            onValueChange={setKind}
-            placeholder={t("kindAll")}
-            searchPlaceholder={t("kindSearchPlaceholder")}
-            clearable={false}
-            triggerClassName="h-7 min-h-7 rounded-none border-0 bg-transparent px-0 py-0 text-[15px] font-semibold text-slate-900 shadow-none focus-visible:border-transparent focus-visible:ring-0"
-            contentClassName="mt-3 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border-slate-100 p-1 shadow-xl"
-          />
-          {kind ? <input type="hidden" name="kind" value={kind} readOnly /> : null}
-        </SearchField>
+          <SearchField icon={MapPin} label={t("locationLabel")} className="lg:flex-[1.3]">
+            <SearchableSelect
+              id="home-search-location"
+              label={<span className="sr-only">{t("locationSr")}</span>}
+              options={locationOptions}
+              value={city}
+              onValueChange={setCity}
+              placeholder={t("cityPlaceholder")}
+              searchPlaceholder={t("citySearchPlaceholder")}
+              emptyText={provincesQuery.isError ? t("listLoadFailed") : t("noResults")}
+              clearable={false}
+              triggerClassName={TRIGGER}
+              contentClassName={CONTENT}
+            />
+            {city ? <input type="hidden" name="city" value={city} readOnly /> : null}
+          </SearchField>
 
-        <SearchField
-          icon={Wallet}
-          label={t("budgetLabel")}
-          className="border-t border-slate-100 lg:flex-[1.05] lg:border-t-0 lg:border-l"
-        >
-          <SearchableSelect
-            id="home-search-budget"
-            label={<span className="sr-only">{t("budgetSr")}</span>}
-            options={budgetOptions}
-            value={budget}
-            onValueChange={setBudget}
-            placeholder={t("budgetAny")}
-            searchPlaceholder={t("budgetSearchPlaceholder")}
-            clearable={false}
-            triggerClassName="h-7 min-h-7 rounded-none border-0 bg-transparent px-0 py-0 text-[15px] font-semibold text-slate-900 shadow-none focus-visible:border-transparent focus-visible:ring-0"
-            contentClassName="mt-3 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border-slate-100 p-1 shadow-xl"
-          />
-          {selectedBudget.minPrice ? (
-            <input type="hidden" name="minPrice" value={selectedBudget.minPrice} readOnly />
-          ) : null}
-          {selectedBudget.maxPrice ? (
-            <input type="hidden" name="maxPrice" value={selectedBudget.maxPrice} readOnly />
-          ) : null}
-        </SearchField>
+          <SearchField icon={Building2} label={t("kindLabel")} className="lg:flex-1">
+            <SearchableSelect
+              id="home-search-kind"
+              label={<span className="sr-only">{t("kindSr")}</span>}
+              options={roomTypes}
+              value={kind}
+              onValueChange={setKind}
+              placeholder={t("kindAll")}
+              searchPlaceholder={t("kindSearchPlaceholder")}
+              clearable={false}
+              triggerClassName={TRIGGER}
+              contentClassName={CONTENT}
+            />
+            {kind ? <input type="hidden" name="kind" value={kind} readOnly /> : null}
+          </SearchField>
 
-        <button
-          type="submit"
-          aria-label={t("searchAria")}
-          title={t("searchAria")}
-          className="inline-flex size-14 shrink-0 items-center justify-center self-end rounded-full bg-[#123b70] text-white transition hover:bg-[#0d2f5b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] lg:ml-2 lg:self-auto"
-        >
-          <Search className="size-5" aria-hidden="true" />
-        </button>
-      </Form>
+          <SearchField icon={Wallet} label={t("budgetLabel")} className="lg:flex-1">
+            <SearchableSelect
+              id="home-search-budget"
+              label={<span className="sr-only">{t("budgetSr")}</span>}
+              options={budgetOptions}
+              value={budget}
+              onValueChange={setBudget}
+              placeholder={t("budgetAny")}
+              searchPlaceholder={t("budgetSearchPlaceholder")}
+              clearable={false}
+              triggerClassName={TRIGGER}
+              contentClassName={CONTENT}
+            />
+            {selectedBudget.minPrice ? (
+              <input type="hidden" name="minPrice" value={selectedBudget.minPrice} readOnly />
+            ) : null}
+            {selectedBudget.maxPrice ? (
+              <input type="hidden" name="maxPrice" value={selectedBudget.maxPrice} readOnly />
+            ) : null}
+          </SearchField>
+
+          <button
+            type="submit"
+            className={cn(
+              "inline-flex h-13 shrink-0 items-center justify-center gap-2 rounded-full bg-[#123b70] px-7 text-[15px] font-semibold text-white transition-colors hover:bg-[#0d2f5b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] max-lg:mt-2",
+              pinned ? "lg:h-11 lg:px-5 lg:text-sm" : "lg:h-14",
+            )}
+          >
+            <Search className="size-[18px]" aria-hidden="true" />
+            {t("submit")}
+          </button>
+        </Form>
+      </div>
     </div>
   );
 }
@@ -165,7 +246,7 @@ export function HomeSearchForm({ variant = "default" }: { variant?: "default" | 
 function SearchField({
   icon: Icon,
   label,
-  className = "",
+  className,
   children,
 }: {
   icon: LucideIcon;
@@ -175,11 +256,19 @@ function SearchField({
 }) {
   return (
     <div
-      className={`flex min-h-[4.5rem] min-w-0 items-center gap-3 px-3 py-2 sm:px-5 lg:px-6 ${className}`}
+      className={cn(
+        "relative flex min-h-16 min-w-0 items-center gap-3 rounded-2xl px-4 py-2 transition-colors hover:bg-slate-50 lg:rounded-full lg:px-5",
+        "lg:group-data-pinned/search:min-h-11 lg:group-data-pinned/search:py-1",
+        // Hairline between fields, hidden next to a hovered field so its highlight reads as one pill.
+        "lg:not-first:before:absolute lg:not-first:before:inset-y-3 lg:not-first:before:left-0 lg:not-first:before:w-px lg:not-first:before:bg-slate-200 lg:hover:before:opacity-0",
+        className,
+      )}
     >
-      <Icon className="size-5 shrink-0 text-slate-300 lg:size-6" aria-hidden="true" />
-      <div className="min-w-0 flex-1">
-        <p className="text-sm leading-5 font-semibold text-slate-900">{label}</p>
+      <Icon className="size-5 shrink-0 text-[#e88022]" aria-hidden="true" />
+      <div className="min-w-0 flex-1 lg:group-data-pinned/search:-mt-1.5">
+        <p className="text-xs leading-5 font-medium text-slate-500 lg:group-data-pinned/search:hidden">
+          {label}
+        </p>
         {children}
       </div>
     </div>

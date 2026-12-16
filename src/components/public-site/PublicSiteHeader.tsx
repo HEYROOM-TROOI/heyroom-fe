@@ -241,6 +241,7 @@ export function PublicSiteHeader({ overlay = false }: { overlay?: boolean }) {
 
   return (
     <header
+      data-site-header
       className={
         overlay
           ? cn(

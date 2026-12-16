@@ -20,12 +20,6 @@ const verificationToken = z
   .max(100, "tooLong")
   .regex(/^[A-Za-z0-9_-]*$/, "verification");
 
-const httpsUrl = z
-  .string()
-  .trim()
-  .max(300, "tooLong")
-  .refine((value) => value === "" || /^https:\/\/.+/.test(value), { message: "https" });
-
 const titleTemplate = z
   .string()
   .trim()
@@ -65,14 +59,6 @@ export const seoFooterFormSchema = z.object({
     twitter_card: z.enum(["summary", "summary_large_image"]),
     image_file_id: z.union([z.uuid(), z.literal(""), z.null()]),
   }),
-  public_footer: z.object({
-    about: loc(500),
-    column1_heading: loc(60),
-    column2_heading: loc(60),
-    copyright: loc(200),
-    show_social: z.boolean(),
-    social: z.object({ facebook_url: httpsUrl, zalo_url: httpsUrl }),
-  }),
   dashboard_footer: z.object({
     sidebar_subtitle: loc(60),
     right_text: loc(120),
@@ -110,17 +96,6 @@ export function toFormValues(value: SeoFooterSettings): SeoFooterFormValues {
       twitter_card: value.open_graph.twitter_card,
       image_file_id: value.open_graph.image_file_id ?? "",
     },
-    public_footer: {
-      about: locStr(value.public_footer.about),
-      column1_heading: locStr(value.public_footer.column1_heading),
-      column2_heading: locStr(value.public_footer.column2_heading),
-      copyright: locStr(value.public_footer.copyright),
-      show_social: value.public_footer.show_social,
-      social: {
-        facebook_url: str(value.public_footer.social.facebook_url),
-        zalo_url: str(value.public_footer.social.zalo_url),
-      },
-    },
     dashboard_footer: {
       sidebar_subtitle: locStr(value.dashboard_footer.sidebar_subtitle),
       right_text: locStr(value.dashboard_footer.right_text),
@@ -137,9 +112,13 @@ const splitKeywords = (value: string) =>
     .filter(Boolean)
     .slice(0, 20);
 
-/** Form values → PUT body (keywords split; "" stays "" for BE null-normalize). */
+/**
+ * Form values → PUT body (keywords split; "" stays "" for BE null-normalize). The footer and hero
+ * image share this row but are edited at /homepage-content, so `saved` carries them through.
+ */
 export function toApiBody(
   values: SeoFooterFormValues,
+  saved: SeoFooterSettings,
   expectedUpdatedAt: string,
 ): SeoFooterSettings & { expected_updated_at: string } {
   return {
@@ -154,7 +133,8 @@ export function toApiBody(
       ...values.open_graph,
       image_file_id: values.open_graph.image_file_id || null,
     },
-    public_footer: values.public_footer,
+    public_footer: saved.public_footer,
+    home: saved.home,
     dashboard_footer: values.dashboard_footer,
     expected_updated_at: expectedUpdatedAt,
   };

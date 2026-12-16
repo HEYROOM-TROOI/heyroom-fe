@@ -33,7 +33,7 @@ import baseConfig from "@/lib/configs/base";
 import siteUrl from "@/lib/configs/site-url";
 
 type EditLocale = "vi" | "en";
-const FORM_ROOTS = ["meta", "open_graph", "public_footer", "dashboard_footer"];
+const FORM_ROOTS = ["meta", "open_graph", "dashboard_footer"];
 
 export function SeoFooterSettingsPanel() {
   const t = useTranslations("content");
@@ -98,7 +98,6 @@ export function SeoFooterSettingsPanel() {
   const ogDescription = watch("open_graph.description") ?? { vi: "", en: "" };
   const allowIndexing = watch("meta.allow_indexing") ?? true;
   const ogImageFileId = watch("open_graph.image_file_id");
-  const showSocial = watch("public_footer.show_social") ?? false;
 
   const ogPreviewUrl = ogImageFileId
     ? ogImageFileId === serverImageIdRef.current
@@ -107,10 +106,10 @@ export function SeoFooterSettingsPanel() {
     : null;
 
   const onSubmit = handleSubmit(async (values) => {
-    if (!updatedAtRef.current) return;
+    if (!updatedAtRef.current || !serverValue) return;
     try {
       const response = await updateMutation.mutateAsync({
-        data: toApiBody(values, updatedAtRef.current),
+        data: toApiBody(values, serverValue, updatedAtRef.current),
       });
       const data = response.data;
       updatedAtRef.current = data?.updated_at ?? updatedAtRef.current;
@@ -152,7 +151,8 @@ export function SeoFooterSettingsPanel() {
   });
 
   const exportJson = () => {
-    const payload = toApiBody(getValues(), updatedAtRef.current ?? "");
+    if (!serverValue) return;
+    const payload = toApiBody(getValues(), serverValue, updatedAtRef.current ?? "");
     const settings: Record<string, unknown> = { ...payload };
     delete settings.expected_updated_at;
     const blob = new Blob([JSON.stringify(settings, null, 2)], {
@@ -493,89 +493,7 @@ export function SeoFooterSettingsPanel() {
         </CardContent>
       </Card>
 
-      {/* 4. Frontend Public Website Footer */}
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("settings.seo.sections.publicFooter")}</CardTitle>
-        </CardHeader>
-        <CardContent className="grid grid-cols-1 gap-4">
-          <div>
-            <Textarea
-              label={t("settings.seo.fields.about")}
-              rows={3}
-              {...register(loc("public_footer.about", editLocale))}
-              maxLength={500}
-            />
-            {fieldError(errors.public_footer?.about?.[editLocale]) && (
-              <p className="mt-1 text-xs text-red-600">
-                {err(errors.public_footer?.about?.[editLocale])}
-              </p>
-            )}
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Input
-              label={t("settings.seo.fields.column1Heading")}
-              {...register(loc("public_footer.column1_heading", editLocale))}
-              maxLength={60}
-            />
-            <Input
-              label={t("settings.seo.fields.column2Heading")}
-              {...register(loc("public_footer.column2_heading", editLocale))}
-              maxLength={60}
-            />
-          </div>
-          <div>
-            <Input
-              label={t("settings.seo.fields.publicCopyright")}
-              {...register(loc("public_footer.copyright", editLocale))}
-              maxLength={200}
-            />
-            <p className="mt-1 text-xs" style={{ color: "var(--text-muted)" }}>
-              {t("settings.seo.hints.copyrightPlaceholders")}
-            </p>
-          </div>
-          <label className="flex items-center gap-3">
-            <input
-              type="checkbox"
-              className="h-4 w-4"
-              {...register("public_footer.show_social")}
-            />
-            <span className="text-sm font-medium">{t("settings.seo.fields.showSocial")}</span>
-          </label>
-          {showSocial && (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <Input
-                  label={t("settings.seo.fields.facebookUrl")}
-                  placeholder="https://facebook.com/..."
-                  {...register("public_footer.social.facebook_url")}
-                  maxLength={300}
-                />
-                {errors.public_footer?.social?.facebook_url && (
-                  <p className="mt-1 text-xs text-red-600">
-                    {err(errors.public_footer.social.facebook_url)}
-                  </p>
-                )}
-              </div>
-              <div>
-                <Input
-                  label={t("settings.seo.fields.zaloUrl")}
-                  placeholder="https://zalo.me/..."
-                  {...register("public_footer.social.zalo_url")}
-                  maxLength={300}
-                />
-                {errors.public_footer?.social?.zalo_url && (
-                  <p className="mt-1 text-xs text-red-600">
-                    {err(errors.public_footer.social.zalo_url)}
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* 5. Backend Dashboard Footer & Sidebar */}
+      {/* 4. Backend Dashboard Footer & Sidebar */}
       <Card>
         <CardHeader>
           <CardTitle>{t("settings.seo.sections.dashboardFooter")}</CardTitle>

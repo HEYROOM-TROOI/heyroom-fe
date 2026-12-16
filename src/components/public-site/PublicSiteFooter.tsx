@@ -61,6 +61,9 @@ export function PublicSiteFooter() {
             <Link className="hover:text-[#b85e15]" href="/blog">
               {t("guides")}
             </Link>
+            <Link className="hover:text-[#b85e15]" href="/pricing">
+              {t("pricing")}
+            </Link>
             <Link className="hover:text-[#b85e15]" href="/about">
               {t("about")}
             </Link>

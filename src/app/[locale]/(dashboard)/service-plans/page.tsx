@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pencil } from "lucide-react";
+import { ArrowDown, ArrowUp, ExternalLink, Pencil, Plus, Sparkles } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,8 +32,11 @@ import { toast } from "@/lib/utils/toast";
 import { useFormat } from "@/lib/i18n/use-format";
 import {
   getPlatformPayments,
+  createServicePlan,
+  deleteServicePlan,
   getServicePlans,
   refundPlatformPayment,
+  reorderServicePlans,
   updateServicePlan,
   type PlatformPaymentStatus,
   type ServicePlan,
@@ -52,25 +56,58 @@ export default function ServicePlansPage() {
   const fmt = useFormat();
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<PlatformPaymentStatus | "">("");
-  const [editing, setEditing] = useState<ServicePlan | null>(null);
+  const [editing, setEditing] = useState<(ServicePlan & { isNew?: boolean }) | null>(null);
   const [refunding, setRefunding] = useState<string | null>(null);
   const [refundNote, setRefundNote] = useState("");
-  const plans = useQuery({ queryKey: ["/api/v1/service-plans"], queryFn: getServicePlans });
+  const plans = useQuery({
+    queryKey: ["/api/v1/service-plans", "admin"],
+    queryFn: () => getServicePlans(true),
+  });
+  const planRows = plans.data?.data ?? [];
+  const reorder = useMutation({
+    mutationFn: (codes: string[]) => reorderServicePlans(codes),
+    onSuccess: () =>
+      void queryClient.invalidateQueries({ queryKey: ["/api/v1/service-plans"] }),
+    onError: (error) => toast.apiError(error, t("planError")),
+  });
+  const remove = useMutation({
+    mutationFn: (code: string) => deleteServicePlan(code),
+    onSuccess: async () => {
+      toast.success(t("planDeleted"));
+      setEditing(null);
+      await queryClient.invalidateQueries({ queryKey: ["/api/v1/service-plans"] });
+    },
+    onError: (error) => toast.apiError(error, t("planError")),
+  });
+  const move = (index: number, delta: number) => {
+    const codes = planRows.map((plan) => plan.code);
+    const [code] = codes.splice(index, 1);
+    codes.splice(index + delta, 0, code!);
+    reorder.mutate(codes);
+  };
   const ledger = useQuery({
     queryKey: ["/api/v1/platform-payments", status],
     queryFn: () =>
       getPlatformPayments({ page: 1, pageSize: 100, ...(status ? { status } : {}) }),
   });
   const save = useMutation({
-    mutationFn: (plan: ServicePlan) =>
-      updateServicePlan(plan.code, {
-        name: plan.name,
+    mutationFn: (plan: ServicePlan & { isNew?: boolean }) => {
+      const body = {
+        name: plan.name.trim(),
         description: plan.description,
         room_limit: plan.room_limit,
         monthly_price: plan.monthly_price,
         features: plan.features,
         is_active: plan.is_active,
-      }),
+        tagline: plan.tagline?.trim() || null,
+        badge: plan.badge?.trim() || null,
+        is_featured: Boolean(plan.is_featured),
+        cta_label: plan.cta_label?.trim() || null,
+      };
+      return plan.isNew
+        ? createServicePlan({ ...body, code: plan.code.trim().toUpperCase() })
+        : updateServicePlan(plan.code, body);
+    },
     onSuccess: async () => {
       toast.success(t("planSaved"));
       setEditing(null);
@@ -117,7 +154,44 @@ export default function ServicePlansPage() {
       </p>
 
       <section className="rounded-2xl border bg-white">
-        <h2 className="border-b px-5 py-4 text-lg font-semibold">{t("plans")}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">
+          <div>
+            <h2 className="text-lg font-semibold">{t("plans")}</h2>
+            <p className="text-xs text-slate-500">{t("plansHint")}</p>
+          </div>
+          <div className="flex gap-2">
+            <Link
+              href="/pricing"
+              target="_blank"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              <ExternalLink className="size-4" aria-hidden /> {t("viewPricing")}
+            </Link>
+            <Button
+              size="sm"
+              leftIcon={<Plus className="size-4" />}
+              onClick={() =>
+                setEditing({
+                  code: "",
+                  name: "",
+                  description: null,
+                  room_limit: 100,
+                  monthly_price: 0,
+                  features: [],
+                  sort_order: 0,
+                  is_active: true,
+                  tagline: "",
+                  badge: "",
+                  is_featured: false,
+                  cta_label: "",
+                  isNew: true,
+                })
+              }
+            >
+              {t("addPlan")}
+            </Button>
+          </div>
+        </div>
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
@@ -130,11 +204,29 @@ export default function ServicePlansPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {(plans.data?.data ?? []).map((plan) => (
-                <TableRow key={plan.code}>
+              {planRows.map((plan, index) => (
+                <TableRow key={plan.code} className={cn(!plan.is_active && "opacity-60")}>
                   <TableCell>
-                    <p className="font-medium">{plan.name}</p>
-                    <p className="font-mono text-xs text-slate-500">{plan.code}</p>
+                    <p className="flex items-center gap-2 font-medium">
+                      {plan.name}
+                      {plan.badge && (
+                        <span
+                          className={cn(
+                            "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold",
+                            plan.is_featured
+                              ? "bg-[#123b70] text-white"
+                              : "bg-slate-100 text-slate-600",
+                          )}
+                        >
+                          {plan.is_featured && <Sparkles className="size-3" aria-hidden />}
+                          {plan.badge}
+                        </span>
+                      )}
+                    </p>
+                    <p className="font-mono text-xs text-slate-500">
+                      {plan.code}
+                      {plan.tagline ? ` · ${plan.tagline}` : ""}
+                    </p>
                   </TableCell>
                   <TableCell>{plan.room_limit}</TableCell>
                   <TableCell>
@@ -147,7 +239,25 @@ export default function ServicePlansPage() {
                       {plan.is_active ? t("active") : t("inactive")}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-right whitespace-nowrap">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={index === 0 || reorder.isPending}
+                      onClick={() => move(index, -1)}
+                      aria-label={t("moveUp")}
+                    >
+                      <ArrowUp className="size-4" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={index === planRows.length - 1 || reorder.isPending}
+                      onClick={() => move(index, 1)}
+                      aria-label={t("moveDown")}
+                    >
+                      <ArrowDown className="size-4" />
+                    </Button>
                     <Button
                       size="sm"
                       variant="ghost"
@@ -258,14 +368,38 @@ export default function ServicePlansPage() {
       <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>{t("editTitle", { name: editing?.name ?? "" })}</DialogTitle>
+            <DialogTitle>
+              {editing?.isNew ? t("addPlan") : t("editTitle", { name: editing?.name ?? "" })}
+            </DialogTitle>
           </DialogHeader>
           {editing && (
-            <div className="space-y-4">
+            <div className="max-h-[70vh] space-y-4 overflow-y-auto pr-1">
+              <div className="grid grid-cols-2 gap-4">
+                {editing.isNew && (
+                  <Input
+                    label={t("code")}
+                    value={editing.code}
+                    placeholder="VIP"
+                    onChange={(event) =>
+                      setEditing({
+                        ...editing,
+                        code: event.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, ""),
+                      })
+                    }
+                  />
+                )}
+                <Input
+                  label={t("name")}
+                  value={editing.name}
+                  onChange={(event) => setEditing({ ...editing, name: event.target.value })}
+                />
+              </div>
               <Input
-                label={t("name")}
-                value={editing.name}
-                onChange={(event) => setEditing({ ...editing, name: event.target.value })}
+                label={t("tagline")}
+                value={editing.tagline ?? ""}
+                maxLength={120}
+                placeholder={t("taglinePlaceholder")}
+                onChange={(event) => setEditing({ ...editing, tagline: event.target.value })}
               />
               <div className="grid grid-cols-2 gap-4">
                 <FormattedNumberInput
@@ -302,6 +436,35 @@ export default function ServicePlansPage() {
                   }
                 />
               </label>
+              <div className="grid grid-cols-2 gap-4">
+                <Input
+                  label={t("badge")}
+                  value={editing.badge ?? ""}
+                  maxLength={30}
+                  placeholder={t("badgePlaceholder")}
+                  onChange={(event) => setEditing({ ...editing, badge: event.target.value })}
+                />
+                <Input
+                  label={t("ctaLabel")}
+                  value={editing.cta_label ?? ""}
+                  maxLength={40}
+                  placeholder={t("ctaPlaceholder")}
+                  onChange={(event) =>
+                    setEditing({ ...editing, cta_label: event.target.value })
+                  }
+                />
+              </div>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-[#123b70]"
+                  checked={Boolean(editing.is_featured)}
+                  onChange={(event) =>
+                    setEditing({ ...editing, is_featured: event.target.checked })
+                  }
+                />
+                {t("featuredCheckbox")}
+              </label>
               <label className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
@@ -318,10 +481,31 @@ export default function ServicePlansPage() {
             </div>
           )}
           <DialogFooter>
+            {editing && !editing.isNew && editing.code !== "FREE" && (
+              <Button
+                variant="ghost"
+                className="mr-auto text-rose-600"
+                loading={remove.isPending}
+                onClick={() =>
+                  window.confirm(t("deleteConfirm", { name: editing.name })) &&
+                  remove.mutate(editing.code)
+                }
+              >
+                {t("deletePlan")}
+              </Button>
+            )}
             <Button variant="outline" onClick={() => setEditing(null)}>
               {t("cancel")}
             </Button>
-            <Button loading={save.isPending} onClick={() => editing && save.mutate(editing)}>
+            <Button
+              loading={save.isPending}
+              disabled={
+                !editing ||
+                editing.name.trim().length < 2 ||
+                (editing.isNew && !/^[A-Z][A-Z0-9_]{1,31}$/.test(editing.code))
+              }
+              onClick={() => editing && save.mutate(editing)}
+            >
               {t("save")}
             </Button>
           </DialogFooter>

@@ -690,7 +690,12 @@
       "paymentDayValue": "Day {day} of each month",
       "profileFirst": "Create the tenant file first.",
       "edit": "Edit terms",
-      "previousCancelled": "Contract {number} was cancelled or declined. Prepare the terms again to create a new contract."
+      "previousCancelled": "Contract {number} was cancelled or declined. Prepare the terms again to create a new contract.",
+      "occupants": "People",
+      "vehicles": "Vehicles",
+      "occupancyHint": "Used for per-person and per-vehicle fees and flat water on monthly bills.",
+      "occupancy": "People / vehicles",
+      "occupancyValue": "{people} people · {vehicles} vehicles"
     },
     "lessor": {
       "signedToast": "You signed. The contract was sent to the tenant.",

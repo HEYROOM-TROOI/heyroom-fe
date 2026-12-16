@@ -65,7 +65,25 @@ export interface ServicePlan {
   sort_order: number;
   is_active: boolean;
   prices?: Array<{ period_months: number; amount: number; discount?: number }>;
+  tagline?: string | null;
+  badge?: string | null;
+  is_featured?: boolean;
+  cta_label?: string | null;
 }
+
+export type ServicePlanInput = Pick<
+  ServicePlan,
+  | "name"
+  | "description"
+  | "room_limit"
+  | "monthly_price"
+  | "features"
+  | "is_active"
+  | "tagline"
+  | "badge"
+  | "is_featured"
+  | "cta_label"
+>;
 
 export type AgreementStatus = "PENDING_OWNER" | "SIGNED_BY_OWNER" | "EXECUTED" | "CANCELLED";
 export type PlatformPaymentStatus =
@@ -300,20 +318,38 @@ export function renewSubscription(data: { plan_code: string; period_months: numb
   >({ url: "/api/v1/subscriptions/me/renew", method: "POST", data });
 }
 
-export function getServicePlans() {
+export function getServicePlans(includeInactive = false) {
   return mainInstance<OwnerApplicationEnvelope<ServicePlan[]>>({
     url: "/api/v1/service-plans",
     method: "GET",
+    ...(includeInactive ? { params: { include_inactive: "true" } } : {}),
   });
 }
 
-export function updateServicePlan(
-  code: string,
-  data: Pick<
-    ServicePlan,
-    "name" | "description" | "room_limit" | "monthly_price" | "features" | "is_active"
-  >,
-) {
+export function createServicePlan(data: ServicePlanInput & { code: string }) {
+  return mainInstance<OwnerApplicationEnvelope<ServicePlan>>({
+    url: "/api/v1/service-plans",
+    method: "POST",
+    data,
+  });
+}
+
+export function deleteServicePlan(code: string) {
+  return mainInstance<OwnerApplicationEnvelope<{ code: string }>>({
+    url: `/api/v1/service-plans/${code}`,
+    method: "DELETE",
+  });
+}
+
+export function reorderServicePlans(codes: string[]) {
+  return mainInstance<OwnerApplicationEnvelope<ServicePlan[]>>({
+    url: "/api/v1/service-plans/reorder",
+    method: "POST",
+    data: { codes },
+  });
+}
+
+export function updateServicePlan(code: string, data: ServicePlanInput) {
   return mainInstance<OwnerApplicationEnvelope<ServicePlan>>({
     url: `/api/v1/service-plans/${code}`,
     method: "PUT",

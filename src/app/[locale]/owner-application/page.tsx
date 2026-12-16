@@ -270,8 +270,18 @@ function PlanStep({
     state.application && !["REJECTED", "WITHDRAWN"].includes(state.application.status)
       ? state.application
       : null;
-  const [planCode, setPlanCode] = useState(app?.plan_code ?? "FREE");
-  const [period, setPeriod] = useState(app?.period_months ?? 12);
+  // Coming from the pricing page (?plan=PRO&period=12) preselects that choice. Rendered client-side only (after the state query).
+  const [planCode, setPlanCode] = useState(() => {
+    const wanted = new URLSearchParams(window.location.search).get("plan");
+    return (
+      app?.plan_code ??
+      (wanted && state.plans.some((item) => item.code === wanted) ? wanted : "FREE")
+    );
+  });
+  const [period, setPeriod] = useState(() => {
+    const wanted = Number(new URLSearchParams(window.location.search).get("period"));
+    return app?.period_months ?? ([1, 6, 12].includes(wanted) ? wanted : 12);
+  });
   const [phone, setPhone] = useState(app?.contact_phone ?? user?.phone ?? "");
   const [city, setCity] = useState(app?.city ?? "");
   const [propertyCount, setPropertyCount] = useState(

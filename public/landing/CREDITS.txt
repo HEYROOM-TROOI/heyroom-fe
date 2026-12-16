@@ -1,0 +1,16 @@
+Photos, resized and converted to WebP. Pexels licence: https://www.pexels.com/license/ - Unsplash licence: https://unsplash.com/license
+hero-landmark.webp  https://www.pexels.com/photo/31179162/  (Thien Le Duy)
+hero-hanoi-sunset.webp       https://unsplash.com/photos/XZHK8gR1xh4  (Minh Luu)
+type-room.webp        https://www.pexels.com/photo/38733762/
+type-studio.webp      https://www.pexels.com/photo/20025563/
+type-house.webp       https://www.pexels.com/photo/38736077/
+promos/yearly*.webp   https://www.pexels.com/photo/4350178/
+promos/renters*.webp  https://www.pexels.com/photo/7647206/
+promos/contract*.webp https://www.pexels.com/photo/37681094/
+promos/free5*.webp    https://www.pexels.com/photo/38733762/
+journey/*.webp        HeyRoom screens captured with demo data
+
+Partner logos (../partners), trademarks of their owners:
+sepay.webp      https://sepay.vn/brand-assets.html
+vietqr.webp     https://commons.wikimedia.org/wiki/File:VietQR_Logo.svg
+trackasia.webp  https://track-asia.com

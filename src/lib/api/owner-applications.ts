@@ -23,6 +23,7 @@ export interface OwnerApplication {
   created_at: string;
   updated_at: string;
   plan_code?: string | null;
+  voucher_code?: string | null;
   period_months?: number | null;
   amount?: string | number | null;
   submitted_at?: string | null;
@@ -100,6 +101,9 @@ export interface PlanSnapshot {
   period_months: number | null;
   monthly_price: number;
   amount: number;
+  list_amount?: number;
+  discount_amount?: number;
+  voucher_code?: string | null;
 }
 
 export interface PlatformPayment {
@@ -109,6 +113,9 @@ export interface PlatformPayment {
   plan_code: string;
   period_months: number;
   amount: number;
+  list_amount: number;
+  discount_amount: number;
+  voucher_code: string | null;
   status: PlatformPaymentStatus;
   paid_at: string | null;
   paid_amount: number | null;
@@ -192,6 +199,7 @@ export function getMyOwnerApplication() {
 export function saveOwnerApplication(data: {
   plan_code: string;
   period_months?: number | null;
+  voucher_code?: string | null;
   contact_phone: string;
   city?: string | null;
   property_count?: number | null;
@@ -302,7 +310,11 @@ export function getMySubscription() {
   });
 }
 
-export function renewSubscription(data: { plan_code: string; period_months: number }) {
+export function renewSubscription(data: {
+  plan_code: string;
+  period_months: number;
+  voucher_code?: string | null;
+}) {
   return mainInstance<
     OwnerApplicationEnvelope<{
       quote: {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Crown, FileText, Gauge } from "lucide-react";
@@ -23,6 +24,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { PlatformPayPanel } from "@/components/payments/PlatformPayPanel";
+import { VoucherField, useVoucherPrice } from "@/components/payments/VoucherField";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/utils/toast";
@@ -37,6 +39,7 @@ import {
 /** Owner plan: room usage against the limit, renew/upgrade by VietQR to HeyRoom, receipts and periods. */
 export default function SubscriptionPage() {
   const t = useTranslations("billing.subscription");
+  const tv = useTranslations("promotions.field");
   const fmt = useFormat();
   const queryClient = useQueryClient();
   const query = useQuery({
@@ -47,9 +50,30 @@ export default function SubscriptionPage() {
   const data = query.data?.data;
   const [period, setPeriod] = useState(12);
   const [payment, setPayment] = useState<PlatformPayment | null>(null);
+  const [voucherCode, setVoucherCode] = useState(
+    useSearchParams().get("voucher")?.trim().toUpperCase() ?? "",
+  );
+  const [chosen, setChosen] = useState<string | null>(null);
+  // Owners pick a plan first, then see its total (with any code) before opening the payment.
+  const paidPlans = (data?.plans ?? []).filter((item) => item.monthly_price > 0);
+  const selected =
+    paidPlans.find((item) => item.code === (chosen ?? data?.current.plan_code)) ??
+    paidPlans.find((item) => item.room_limit >= (data?.current.rooms_used ?? 0)) ??
+    paidPlans[0];
+  const voucher = useVoucherPrice({
+    code: voucherCode,
+    planCode: selected?.code ?? "",
+    periodMonths: period,
+    purpose: "RENEWAL",
+    enabled: Boolean(selected),
+  });
   const renew = useMutation({
     mutationFn: (planCode: string) =>
-      renewSubscription({ plan_code: planCode, period_months: period }),
+      renewSubscription({
+        plan_code: planCode,
+        period_months: period,
+        voucher_code: voucher.price?.code ?? null,
+      }),
     onSuccess: async (response) => {
       setPayment(response.data?.payment ?? null);
       await queryClient.invalidateQueries({ queryKey: SUBSCRIPTION_QUERY_KEY });
@@ -187,12 +211,15 @@ export default function SubscriptionPage() {
             const amount =
               item.prices?.find((price) => price.period_months === period)?.amount ?? 0;
             const fits = item.room_limit >= current.rooms_used;
+            const isSelected = item.code === selected?.code;
             return (
               <article
                 key={item.code}
                 className={cn(
                   "flex flex-col rounded-2xl border p-5",
-                  isCurrent ? "border-[#123b70] ring-2 ring-[#123b70]/10" : "border-slate-200",
+                  isSelected
+                    ? "border-[#123b70] ring-2 ring-[#123b70]/10"
+                    : "border-slate-200",
                 )}
               >
                 <div className="flex items-center justify-between">
@@ -224,23 +251,58 @@ export default function SubscriptionPage() {
                 {item.monthly_price > 0 && (
                   <Button
                     className="mt-4 w-full rounded-full"
-                    variant={isCurrent ? "primary" : "outline"}
-                    disabled={!fits || renew.isPending}
-                    onClick={() => renew.mutate(item.code)}
+                    variant={isSelected ? "primary" : "outline"}
+                    aria-pressed={isSelected}
+                    disabled={!fits}
+                    onClick={() => setChosen(item.code)}
                   >
-                    {!fits
-                      ? t("tooSmall")
-                      : isCurrent
-                        ? t("renew")
-                        : item.room_limit > current.room_limit
-                          ? t("upgrade")
-                          : t("switch")}
+                    {!fits ? t("tooSmall") : isSelected ? tv("selected") : tv("select")}
                   </Button>
                 )}
               </article>
             );
           })}
         </div>
+        {selected && (
+          <div className="mt-5 grid items-center gap-4 border-t pt-5 lg:grid-cols-2">
+            <VoucherField code={voucherCode} onCodeChange={setVoucherCode} {...voucher} />
+            <div className="flex flex-wrap items-center justify-end gap-x-5 gap-y-3">
+              <div className="text-right">
+                <p className="text-sm text-slate-600">
+                  {selected.name} · {t("months", { count: period })}
+                </p>
+                <p className="text-2xl font-bold text-slate-900">
+                  {voucher.price && (
+                    <span className="mr-2 text-base font-medium text-slate-500 line-through">
+                      {fmt.vnd(voucher.price.list_amount)}
+                    </span>
+                  )}
+                  {fmt.vnd(
+                    voucher.price?.amount ??
+                      selected.prices?.find((item) => item.period_months === period)?.amount ??
+                      0,
+                  )}
+                </p>
+              </div>
+              <Button
+                className="rounded-full"
+                loading={renew.isPending}
+                disabled={
+                  voucher.loading ||
+                  voucher.error !== null ||
+                  selected.room_limit < current.rooms_used
+                }
+                onClick={() => renew.mutate(selected.code)}
+              >
+                {selected.code === current.plan_code
+                  ? t("renew")
+                  : selected.room_limit > current.room_limit
+                    ? t("upgrade")
+                    : t("switch")}
+              </Button>
+            </div>
+          </div>
+        )}
       </section>
 
       <section className="rounded-2xl border bg-white">

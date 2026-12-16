@@ -1,14 +1,20 @@
 /* eslint-disable */
 import type { SeoFooterSettingsPublicFooterAbout } from './seoFooterSettingsPublicFooterAbout';
-import type { SeoFooterSettingsPublicFooterColumn1Heading } from './seoFooterSettingsPublicFooterColumn1Heading';
-import type { SeoFooterSettingsPublicFooterColumn2Heading } from './seoFooterSettingsPublicFooterColumn2Heading';
+import type { SeoFooterSettingsPublicFooterColumnsItem } from './seoFooterSettingsPublicFooterColumnsItem';
+import type { SeoFooterSettingsPublicFooterContact } from './seoFooterSettingsPublicFooterContact';
+import type { SeoFooterSettingsPublicFooterLegal } from './seoFooterSettingsPublicFooterLegal';
+import type { SeoFooterSettingsPublicFooterPartnersItem } from './seoFooterSettingsPublicFooterPartnersItem';
 import type { SeoFooterSettingsPublicFooterCopyright } from './seoFooterSettingsPublicFooterCopyright';
 import type { SeoFooterSettingsPublicFooterSocial } from './seoFooterSettingsPublicFooterSocial';
 
 export type SeoFooterSettingsPublicFooter = {
   about: SeoFooterSettingsPublicFooterAbout;
-  column1_heading: SeoFooterSettingsPublicFooterColumn1Heading;
-  column2_heading: SeoFooterSettingsPublicFooterColumn2Heading;
+  /** @maxItems 4 */
+  columns: SeoFooterSettingsPublicFooterColumnsItem[];
+  contact: SeoFooterSettingsPublicFooterContact;
+  legal: SeoFooterSettingsPublicFooterLegal;
+  /** @maxItems 24 */
+  partners: SeoFooterSettingsPublicFooterPartnersItem[];
   copyright: SeoFooterSettingsPublicFooterCopyright;
   show_social: boolean;
   social: SeoFooterSettingsPublicFooterSocial;

@@ -316,7 +316,7 @@
       "noSellingNote": "HEYROOM does not sell users' personal data to third parties.",
       "deviceAccess1": "The application may request access to the camera, photo library, files or notifications to support features such as uploading documents, sending incident photos and receiving notifications.",
       "deviceAccess2": "Users can change these permissions in the device settings.",
-      "securityBody": "HEYROOM applies appropriate measures to protect data from unauthorized access, use or disclosure. Data is only kept for as long as needed to provide the service, perform the contract or meet legal requirements.",
+      "securityBody": "HEYROOM applies appropriate measures to protect data from unauthorized access, use or disclosure. Data is only kept for as long as needed to provide the service, perform the contract or meet legal requirements. Messages on HeyRoom: closed conversations (closed room inquiries, chats with the landlord after move-out, resolved support requests) are kept for 24 months after closing and then deleted automatically together with their attachments. When you delete your account, your messages in a property group stay but the sender is shown as “Người dùng đã xóa tài khoản” (deleted user).",
       "rightsIntro": "Users may request:",
       "rightsItems": [
         "View or update personal information;",

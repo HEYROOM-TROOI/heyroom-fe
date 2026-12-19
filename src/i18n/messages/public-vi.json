@@ -316,7 +316,7 @@
       "noSellingNote": "HEYROOM không bán dữ liệu cá nhân của người dùng cho bên thứ ba.",
       "deviceAccess1": "Ứng dụng có thể yêu cầu quyền truy cập camera, thư viện ảnh, tệp hoặc thông báo để phục vụ các chức năng như tải giấy tờ, gửi hình ảnh sự cố và nhận thông báo.",
       "deviceAccess2": "Người dùng có thể thay đổi các quyền này trong phần cài đặt thiết bị.",
-      "securityBody": "HEYROOM áp dụng các biện pháp phù hợp để bảo vệ dữ liệu khỏi truy cập, sử dụng hoặc tiết lộ trái phép. Dữ liệu chỉ được lưu trong thời gian cần thiết để cung cấp dịch vụ, thực hiện hợp đồng hoặc đáp ứng yêu cầu pháp luật.",
+      "securityBody": "HEYROOM áp dụng các biện pháp phù hợp để bảo vệ dữ liệu khỏi truy cập, sử dụng hoặc tiết lộ trái phép. Dữ liệu chỉ được lưu trong thời gian cần thiết để cung cấp dịch vụ, thực hiện hợp đồng hoặc đáp ứng yêu cầu pháp luật. Tin nhắn trên HeyRoom: các cuộc trò chuyện đã đóng (hỏi phòng đã đóng, trò chuyện với chủ trọ sau khi trả phòng, yêu cầu hỗ trợ đã xử lý xong) được lưu 24 tháng kể từ khi đóng, sau đó tự động xóa cùng tệp đính kèm. Khi bạn xóa tài khoản, tin nhắn của bạn trong nhóm dãy trọ vẫn được giữ lại nhưng tên hiển thị là “Người dùng đã xóa tài khoản”.",
       "rightsIntro": "Người dùng có thể yêu cầu:",
       "rightsItems": [
         "Xem hoặc cập nhật thông tin cá nhân;",

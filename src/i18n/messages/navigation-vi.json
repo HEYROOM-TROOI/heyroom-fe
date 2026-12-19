@@ -3,6 +3,7 @@
     "ariaLabel": "Điều hướng"
   },
   "bottomNav": {
+    "messages": "Tin nhắn",
     "ariaLabel": "Điều hướng chính",
     "home": "Trang chủ",
     "bills": "Hóa đơn",
@@ -21,6 +22,7 @@
   },
   "items": {
     "overview": "Tổng quan",
+    "messages": "Tin nhắn",
     "platformOverview": "Tổng quan",
     "operations": "VẬN HÀNH",
     "content": "NỘI DUNG",

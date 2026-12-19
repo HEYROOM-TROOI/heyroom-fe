@@ -3,6 +3,7 @@
     "ariaLabel": "Breadcrumb navigation"
   },
   "bottomNav": {
+    "messages": "Messages",
     "ariaLabel": "Main navigation",
     "home": "Home",
     "bills": "Invoices",
@@ -21,6 +22,7 @@
   },
   "items": {
     "overview": "Overview",
+    "messages": "Messages",
     "platformOverview": "Platform overview",
     "operations": "OPERATIONS",
     "content": "CONTENT",

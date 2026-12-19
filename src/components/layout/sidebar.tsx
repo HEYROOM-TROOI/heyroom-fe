@@ -29,7 +29,7 @@ import {
   Gauge,
   Landmark,
   Crown,
-  LifeBuoy,
+  MessagesSquare,
   Archive,
   Globe,
 } from "lucide-react";
@@ -42,6 +42,7 @@ import { useAuthStore } from "@/lib/stores";
 import type { UserRole } from "@/lib/types";
 import { workspaceFromPath, workspaceHref } from "@/lib/auth/workspace-routes";
 import { usePropertyInquiries } from "@/lib/api/public-marketplace";
+import { useUnreadCount } from "@/lib/api/messaging";
 import { unavailableFeatureFor } from "@/lib/navigation/unavailable-features";
 import { UnavailableBadge } from "@/components/ui/unavailable-badge";
 import { useSiteSettings } from "@/lib/site-settings/context";
@@ -127,6 +128,7 @@ function useNavItems() {
 
   const items: NavItem[] = [
     { label: t("overview"), href: "/dashboard", icon: LayoutDashboard },
+    { label: t("messages"), href: "/messages", icon: MessagesSquare },
     // Ordered like the rental journey: requests → tenants → contracts.
     {
       label: t("customersGroup"),
@@ -208,6 +210,7 @@ function useNavItems() {
 
   const adminItems: NavItem[] = [
     { label: t("platformOverview"), href: "/dashboard", icon: LayoutDashboard },
+    { label: t("messages"), href: "/messages", icon: MessagesSquare },
     {
       label: t("ownerUsers"),
       icon: Users,
@@ -268,14 +271,6 @@ function useNavItems() {
         { label: t("systemSettings"), href: "/settings", icon: SlidersHorizontal },
         { label: t("seoFooterSettings"), href: "/settings?tab=seo", icon: Globe },
         { label: t("auditLogsAdmin"), href: "/audit-logs", icon: ClipboardList },
-      ],
-    },
-    {
-      label: t("ownerSupport"),
-      icon: LifeBuoy,
-      children: [
-        { label: t("supportCases"), href: "/support-cases", icon: LifeBuoy },
-        { label: t("supportChat"), href: "/support-chat", icon: MessageCircle },
       ],
     },
   ];
@@ -547,6 +542,7 @@ export function Sidebar({
     role === "owner" && (user?.dashboardCapabilities?.includes(role) ?? false);
   const pendingInquiriesQuery = usePropertyInquiries("PENDING", canLoadPendingInquiries);
   const pendingInquiryCount = pendingInquiriesQuery.data?.data?.count ?? 0;
+  const unreadMessages = useUnreadCount(!!role).data?.total ?? 0;
   const visibleNavItems = (role === "admin" ? adminItems : items)
     .map<NavItem | null>((item) => {
       if ("children" in item) {
@@ -580,6 +576,9 @@ export function Sidebar({
           ...item,
           ...(item.href === "/property-inquiries" && pendingInquiryCount > 0
             ? { badge: pendingInquiryCount }
+            : {}),
+          ...(item.href === "/messages" && unreadMessages > 0
+            ? { badge: unreadMessages }
             : {}),
           href: workspaceHref(role ?? "tenant", item.href),
         };

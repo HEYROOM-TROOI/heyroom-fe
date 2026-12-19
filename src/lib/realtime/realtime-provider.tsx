@@ -38,7 +38,7 @@ const MAX_BACKOFF_MS = 30_000;
 function socketUrl(): string | null {
   const api = baseConfig.backendDomain;
   if (!api) return null;
-  return `${api.replace(/\/+$/, "").replace(/^http/, "ws")}/ws`;
+  return `${api.replace(/\/+$/, "").replace(/^http/, "ws")}/api/v1/ws`;
 }
 
 export function RealtimeProvider({ children }: { children: React.ReactNode }) {

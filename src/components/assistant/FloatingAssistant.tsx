@@ -86,7 +86,7 @@ export function FloatingAssistant() {
           </div>
           <div className="flex min-h-0 flex-1 flex-col">
             {isHydrated && chatReady ? (
-              <AssistantChat />
+              <AssistantChat blocked={capabilities?.quota?.limit_today === 0} />
             ) : isHydrated ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
                 <p className="text-sm text-slate-600">{t("unavailable.title")}</p>

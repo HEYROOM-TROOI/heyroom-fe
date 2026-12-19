@@ -15,6 +15,7 @@ import {
 import { Composer } from "./Composer";
 import { MessageBubble } from "./MessageBubble";
 import { RentalRequestButton } from "./RentalRequestButton";
+import { ConversationActions } from "./ConversationActions";
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]";
@@ -108,6 +109,7 @@ export function ConversationView({
         {c.kind === "INQUIRY" && c.viewer === "subject" && c.status === "OPEN" ? (
           <RentalRequestButton conversationId={c.id} />
         ) : null}
+        <ConversationActions conversation={c} />
         {headerActions?.(c)}
       </header>
       {belowHeader?.(c)}

@@ -23,6 +23,9 @@
   "items": {
     "overview": "Overview",
     "messages": "Messages",
+    "quickReplies": "Quick replies",
+    "conversationReports": "Message reports",
+    "supportSettings": "Support hours",
     "platformOverview": "Platform overview",
     "operations": "OPERATIONS",
     "content": "CONTENT",

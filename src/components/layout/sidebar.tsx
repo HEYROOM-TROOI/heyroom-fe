@@ -30,6 +30,9 @@ import {
   Landmark,
   Crown,
   MessagesSquare,
+  MessageSquareText,
+  Flag,
+  Clock,
   Archive,
   Globe,
 } from "lucide-react";
@@ -55,6 +58,8 @@ const isGroup = (item: NavItem): item is NavGroup => "children" in item;
 const ROLE_HIDDEN_PATHS: Record<UserRole, readonly string[]> = {
   admin: [],
   owner: [
+    "/support-settings",
+    "/conversation-reports",
     "/platform-finance",
     "/homepage-content",
     "/service-plans",
@@ -67,6 +72,8 @@ const ROLE_HIDDEN_PATHS: Record<UserRole, readonly string[]> = {
     "/technician-board",
   ],
   staff: [
+    "/support-settings",
+    "/conversation-reports",
     "/platform-finance",
     "/homepage-content",
     "/rentals",
@@ -84,6 +91,9 @@ const ROLE_HIDDEN_PATHS: Record<UserRole, readonly string[]> = {
     "/audit-logs",
   ],
   tenant: [
+    "/support-settings",
+    "/conversation-reports",
+    "/quick-replies",
     "/platform-finance",
     "/homepage-content",
     "/rentals",
@@ -129,6 +139,7 @@ function useNavItems() {
   const items: NavItem[] = [
     { label: t("overview"), href: "/dashboard", icon: LayoutDashboard },
     { label: t("messages"), href: "/messages", icon: MessagesSquare },
+    { label: t("quickReplies"), href: "/quick-replies", icon: MessageSquareText },
     // Ordered like the rental journey: requests → tenants → contracts.
     {
       label: t("customersGroup"),
@@ -211,6 +222,9 @@ function useNavItems() {
   const adminItems: NavItem[] = [
     { label: t("platformOverview"), href: "/dashboard", icon: LayoutDashboard },
     { label: t("messages"), href: "/messages", icon: MessagesSquare },
+    { label: t("conversationReports"), href: "/conversation-reports", icon: Flag },
+    { label: t("supportSettings"), href: "/support-settings", icon: Clock },
+    { label: t("quickReplies"), href: "/quick-replies", icon: MessageSquareText },
     {
       label: t("ownerUsers"),
       icon: Users,

@@ -1,0 +1,193 @@
+{
+  "title": "Messages",
+  "description": "Chat with landlords, tenants and the HeyRoom support team.",
+  "descriptionAdmin": "Support queue and reported conversations.",
+  "nav": { "label": "Messages" },
+  "realtime": { "offline": "Reconnecting… messages still refresh every 15 seconds." },
+  "kinds": {
+    "ALL": "All",
+    "INQUIRY": "Inquiries",
+    "TENANT_DIRECT": "Tenants",
+    "PROPERTY_GROUP": "Groups",
+    "SUPPORT": "HeyRoom support"
+  },
+  "status": {
+    "OPEN": "Open",
+    "CLOSED": "Closed",
+    "NEW": "New",
+    "IN_PROGRESS": "In progress",
+    "RESOLVED": "Resolved"
+  },
+  "queue": { "mine": "Mine", "unassigned": "Unassigned" },
+  "categories": {
+    "BUG": "Software bug",
+    "LISTING_REPORT": "Listing report",
+    "MESSAGE_REPORT": "Message report",
+    "IOT_DEVICE": "IoT device",
+    "BILLING": "Billing",
+    "ACCOUNT": "Account",
+    "OTHER": "Other"
+  },
+  "inbox": {
+    "closed": "Closed",
+    "showClosed": "Show closed conversations",
+    "hideClosed": "Hide closed conversations",
+    "pinned": "Pinned",
+    "emptyTitle": "No conversations yet",
+    "emptyText": "When you ask about a room, rent one or need help, the conversation shows up here.",
+    "loadMore": "Load more",
+    "noMessages": "No messages yet",
+    "selectTitle": "Pick a conversation",
+    "selectText": "Choose one from the list to read its messages."
+  },
+  "conversation": {
+    "back": "Back to the list",
+    "loadOlder": "Load older messages",
+    "members": "{count} members",
+    "readOnlyClosed": "This conversation is closed; you can only read it.",
+    "readOnlyStaffOnly": "Only the landlord and staff can post in this group.",
+    "readOnlyReviewer": "You are viewing this because of a report — every open is logged. Only messages up to the report are shown.",
+    "seen": "Seen",
+    "sending": "Sending…",
+    "typing": "{names} is typing…",
+    "deletedByOwner": "Removed by the landlord",
+    "deletedByAdmin": "Removed by HeyRoom",
+    "deleted": "Message removed",
+    "pinnedLabel": "Pinned messages",
+    "sendRentalRequest": "Send a rental request",
+    "postingModeStaffOnly": "Only the landlord can post",
+    "notFound": "Conversation not found or you no longer have access."
+  },
+  "composer": {
+    "placeholder": "Type a message…",
+    "send": "Send",
+    "attach": "Attach an image or PDF",
+    "quickReplies": "Quick replies",
+    "tooLong": "{left} characters left",
+    "tooManyFiles": "At most 5 files per message.",
+    "fileTooLarge": "Each file can be at most 10 MB.",
+    "fileType": "Only JPG, PNG, WEBP images or PDF are supported.",
+    "uploadFailed": "The file could not be uploaded. Please try again.",
+    "sendFailed": "The message could not be sent. Please try again.",
+    "rateLimited": "You are sending too fast. Please wait a moment."
+  },
+  "bankWarning": {
+    "text": "This account number is not the landlord's registered HeyRoom payout account. Only pay through the VietQR code on the bill.",
+    "report": "Report"
+  },
+  "cards": {
+    "listing": "Listing",
+    "viewListing": "View listing",
+    "rentalRequest": "Rental request",
+    "rentalStatus": {
+      "CREATED": "Rental request sent",
+      "PENDING": "Rental request sent",
+      "ACCEPTED": "Rental request accepted",
+      "DECLINED": "Rental request declined"
+    },
+    "openProcess": "Open the rental process",
+    "report": "Report",
+    "page": "Page in use"
+  },
+  "menu": {
+    "open": "Message actions",
+    "report": "Report",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "delete": "Delete",
+    "deleteTitle": "Delete this message?",
+    "deleteText": "It will show as removed for everyone in the conversation.",
+    "pinned": "Message pinned.",
+    "unpinned": "Message unpinned.",
+    "deletedToast": "Message deleted.",
+    "pinLimit": "You can pin at most 3 messages."
+  },
+  "report": {
+    "title": "Report",
+    "listingTitle": "Report listing",
+    "reason": "Reason",
+    "reasons": {
+      "SCAM": "Scam",
+      "HARASSMENT": "Harassment",
+      "SPAM": "Spam or advertising",
+      "FAKE_LISTING": "Misleading listing",
+      "OTHER": "Other"
+    },
+    "note": "Details (optional)",
+    "listingNote": "Describe the problem",
+    "submit": "Send report",
+    "cancel": "Cancel",
+    "sent": "Report sent. HeyRoom will reply under HeyRoom support.",
+    "failed": "The report could not be sent. Please try again."
+  },
+  "entry": {
+    "chatWithOwner": "Chat with the landlord",
+    "reportListing": "Report listing",
+    "chatFailed": "The conversation could not be opened. Please try again.",
+    "inquiryLimit": "You have opened 10 new inquiries today. Please try again tomorrow.",
+    "reportBug": "Report a bug",
+    "chatWithHeyRoom": "Chat with HeyRoom",
+    "supportTitle": "Send to the HeyRoom support team",
+    "supportCategory": "Topic",
+    "supportBody": "Message",
+    "supportSend": "Send",
+    "supportLimit": "You have sent 5 support requests today. Please try again tomorrow."
+  },
+  "welcome": {
+    "title": "You joined the {name} group",
+    "text": "Chat with your neighbours and landlord right in HeyRoom.",
+    "openGroup": "Open group",
+    "messageOwner": "Message the landlord",
+    "dismiss": "Dismiss"
+  },
+  "support": {
+    "assignSelf": "Take",
+    "assign": "Assign to",
+    "resolve": "Resolve",
+    "reopen": "Reopen",
+    "assignedTo": "Assignee: {name}",
+    "unassigned": "Unassigned",
+    "updated": "Status updated.",
+    "postingModeOn": "Only the landlord can post now.",
+    "postingModeOff": "Everyone can post now."
+  },
+  "reports": {
+    "title": "Reports to review",
+    "open": "Open",
+    "resolved": "Resolved",
+    "reportedAt": "Reported at {time}",
+    "resolve": "Mark as handled",
+    "resolvedToast": "Marked as handled.",
+    "empty": "No reports.",
+    "openReview": "View conversation"
+  },
+  "settings": {
+    "title": "Support office hours",
+    "description": "Outside these hours users get an automatic reply saying when staff will answer.",
+    "days": "Working days",
+    "open": "Opens",
+    "close": "Closes",
+    "expected": "Expected reply time (minutes)",
+    "save": "Save",
+    "saved": "Office hours saved.",
+    "conflict": "Someone else just changed these settings. The latest version has been loaded.",
+    "default": "Using the default values.",
+    "weekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+  },
+  "quickReplies": {
+    "title": "Quick replies",
+    "description": "Prepare answers you use often; insert them with the replies button or by typing /.",
+    "add": "Add reply",
+    "edit": "Edit",
+    "delete": "Delete",
+    "formTitle": "Title",
+    "formBody": "Text",
+    "save": "Save",
+    "cancel": "Cancel",
+    "saved": "Reply saved.",
+    "deleted": "Reply deleted.",
+    "readOnly": "Written by the landlord — you can use them but not edit them.",
+    "empty": "No replies yet.",
+    "limit": "Each landlord can keep up to 50 replies."
+  }
+}

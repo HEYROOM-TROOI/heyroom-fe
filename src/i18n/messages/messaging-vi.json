@@ -1,0 +1,193 @@
+{
+  "title": "Tin nhắn",
+  "description": "Trò chuyện với chủ trọ, người thuê và đội hỗ trợ HeyRoom.",
+  "descriptionAdmin": "Hàng đợi hỗ trợ và các cuộc trò chuyện bị báo cáo.",
+  "nav": { "label": "Tin nhắn" },
+  "realtime": { "offline": "Đang kết nối lại… tin nhắn vẫn được cập nhật mỗi 15 giây." },
+  "kinds": {
+    "ALL": "Tất cả",
+    "INQUIRY": "Hỏi phòng",
+    "TENANT_DIRECT": "Người thuê",
+    "PROPERTY_GROUP": "Nhóm",
+    "SUPPORT": "Hỗ trợ HeyRoom"
+  },
+  "status": {
+    "OPEN": "Đang mở",
+    "CLOSED": "Đã đóng",
+    "NEW": "Mới",
+    "IN_PROGRESS": "Đang xử lý",
+    "RESOLVED": "Đã xong"
+  },
+  "queue": { "mine": "Của tôi", "unassigned": "Chưa ai nhận" },
+  "categories": {
+    "BUG": "Lỗi phần mềm",
+    "LISTING_REPORT": "Báo cáo tin đăng",
+    "MESSAGE_REPORT": "Báo cáo tin nhắn",
+    "IOT_DEVICE": "Thiết bị IoT",
+    "BILLING": "Thanh toán",
+    "ACCOUNT": "Tài khoản",
+    "OTHER": "Khác"
+  },
+  "inbox": {
+    "closed": "Đã đóng",
+    "showClosed": "Xem cuộc trò chuyện đã đóng",
+    "hideClosed": "Ẩn cuộc trò chuyện đã đóng",
+    "pinned": "Cố định",
+    "emptyTitle": "Chưa có cuộc trò chuyện nào",
+    "emptyText": "Khi bạn hỏi phòng, thuê phòng hoặc cần hỗ trợ, cuộc trò chuyện sẽ hiện ở đây.",
+    "loadMore": "Xem thêm",
+    "noMessages": "Chưa có tin nhắn",
+    "selectTitle": "Chọn một cuộc trò chuyện",
+    "selectText": "Chọn ở danh sách bên trái để xem tin nhắn."
+  },
+  "conversation": {
+    "back": "Quay lại danh sách",
+    "loadOlder": "Xem tin cũ hơn",
+    "members": "{count} thành viên",
+    "readOnlyClosed": "Cuộc trò chuyện đã đóng, bạn chỉ có thể xem lại.",
+    "readOnlyStaffOnly": "Chỉ chủ trọ và nhân viên được nhắn trong nhóm này.",
+    "readOnlyReviewer": "Bạn đang xem vì có báo cáo — mọi lần mở đều được ghi nhật ký. Chỉ hiển thị tin tới lúc báo cáo.",
+    "seen": "Đã xem",
+    "sending": "Đang gửi…",
+    "typing": "{names} đang nhập…",
+    "deletedByOwner": "Tin đã bị chủ trọ xóa",
+    "deletedByAdmin": "Tin đã bị HeyRoom xóa",
+    "deleted": "Tin đã bị xóa",
+    "pinnedLabel": "Tin đã ghim",
+    "sendRentalRequest": "Gửi yêu cầu thuê",
+    "postingModeStaffOnly": "Chỉ chủ trọ được nhắn",
+    "notFound": "Không tìm thấy cuộc trò chuyện hoặc bạn không còn quyền xem."
+  },
+  "composer": {
+    "placeholder": "Nhập tin nhắn…",
+    "send": "Gửi",
+    "attach": "Đính kèm ảnh hoặc PDF",
+    "quickReplies": "Mẫu trả lời",
+    "tooLong": "Còn {left} ký tự",
+    "tooManyFiles": "Tối đa 5 tệp mỗi tin.",
+    "fileTooLarge": "Mỗi tệp tối đa 10 MB.",
+    "fileType": "Chỉ hỗ trợ ảnh JPG, PNG, WEBP hoặc PDF.",
+    "uploadFailed": "Không tải được tệp lên. Vui lòng thử lại.",
+    "sendFailed": "Không gửi được tin nhắn. Vui lòng thử lại.",
+    "rateLimited": "Bạn đang gửi quá nhanh. Vui lòng đợi một chút."
+  },
+  "bankWarning": {
+    "text": "Số tài khoản này không phải tài khoản nhận tiền chủ trọ đã đăng ký trên HeyRoom. Chỉ chuyển khoản qua mã VietQR trên hóa đơn.",
+    "report": "Báo cáo"
+  },
+  "cards": {
+    "listing": "Tin đăng",
+    "viewListing": "Xem tin đăng",
+    "rentalRequest": "Yêu cầu thuê",
+    "rentalStatus": {
+      "CREATED": "Đã gửi yêu cầu thuê",
+      "PENDING": "Đã gửi yêu cầu thuê",
+      "ACCEPTED": "Yêu cầu thuê đã được duyệt",
+      "DECLINED": "Yêu cầu thuê đã bị từ chối"
+    },
+    "openProcess": "Xem quy trình thuê",
+    "report": "Báo cáo",
+    "page": "Trang đang dùng"
+  },
+  "menu": {
+    "open": "Thao tác với tin nhắn",
+    "report": "Báo cáo",
+    "pin": "Ghim tin",
+    "unpin": "Bỏ ghim",
+    "delete": "Xóa tin",
+    "deleteTitle": "Xóa tin nhắn này?",
+    "deleteText": "Tin nhắn sẽ hiện là đã bị xóa với mọi người trong cuộc trò chuyện.",
+    "pinned": "Đã ghim tin.",
+    "unpinned": "Đã bỏ ghim.",
+    "deletedToast": "Đã xóa tin nhắn.",
+    "pinLimit": "Chỉ được ghim tối đa 3 tin."
+  },
+  "report": {
+    "title": "Báo cáo",
+    "listingTitle": "Báo cáo tin đăng",
+    "reason": "Lý do",
+    "reasons": {
+      "SCAM": "Lừa đảo",
+      "HARASSMENT": "Quấy rối",
+      "SPAM": "Spam, quảng cáo",
+      "FAKE_LISTING": "Tin đăng sai sự thật",
+      "OTHER": "Khác"
+    },
+    "note": "Mô tả thêm (không bắt buộc)",
+    "listingNote": "Mô tả vấn đề",
+    "submit": "Gửi báo cáo",
+    "cancel": "Hủy",
+    "sent": "Đã gửi báo cáo. HeyRoom sẽ phản hồi trong mục Hỗ trợ HeyRoom.",
+    "failed": "Không gửi được báo cáo. Vui lòng thử lại."
+  },
+  "entry": {
+    "chatWithOwner": "Chat với chủ trọ",
+    "reportListing": "Báo cáo tin đăng",
+    "chatFailed": "Không mở được cuộc trò chuyện. Vui lòng thử lại.",
+    "inquiryLimit": "Bạn đã mở đủ 10 cuộc hỏi phòng mới hôm nay. Vui lòng thử lại vào ngày mai.",
+    "reportBug": "Báo lỗi",
+    "chatWithHeyRoom": "Chat với HeyRoom",
+    "supportTitle": "Gửi tới đội hỗ trợ HeyRoom",
+    "supportCategory": "Vấn đề",
+    "supportBody": "Nội dung",
+    "supportSend": "Gửi",
+    "supportLimit": "Bạn đã gửi đủ 5 yêu cầu hỗ trợ hôm nay. Vui lòng thử lại vào ngày mai."
+  },
+  "welcome": {
+    "title": "Bạn đã vào nhóm {name}",
+    "text": "Trò chuyện với hàng xóm và chủ trọ ngay trong HeyRoom.",
+    "openGroup": "Mở nhóm",
+    "messageOwner": "Nhắn chủ trọ",
+    "dismiss": "Đóng"
+  },
+  "support": {
+    "assignSelf": "Nhận",
+    "assign": "Giao cho",
+    "resolve": "Xong",
+    "reopen": "Mở lại",
+    "assignedTo": "Người phụ trách: {name}",
+    "unassigned": "Chưa ai nhận",
+    "updated": "Đã cập nhật trạng thái.",
+    "postingModeOn": "Đã bật chế độ chỉ chủ trọ được nhắn.",
+    "postingModeOff": "Đã cho phép mọi người nhắn."
+  },
+  "reports": {
+    "title": "Báo cáo cần xem",
+    "open": "Đang mở",
+    "resolved": "Đã xử lý",
+    "reportedAt": "Báo cáo lúc {time}",
+    "resolve": "Đánh dấu đã xử lý",
+    "resolvedToast": "Đã đánh dấu đã xử lý.",
+    "empty": "Không có báo cáo nào.",
+    "openReview": "Xem cuộc trò chuyện"
+  },
+  "settings": {
+    "title": "Giờ làm việc hỗ trợ",
+    "description": "Ngoài giờ, người dùng nhận tin tự động báo giờ nhân viên sẽ trả lời.",
+    "days": "Ngày làm việc",
+    "open": "Giờ mở",
+    "close": "Giờ đóng",
+    "expected": "Thời gian trả lời dự kiến (phút)",
+    "save": "Lưu",
+    "saved": "Đã lưu giờ làm việc.",
+    "conflict": "Cấu hình vừa được người khác thay đổi. Đã tải lại bản mới nhất.",
+    "default": "Đang dùng giá trị mặc định.",
+    "weekdays": ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"]
+  },
+  "quickReplies": {
+    "title": "Mẫu trả lời nhanh",
+    "description": "Soạn sẵn các câu trả lời hay dùng, chèn vào ô nhập bằng nút mẫu hoặc gõ /.",
+    "add": "Thêm mẫu",
+    "edit": "Sửa",
+    "delete": "Xóa",
+    "formTitle": "Tiêu đề",
+    "formBody": "Nội dung",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "saved": "Đã lưu mẫu.",
+    "deleted": "Đã xóa mẫu.",
+    "readOnly": "Mẫu do chủ trọ soạn — bạn chỉ có thể dùng.",
+    "empty": "Chưa có mẫu nào.",
+    "limit": "Mỗi chủ trọ tối đa 50 mẫu."
+  }
+}

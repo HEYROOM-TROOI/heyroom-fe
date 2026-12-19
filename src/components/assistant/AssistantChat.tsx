@@ -63,7 +63,8 @@ function toUi(message: AiHistoryMessage): UiMessage {
   };
 }
 
-export function AssistantChat() {
+/** `blocked`: the admin set this account's AI limit to 0 (AI-QUOTA) — input stays locked. */
+export function AssistantChat({ blocked = false }: { blocked?: boolean } = {}) {
   const t = useTranslations("assistant");
   const queryClient = useQueryClient();
   const [pending, setPending] = useState<PendingRef | null>(() => readPending());
@@ -199,9 +200,10 @@ export function AssistantChat() {
         "AI_REQUEST_ORPHANED",
       ].includes(code);
       if (code === "CONFLICT") return;
-      if (code === "AI_QUOTA_EXCEEDED" || code === "RATE_LIMITED")
+      if (code === "AI_QUOTA_EXCEEDED" || code === "RATE_LIMITED") {
         setNotice({ key: "errors.quota" });
-      else if (code === "AI_REQUEST_ID_REUSED") setNotice({ key: "errors.idReused" });
+        invalidateAll();
+      } else if (code === "AI_REQUEST_ID_REUSED") setNotice({ key: "errors.idReused" });
       else if (code === "AI_DISABLED") {
         setNotice({ key: "errors.disabled" });
         invalidateAll();
@@ -384,7 +386,8 @@ export function AssistantChat() {
     }
   }, [activeConversationId, queryClient]);
 
-  const canSend = !pending && draft.trim().length > 0 && draft.length <= MAX_MESSAGE_LENGTH;
+  const canSend =
+    !blocked && !pending && draft.trim().length > 0 && draft.length <= MAX_MESSAGE_LENGTH;
 
   return (
     <div className="flex min-w-0 flex-1 flex-col" style={{ minHeight: 0 }}>
@@ -436,7 +439,15 @@ export function AssistantChat() {
             </button>
           </div>
         )}
-        {notice && (
+        {blocked && (
+          <div
+            role="status"
+            className="flex flex-wrap items-center gap-3 border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+          >
+            <span>{t("errors.notEnabled")}</span>
+          </div>
+        )}
+        {notice && !blocked && (
           <div
             role="alert"
             className="flex flex-wrap items-center gap-3 border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
@@ -477,7 +488,7 @@ export function AssistantChat() {
             placeholder={t("inputPlaceholder")}
             rows={2}
             maxLength={MAX_MESSAGE_LENGTH}
-            disabled={!!pending}
+            disabled={!!pending || blocked}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey) {

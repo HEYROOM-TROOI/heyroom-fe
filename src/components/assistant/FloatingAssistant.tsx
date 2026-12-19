@@ -1,7 +1,6 @@
 "use client";
 
 import { Maximize2, X } from "lucide-react";
-import Image from "next/image";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useState } from "react";
 import { createPortal } from "react-dom";
@@ -10,6 +9,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { useAiCapabilities } from "@/lib/api/assistant";
 import { useAuthStore } from "@/lib/stores";
 import { AssistantChat } from "./AssistantChat";
+import { Mascot } from "./Mascot";
 
 // Floating entry point for the find-room assistant on public pages. Guests and
 // signed-in users get the same chat; capabilities stay anonymous-readable so
@@ -35,19 +35,7 @@ export function FloatingAssistant() {
 
   const trigger = (
     <DialogPrimitive.Trigger asChild>
-      <button
-        type="button"
-        aria-label={t("fab.open")}
-        className="fixed right-4 bottom-4 z-40 rounded-full transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] sm:right-6 sm:bottom-6"
-      >
-        <Image
-          src="/assistant/mascot.png"
-          alt=""
-          width={80}
-          height={83}
-          className="h-auto w-20 drop-shadow-lg"
-        />
-      </button>
+      <Mascot aria-label={t("fab.open")} />
     </DialogPrimitive.Trigger>
   );
 
@@ -86,7 +74,7 @@ export function FloatingAssistant() {
           </div>
           <div className="flex min-h-0 flex-1 flex-col">
             {isHydrated && chatReady ? (
-              <AssistantChat />
+              <AssistantChat blocked={capabilities?.quota?.limit_today === 0} />
             ) : isHydrated ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
                 <p className="text-sm text-slate-600">{t("unavailable.title")}</p>

@@ -85,7 +85,8 @@
     "customersGroup": "Khách thuê",
     "rentalProcesses": "Yêu cầu & quy trình thuê",
     "contractsGroup": "Hợp đồng",
-    "platformFinance": "Dòng tiền & SePay"
+    "platformFinance": "Dòng tiền & SePay",
+    "aiQuotas": "Hạn mức trợ lý AI"
   },
   "unavailable": {
     "label": "Chưa khả dụng",

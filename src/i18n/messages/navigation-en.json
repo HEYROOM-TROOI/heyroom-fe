@@ -85,7 +85,8 @@
     "customersGroup": "Tenants",
     "rentalProcesses": "Requests & rental process",
     "contractsGroup": "Contracts",
-    "platformFinance": "Cash flow & SePay"
+    "platformFinance": "Cash flow & SePay",
+    "aiQuotas": "AI assistant quotas"
   },
   "unavailable": {
     "label": "Not available yet",

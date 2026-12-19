@@ -14,6 +14,7 @@ import {
 } from "@/lib/api/messaging";
 import { Composer } from "./Composer";
 import { MessageBubble } from "./MessageBubble";
+import { RentalRequestButton } from "./RentalRequestButton";
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]";
@@ -103,6 +104,9 @@ export function ConversationView({
           <Badge variant={c.status === "RESOLVED" ? "success" : "info"}>
             {t(`status.${c.status}`)}
           </Badge>
+        ) : null}
+        {c.kind === "INQUIRY" && c.viewer === "subject" && c.status === "OPEN" ? (
+          <RentalRequestButton conversationId={c.id} />
         ) : null}
         {headerActions?.(c)}
       </header>

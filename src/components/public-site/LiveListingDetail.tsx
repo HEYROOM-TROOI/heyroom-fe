@@ -358,7 +358,11 @@ export function LiveListingDetail({
               <p className="mt-3 text-sm leading-6 text-slate-600">{t("contactIntro")}</p>
               {listing.owner ? (
                 <div className="mt-5">
-                  <ListingOwnerCard slug={slug} owner={listing.owner} />
+                  <ListingOwnerCard
+                    slug={slug}
+                    listingId={listing.listing_id}
+                    owner={listing.owner}
+                  />
                 </div>
               ) : (
                 <div className="mt-5 border-y border-slate-200 py-4 text-sm text-slate-500">

@@ -20,8 +20,9 @@ import type {
   NotificationInboxItem,
 } from "@/api/models";
 import { useAuthStore } from "@/lib/stores";
+import { inboxParams, type InboxTab } from "./notification-helpers";
 
-export type InboxTab = "action" | "unread" | "all";
+export type { InboxTab } from "./notification-helpers";
 
 /** Every notification list and both counters (the counter key does not share the list prefix). */
 export function refreshNotifications(queryClient: QueryClient) {
@@ -46,13 +47,7 @@ export function useNotificationInbox({
 }) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const locale = useLocale() === "en" ? "en" : "vi";
-  const params: GetNotificationsParams = {
-    pageSize,
-    locale,
-    ...(tab === "action" ? { level: "action" } : {}),
-    ...(tab === "unread" ? { unread_only: "true" } : {}),
-    ...(category ? { category } : {}),
-  };
+  const params: GetNotificationsParams = inboxParams({ tab, locale, pageSize, category });
   const query = useInfiniteQuery({
     queryKey: [...getGetNotificationsQueryKey(params), "infinite"],
     queryFn: ({ pageParam, signal }) =>

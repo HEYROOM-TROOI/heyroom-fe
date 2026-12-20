@@ -6,6 +6,7 @@ import {
   categoryOf,
   dayBucket,
   groupByDay,
+  inboxParams,
   safeDeepLink,
 } from "../src/components/notifications/notification-helpers.ts";
 
@@ -43,4 +44,21 @@ test("groupByDay keeps order and drops empty days", () => {
       ["earlier", ["b", "c"]],
     ],
   );
+});
+
+test("the Needs-you tab lists unread actions only; Unread lists every unread notice", () => {
+  assert.deepEqual(inboxParams({ tab: "action", locale: "vi", pageSize: 8 }), {
+    pageSize: 8,
+    locale: "vi",
+    level: "action",
+    unread_only: "true",
+  });
+  assert.deepEqual(
+    inboxParams({ tab: "unread", locale: "en", pageSize: 20, category: "billing" }),
+    { pageSize: 20, locale: "en", unread_only: "true", category: "billing" },
+  );
+  assert.deepEqual(inboxParams({ tab: "all", locale: "vi", pageSize: 20, category: null }), {
+    pageSize: 20,
+    locale: "vi",
+  });
 });

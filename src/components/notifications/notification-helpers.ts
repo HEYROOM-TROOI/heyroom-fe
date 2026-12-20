@@ -48,3 +48,24 @@ export function groupByDay<T extends { created_at: string }>(
   }
   return groups;
 }
+
+export type InboxTab = "action" | "unread" | "all";
+
+/**
+ * Query of a tab: "Needs you" = unread notices asking for action (a read one has been seen and leaves the tab,
+ * until DESIGN Hướng C brings "done"); "Unread" = every unread notice; "All" = everything.
+ */
+export function inboxParams(input: {
+  tab: InboxTab;
+  locale: "vi" | "en";
+  pageSize: number;
+  category?: NotificationGroup | null;
+}) {
+  return {
+    pageSize: input.pageSize,
+    locale: input.locale,
+    ...(input.tab === "action" ? { level: "action" as const } : {}),
+    ...(input.tab !== "all" ? { unread_only: "true" as const } : {}),
+    ...(input.category ? { category: input.category } : {}),
+  };
+}

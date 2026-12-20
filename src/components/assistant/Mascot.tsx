@@ -11,13 +11,16 @@ import { useEffect, useRef, type ComponentProps } from "react";
 const RUMI_SRC = "/assistant/Rumi/rumi.webp";
 const GREETED_KEY = "heyroom:mascot-greeted";
 
-type Props = Omit<ComponentProps<"button">, "children">;
+type Props = Omit<ComponentProps<"button">, "children"> & {
+  /** Unread personal messages: a red count on Rumi's corner (INBOX_PLACEMENT step 2). */
+  badge?: number;
+};
 
 /**
  * The trigger button itself, so Radix `Trigger asChild` can merge its props
  * and ref onto it.
  */
-export function Mascot({ className, ...rest }: Props) {
+export function Mascot({ className, badge = 0, ...rest }: Props) {
   const artRef = useRef<HTMLDivElement>(null);
 
   // Hello, once per browser session; skipped when the user prefers less motion.
@@ -63,6 +66,14 @@ export function Mascot({ className, ...rest }: Props) {
           className="object-contain drop-shadow-md select-none"
         />
       </div>
+      {badge > 0 ? (
+        <span
+          aria-hidden
+          className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#dc2626] px-1 text-[10px] font-semibold text-white ring-2 ring-white"
+        >
+          {badge > 99 ? "99+" : badge}
+        </span>
+      ) : null}
     </button>
   );
 }

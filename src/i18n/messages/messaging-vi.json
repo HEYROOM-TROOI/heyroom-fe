@@ -176,6 +176,16 @@
     "default": "Đang dùng giá trị mặc định.",
     "weekdays": ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"]
   },
+  "dock": {
+    "aiTab": "Rumi · AI",
+    "messagesTab": "Tin nhắn",
+    "phoneHint": "Trên điện thoại, tin nhắn mở ở trang riêng cho dễ đọc.",
+    "openPage": "Mở tin nhắn",
+    "openFull": "Mở toàn trang",
+    "humanNotice": "Bạn đang nhắn với nhân viên HeyRoom (người thật), không phải Rumi.",
+    "handover": "Gặp nhân viên HeyRoom",
+    "askedRumi": "Mình đã hỏi Rumi:"
+  },
   "headerLink": {
     "title": "Tin nhắn của tôi",
     "aria": "Mở tin nhắn của tôi",

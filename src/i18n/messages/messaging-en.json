@@ -176,6 +176,16 @@
     "default": "Using the default values.",
     "weekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
   },
+  "dock": {
+    "aiTab": "Rumi · AI",
+    "messagesTab": "Messages",
+    "phoneHint": "On a phone, messages open on their own page so they are easy to read.",
+    "openPage": "Open messages",
+    "openFull": "Open full page",
+    "humanNotice": "You are messaging HeyRoom staff (a real person), not Rumi.",
+    "handover": "Talk to HeyRoom staff",
+    "askedRumi": "What I asked Rumi:"
+  },
   "headerLink": {
     "title": "My messages",
     "aria": "Open my messages",

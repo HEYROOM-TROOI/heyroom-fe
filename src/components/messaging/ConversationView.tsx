@@ -35,11 +35,14 @@ function readOnlyReason(
 export function ConversationView({
   conversationId,
   onBack,
+  backAlways = false,
   headerActions,
   belowHeader,
 }: {
   conversationId: string;
   onBack?: () => void;
+  /** Keep the back button at every width (Rumi's panel is one column even on wide screens). */
+  backAlways?: boolean;
   headerActions?: (conversation: ConversationDetail) => ReactNode;
   belowHeader?: (conversation: ConversationDetail) => ReactNode;
 }) {
@@ -97,7 +100,7 @@ export function ConversationView({
             type="button"
             onClick={onBack}
             aria-label={t("conversation.back")}
-            className={`rounded-full p-1.5 text-slate-600 hover:bg-slate-100 xl:hidden ${focusRing}`}
+            className={`rounded-full p-1.5 text-slate-600 hover:bg-slate-100 ${backAlways ? "" : "xl:hidden"} ${focusRing}`}
           >
             <ArrowLeft className="size-5" aria-hidden />
           </button>

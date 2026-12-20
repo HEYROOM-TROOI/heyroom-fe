@@ -12,7 +12,7 @@ import {
 import { useAuthStore } from "@/lib/stores";
 import { toast } from "@/lib/utils/toast";
 import { apiErrorOf, useStartInquiry } from "@/lib/api/messaging";
-import { messagesHref } from "@/components/messaging/messages-href";
+import { openOwnConversation } from "@/components/messaging/messaging-dock";
 import { SupportDialog } from "@/components/messaging/SupportDialog";
 
 type Contact = { phone: string | null; zalo: string | null };
@@ -70,13 +70,14 @@ export function ListingOwnerCard({
     if (!isAuthenticated) return goLogin();
     if (!listingId) return;
     startInquiry.mutate(listingId, {
-      onSuccess: (res) => router.push(messagesHref(res.data?.conversation_id)),
+      onSuccess: (res) =>
+        openOwnConversation((href) => router.push(href), res.data?.conversation_id),
       onError: (error) => {
         const { code, details } = apiErrorOf(error);
         if (code === "ALREADY_TENANT") {
           const id =
             typeof details?.conversation_id === "string" ? details.conversation_id : undefined;
-          router.push(messagesHref(id));
+          openOwnConversation((href) => router.push(href), id);
         } else if (code === "TOO_MANY_REQUESTS") toast.error(tm("entry.inquiryLimit"));
         else toast.apiError(error, tm("entry.chatFailed"));
       },
@@ -182,7 +183,7 @@ export function ListingOwnerCard({
             category="LISTING_REPORT"
             relatedListingId={listingId}
             title={tm("report.listingTitle")}
-            onOpened={(id) => router.push(messagesHref(id))}
+            onOpened={(id) => openOwnConversation((href) => router.push(href), id)}
           />
         </div>
       ) : null}

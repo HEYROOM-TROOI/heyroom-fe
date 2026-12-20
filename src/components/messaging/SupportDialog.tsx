@@ -27,6 +27,7 @@ export function SupportDialog({
   category,
   relatedListingId,
   title,
+  initialBody,
   onOpened,
 }: {
   open: boolean;
@@ -35,12 +36,14 @@ export function SupportDialog({
   category?: SupportCategory;
   relatedListingId?: string;
   title?: string;
+  /** Text the box starts with (Rumi's handover carries what was asked). */
+  initialBody?: string;
   onOpened: (conversationId: string) => void;
 }) {
   const t = useTranslations("messaging");
   const start = useStartSupport();
   const [picked, setPicked] = useState<SupportCategory>("BUG");
-  const [body, setBody] = useState("");
+  const [body, setBody] = useState(initialBody ?? "");
 
   const submit = () =>
     start.mutate(

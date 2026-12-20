@@ -556,7 +556,10 @@ export function Sidebar({
     role === "owner" && (user?.dashboardCapabilities?.includes(role) ?? false);
   const pendingInquiriesQuery = usePropertyInquiries("PENDING", canLoadPendingInquiries);
   const pendingInquiryCount = pendingInquiriesQuery.data?.data?.count ?? 0;
-  const unreadMessages = useUnreadCount(!!role).data?.total ?? 0;
+  // The sidebar's Messages is the tenant's own inbox, or what an owner/staff/admin handles.
+  const unreadCounts = useUnreadCount(!!role).data;
+  const unreadMessages =
+    (role === "tenant" ? unreadCounts?.personal : unreadCounts?.business) ?? 0;
   const visibleNavItems = (role === "admin" ? adminItems : items)
     .map<NavItem | null>((item) => {
       if ("children" in item) {

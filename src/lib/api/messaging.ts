@@ -86,6 +86,17 @@ export interface InboxQuery {
   property_id?: string;
   assigned?: "me" | "none";
   include_closed?: boolean;
+  /** personal = your own matters (/account/messages, tenant workspace); business = what you handle (owner/staff/admin). */
+  scope?: InboxScope;
+}
+
+export type InboxScope = "personal" | "business";
+
+export interface UnreadCounts {
+  total: number;
+  personal: number;
+  business: number;
+  support_queue?: number;
 }
 
 export interface QuickReply {
@@ -151,7 +162,7 @@ export const messagingApi = {
       params: { ...q, include_closed: q.include_closed ? "true" : undefined, cursor },
     }),
   unread: () =>
-    mainInstance<Envelope<{ total: number; support_queue?: number }>>({
+    mainInstance<Envelope<UnreadCounts>>({
       url: `${base}/unread-count`,
       method: "GET",
     }),
@@ -339,7 +350,7 @@ export function useUnreadCount(enabled = true) {
   return useQuery({
     queryKey: messagingKeys.unread,
     queryFn: messagingApi.unread,
-    select: (res) => res.data ?? { total: 0 },
+    select: (res): UnreadCounts => res.data ?? { total: 0, personal: 0, business: 0 },
     enabled,
     refetchInterval: poll,
   });

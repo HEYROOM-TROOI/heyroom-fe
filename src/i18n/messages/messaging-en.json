@@ -176,6 +176,11 @@
     "default": "Using the default values.",
     "weekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
   },
+  "headerLink": {
+    "title": "My messages",
+    "aria": "Open my messages",
+    "ariaUnread": "Open my messages, {count} unread"
+  },
   "newMessage": {
     "button": "New message",
     "title": "New message to a user",

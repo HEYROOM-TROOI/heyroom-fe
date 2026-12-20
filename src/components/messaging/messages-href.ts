@@ -1,12 +1,9 @@
-import { workspaceHref } from "@/lib/auth/workspace-routes";
-import type { User } from "@/lib/types";
+/**
+ * Where you read your own matters (asking about a room, your rental, HeyRoom support): the personal inbox,
+ * reachable with or without a workspace (INBOX_PLACEMENT 2026-12-20). Handled conversations live in the dashboard.
+ */
+export const PERSONAL_INBOX = "/account/messages";
 
-/** Where a user reads a conversation: their dashboard workspace, or /account/messages without one. */
-export function messagesHref(user: User | null | undefined, conversationId?: string): string {
-  const query = conversationId ? `?c=${conversationId}` : "";
-  const role = user?.primaryRole ?? user?.role;
-  const hasDashboard = !!role && (user?.dashboardCapabilities?.includes(role) ?? false);
-  return hasDashboard
-    ? `${workspaceHref(role, "/messages")}${query}`
-    : `/account/messages${query}`;
+export function messagesHref(conversationId?: string): string {
+  return conversationId ? `${PERSONAL_INBOX}?c=${conversationId}` : PERSONAL_INBOX;
 }

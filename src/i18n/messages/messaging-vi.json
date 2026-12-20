@@ -176,6 +176,11 @@
     "default": "Đang dùng giá trị mặc định.",
     "weekdays": ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"]
   },
+  "headerLink": {
+    "title": "Tin nhắn của tôi",
+    "aria": "Mở tin nhắn của tôi",
+    "ariaUnread": "Mở tin nhắn của tôi, {count} tin chưa đọc"
+  },
   "newMessage": {
     "button": "Nhắn tin mới",
     "title": "Nhắn tin mới cho người dùng",

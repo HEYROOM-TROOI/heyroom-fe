@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { LifeBuoy } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
-import { useAuthStore } from "@/lib/stores";
 import { messagesHref } from "./messages-href";
 import { SupportDialog } from "./SupportDialog";
 
@@ -12,7 +11,6 @@ import { SupportDialog } from "./SupportDialog";
 export function SupportButton() {
   const t = useTranslations("messaging.entry");
   const router = useRouter();
-  const user = useAuthStore((state) => state.user);
   const [open, setOpen] = useState(false);
 
   return (
@@ -29,7 +27,7 @@ export function SupportButton() {
       <SupportDialog
         open={open}
         onOpenChange={setOpen}
-        onOpened={(id) => router.push(messagesHref(user, id))}
+        onOpened={(id) => router.push(messagesHref(id))}
       />
     </>
   );

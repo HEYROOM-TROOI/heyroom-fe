@@ -50,7 +50,6 @@ function tabsFor(role: MessagesRole): Tab[] {
       { key: "INQUIRY", query: { kind: "INQUIRY" } },
       { key: "TENANT_DIRECT", query: { kind: "TENANT_DIRECT" } },
       { key: "PROPERTY_GROUP", query: { kind: "PROPERTY_GROUP" } },
-      { key: "SUPPORT", query: { kind: "SUPPORT" } },
     ];
   }
   return [];
@@ -83,7 +82,10 @@ export function MessagesScreen({
     { query: { enabled: managesProperties, staleTime: 60_000 } },
   );
   const propertyRows = properties.data?.data?.rows ?? [];
+  // Owner/staff/admin handle conversations here; tenants and /account/messages read their own (INBOX_PLACEMENT).
+  const scope = role === "tenant" || role === "user" ? "personal" : "business";
   const query: InboxQuery = {
+    scope,
     ...(tabs.find((x) => x.key === tab)?.query ?? {}),
     ...(showClosed ? { include_closed: true } : {}),
     ...(managesProperties && propertyId ? { property_id: propertyId } : {}),

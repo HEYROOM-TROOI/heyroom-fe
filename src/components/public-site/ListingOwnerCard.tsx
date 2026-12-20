@@ -36,7 +36,6 @@ export function ListingOwnerCard({
 }) {
   const t = useTranslations("public.listingDetail.owner");
   const tm = useTranslations("messaging");
-  const user = useAuthStore((state) => state.user);
   const startInquiry = useStartInquiry();
   const [reporting, setReporting] = useState(false);
   const router = useRouter();
@@ -71,13 +70,13 @@ export function ListingOwnerCard({
     if (!isAuthenticated) return goLogin();
     if (!listingId) return;
     startInquiry.mutate(listingId, {
-      onSuccess: (res) => router.push(messagesHref(user, res.data?.conversation_id)),
+      onSuccess: (res) => router.push(messagesHref(res.data?.conversation_id)),
       onError: (error) => {
         const { code, details } = apiErrorOf(error);
         if (code === "ALREADY_TENANT") {
           const id =
             typeof details?.conversation_id === "string" ? details.conversation_id : undefined;
-          router.push(messagesHref(user, id));
+          router.push(messagesHref(id));
         } else if (code === "TOO_MANY_REQUESTS") toast.error(tm("entry.inquiryLimit"));
         else toast.apiError(error, tm("entry.chatFailed"));
       },
@@ -183,7 +182,7 @@ export function ListingOwnerCard({
             category="LISTING_REPORT"
             relatedListingId={listingId}
             title={tm("report.listingTitle")}
-            onOpened={(id) => router.push(messagesHref(user, id))}
+            onOpened={(id) => router.push(messagesHref(id))}
           />
         </div>
       ) : null}

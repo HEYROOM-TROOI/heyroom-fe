@@ -10,7 +10,7 @@ import { useUnreadCount } from "@/lib/api/messaging";
 export function TenantBottomNav() {
   const t = useTranslations("navigation.bottomNav");
   const pathname = usePathname();
-  const unread = useUnreadCount().data?.total ?? 0;
+  const unread = useUnreadCount().data?.personal ?? 0;
   const tabs = [
     {
       key: "home",

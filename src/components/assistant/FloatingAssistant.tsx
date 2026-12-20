@@ -1,6 +1,7 @@
 "use client";
 
-import { Maximize2, X } from "lucide-react";
+import { Maximize2, MessageCircle, Sparkles, X } from "lucide-react";
+import Image from "next/image";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
@@ -10,7 +11,11 @@ import { useAiCapabilities } from "@/lib/api/assistant";
 import { useUnreadCount } from "@/lib/api/messaging";
 import { useAuthStore } from "@/lib/stores";
 import { cn } from "@/lib/utils";
-import { DockMessages, RumiHandover } from "@/components/messaging/DockMessages";
+import {
+  DockMessages,
+  RecentConversation,
+  RumiFooter,
+} from "@/components/messaging/DockMessages";
 import { PERSONAL_INBOX } from "@/components/messaging/messages-href";
 import { useMessagingDock, type DockTab } from "@/components/messaging/messaging-dock";
 import { AssistantChat } from "./AssistantChat";
@@ -26,6 +31,7 @@ export function FloatingAssistant() {
   const pathname = usePathname();
   const isHydrated = useAuthStore((state) => state.isHydrated);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const user = useAuthStore((state) => state.user);
   const signedIn = isHydrated && isAuthenticated;
   const { open, tab, setOpen, setTab, setAvailable } = useMessagingDock();
   const unread = useUnreadCount(signedIn).data?.personal ?? 0;
@@ -51,17 +57,23 @@ export function FloatingAssistant() {
       <Mascot aria-label={t("fab.open")} badge={signedIn ? unread : 0} />
     </DialogPrimitive.Trigger>
   );
-  const tabs: { key: DockTab; label: string }[] = [
-    ...(aiEnabled ? [{ key: "ai" as const, label: tm("aiTab") }] : []),
+  const tabs: { key: DockTab; label: string; Icon: typeof Sparkles; count: number }[] = [
+    ...(aiEnabled
+      ? [{ key: "ai" as const, label: tm("aiTab"), Icon: Sparkles, count: 0 }]
+      : []),
     ...(signedIn
       ? [
           {
             key: "messages" as const,
-            label: unread ? `${tm("messagesTab")} (${unread})` : tm("messagesTab"),
+            label: tm("messagesTab"),
+            Icon: MessageCircle,
+            count: unread,
           },
         ]
       : []),
   ];
+  const firstName = user?.fullName?.trim().split(/\s+/).pop();
+  const fullPage = activeTab === "ai" ? (chatReady ? "/assistant" : null) : PERSONAL_INBOX;
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
@@ -71,56 +83,92 @@ export function FloatingAssistant() {
         <DialogPrimitive.Content
           aria-label={t("fab.panelAria")}
           aria-describedby={undefined}
-          className="fixed inset-x-0 bottom-0 z-50 flex max-h-[80dvh] min-h-0 flex-col overflow-hidden rounded-t-2xl border border-[#e8e2d8] bg-white shadow-2xl focus:outline-none sm:inset-x-auto sm:right-6 sm:bottom-6 sm:h-[min(38rem,80dvh)] sm:w-[26rem] sm:rounded-2xl"
+          className="fixed inset-x-0 bottom-0 z-50 flex max-h-[80dvh] min-h-0 flex-col overflow-hidden rounded-t-3xl bg-[#fffefa] shadow-[0_30px_60px_-24px_rgba(15,23,42,0.45),0_0_0_1px_rgba(15,23,42,0.06)] focus:outline-none sm:inset-x-auto sm:right-6 sm:bottom-6 sm:h-[min(41rem,82dvh)] sm:w-[25rem] sm:rounded-3xl"
         >
-          <div className="flex items-center justify-between gap-3 border-b border-[#e8e2d8] bg-[#fffefa] px-2 py-1.5">
-            <DialogPrimitive.Title className="sr-only">{t("title")}</DialogPrimitive.Title>
-            <div role="tablist" aria-label={t("title")} className="flex min-w-0 gap-1">
-              {tabs.map((x) => (
-                <button
-                  key={x.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === x.key}
-                  onClick={() => setTab(x.key)}
-                  className={cn(
-                    "rounded-full px-3 py-1.5 text-sm font-semibold transition",
-                    activeTab === x.key
-                      ? "bg-[#123b70] text-white"
-                      : "text-slate-600 hover:bg-slate-100",
-                  )}
+          <div className="shrink-0 bg-gradient-to-br from-[#123b70] to-[#1d528f] px-3.5 pt-3 pb-3 text-white">
+            <div className="flex items-center gap-2.5">
+              <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-white">
+                <Image
+                  src="/assistant/Rumi/rumi.webp"
+                  alt=""
+                  width={34}
+                  height={34}
+                  className="size-[34px] object-contain"
+                />
+                {activeTab === "ai" ? (
+                  <span className="absolute right-0 bottom-0 size-2.5 rounded-full border-2 border-white bg-[#16a34a]" />
+                ) : null}
+              </span>
+              <div className="min-w-0">
+                <DialogPrimitive.Title className="truncate text-[15px] leading-tight font-semibold">
+                  {activeTab === "ai" ? tm("aiTitle") : tm("messagesTitle")}
+                </DialogPrimitive.Title>
+                <p className="truncate text-xs text-white/80">
+                  {activeTab === "ai" ? tm("aiSubtitle") : tm("messagesSubtitle")}
+                </p>
+              </div>
+              <div className="ml-auto flex shrink-0 items-center">
+                {fullPage ? (
+                  <Link
+                    href={fullPage}
+                    aria-label={t("fab.fullScreen")}
+                    title={t("fab.fullScreen")}
+                    className="inline-flex size-9 items-center justify-center rounded-full text-white/90 transition hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  >
+                    <Maximize2 className="size-4" aria-hidden="true" />
+                  </Link>
+                ) : null}
+                <DialogPrimitive.Close
+                  aria-label={t("fab.close")}
+                  className="inline-flex size-9 items-center justify-center rounded-full text-white/90 transition hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
-                  {x.label}
-                </button>
-              ))}
+                  <X className="size-4" aria-hidden="true" />
+                </DialogPrimitive.Close>
+              </div>
             </div>
-            <div className="flex shrink-0 items-center gap-1">
-              {activeTab === "ai" && chatReady && (
-                <Link
-                  href="/assistant"
-                  aria-label={t("fab.fullScreen")}
-                  title={t("fab.fullScreen")}
-                  className="inline-flex size-11 items-center justify-center rounded-full text-[#123b70] transition hover:bg-[#edf3fb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
-                >
-                  <Maximize2 className="size-4" aria-hidden="true" />
-                </Link>
-              )}
-              <DialogPrimitive.Close
-                aria-label={t("fab.close")}
-                className="inline-flex size-11 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100"
+            {tabs.length > 1 ? (
+              <div
+                role="tablist"
+                aria-label={t("title")}
+                className="mt-3 grid grid-cols-2 rounded-full bg-white/15 p-[3px]"
               >
-                <X className="size-4" aria-hidden="true" />
-              </DialogPrimitive.Close>
-            </div>
+                {tabs.map(({ key, label, Icon, count }) => (
+                  <button
+                    key={key}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === key}
+                    onClick={() => setTab(key)}
+                    className={cn(
+                      "inline-flex items-center justify-center gap-1.5 rounded-full py-1.5 text-[13px] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white",
+                      activeTab === key
+                        ? "bg-white text-[#123b70] shadow-sm"
+                        : "text-white/85 hover:text-white",
+                    )}
+                  >
+                    <Icon className="size-3.5" aria-hidden />
+                    {label}
+                    {count ? (
+                      <span className="min-w-[18px] rounded-full bg-[#dc2626] px-1 text-[10px] leading-[18px] font-bold text-white">
+                        {count > 99 ? "99+" : count}
+                      </span>
+                    ) : null}
+                  </button>
+                ))}
+              </div>
+            ) : null}
           </div>
           <div className="flex min-h-0 flex-1 flex-col">
             {activeTab === "messages" ? (
               <DockMessages />
             ) : isHydrated && chatReady ? (
-              <>
-                <AssistantChat blocked={capabilities?.quota?.limit_today === 0} />
-                {signedIn ? <RumiHandover /> : null}
-              </>
+              <AssistantChat
+                variant="panel"
+                blocked={capabilities?.quota?.limit_today === 0}
+                firstName={signedIn ? firstName : undefined}
+                emptyExtra={signedIn ? <RecentConversation /> : null}
+                footer={<RumiFooter signedIn={signedIn} />}
+              />
             ) : isHydrated ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
                 <p className="text-sm text-slate-600">{t("unavailable.title")}</p>

@@ -1,7 +1,16 @@
 "use client";
 
-import { MessageSquarePlus, SendHorizonal } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  GraduationCap,
+  House,
+  MessageSquarePlus,
+  Ruler,
+  SendHorizonal,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
+import Image from "next/image";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import type { AiChatResult } from "@/api/models/aiChatResult";
@@ -63,8 +72,28 @@ function toUi(message: AiHistoryMessage): UiMessage {
   };
 }
 
-/** `blocked`: the admin set this account's AI limit to 0 (AI-QUOTA) — input stays locked. */
-export function AssistantChat({ blocked = false }: { blocked?: boolean } = {}) {
+/** One icon per starter question (suggestion0..3: budget, size, dorm, whole house). */
+const SUGGESTION_ICONS: LucideIcon[] = [Wallet, Ruler, GraduationCap, House];
+
+/**
+ * `blocked`: the admin set this account's AI limit to 0 (AI-QUOTA) — input stays locked.
+ * `variant="panel"` is Rumi's floating panel (INBOX_PLACEMENT step 2 redesign): a welcome card, starter cards,
+ * a rounded composer; `emptyExtra` shows under the starters, `footer` under the composer.
+ */
+export function AssistantChat({
+  blocked = false,
+  variant = "page",
+  firstName,
+  emptyExtra,
+  footer,
+}: {
+  blocked?: boolean;
+  variant?: "page" | "panel";
+  firstName?: string;
+  emptyExtra?: ReactNode;
+  footer?: ReactNode;
+} = {}) {
+  const panel = variant === "panel";
   const t = useTranslations("assistant");
   const queryClient = useQueryClient();
   const [pending, setPending] = useState<PendingRef | null>(() => readPending());
@@ -396,9 +425,52 @@ export function AssistantChat({ blocked = false }: { blocked?: boolean } = {}) {
         role="log"
         aria-live="polite"
         aria-label={t("messagesAria")}
-        className="flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-6"
+        className={
+          panel
+            ? "flex-1 space-y-4 overflow-y-auto bg-[#fffefa] px-4 py-4"
+            : "flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-6"
+        }
       >
-        {messages.length === 0 && !pending && (
+        {messages.length === 0 && !pending && panel && (
+          <div className="space-y-3">
+            <div className="flex items-center gap-3 rounded-2xl border border-[#ece6dc] bg-white p-3.5">
+              <Image
+                src="/assistant/Rumi/rumi.webp"
+                alt=""
+                width={60}
+                height={60}
+                className="size-14 shrink-0 object-contain"
+              />
+              <div className="min-w-0">
+                <p className="text-base font-semibold text-slate-900">
+                  {firstName ? t("welcome.named", { name: firstName }) : t("welcome.guest")}
+                </p>
+                <p className="mt-0.5 text-[13px] leading-snug text-slate-600">
+                  {t("greeting")}
+                </p>
+              </div>
+            </div>
+            <p className="px-0.5 text-xs font-semibold text-slate-500">{t("welcome.try")}</p>
+            <div className="grid grid-cols-2 gap-2">
+              {SUGGESTION_ICONS.map((Icon, index) => (
+                <button
+                  key={index}
+                  type="button"
+                  onClick={() => {
+                    setDraft(t(`suggestion${index}`));
+                    inputRef.current?.focus();
+                  }}
+                  className="flex flex-col gap-1.5 rounded-xl border border-[#ece6dc] bg-white px-3 py-2.5 text-left text-[13px] leading-snug text-slate-700 transition hover:border-[#123b70] hover:text-[#123b70] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
+                >
+                  <Icon className="size-4 text-[#b85e15]" aria-hidden />
+                  {t(`suggestion${index}`)}
+                </button>
+              ))}
+            </div>
+            {emptyExtra}
+          </div>
+        )}
+        {messages.length === 0 && !pending && !panel && (
           <div className="space-y-4">
             <MessageItem
               message={{ id: "greeting", role: "ASSISTANT", content: t("greeting") }}
@@ -466,7 +538,7 @@ export function AssistantChat({ blocked = false }: { blocked?: boolean } = {}) {
         )}
       </div>
 
-      <div className="flex shrink-0 justify-end px-3 pb-2 sm:px-4">
+      <div className={panel ? "hidden" : "flex shrink-0 justify-end px-3 pb-2 sm:px-4"}>
         <button
           type="button"
           aria-label={t("newConversation")}
@@ -479,37 +551,82 @@ export function AssistantChat({ blocked = false }: { blocked?: boolean } = {}) {
         </button>
       </div>
 
-      <div className="sticky bottom-0 shrink-0 border-t border-[#e8e2d8] bg-[#fffefa] p-3 sm:p-4">
-        <div className="flex items-stretch gap-2">
-          <textarea
-            ref={inputRef}
-            value={draft}
-            aria-label={t("inputAria")}
-            placeholder={t("inputPlaceholder")}
-            rows={2}
-            maxLength={MAX_MESSAGE_LENGTH}
-            disabled={!!pending || blocked}
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey) {
-                event.preventDefault();
-                void send(draft);
-              }
-            }}
-            className="min-w-0 flex-1 resize-none rounded-xl border border-[#e8e2d8] bg-white px-3.5 py-2.5 text-sm leading-5 text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-[#123b70] disabled:cursor-not-allowed disabled:bg-slate-50"
-          />
-          <button
-            type="button"
-            onClick={() => void send(draft)}
-            disabled={!canSend}
-            aria-label={t("send")}
-            title={t("send")}
-            className="inline-flex w-12 shrink-0 items-center justify-center rounded-xl bg-[#123b70] text-white transition hover:bg-[#0e2f59] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <SendHorizonal className="size-5" aria-hidden="true" />
-          </button>
+      {panel ? (
+        <div className="shrink-0 border-t border-[#ece6dc] bg-[#fffefa] px-3 pt-2.5 pb-2">
+          <div className="flex items-end gap-1 rounded-3xl border border-[#dfd8cc] bg-white py-1 pr-1 pl-1.5 transition focus-within:border-[#123b70]">
+            <button
+              type="button"
+              aria-label={t("newConversation")}
+              title={t("newConversation")}
+              onClick={() => void startNewConversation()}
+              disabled={deleting || !!pending}
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-[#123b70] transition hover:bg-[#edf3fb] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <MessageSquarePlus className="size-4" aria-hidden="true" />
+            </button>
+            <textarea
+              ref={inputRef}
+              value={draft}
+              aria-label={t("inputAria")}
+              placeholder={t("inputPlaceholder")}
+              rows={1}
+              maxLength={MAX_MESSAGE_LENGTH}
+              disabled={!!pending || blocked}
+              onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.shiftKey) {
+                  event.preventDefault();
+                  void send(draft);
+                }
+              }}
+              className="max-h-28 min-h-9 min-w-0 flex-1 resize-none bg-transparent py-2 text-sm leading-5 text-slate-800 outline-none placeholder:text-slate-400 disabled:cursor-not-allowed"
+            />
+            <button
+              type="button"
+              onClick={() => void send(draft)}
+              disabled={!canSend}
+              aria-label={t("send")}
+              title={t("send")}
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[#123b70] text-white transition hover:bg-[#0e2f59] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <SendHorizonal className="size-4" aria-hidden="true" />
+            </button>
+          </div>
+          {footer}
         </div>
-      </div>
+      ) : (
+        <div className="sticky bottom-0 shrink-0 border-t border-[#e8e2d8] bg-[#fffefa] p-3 sm:p-4">
+          <div className="flex items-stretch gap-2">
+            <textarea
+              ref={inputRef}
+              value={draft}
+              aria-label={t("inputAria")}
+              placeholder={t("inputPlaceholder")}
+              rows={2}
+              maxLength={MAX_MESSAGE_LENGTH}
+              disabled={!!pending || blocked}
+              onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.shiftKey) {
+                  event.preventDefault();
+                  void send(draft);
+                }
+              }}
+              className="min-w-0 flex-1 resize-none rounded-xl border border-[#e8e2d8] bg-white px-3.5 py-2.5 text-sm leading-5 text-slate-800 transition outline-none placeholder:text-slate-400 focus:border-[#123b70] disabled:cursor-not-allowed disabled:bg-slate-50"
+            />
+            <button
+              type="button"
+              onClick={() => void send(draft)}
+              disabled={!canSend}
+              aria-label={t("send")}
+              title={t("send")}
+              className="inline-flex w-12 shrink-0 items-center justify-center rounded-xl bg-[#123b70] text-white transition hover:bg-[#0e2f59] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <SendHorizonal className="size-5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

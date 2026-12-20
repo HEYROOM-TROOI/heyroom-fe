@@ -177,7 +177,29 @@
     "weekdays": ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"]
   },
   "dock": {
-    "aiTab": "Rumi · AI",
+    "aiTab": "Rumi AI",
+    "aiTitle": "Rumi",
+    "aiSubtitle": "Trợ lý AI · trả lời ngay",
+    "messagesTitle": "Tin nhắn của bạn",
+    "messagesSubtitle": "Chủ trọ, nhóm khu và hỗ trợ HeyRoom",
+    "search": "Tìm cuộc trò chuyện",
+    "noMatch": "Không có cuộc trò chuyện nào khớp.",
+    "recent": "Tin nhắn gần đây",
+    "needHelp": "Cần người hỗ trợ?",
+    "needHelpText": "Nhắn nhân viên HeyRoom, trả lời trong giờ làm việc.",
+    "aiDisclaimer": "Rumi là AI, có thể nhầm.",
+    "filters": {
+      "all": "Tất cả",
+      "inquiry": "Hỏi phòng",
+      "rental": "Nơi đang thuê",
+      "support": "Hỗ trợ"
+    },
+    "kinds": {
+      "inquiry": "Hỏi phòng",
+      "rental": "Nơi đang thuê",
+      "group": "Nhóm khu",
+      "support": "Hỗ trợ"
+    },
     "messagesTab": "Tin nhắn",
     "phoneHint": "Trên điện thoại, tin nhắn mở ở trang riêng cho dễ đọc.",
     "openPage": "Mở tin nhắn",

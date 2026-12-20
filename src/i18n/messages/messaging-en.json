@@ -176,6 +176,17 @@
     "default": "Using the default values.",
     "weekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
   },
+  "newMessage": {
+    "button": "New message",
+    "title": "New message to a user",
+    "to": "To",
+    "searchPlaceholder": "Search by name, email or phone",
+    "searching": "Searching…",
+    "noResults": "No user found.",
+    "change": "Pick someone else",
+    "body": "Message",
+    "failed": "Could not open the conversation."
+  },
   "quickReplies": {
     "title": "Quick replies",
     "description": "Prepare answers you use often; insert them with the replies button or by typing /.",

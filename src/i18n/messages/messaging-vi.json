@@ -176,6 +176,17 @@
     "default": "Đang dùng giá trị mặc định.",
     "weekdays": ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"]
   },
+  "newMessage": {
+    "button": "Nhắn tin mới",
+    "title": "Nhắn tin mới cho người dùng",
+    "to": "Gửi tới",
+    "searchPlaceholder": "Tìm theo tên, email hoặc số điện thoại",
+    "searching": "Đang tìm…",
+    "noResults": "Không tìm thấy người dùng.",
+    "change": "Chọn người khác",
+    "body": "Nội dung",
+    "failed": "Không mở được cuộc trò chuyện."
+  },
   "quickReplies": {
     "title": "Mẫu trả lời nhanh",
     "description": "Soạn sẵn các câu trả lời hay dùng, chèn vào ô nhập bằng nút mẫu hoặc gõ /.",

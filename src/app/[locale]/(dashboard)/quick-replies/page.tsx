@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { MessageSquareText, Plus } from "lucide-react";
+import { MessageSquareText, Plus, Sparkles } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useAuthStore } from "@/lib/stores/auth.store";
 import { toast } from "@/lib/utils/toast";
 import {
   apiErrorOf,
@@ -30,6 +31,9 @@ export default function QuickRepliesPage() {
   const t = useTranslations("messaging.quickReplies");
   const qc = useQueryClient();
   const replies = useQuickReplies();
+  const roles = useAuthStore((state) => state.user?.roles);
+  // Admins keep the shared HeyRoom set; the suggested set is an owner's.
+  const isOwner = !!roles?.includes("owner") && !roles.includes("admin");
   const [editing, setEditing] = useState<Partial<QuickReply> | null>(null);
   const [removing, setRemoving] = useState<QuickReply | null>(null);
   const done = (message: string) => {
@@ -56,6 +60,16 @@ export default function QuickRepliesPage() {
     },
     onError: (error) => toast.apiError(error),
   });
+  const addStarters = useMutation({
+    mutationFn: () => messagingApi.addQuickReplyStarters(),
+    onSuccess: (res) => {
+      const added = res.data?.added ?? 0;
+      if (added) done(t("startersAdded", { count: added }));
+      else toast.success(t("startersNone"));
+    },
+    onError: (error) =>
+      apiErrorOf(error).code === "CONFLICT" ? toast.error(t("limit")) : toast.apiError(error),
+  });
   const items = replies.data?.items ?? [];
   const canEdit = replies.data?.can_edit ?? false;
 
@@ -66,9 +80,21 @@ export default function QuickRepliesPage() {
         description={t("description")}
         actions={
           canEdit ? (
-            <Button leftIcon={<Plus />} onClick={() => setEditing({})}>
-              {t("add")}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              {isOwner && items.length > 0 ? (
+                <Button
+                  variant="outline"
+                  leftIcon={<Sparkles />}
+                  loading={addStarters.isPending}
+                  onClick={() => addStarters.mutate()}
+                >
+                  {t("startersMore")}
+                </Button>
+              ) : null}
+              <Button leftIcon={<Plus />} onClick={() => setEditing({})}>
+                {t("add")}
+              </Button>
+            </div>
           ) : undefined
         }
       />
@@ -81,6 +107,19 @@ export default function QuickRepliesPage() {
         <div className="flex flex-col items-center rounded-2xl border border-dashed bg-white px-6 py-14 text-center">
           <MessageSquareText className="size-10 text-slate-300" aria-hidden />
           <p className="mt-3 font-semibold text-slate-800">{t("empty")}</p>
+          {isOwner ? (
+            <>
+              <p className="mt-1 max-w-md text-sm text-slate-500">{t("startersHint")}</p>
+              <Button
+                className="mt-4"
+                leftIcon={<Sparkles />}
+                loading={addStarters.isPending}
+                onClick={() => addStarters.mutate()}
+              >
+                {t("starters")}
+              </Button>
+            </>
+          ) : null}
         </div>
       ) : (
         <ul className="grid gap-3 md:grid-cols-2">

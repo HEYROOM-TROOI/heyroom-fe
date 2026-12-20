@@ -190,6 +190,11 @@
     "deleted": "Đã xóa mẫu.",
     "readOnly": "Mẫu do chủ trọ soạn — bạn chỉ có thể dùng.",
     "empty": "Chưa có mẫu nào.",
-    "limit": "Mỗi chủ trọ tối đa 50 mẫu."
+    "limit": "Mỗi chủ trọ tối đa 50 mẫu.",
+    "starters": "Dùng bộ mẫu gợi ý",
+    "startersMore": "Thêm mẫu gợi ý",
+    "startersHint": "15 câu trả lời hay dùng: chào hỏi, hẹn xem phòng, tiền cọc, ký hợp đồng, nhắc đóng tiền, trả phòng… Bạn sửa hoặc xóa từng mẫu sau.",
+    "startersAdded": "Đã thêm {count} mẫu gợi ý.",
+    "startersNone": "Bạn đã có đủ các mẫu gợi ý."
   }
 }

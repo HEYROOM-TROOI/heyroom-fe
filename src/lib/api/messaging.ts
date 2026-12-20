@@ -244,6 +244,12 @@ export const messagingApi = {
       method: "PUT",
       data,
     }),
+  /** Owner only: adds the suggested replies missing from their set. */
+  addQuickReplyStarters: () =>
+    mainInstance<Envelope<{ added: number }>>({
+      url: "/api/v1/quick-replies/starters",
+      method: "POST",
+    }),
   deleteQuickReply: (id: string) =>
     mainInstance<Envelope<{ id: string }>>({
       url: `/api/v1/quick-replies/${id}`,

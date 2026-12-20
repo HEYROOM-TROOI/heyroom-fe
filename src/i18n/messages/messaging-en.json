@@ -190,6 +190,11 @@
     "deleted": "Reply deleted.",
     "readOnly": "Written by the landlord — you can use them but not edit them.",
     "empty": "No replies yet.",
-    "limit": "Each landlord can keep up to 50 replies."
+    "limit": "Each landlord can keep up to 50 replies.",
+    "starters": "Use the suggested set",
+    "startersMore": "Add suggested replies",
+    "startersHint": "15 everyday replies: greeting, viewing times, deposit, contract signing, payment reminders, move-out… Edit or delete any of them later.",
+    "startersAdded": "Added {count} suggested replies.",
+    "startersNone": "You already have all the suggested replies."
   }
 }

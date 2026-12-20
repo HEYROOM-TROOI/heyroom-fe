@@ -1,8 +1,8 @@
 {
   "header": {
     "home": "Trang chủ",
-    "findRoom": "Phòng cho thuê",
-    "services": "Dịch vụ",
+    "findRoom": "Tìm phòng",
+    "services": "Cho chủ trọ",
     "blog": "Bài viết",
     "about": "Giới thiệu",
     "contact": "Liên hệ",
@@ -32,14 +32,14 @@
     },
     "mega": {
       "rooms": {
-        "eyebrow": "TÌM NƠI Ở PHÙ HỢP",
-        "imageAlt": "Người thuê tìm phòng trên HeyRoom",
         "findCta": "Tìm phòng ngay",
-        "typesEyebrow": "TÌM THEO LOẠI HÌNH",
+        "typesEyebrow": "Loại hình",
         "room": "Phòng trọ",
         "studio": "Căn hộ mini / studio",
         "house": "Nhà nguyên căn",
-        "login": "Đăng nhập người thuê"
+        "areasEyebrow": "Khu vực nổi bật",
+        "budgetEyebrow": "Theo ngân sách",
+        "allRooms": "Tất cả phòng"
       },
       "services": {
         "softwareTitle": "Phần mềm cho chủ trọ",
@@ -72,12 +72,7 @@
           "description": "Tiếp nhận, phân công và cập nhật tiến độ"
         },
         "becomeLandlord": "Trở thành chủ trọ",
-        "howItWorks": "Xem giới thiệu dịch vụ ›",
         "rentersTitle": "Dành cho người thuê",
-        "search": {
-          "title": "Tìm phòng theo khu vực",
-          "description": "Lọc theo tỉnh, loại hình và ngân sách"
-        },
         "favorites": {
           "title": "Tin yêu thích",
           "description": "Lưu phòng để so sánh sau"
@@ -89,16 +84,50 @@
         "contracts": {
           "title": "Hợp đồng của tôi",
           "description": "Xem hợp đồng và hoá đơn đang thuê"
-        }
+        },
+        "messaging": {
+          "title": "Tin nhắn & thông báo",
+          "description": "Chat với người thuê, nhắc hạn tự động"
+        },
+        "checkout": {
+          "title": "Trả phòng & hoàn cọc",
+          "description": "Bàn giao, trừ cọc và hoàn tiền rõ ràng"
+        },
+        "startTitle": "Bắt đầu cho thuê trên HeyRoom",
+        "startBody": "Đăng ký hồ sơ chủ trọ, chọn gói theo số phòng và quản lý nhà, hợp đồng, hoá đơn ở một nơi.",
+        "ownerTitle": "Khu quản lý của bạn",
+        "ownerBody": "Mọi công cụ ở bên trái đều nằm trong trang quản lý chủ trọ.",
+        "openDashboard": "Vào trang quản lý",
+        "viewPricing": "Xem bảng giá"
       },
       "blog": {
         "viewAll": "Xem tất cả bài viết »",
         "promoEyebrow": "CẨM NANG THUÊ TRỌ",
         "promoText": "Những điều nên kiểm tra trước khi đặt cọc: ánh sáng, khoá cửa, điện nước và các khoản phí.",
-        "promoLink": "Đọc cẩm nang »"
+        "promoLink": "Đọc cẩm nang »",
+        "topicsEyebrow": "Chủ đề"
+      },
+      "about": {
+        "title": "Về HeyRoom",
+        "about": {
+          "title": "Giới thiệu",
+          "description": "HeyRoom là ai và vì sao chúng tôi làm nền tảng này"
+        },
+        "howItWorks": {
+          "title": "Cách HeyRoom hoạt động",
+          "description": "Từ tìm phòng, ký hợp đồng tới thu tiền hằng tháng"
+        },
+        "privacy": {
+          "title": "Chính sách bảo mật",
+          "description": "Cách HeyRoom thu thập và bảo vệ dữ liệu của bạn"
+        },
+        "helpTitle": "Cần hỗ trợ?",
+        "helpBody": "Gửi câu hỏi hoặc góp ý, đội ngũ HeyRoom sẽ phản hồi sớm nhất có thể.",
+        "helpCta": "Liên hệ HeyRoom"
       }
     },
-    "pricing": "Bảng giá"
+    "pricing": "Bảng giá",
+    "aboutMenu": "Về HeyRoom"
   },
   "landing": {
     "heroEyebrow": "Nền tảng thuê trọ HeyRoom",
@@ -543,7 +572,12 @@
     "budgetOver10m": "Trên 10 triệu / tháng",
     "submit": "Tìm phòng",
     "openFilters": "Mở bộ lọc tìm phòng",
-    "summaryAnywhere": "Mọi khu vực"
+    "summaryAnywhere": "Mọi khu vực",
+    "keywordLabel": "Từ khoá",
+    "keywordPlaceholder": "Tên đường, phường, tên tin đăng…",
+    "suggestAreas": "Khu vực",
+    "suggestListings": "Tin đăng",
+    "suggestSearchFor": "Tìm “{q}”"
   },
   "listingCard": {
     "propertyTypeDorm": "Phòng trọ",
@@ -941,11 +975,7 @@
     "locationDenied": "Trình duyệt đang chặn vị trí. Hãy cho phép HeyRoom dùng vị trí trong cài đặt trang rồi bấm lại.",
     "locationUnavailable": "Chưa lấy được vị trí. Hãy bật định vị trên thiết bị rồi bấm lại.",
     "distanceM": "Cách bạn {value} m",
-    "distanceKm": "Cách bạn {value} km",
-    "seeAllTile": "Xem tất cả",
-    "showMore": "Thêm {count} tin",
-    "showMoreAria": "Xem thêm {count} tin: {name}",
-    "showPreviousAria": "Quay lại các tin đầu: {name}"
+    "distanceKm": "Cách bạn {value} km"
   },
   "homeCategories": {
     "title": "Tìm đúng loại hình cho nhu cầu của bạn",

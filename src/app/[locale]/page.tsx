@@ -28,7 +28,6 @@ export default async function RootPage({ params }: { params: Promise<{ locale: s
       <PublicSiteHeader overlay />
       <HomeHero
         imageUrl={settings?.hero_image_url}
-        image2Url={settings?.hero_image_2_url}
         // A backend from before this setting sends no stats.
         stats={(home?.show_stats && home.stats) || []}
         cities={citiesOf(facets)}

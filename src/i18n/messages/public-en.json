@@ -2,7 +2,7 @@
   "header": {
     "home": "Home",
     "findRoom": "Find a room",
-    "services": "Services",
+    "services": "For landlords",
     "blog": "Articles",
     "about": "About",
     "contact": "Contact",
@@ -32,14 +32,14 @@
     },
     "mega": {
       "rooms": {
-        "eyebrow": "FIND A PLACE TO CALL HOME",
-        "imageAlt": "A renter finding a room on HeyRoom",
-        "findCta": "Find a room",
-        "typesEyebrow": "BROWSE BY TYPE",
+        "findCta": "Find a room now",
+        "typesEyebrow": "Property type",
         "room": "Rooms",
         "studio": "Mini apartments / studios",
         "house": "Whole houses",
-        "login": "Renter login"
+        "areasEyebrow": "Popular areas",
+        "budgetEyebrow": "By budget",
+        "allRooms": "All rooms"
       },
       "services": {
         "softwareTitle": "Software for landlords",
@@ -72,12 +72,7 @@
           "description": "Receive, assign and track progress"
         },
         "becomeLandlord": "Become a landlord",
-        "howItWorks": "See how it works ›",
         "rentersTitle": "For renters",
-        "search": {
-          "title": "Search by area",
-          "description": "Filter by province, type and budget"
-        },
         "favorites": {
           "title": "Saved rooms",
           "description": "Save rooms to compare later"
@@ -89,16 +84,50 @@
         "contracts": {
           "title": "My leases",
           "description": "See your current lease and invoices"
-        }
+        },
+        "messaging": {
+          "title": "Messages & alerts",
+          "description": "Chat with tenants, automatic due-date reminders"
+        },
+        "checkout": {
+          "title": "Move-out & deposits",
+          "description": "Handover, deductions and refunds in the open"
+        },
+        "startTitle": "Start renting out on HeyRoom",
+        "startBody": "Register as a landlord, pick a plan by room count and manage buildings, leases and bills in one place.",
+        "ownerTitle": "Your management workspace",
+        "ownerBody": "Every tool on the left lives in your landlord dashboard.",
+        "openDashboard": "Open dashboard",
+        "viewPricing": "See pricing"
       },
       "blog": {
         "viewAll": "View all articles »",
         "promoEyebrow": "RENTER GUIDE",
         "promoText": "What to check before paying a deposit: light, locks, utilities and fees.",
-        "promoLink": "Read the guide »"
+        "promoLink": "Read the guide »",
+        "topicsEyebrow": "Topics"
+      },
+      "about": {
+        "title": "About HeyRoom",
+        "about": {
+          "title": "About us",
+          "description": "Who we are and why we built HeyRoom"
+        },
+        "howItWorks": {
+          "title": "How HeyRoom works",
+          "description": "From finding a room to signing and monthly billing"
+        },
+        "privacy": {
+          "title": "Privacy policy",
+          "description": "How HeyRoom collects and protects your data"
+        },
+        "helpTitle": "Need help?",
+        "helpBody": "Send us a question or feedback and the HeyRoom team will get back to you soon.",
+        "helpCta": "Contact HeyRoom"
       }
     },
-    "pricing": "Pricing"
+    "pricing": "Pricing",
+    "aboutMenu": "About HeyRoom"
   },
   "landing": {
     "heroEyebrow": "The HeyRoom rental platform",
@@ -543,7 +572,12 @@
     "budgetOver10m": "Over 10M / month",
     "submit": "Search",
     "openFilters": "Open room search filters",
-    "summaryAnywhere": "Anywhere"
+    "summaryAnywhere": "Anywhere",
+    "keywordLabel": "Keyword",
+    "keywordPlaceholder": "Street, ward or listing name…",
+    "suggestAreas": "Areas",
+    "suggestListings": "Listings",
+    "suggestSearchFor": "Search “{q}”"
   },
   "listingCard": {
     "propertyTypeDorm": "Room",
@@ -941,11 +975,7 @@
     "locationDenied": "Your browser is blocking location. Allow it for HeyRoom in the site settings, then try again.",
     "locationUnavailable": "Could not get your location. Turn on location on your device, then try again.",
     "distanceM": "{value} m away",
-    "distanceKm": "{value} km away",
-    "seeAllTile": "See all",
-    "showMore": "{count} more",
-    "showMoreAria": "Show {count} more: {name}",
-    "showPreviousAria": "Back to the first listings: {name}"
+    "distanceKm": "{value} km away"
   },
   "homeCategories": {
     "title": "Find the right kind of home",

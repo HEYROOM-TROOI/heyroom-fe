@@ -155,7 +155,6 @@ function ListingGroup({
           loading={query.isLoading}
           fetching={query.isPlaceholderData}
           label={name}
-          seeAllHref={allHref}
         />
       )}
     </div>

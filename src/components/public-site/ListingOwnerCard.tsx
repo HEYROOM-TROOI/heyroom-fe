@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { BadgeCheck, Eye, Phone } from "lucide-react";
+import { BadgeCheck, Eye, Flag, MessagesSquare, Phone } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import {
@@ -11,6 +11,9 @@ import {
 } from "@/lib/api/public-marketplace";
 import { useAuthStore } from "@/lib/stores";
 import { toast } from "@/lib/utils/toast";
+import { apiErrorOf, useStartInquiry } from "@/lib/api/messaging";
+import { openOwnConversation } from "@/components/messaging/messaging-dock";
+import { SupportDialog } from "@/components/messaging/SupportDialog";
 
 type Contact = { phone: string | null; zalo: string | null };
 
@@ -23,12 +26,18 @@ const zaloUrl = (value: string) => `https://zalo.me/${value.replace(/\D/g, "")}`
  */
 export function ListingOwnerCard({
   slug,
+  listingId,
   owner,
 }: {
   slug: string;
+  /** property_listings.id — opens the HeyRoom chat with the owner (MESSAGING). */
+  listingId?: string;
   owner: PublicListingOwner;
 }) {
   const t = useTranslations("public.listingDetail.owner");
+  const tm = useTranslations("messaging");
+  const startInquiry = useStartInquiry();
+  const [reporting, setReporting] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -53,6 +62,26 @@ export function ListingOwnerCard({
     } finally {
       setLoading(false);
     }
+  };
+
+  const goLogin = () => router.push(`/login?returnTo=${encodeURIComponent(pathname)}`);
+
+  const openChat = () => {
+    if (!isAuthenticated) return goLogin();
+    if (!listingId) return;
+    startInquiry.mutate(listingId, {
+      onSuccess: (res) =>
+        openOwnConversation((href) => router.push(href), res.data?.conversation_id),
+      onError: (error) => {
+        const { code, details } = apiErrorOf(error);
+        if (code === "ALREADY_TENANT") {
+          const id =
+            typeof details?.conversation_id === "string" ? details.conversation_id : undefined;
+          openOwnConversation((href) => router.push(href), id);
+        } else if (code === "TOO_MANY_REQUESTS") toast.error(tm("entry.inquiryLimit"));
+        else toast.apiError(error, tm("entry.chatFailed"));
+      },
+    });
   };
 
   const openZalo = async () => {
@@ -129,6 +158,35 @@ export function ListingOwnerCard({
       ) : (
         <p className="mt-3 text-sm text-slate-500">{t("noPhone")}</p>
       )}
+      {listingId ? (
+        <div className="mt-3 flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={openChat}
+            disabled={startInquiry.isPending}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#123b70] px-4 text-sm font-semibold text-white hover:bg-[#0e2f59] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] disabled:opacity-60"
+          >
+            <MessagesSquare className="size-4" aria-hidden />
+            {tm("entry.chatWithOwner")}
+          </button>
+          <button
+            type="button"
+            onClick={() => (isAuthenticated ? setReporting(true) : goLogin())}
+            className="inline-flex items-center justify-center gap-1.5 text-xs font-medium text-slate-500 hover:text-[#9b3f31]"
+          >
+            <Flag className="size-3.5" aria-hidden />
+            {tm("entry.reportListing")}
+          </button>
+          <SupportDialog
+            open={reporting}
+            onOpenChange={setReporting}
+            category="LISTING_REPORT"
+            relatedListingId={listingId}
+            title={tm("report.listingTitle")}
+            onOpened={(id) => openOwnConversation((href) => router.push(href), id)}
+          />
+        </div>
+      ) : null}
     </div>
   );
 }

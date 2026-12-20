@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Link } from "@/i18n/navigation";
+import { TenantWelcomeCard } from "@/components/messaging/TenantWelcomeCard";
 import { useQuery } from "@tanstack/react-query";
 import {
   AlertTriangle,
@@ -367,6 +368,7 @@ export function TenantDashboardPanel() {
         }
         subtitle={t("overview.tenantPanel.headingSubtitle")}
       />
+      <TenantWelcomeCard />
 
       <p className="text-xs text-slate-500">
         {t("overview.freshness", { time: fmt.dateTime(data.generated_at) })}

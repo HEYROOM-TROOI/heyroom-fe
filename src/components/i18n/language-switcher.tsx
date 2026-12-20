@@ -1,8 +1,6 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { Check, ChevronDown } from "lucide-react";
 import { useTransition } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
@@ -22,7 +20,7 @@ function LocaleFlag({ locale }: { locale: AppLocale }) {
   return (
     <svg
       viewBox="0 0 30 20"
-      className="h-3.5 w-5 shrink-0 overflow-hidden rounded-[2px] shadow-sm"
+      className="h-3 w-[18px] shrink-0 overflow-hidden rounded-[2px] shadow-sm"
       aria-hidden="true"
     >
       {locale === "vi" ? (
@@ -47,10 +45,10 @@ function LocaleFlag({ locale }: { locale: AppLocale }) {
 }
 
 /**
- * Locale switcher for the public header and the workspace header.
+ * Locale switch for the public header and the workspace header: a two-sided toggle
+ * (flag + VI | flag + EN) whose white thumb slides under the current language.
  * Switching keeps the current route, query string and hash (FE-I18N-01 §5.4).
- * Keyboard access, aria-expanded and the selected state come from the Radix
- * menu; the current locale is marked with aria-checked + check icon.
+ * It is a radio group, so arrow keys move between the two languages too.
  */
 export function LanguageSwitcher({
   variant = "light",
@@ -62,6 +60,7 @@ export function LanguageSwitcher({
   const pathname = usePathname(); // locale-less pathname from next-intl
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const onDark = variant === "dark";
 
   function switchTo(next: AppLocale) {
     if (next === locale || isPending) return;
@@ -73,63 +72,58 @@ export function LanguageSwitcher({
     });
   }
 
+  const index = routing.locales.indexOf(locale);
+
   return (
-    <DropdownMenu.Root>
-      <DropdownMenu.Trigger
-        aria-label={t("current")}
+    <div
+      role="radiogroup"
+      aria-label={t("label")}
+      onKeyDown={(event) => {
+        if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+        event.preventDefault();
+        const step = event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1;
+        const count = routing.locales.length;
+        switchTo(routing.locales[(index + step + count) % count]);
+      }}
+      className={cn(
+        "relative inline-grid h-8 w-fit shrink-0 grid-cols-2 rounded-full p-0.5 transition-colors",
+        onDark ? "bg-white/15 backdrop-blur-sm" : "bg-slate-100",
+        isPending && "opacity-60",
+      )}
+    >
+      <span
+        aria-hidden="true"
         className={cn(
-          "inline-flex min-h-11 items-center gap-1.5 py-1.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2",
-          variant === "minimal"
-            ? "rounded-md bg-transparent px-2 text-slate-700 hover:bg-slate-100 focus-visible:outline-[#123b70]"
-            : "rounded-full border px-3",
-          variant === "light"
-            ? "border-[#ddd5c8] bg-white/80 text-slate-700 hover:border-[#c6b59b] focus-visible:outline-[#123b70]"
-            : variant === "dark"
-              ? "border-white/20 bg-white/10 text-slate-100 hover:bg-white/20 focus-visible:outline-white"
-              : "",
-          isPending && "opacity-60",
+          "absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-white shadow-[0_1px_3px_rgba(15,23,42,0.22)] transition-transform duration-300 ease-out motion-reduce:transition-none",
+          index === 1 && "translate-x-full",
         )}
-      >
-        <LocaleFlag locale={locale} />
-        <span
-          className={cn(
-            "font-semibold tracking-wide uppercase",
-            variant === "minimal" ? "text-sm" : "text-xs",
-          )}
-        >
-          {LOCALE_CODES[locale]}
-        </span>
-        <ChevronDown className="size-3.5 opacity-60" aria-hidden="true" />
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content
-          align="end"
-          sideOffset={8}
-          className="z-50 min-w-40 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg"
-        >
-          {routing.locales.map((item) => (
-            <DropdownMenu.Item
-              key={item}
-              onSelect={() => switchTo(item)}
-              aria-current={item === locale ? "true" : undefined}
-              className={cn(
-                "flex cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm transition-colors outline-none",
-                item === locale
-                  ? "font-semibold text-[#123b70] data-[highlighted]:bg-[#123b70]/10"
-                  : "text-slate-600 data-[highlighted]:bg-slate-100",
-              )}
-            >
-              <LocaleFlag locale={item} />
-              <span className="flex-1 text-left">{LOCALE_LABELS[item]}</span>
-              {item === locale ? (
-                <Check className="size-4" aria-hidden="true" />
-              ) : (
-                <span className="sr-only">{t("switchTo", { language: t(item) })}</span>
-              )}
-            </DropdownMenu.Item>
-          ))}
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
+      />
+      {routing.locales.map((item) => {
+        const active = item === locale;
+        return (
+          <button
+            key={item}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            aria-label={active ? LOCALE_LABELS[item] : t("switchTo", { language: t(item) })}
+            tabIndex={active ? 0 : -1}
+            onClick={() => switchTo(item)}
+            className={cn(
+              "relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-2.5 text-xs font-semibold tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
+              active
+                ? "text-[#123b70]"
+                : onDark
+                  ? "text-white/85 hover:text-white"
+                  : "text-slate-500 hover:text-slate-800",
+              onDark ? "focus-visible:outline-white" : "focus-visible:outline-[#123b70]",
+            )}
+          >
+            <LocaleFlag locale={item} />
+            {LOCALE_CODES[item]}
+          </button>
+        );
+      })}
+    </div>
   );
 }

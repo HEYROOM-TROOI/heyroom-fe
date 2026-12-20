@@ -13,6 +13,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
+import { MessagesHeaderLink } from "@/components/messaging/MessagesHeaderLink";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
@@ -84,7 +85,7 @@ function AccountMenu({
           <Avatar src={user?.avatar} name={user?.fullName} size="sm" className="size-8" />
           <span
             className={cn(
-              "hidden max-w-32 truncate text-base font-semibold sm:inline",
+              "hidden max-w-36 truncate text-base font-semibold sm:inline lg:hidden 2xl:inline",
               tone === "light" ? "text-white" : "text-slate-800",
             )}
           >
@@ -253,7 +254,7 @@ export function PublicSiteHeader({ overlay = false }: { overlay?: boolean }) {
           : "relative z-30 border-b border-slate-100 bg-white/95 backdrop-blur-sm"
       }
     >
-      <div className="mx-auto flex max-w-[1300px] items-center justify-between px-5 py-1.5 sm:px-8 lg:pr-8 lg:pl-0">
+      <div className="mx-auto flex max-w-[1300px] items-center justify-between gap-4 px-5 py-1.5 sm:px-8 lg:pr-8 lg:pl-0 xl:gap-6">
         <Link
           href="/"
           aria-label={t("homeAria")}
@@ -275,10 +276,11 @@ export function PublicSiteHeader({ overlay = false }: { overlay?: boolean }) {
 
         <PublicMegaMenu tone={tone} onOpenChange={setMegaOpen} />
 
-        <div className="hidden items-center gap-5 lg:flex">
+        <div className="hidden shrink-0 items-center gap-3 lg:flex xl:gap-4">
           <LanguageSwitcher variant={tone === "light" ? "dark" : "minimal"} />
           {isHydrated && isAuthenticated ? (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
+              <MessagesHeaderLink tone={tone} />
               <NotificationBell tone={tone} {...bellFooter} />
               <AccountMenu tone={tone} />
             </div>
@@ -310,6 +312,7 @@ export function PublicSiteHeader({ overlay = false }: { overlay?: boolean }) {
         </div>
 
         <div className="flex items-center gap-1 lg:hidden">
+          {isHydrated && isAuthenticated && <MessagesHeaderLink tone={tone} />}
           {isHydrated && isAuthenticated && <NotificationBell tone={tone} {...bellFooter} />}
           <button
             type="button"
@@ -341,8 +344,7 @@ export function PublicSiteHeader({ overlay = false }: { overlay?: boolean }) {
             {mobileLink("/", t("home"))}
             <PublicMegaMenuMobile onNavigate={() => setMenuOpen(false)} />
             {mobileLink("/pricing", t("pricing"))}
-            {mobileLink("/about", t("about"))}
-            {mobileLink("/contact", t("contact"))}
+            <PublicMegaMenuMobile part="about" onNavigate={() => setMenuOpen(false)} />
             <div className="mt-2 flex flex-col gap-2 border-t border-slate-200 pt-3">
               <LanguageSwitcher variant="minimal" />
               {isHydrated && isAuthenticated ? (

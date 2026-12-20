@@ -29,7 +29,10 @@ import {
   Gauge,
   Landmark,
   Crown,
-  LifeBuoy,
+  MessagesSquare,
+  MessageSquareText,
+  Flag,
+  Clock,
   Archive,
   Globe,
 } from "lucide-react";
@@ -42,6 +45,7 @@ import { useAuthStore } from "@/lib/stores";
 import type { UserRole } from "@/lib/types";
 import { workspaceFromPath, workspaceHref } from "@/lib/auth/workspace-routes";
 import { usePropertyInquiries } from "@/lib/api/public-marketplace";
+import { useUnreadCount } from "@/lib/api/messaging";
 import { unavailableFeatureFor } from "@/lib/navigation/unavailable-features";
 import { UnavailableBadge } from "@/components/ui/unavailable-badge";
 import { useSiteSettings } from "@/lib/site-settings/context";
@@ -54,6 +58,8 @@ const isGroup = (item: NavItem): item is NavGroup => "children" in item;
 const ROLE_HIDDEN_PATHS: Record<UserRole, readonly string[]> = {
   admin: [],
   owner: [
+    "/support-settings",
+    "/conversation-reports",
     "/platform-finance",
     "/homepage-content",
     "/service-plans",
@@ -66,6 +72,8 @@ const ROLE_HIDDEN_PATHS: Record<UserRole, readonly string[]> = {
     "/technician-board",
   ],
   staff: [
+    "/support-settings",
+    "/conversation-reports",
     "/platform-finance",
     "/homepage-content",
     "/rentals",
@@ -83,6 +91,9 @@ const ROLE_HIDDEN_PATHS: Record<UserRole, readonly string[]> = {
     "/audit-logs",
   ],
   tenant: [
+    "/support-settings",
+    "/conversation-reports",
+    "/quick-replies",
     "/platform-finance",
     "/homepage-content",
     "/rentals",
@@ -127,6 +138,8 @@ function useNavItems() {
 
   const items: NavItem[] = [
     { label: t("overview"), href: "/dashboard", icon: LayoutDashboard },
+    { label: t("messages"), href: "/messages", icon: MessagesSquare },
+    { label: t("quickReplies"), href: "/quick-replies", icon: MessageSquareText },
     // Ordered like the rental journey: requests → tenants → contracts.
     {
       label: t("customersGroup"),
@@ -208,6 +221,10 @@ function useNavItems() {
 
   const adminItems: NavItem[] = [
     { label: t("platformOverview"), href: "/dashboard", icon: LayoutDashboard },
+    { label: t("messages"), href: "/messages", icon: MessagesSquare },
+    { label: t("conversationReports"), href: "/conversation-reports", icon: Flag },
+    { label: t("supportSettings"), href: "/support-settings", icon: Clock },
+    { label: t("quickReplies"), href: "/quick-replies", icon: MessageSquareText },
     {
       label: t("ownerUsers"),
       icon: Users,
@@ -268,14 +285,6 @@ function useNavItems() {
         { label: t("systemSettings"), href: "/settings", icon: SlidersHorizontal },
         { label: t("seoFooterSettings"), href: "/settings?tab=seo", icon: Globe },
         { label: t("auditLogsAdmin"), href: "/audit-logs", icon: ClipboardList },
-      ],
-    },
-    {
-      label: t("ownerSupport"),
-      icon: LifeBuoy,
-      children: [
-        { label: t("supportCases"), href: "/support-cases", icon: LifeBuoy },
-        { label: t("supportChat"), href: "/support-chat", icon: MessageCircle },
       ],
     },
   ];
@@ -547,6 +556,10 @@ export function Sidebar({
     role === "owner" && (user?.dashboardCapabilities?.includes(role) ?? false);
   const pendingInquiriesQuery = usePropertyInquiries("PENDING", canLoadPendingInquiries);
   const pendingInquiryCount = pendingInquiriesQuery.data?.data?.count ?? 0;
+  // The sidebar's Messages is the tenant's own inbox, or what an owner/staff/admin handles.
+  const unreadCounts = useUnreadCount(!!role).data;
+  const unreadMessages =
+    (role === "tenant" ? unreadCounts?.personal : unreadCounts?.business) ?? 0;
   const visibleNavItems = (role === "admin" ? adminItems : items)
     .map<NavItem | null>((item) => {
       if ("children" in item) {
@@ -580,6 +593,9 @@ export function Sidebar({
           ...item,
           ...(item.href === "/property-inquiries" && pendingInquiryCount > 0
             ? { badge: pendingInquiryCount }
+            : {}),
+          ...(item.href === "/messages" && unreadMessages > 0
+            ? { badge: unreadMessages }
             : {}),
           href: workspaceHref(role ?? "tenant", item.href),
         };

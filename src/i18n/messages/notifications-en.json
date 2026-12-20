@@ -352,5 +352,86 @@
     "saveError": "Could not save preferences",
     "categoriesTitle": "Push categories",
     "inAppAlwaysOn": "In-app is always on for your account; the options below apply to the push channel only."
+  },
+  "center": {
+    "title": "Notifications",
+    "description": "What needs you and updates from HeyRoom.",
+    "descriptionManager": "What needs you and updates from your properties.",
+    "tabs": {
+      "action": "Needs you",
+      "unread": "Unread",
+      "all": "All"
+    },
+    "allGroups": "All groups",
+    "groupsLabel": "Filter by group",
+    "category": {
+      "rental": "Rentals",
+      "contract": "Contracts",
+      "billing": "Bills & payments",
+      "meter": "Utilities",
+      "checkout": "Move-out & deposit",
+      "account": "Account & security",
+      "platform": "HeyRoom"
+    },
+    "categoryHint": {
+      "rental": "Viewing and rental requests, rental files, invitations",
+      "contract": "Waiting for signature, signed, active, ending soon",
+      "billing": "New bills, due reminders, overdue, money received",
+      "meter": "Reading reminders, readings sent by tenants",
+      "checkout": "Move-out requests, deduction statements, refunds",
+      "account": "Always on so you hear at once about unusual sign-ins",
+      "platform": "Plans, listings, announcements"
+    },
+    "day": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "earlier": "Earlier"
+    },
+    "chip": {
+      "action": "Needs you",
+      "overdue": "Overdue",
+      "important": "Important"
+    },
+    "markAll": "Mark all as read",
+    "markAllShort": "Mark as read",
+    "markAllError": "Could not mark as read, try again later",
+    "loadMore": "Load more",
+    "loadError": "Could not load notifications",
+    "retry": "Try again",
+    "viewAll": "See all notifications",
+    "settingsLink": "Notification settings",
+    "unreadDot": "Unread",
+    "empty": {
+      "actionTitle": "Nothing is waiting for you",
+      "actionBody": "When a bill, contract or request needs you, HeyRoom tells you here.",
+      "unreadTitle": "You have read everything",
+      "allTitle": "No notifications yet",
+      "allBody": "News about your rooms, contracts and bills will show up here."
+    },
+    "actions": {
+      "send": "Send a notification",
+      "history": "Sent history",
+      "templates": "Templates",
+      "platform": "Platform notifications"
+    },
+    "push": {
+      "title": "Get reminders even when HeyRoom is closed",
+      "body": "Bills, contracts, move-out — switch any group off at any time.",
+      "enable": "Turn on",
+      "later": "Later"
+    },
+    "settings": {
+      "title": "Notification settings",
+      "description": "Notifications always stay in the bell. Choose which groups are pushed to your devices.",
+      "deviceOn": "This browser: push is on",
+      "deviceOff": "This browser: push is off",
+      "deviceBlocked": "This browser blocks HeyRoom notifications",
+      "deviceUnsupported": "This browser does not support push notifications",
+      "enable": "Turn on in this browser",
+      "enabling": "Turning on…",
+      "lockedLabel": "Always on",
+      "saved": "Notification settings saved",
+      "saveError": "Could not save the settings, try again later"
+    }
   }
 }

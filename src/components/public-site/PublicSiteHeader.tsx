@@ -213,13 +213,6 @@ export function PublicSiteHeader({ overlay = false }: { overlay?: boolean }) {
   }, [overlay]);
 
   const solid = !overlay || scrolled || menuOpen || megaOpen;
-  const isOwner = useAuthStore(
-    (state) => state.user?.dashboardCapabilities?.includes("owner") ?? false,
-  );
-  // Owners handle requests in their dashboard; renters follow them in their account.
-  const bellFooter = isOwner
-    ? { viewAllHref: "/rentals", viewAllLabel: t("account.ownerRequests") }
-    : { viewAllHref: "/account/rentals", viewAllLabel: t("account.rentalActivity") };
   const tone = solid ? "dark" : "light";
 
   const handleLoginNavigation = () => {
@@ -281,7 +274,7 @@ export function PublicSiteHeader({ overlay = false }: { overlay?: boolean }) {
           {isHydrated && isAuthenticated ? (
             <div className="flex items-center gap-2">
               <MessagesHeaderLink tone={tone} />
-              <NotificationBell tone={tone} {...bellFooter} />
+              <NotificationBell tone={tone} viewAllHref="/account/notifications" />
               <AccountMenu tone={tone} />
             </div>
           ) : overlay ? (
@@ -313,7 +306,9 @@ export function PublicSiteHeader({ overlay = false }: { overlay?: boolean }) {
 
         <div className="flex items-center gap-1 lg:hidden">
           {isHydrated && isAuthenticated && <MessagesHeaderLink tone={tone} />}
-          {isHydrated && isAuthenticated && <NotificationBell tone={tone} {...bellFooter} />}
+          {isHydrated && isAuthenticated && (
+            <NotificationBell tone={tone} viewAllHref="/account/notifications" />
+          )}
           <button
             type="button"
             aria-label={menuOpen ? t("closeMenu") : t("openMenu")}

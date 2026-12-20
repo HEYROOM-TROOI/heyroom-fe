@@ -352,5 +352,86 @@
     "saveError": "Không lưu được tùy chọn",
     "categoriesTitle": "Loại thông báo Push",
     "inAppAlwaysOn": "In-app luôn bật cho tài khoản của bạn; các tùy chọn dưới chỉ áp dụng cho kênh Push."
+  },
+  "center": {
+    "title": "Thông báo",
+    "description": "Việc cần bạn xử lý và cập nhật từ HeyRoom.",
+    "descriptionManager": "Việc cần bạn xử lý và cập nhật từ các khu trọ.",
+    "tabs": {
+      "action": "Cần xử lý",
+      "unread": "Chưa đọc",
+      "all": "Tất cả"
+    },
+    "allGroups": "Tất cả nhóm",
+    "groupsLabel": "Lọc theo nhóm",
+    "category": {
+      "rental": "Thuê phòng",
+      "contract": "Hợp đồng",
+      "billing": "Hoá đơn & thanh toán",
+      "meter": "Điện nước",
+      "checkout": "Trả phòng & cọc",
+      "account": "Tài khoản & bảo mật",
+      "platform": "HeyRoom"
+    },
+    "categoryHint": {
+      "rental": "Yêu cầu xem, thuê phòng, hồ sơ thuê, lời mời",
+      "contract": "Chờ ký, đã ký, hiệu lực, sắp hết hạn",
+      "billing": "Hoá đơn mới, nhắc hạn, quá hạn, tiền về",
+      "meter": "Nhắc ghi chỉ số, chỉ số người thuê gửi",
+      "checkout": "Yêu cầu trả phòng, bảng trừ cọc, hoàn cọc",
+      "account": "Luôn bật để bạn biết ngay khi tài khoản có dấu hiệu lạ",
+      "platform": "Gói dịch vụ, tin đăng, thông báo chung"
+    },
+    "day": {
+      "today": "Hôm nay",
+      "yesterday": "Hôm qua",
+      "earlier": "Trước đó"
+    },
+    "chip": {
+      "action": "Cần xử lý",
+      "overdue": "Quá hạn",
+      "important": "Quan trọng"
+    },
+    "markAll": "Đánh dấu tất cả đã đọc",
+    "markAllShort": "Đánh dấu đã đọc",
+    "markAllError": "Chưa đánh dấu được, thử lại sau",
+    "loadMore": "Xem thêm",
+    "loadError": "Không tải được thông báo",
+    "retry": "Thử lại",
+    "viewAll": "Xem tất cả thông báo",
+    "settingsLink": "Cài đặt thông báo",
+    "unreadDot": "Chưa đọc",
+    "empty": {
+      "actionTitle": "Không có việc nào chờ bạn",
+      "actionBody": "Khi có hoá đơn, hợp đồng hay yêu cầu cần bạn xử lý, HeyRoom sẽ báo ở đây.",
+      "unreadTitle": "Bạn đã đọc hết thông báo",
+      "allTitle": "Chưa có thông báo nào",
+      "allBody": "Thông báo mới về phòng, hợp đồng và hoá đơn sẽ hiện ở đây."
+    },
+    "actions": {
+      "send": "Gửi thông báo",
+      "history": "Lịch sử đã gửi",
+      "templates": "Mẫu thông báo",
+      "platform": "Thông báo nền tảng"
+    },
+    "push": {
+      "title": "Nhận nhắc hạn ngay cả khi không mở HeyRoom",
+      "body": "Hoá đơn, hợp đồng, trả phòng — tắt từng nhóm bất cứ lúc nào.",
+      "enable": "Bật thông báo",
+      "later": "Để sau"
+    },
+    "settings": {
+      "title": "Cài đặt thông báo",
+      "description": "Thông báo luôn có trong chuông. Bạn chọn nhóm nào được gửi push tới thiết bị.",
+      "deviceOn": "Trình duyệt này: đã bật push",
+      "deviceOff": "Trình duyệt này: chưa bật push",
+      "deviceBlocked": "Trình duyệt đang chặn thông báo của HeyRoom",
+      "deviceUnsupported": "Trình duyệt này không hỗ trợ thông báo đẩy",
+      "enable": "Bật trên trình duyệt này",
+      "enabling": "Đang bật…",
+      "lockedLabel": "Luôn bật",
+      "saved": "Đã lưu cài đặt thông báo",
+      "saveError": "Không lưu được cài đặt, thử lại sau"
+    }
   }
 }

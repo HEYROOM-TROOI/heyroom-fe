@@ -1,4 +1,7 @@
 /* eslint-disable */
+import type { NotificationCategory } from './notificationCategory';
+import type { NotificationLevel } from './notificationLevel';
+import type { NotificationInboxItemEntity } from './notificationInboxItemEntity';
 
 export interface NotificationInboxItem {
   id: string;
@@ -13,4 +16,13 @@ export interface NotificationInboxItem {
   /** @nullable */
   read_at: string | null;
   created_at: string;
+  category: NotificationCategory;
+  level: NotificationLevel;
+  urgent: boolean;
+  /** @nullable */
+  event_key: string | null;
+  /** @nullable */
+  entity: NotificationInboxItemEntity;
+  /** @nullable */
+  property_name: string | null;
 }

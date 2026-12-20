@@ -1,5 +1,8 @@
 /* eslint-disable */
 import type { GetNotificationsUnreadOnly } from './getNotificationsUnreadOnly';
+import type { NotificationCategory } from './notificationCategory';
+import type { NotificationLevel } from './notificationLevel';
+import type { GetNotificationsLocale } from './getNotificationsLocale';
 
 export type GetNotificationsParams = {
 /**
@@ -14,4 +17,7 @@ page?: number;
  */
 pageSize?: number;
 unread_only?: GetNotificationsUnreadOnly;
+category?: NotificationCategory;
+level?: NotificationLevel;
+locale?: GetNotificationsLocale;
 };

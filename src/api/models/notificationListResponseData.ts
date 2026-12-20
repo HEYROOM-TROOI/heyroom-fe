@@ -1,5 +1,6 @@
 /* eslint-disable */
 import type { NotificationInboxItem } from './notificationInboxItem';
+import type { NotificationCounts } from './notificationCounts';
 
 /**
  * @nullable
@@ -20,4 +21,5 @@ export type NotificationListResponseData = {
   pageSize: number;
   /** @minimum 0 */
   unread_count: number;
+  counts: NotificationCounts;
 } | null;

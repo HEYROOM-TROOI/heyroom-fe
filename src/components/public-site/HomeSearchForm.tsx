@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import Form from "next/form";
-import { Building2, ChevronDown, MapPin, Search, Wallet } from "lucide-react";
+import { Building2, ChevronDown, MapPin, Search, TextSearch, Wallet } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import {
   SearchableSelect,
   type SearchableSelectOption,
 } from "@/components/ui/searchable-select";
 import { useAddressKitProvinces } from "@/lib/hooks/use-address-kit";
+import { KeywordSearchField } from "./KeywordSearchField";
 import { shortCityName } from "@/lib/home/facets";
 import { cn } from "@/lib/utils";
 
@@ -34,7 +35,9 @@ const CONTENT =
 export function HomeSearchForm() {
   const t = useTranslations("public.homeSearch");
   const provincesQuery = useAddressKitProvinces();
+  const [q, setQ] = useState("");
   const [city, setCity] = useState("");
+  const formRef = useRef<HTMLFormElement>(null);
   const [kind, setKind] = useState("");
   const [budget, setBudget] = useState("");
   const slotRef = useRef<HTMLDivElement>(null);
@@ -120,6 +123,11 @@ export function HomeSearchForm() {
     labelOf(budgetOptions, budget),
   ].join(" · ");
   const pinned = pin !== null;
+  const pickLocation = useCallback((value: string) => {
+    setCity(value);
+    setQ("");
+  }, []);
+  const submitSearch = useCallback(() => formRef.current?.requestSubmit(), []);
 
   return (
     <div
@@ -130,7 +138,7 @@ export function HomeSearchForm() {
       <div
         className={cn(
           pinned &&
-            "animate-in slide-in-from-top-2 fade-in fixed inset-x-0 z-30 border-b border-slate-200/80 bg-white/95 px-4 py-2.5 shadow-[0_10px_30px_-22px_rgba(15,23,42,0.55)] backdrop-blur duration-200 motion-reduce:animate-none sm:px-8",
+            "animate-in slide-in-from-top-2 fade-in fixed inset-x-0 z-30 border-b border-slate-200/80 bg-white/95 px-4 py-2 shadow-[0_10px_30px_-22px_rgba(15,23,42,0.55)] backdrop-blur duration-200 motion-reduce:animate-none sm:px-8",
         )}
         style={pin ? { top: pin.top } : undefined}
       >
@@ -140,9 +148,9 @@ export function HomeSearchForm() {
             aria-expanded={expanded}
             aria-controls="home-search"
             onClick={() => setExpanded((open) => !open)}
-            className="flex h-12 w-full items-center gap-3 rounded-full border border-slate-200 bg-white pr-4 pl-1.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] lg:hidden"
+            className="flex h-11 w-full items-center gap-3 rounded-full border border-slate-200 bg-white pr-4 pl-1.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] lg:hidden"
           >
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#123b70] text-white">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#123b70] text-white">
               <Search className="size-4" aria-hidden="true" />
             </span>
             <span className="min-w-0 flex-1">
@@ -161,18 +169,36 @@ export function HomeSearchForm() {
           </button>
         )}
         <Form
+          ref={formRef}
           action="/find-room"
           id="home-search"
           data-pinned={pinned || undefined}
           className={cn(
             "group/search w-full flex-col gap-1 bg-white lg:flex lg:flex-row lg:items-center lg:gap-0 lg:rounded-full lg:p-2",
             pinned
-              ? "mx-auto max-w-[960px] lg:border lg:border-slate-200 lg:p-1.5"
+              ? "mx-auto max-w-[1120px] lg:border lg:border-slate-200 lg:p-1"
               : "rounded-[1.75rem] p-3 shadow-[0_24px_60px_-28px_rgba(8,30,58,0.65)] ring-1 ring-white/60",
             pinned && !expanded ? "hidden" : "flex",
             pinned && expanded && "mt-2 max-h-[70dvh] overflow-y-auto lg:mt-0",
           )}
         >
+          {pinned && (
+            // Widens while typing so the suggestions have room.
+            <SearchField
+              icon={TextSearch}
+              label={t("keywordLabel")}
+              className="transition-[flex-grow] duration-300 motion-reduce:transition-none lg:flex-[1.4] lg:focus-within:flex-[2]"
+            >
+              <KeywordSearchField
+                value={q}
+                onValueChange={setQ}
+                locations={locationOptions}
+                onPickLocation={pickLocation}
+                onSearch={submitSearch}
+              />
+            </SearchField>
+          )}
+
           <SearchField icon={MapPin} label={t("locationLabel")} className="lg:flex-[1.3]">
             <SearchableSelect
               id="home-search-location"
@@ -231,7 +257,7 @@ export function HomeSearchForm() {
             type="submit"
             className={cn(
               "inline-flex h-13 shrink-0 items-center justify-center gap-2 rounded-full bg-[#123b70] px-7 text-[15px] font-semibold text-white transition-colors hover:bg-[#0d2f5b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] max-lg:mt-2",
-              pinned ? "lg:h-11 lg:px-5 lg:text-sm" : "lg:h-14",
+              pinned ? "lg:h-10 lg:px-5 lg:text-sm" : "lg:h-14",
             )}
           >
             <Search className="size-[18px]" aria-hidden="true" />
@@ -258,7 +284,7 @@ function SearchField({
     <div
       className={cn(
         "relative flex min-h-16 min-w-0 items-center gap-3 rounded-2xl px-4 py-2 transition-colors hover:bg-slate-50 lg:rounded-full lg:px-5",
-        "lg:group-data-pinned/search:min-h-11 lg:group-data-pinned/search:py-1",
+        "lg:group-data-pinned/search:min-h-10 lg:group-data-pinned/search:gap-2.5 lg:group-data-pinned/search:px-4 lg:group-data-pinned/search:py-0.5",
         // Hairline between fields, hidden next to a hovered field so its highlight reads as one pill.
         "lg:not-first:before:absolute lg:not-first:before:inset-y-3 lg:not-first:before:left-0 lg:not-first:before:w-px lg:not-first:before:bg-slate-200 lg:hover:before:opacity-0",
         className,

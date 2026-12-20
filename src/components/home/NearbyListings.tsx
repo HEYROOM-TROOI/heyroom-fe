@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { LocateFixed, X } from "lucide-react";
 import { useNearbyListings } from "@/lib/api/public-marketplace";
-import { shortCityName } from "@/lib/home/facets";
 import { distanceKm, type GeoPoint } from "@/lib/home/distance";
 import { ListingRow, ROW_SIZE } from "./ListingRow";
 
@@ -67,7 +66,6 @@ export function NearbyGroup({
   const locale = useLocale();
   const query = useNearbyListings({ ...position, limit: ROW_SIZE });
   const listings = query.data?.data?.rows ?? [];
-  const city = shortCityName(listings[0]?.city ?? "");
 
   const distanceOf = (listing: (typeof listings)[number]) => {
     if (listing.latitude == null || listing.longitude == null) return null;
@@ -117,8 +115,6 @@ export function NearbyGroup({
           listings={listings}
           loading={query.isPending}
           label={t("nearTitle")}
-          // The exact position stays out of the URL; the nearest listing's city is close enough.
-          seeAllHref={`/find-room${city ? `?city=${encodeURIComponent(city)}` : ""}`}
           distanceOf={distanceOf}
         />
       )}

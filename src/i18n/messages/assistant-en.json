@@ -9,6 +9,7 @@
   },
   "degraded": "Assistant temporarily unavailable",
   "greeting": "Hi! I'm HeyRoom's AI assistant. I can answer your questions and help you manage smarter.",
+  "welcome": { "named": "Hi {name} 👋", "guest": "Hi there 👋", "try": "Try asking Rumi" },
   "suggestion0": "Find a room in Bien Hoa under 3 million",
   "suggestion1": "Rental rooms in Di An from 20m2",
   "suggestion2": "Dorms in Thu Duc",

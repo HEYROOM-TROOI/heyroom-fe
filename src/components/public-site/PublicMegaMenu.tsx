@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { NavigationMenu } from "radix-ui";
 import {
   Building2,
@@ -13,57 +12,96 @@ import {
   Gauge,
   Heart,
   Home,
+  Info,
   KeyRound,
+  LayoutDashboard,
   Layers,
+  LogOut,
+  MapPin,
   Megaphone,
+  MessagesSquare,
   ReceiptText,
+  Route,
   Search,
+  ShieldCheck,
   Users,
+  Wallet,
   Wrench,
   type LucideIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { BLOG_TOPICS, topicHref } from "@/components/blog/blog-topics";
 import { Link, usePathname } from "@/i18n/navigation";
+import { useAuthStore } from "@/lib/stores";
+import { ROLE_DASHBOARD_ROUTES } from "@/lib/types/user";
 import { cn } from "@/lib/utils";
 
 type MegaLink = { href: string; title: string; description?: string; Icon: LucideIcon };
 
 const outlinedButton =
   "flex h-11 w-full items-center justify-center gap-2 rounded-md border border-slate-300 bg-white text-sm font-medium text-[#123b70] transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]";
+const solidButton =
+  "flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#123b70] text-sm font-semibold text-white transition-colors hover:bg-[#0d2f5b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]";
 const eyebrow = "text-xs font-semibold tracking-wider text-slate-500 uppercase";
 const heading = "text-[17px] font-medium text-slate-600";
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]";
+/** Tinted side column whose background runs to the right edge of the screen. */
+const tintedColumn =
+  "relative isolate py-8 pl-10 before:absolute before:inset-y-0 before:-right-[100vw] before:left-0 before:-z-10 before:bg-[#eaf3fb]";
+
+/** Cities the home search also offers first; `value` is what /find-room?city= matches. */
+const POPULAR_CITIES = [
+  ["Hồ Chí Minh", "cityHcm"],
+  ["Hà Nội", "cityHanoi"],
+  ["Đà Nẵng", "cityDaNang"],
+  ["Cần Thơ", "cityCanTho"],
+  ["Hải Phòng", "cityHaiPhong"],
+  ["Đồng Nai", "cityDongNai"],
+  ["Bình Dương", "cityBinhDuong"],
+] as const;
+
+/** Same ranges as the home search budget field. */
+const BUDGETS = [
+  ["", "2000000", "budgetUnder2m"],
+  ["2000000", "4000000", "budget2To4"],
+  ["4000000", "6000000", "budget4To6"],
+  ["6000000", "10000000", "budget6To10"],
+  ["10000000", "", "budgetOver10m"],
+] as const;
+
+function budgetHref(minPrice: string, maxPrice: string) {
+  const params = new URLSearchParams();
+  if (minPrice) params.set("minPrice", minPrice);
+  if (maxPrice) params.set("maxPrice", maxPrice);
+  return `/find-room?${params.toString()}`;
+}
 
 function useMegaLinks() {
   const t = useTranslations("public.header.mega");
+  const tSearch = useTranslations("public.homeSearch");
   const tBlog = useTranslations("public.blog");
+  const user = useAuthStore((state) => state.user);
+  const isOwner = user?.dashboardCapabilities?.includes("owner") ?? false;
 
   const kinds: MegaLink[] = [
     { href: "/find-room?kind=room", title: t("rooms.room"), Icon: DoorOpen },
     { href: "/find-room?kind=studio", title: t("rooms.studio"), Icon: Building2 },
     { href: "/find-room?kind=house", title: t("rooms.house"), Icon: Home },
+    { href: "/find-room", title: t("rooms.allRooms"), Icon: Search },
   ];
-  const software: MegaLink[] = (
-    [
-      ["listings", Megaphone],
-      ["properties", Building2],
-      ["tenants", Users],
-      ["leases", FileSignature],
-      ["invoices", ReceiptText],
-      ["utilities", Gauge],
-      ["maintenance", Wrench],
-    ] as const
-  ).map(([key, Icon]) => ({
-    href: "/owner-application",
-    title: t(`services.${key}.title`),
-    description: t(`services.${key}.description`),
-    Icon,
+  const cities: MegaLink[] = POPULAR_CITIES.map(([city, key]) => ({
+    href: `/find-room?city=${encodeURIComponent(city)}`,
+    title: tSearch(key),
+    Icon: MapPin,
+  }));
+  const budgets: MegaLink[] = BUDGETS.map(([min, max, key]) => ({
+    href: budgetHref(min, max),
+    title: tSearch(key),
+    Icon: Wallet,
   }));
   const renterServices: MegaLink[] = (
     [
-      ["search", "/find-room", Search],
       ["favorites", "/account/favorites", Heart],
       ["requests", "/account/requests", CalendarCheck],
       ["contracts", "/account/contracts", FileText],
@@ -74,13 +112,43 @@ function useMegaLinks() {
     description: t(`services.${key}.description`),
     Icon,
   }));
+  const software: MegaLink[] = (
+    [
+      ["listings", Megaphone],
+      ["properties", Building2],
+      ["tenants", Users],
+      ["leases", FileSignature],
+      ["invoices", ReceiptText],
+      ["utilities", Gauge],
+      ["messaging", MessagesSquare],
+      ["maintenance", Wrench],
+      ["checkout", LogOut],
+    ] as const
+  ).map(([key, Icon]) => ({
+    href: isOwner ? ROLE_DASHBOARD_ROUTES.owner : "/owner-application",
+    title: t(`services.${key}.title`),
+    description: t(`services.${key}.description`),
+    Icon,
+  }));
   const topics: MegaLink[] = BLOG_TOPICS.map(({ key, icon }) => ({
     href: topicHref(key),
     title: key ? tBlog(`category.${key}`) : tBlog("headerMenu.all"),
     Icon: key ? icon : Layers,
   }));
+  const aboutLinks: MegaLink[] = (
+    [
+      ["about", "/about", Info],
+      ["howItWorks", "/#dich-vu", Route],
+      ["privacy", "/privacy-policy", ShieldCheck],
+    ] as const
+  ).map(([key, href, Icon]) => ({
+    href,
+    title: t(`about.${key}.title`),
+    description: t(`about.${key}.description`),
+    Icon,
+  }));
 
-  return { t, kinds, software, renterServices, topics };
+  return { t, isOwner, kinds, cities, budgets, renterServices, software, topics, aboutLinks };
 }
 
 function PanelLink({
@@ -126,13 +194,26 @@ function RowItem({ href, title, Icon }: MegaLink) {
     <PanelLink
       href={href}
       className={cn(
-        "-mx-2 flex min-h-11 items-center gap-3 rounded-md px-2 text-[15px] font-medium text-slate-800 transition-colors hover:bg-slate-50 hover:text-[#123b70]",
+        "-mx-2 flex min-h-10 items-center gap-3 rounded-md px-2 text-[15px] font-medium text-slate-800 transition-colors hover:bg-slate-50 hover:text-[#123b70]",
         focusRing,
       )}
     >
       <Icon className="size-[18px] shrink-0 text-[#123b70]" aria-hidden="true" />
       {title}
     </PanelLink>
+  );
+}
+
+function RowColumn({ title, links }: { title: string; links: MegaLink[] }) {
+  return (
+    <div>
+      <p className={eyebrow}>{title}</p>
+      <div className="mt-3 flex flex-col">
+        {links.map((item) => (
+          <RowItem key={item.href} {...item} />
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -148,7 +229,7 @@ function Trigger({
   return (
     <NavigationMenu.Trigger
       className={cn(
-        "group inline-flex min-h-11 items-center gap-1.5 rounded-sm transition focus-visible:outline-2 focus-visible:outline-offset-4",
+        "group inline-flex min-h-11 items-center gap-1 rounded-sm whitespace-nowrap transition focus-visible:outline-2 focus-visible:outline-offset-4",
         tone === "light"
           ? "text-white hover:text-white/80 focus-visible:outline-white"
           : "hover:text-[#b85e15] focus-visible:outline-[#123b70] data-[state=open]:text-[#123b70]",
@@ -169,6 +250,7 @@ function Trigger({
 }
 
 const container = "mx-auto max-w-[1300px] px-5 sm:px-8 lg:pr-8 lg:pl-0";
+const ABOUT_PATHS = ["/about", "/contact", "/privacy-policy"];
 
 export function PublicMegaMenu({
   tone,
@@ -179,7 +261,8 @@ export function PublicMegaMenu({
 }) {
   const tHeader = useTranslations("public.header");
   const pathname = usePathname();
-  const { t, kinds, software, renterServices, topics } = useMegaLinks();
+  const { t, isOwner, kinds, cities, budgets, renterServices, software, topics, aboutLinks } =
+    useMegaLinks();
 
   const plainLink = (href: string, label: string) => (
     <NavigationMenu.Item>
@@ -188,7 +271,7 @@ export function PublicMegaMenu({
           href={href}
           aria-current={pathname === href ? "page" : undefined}
           className={cn(
-            "transition aria-[current=page]:underline aria-[current=page]:underline-offset-8",
+            "whitespace-nowrap transition aria-[current=page]:underline aria-[current=page]:underline-offset-8",
             tone === "light"
               ? "rounded-sm hover:text-white/80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
               : "hover:text-[#b85e15] aria-[current=page]:text-[#123b70]",
@@ -209,9 +292,7 @@ export function PublicMegaMenu({
         tone === "light" ? "text-white" : "text-slate-700",
       )}
     >
-      <NavigationMenu.List className="flex items-center gap-8">
-        {plainLink("/", tHeader("home"))}
-
+      <NavigationMenu.List className="flex items-center gap-5 xl:gap-9">
         <NavigationMenu.Item value="rooms">
           <Trigger
             label={tHeader("findRoom")}
@@ -219,74 +300,64 @@ export function PublicMegaMenu({
             active={pathname === "/find-room" || pathname.startsWith("/find-room/")}
           />
           <NavigationMenu.Content className={container}>
-            <div className="grid max-w-4xl grid-cols-2 py-8">
-              <div className="pr-10">
-                <p className={eyebrow}>{t("rooms.eyebrow")}</p>
-                <div className="relative mt-4 h-32 overflow-hidden rounded-md border border-slate-200">
-                  <Image
-                    src="/landing/audience-seeker-v2.webp"
-                    alt={t("rooms.imageAlt")}
-                    fill
-                    sizes="400px"
-                    className="object-cover"
-                  />
-                </div>
-                <PanelLink href="/find-room" className={cn(outlinedButton, "mt-5")}>
-                  {t("rooms.findCta")}
-                </PanelLink>
+            <div className="grid grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.3fr)]">
+              <div className="col-span-3 grid grid-cols-3 gap-10 py-8 pr-10">
+                <RowColumn title={t("rooms.typesEyebrow")} links={kinds} />
+                <RowColumn title={t("rooms.areasEyebrow")} links={cities} />
+                <RowColumn title={t("rooms.budgetEyebrow")} links={budgets} />
               </div>
-              <div className="border-l border-slate-200 pl-10">
-                <p className={eyebrow}>{t("rooms.typesEyebrow")}</p>
-                <div className="mt-3 flex flex-col">
-                  {kinds.map((item) => (
-                    <RowItem key={item.href} {...item} />
+              <div className={tintedColumn}>
+                <p className={heading}>{t("services.rentersTitle")}</p>
+                <div className="mt-5 flex flex-col gap-5">
+                  {renterServices.map((item) => (
+                    <FeatureItem key={item.href} {...item} />
                   ))}
                 </div>
-                <PanelLink href="/login" className={cn(outlinedButton, "mt-4")}>
-                  {t("rooms.login")}
+                <PanelLink href="/find-room" className={cn(solidButton, "mt-7")}>
+                  <Search className="size-[18px]" aria-hidden="true" />
+                  {t("rooms.findCta")}
                 </PanelLink>
               </div>
             </div>
           </NavigationMenu.Content>
         </NavigationMenu.Item>
 
-        <NavigationMenu.Item value="services">
+        <NavigationMenu.Item value="landlords">
           <Trigger label={tHeader("services")} tone={tone} active={false} />
           <NavigationMenu.Content className={container}>
-            <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+            <div className="grid grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)]">
               <div className="py-8 pr-10">
                 <p className={heading}>{t("services.softwareTitle")}</p>
-                <div className="mt-5 grid grid-cols-2 gap-x-8 gap-y-5">
+                <div className="mt-5 grid grid-cols-3 gap-x-8 gap-y-6">
                   {software.map((item) => (
                     <FeatureItem key={item.title} {...item} />
                   ))}
                 </div>
-                <div className="mt-6 flex items-center gap-6 border-t border-slate-200 pt-6">
+              </div>
+              <div className={tintedColumn}>
+                <p className={heading}>
+                  {isOwner ? t("services.ownerTitle") : t("services.startTitle")}
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-slate-600">
+                  {isOwner ? t("services.ownerBody") : t("services.startBody")}
+                </p>
+                {isOwner ? (
                   <PanelLink
-                    href="/owner-application"
-                    className={cn(outlinedButton, "w-auto px-5")}
+                    href={ROLE_DASHBOARD_ROUTES.owner}
+                    className={cn(solidButton, "mt-6")}
                   >
+                    <LayoutDashboard className="size-[18px]" aria-hidden="true" />
+                    {t("services.openDashboard")}
+                  </PanelLink>
+                ) : (
+                  <PanelLink href="/owner-application" className={cn(solidButton, "mt-6")}>
                     <KeyRound className="size-[18px]" aria-hidden="true" />
                     {t("services.becomeLandlord")}
                   </PanelLink>
-                  <PanelLink
-                    href="/#dich-vu"
-                    className={cn(
-                      "rounded-sm text-sm font-semibold text-[#123b70] hover:underline",
-                      focusRing,
-                    )}
-                  >
-                    {t("services.howItWorks")}
-                  </PanelLink>
-                </div>
-              </div>
-              <div className="relative isolate py-8 pl-10 before:absolute before:inset-y-0 before:-right-[100vw] before:left-0 before:-z-10 before:bg-[#eaf3fb]">
-                <p className={heading}>{t("services.rentersTitle")}</p>
-                <div className="mt-5 grid grid-cols-2 gap-x-8 gap-y-5">
-                  {renterServices.map((item) => (
-                    <FeatureItem key={item.href} {...item} />
-                  ))}
-                </div>
+                )}
+                <PanelLink href="/pricing" className={cn(outlinedButton, "mt-3")}>
+                  {t("services.viewPricing")}
+                </PanelLink>
               </div>
             </div>
           </NavigationMenu.Content>
@@ -299,9 +370,10 @@ export function PublicMegaMenu({
             active={pathname === "/blog" || pathname.startsWith("/blog/")}
           />
           <NavigationMenu.Content className={container}>
-            <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] py-8">
+            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] py-8">
               <div className="pr-10">
-                <div className="grid grid-cols-2 gap-x-8 gap-y-1">
+                <p className={eyebrow}>{t("blog.topicsEyebrow")}</p>
+                <div className="mt-3 grid grid-cols-2 gap-x-8">
                   {topics.map((item) => (
                     <RowItem key={item.href} {...item} />
                   ))}
@@ -339,8 +411,35 @@ export function PublicMegaMenu({
         </NavigationMenu.Item>
 
         {plainLink("/pricing", tHeader("pricing"))}
-        {plainLink("/about", tHeader("about"))}
-        {plainLink("/contact", tHeader("contact"))}
+
+        <NavigationMenu.Item value="about">
+          <Trigger
+            label={tHeader("aboutMenu")}
+            tone={tone}
+            active={ABOUT_PATHS.includes(pathname)}
+          />
+          <NavigationMenu.Content className={container}>
+            <div className="grid grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)]">
+              <div className="py-8 pr-10">
+                <p className={heading}>{t("about.title")}</p>
+                <div className="mt-5 grid grid-cols-3 gap-x-8 gap-y-6">
+                  {aboutLinks.map((item) => (
+                    <FeatureItem key={item.href} {...item} />
+                  ))}
+                </div>
+              </div>
+              <div className={tintedColumn}>
+                <p className={heading}>{t("about.helpTitle")}</p>
+                <p className="mt-3 text-sm leading-relaxed text-slate-600">
+                  {t("about.helpBody")}
+                </p>
+                <PanelLink href="/contact" className={cn(solidButton, "mt-6")}>
+                  {t("about.helpCta")}
+                </PanelLink>
+              </div>
+            </div>
+          </NavigationMenu.Content>
+        </NavigationMenu.Item>
       </NavigationMenu.List>
 
       <div className="absolute inset-x-0 top-full z-[70] overflow-hidden">
@@ -350,40 +449,76 @@ export function PublicMegaMenu({
   );
 }
 
-export function PublicMegaMenuMobile({ onNavigate }: { onNavigate: () => void }) {
+/** `part="about"` renders only the "About HeyRoom" group, so the header can place it after Pricing. */
+export function PublicMegaMenuMobile({
+  onNavigate,
+  part = "main",
+}: {
+  onNavigate: () => void;
+  part?: "main" | "about";
+}) {
   const tHeader = useTranslations("public.header");
-  const { t, kinds, software, renterServices, topics } = useMegaLinks();
+  const { t, isOwner, kinds, cities, budgets, renterServices, software, topics, aboutLinks } =
+    useMegaLinks();
 
   const groups: { label: string; sections: { title?: string; links: MegaLink[] }[] }[] = [
     {
       label: tHeader("findRoom"),
       sections: [
-        { links: [{ href: "/find-room", title: t("rooms.findCta"), Icon: Search }, ...kinds] },
+        { title: t("rooms.typesEyebrow"), links: kinds },
+        { title: t("rooms.areasEyebrow"), links: cities },
+        { title: t("rooms.budgetEyebrow"), links: budgets },
+        { title: t("services.rentersTitle"), links: renterServices },
       ],
     },
     {
       label: tHeader("services"),
       sections: [
         { title: t("services.softwareTitle"), links: software },
-        { title: t("services.rentersTitle"), links: renterServices },
+        {
+          links: [
+            isOwner
+              ? {
+                  href: ROLE_DASHBOARD_ROUTES.owner,
+                  title: t("services.openDashboard"),
+                  Icon: LayoutDashboard,
+                }
+              : {
+                  href: "/owner-application",
+                  title: t("services.becomeLandlord"),
+                  Icon: KeyRound,
+                },
+          ],
+        },
       ],
     },
     { label: tHeader("blog"), sections: [{ links: topics }] },
   ];
+  const aboutGroup = {
+    label: tHeader("aboutMenu"),
+    sections: [
+      {
+        links: [
+          ...aboutLinks,
+          { href: "/contact", title: t("about.helpCta"), Icon: MessagesSquare },
+        ],
+      },
+    ],
+  };
 
-  return groups.map(({ label, sections }) => (
+  const renderGroup = ({ label, sections }: (typeof groups)[number]) => (
     <details key={label} className="group/mega">
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3 py-3 text-base font-medium text-slate-700 hover:bg-white focus-visible:outline-2 focus-visible:outline-[#123b70] [&::-webkit-details-marker]:hidden">
         {label}
         <ChevronDown aria-hidden="true" className="size-4 group-open/mega:rotate-180" />
       </summary>
       <div className="ml-3 border-l border-[#e8e2d8] pl-2">
-        {sections.map(({ title, links }) => (
-          <div key={title ?? label}>
+        {sections.map(({ title, links }, index) => (
+          <div key={title ?? index}>
             {title && <p className={cn(eyebrow, "px-3 pt-3 pb-1")}>{title}</p>}
             {links.map(({ href, title: linkTitle, Icon }) => (
               <Link
-                key={linkTitle}
+                key={`${href}-${linkTitle}`}
                 href={href}
                 onClick={onNavigate}
                 className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm text-[#123b70] hover:bg-white focus-visible:outline-2 focus-visible:outline-[#123b70]"
@@ -395,5 +530,7 @@ export function PublicMegaMenuMobile({ onNavigate }: { onNavigate: () => void })
         ))}
       </div>
     </details>
-  ));
+  );
+
+  return part === "about" ? renderGroup(aboutGroup) : groups.map(renderGroup);
 }

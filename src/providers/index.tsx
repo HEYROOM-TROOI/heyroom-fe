@@ -4,6 +4,7 @@ import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react
 import { useState } from "react";
 import { Toaster } from "sonner";
 import { OneSignalProvider } from "@/components/providers/one-signal-provider";
+import { RealtimeProvider } from "@/lib/realtime/realtime-provider";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(() => {
@@ -38,7 +39,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {children}
+      <RealtimeProvider>{children}</RealtimeProvider>
       <OneSignalProvider />
       <Toaster
         position="bottom-right"

@@ -127,6 +127,32 @@ body {
 }
 
 @theme inline {
+  /* HeyRoom brand (BRAND guide; first theme entries — older pages still write these as literals). */
+  --color-brand-navy: #123b70;
+  --color-brand-cream: #fffefa;
+  --color-brand-orange: #b85e15;
+  --color-brand-orange-soft: #fbefe4;
+  --color-brand-line: #e8e2d8;
+  --color-brand-line-soft: #eee8de;
+  --color-brand-paper: #fbfaf7;
+  --color-brand-unread: #fdf8ef;
+  --color-brand-danger: #b42318;
+  --color-brand-danger-soft: #fdecea;
+  /* Notification groups (NOTIFICATIONS 2026-12-20): icon colour + tile background. */
+  --color-ntf-rental: #123b70;
+  --color-ntf-rental-bg: #e6edf7;
+  --color-ntf-contract: #5b3f8c;
+  --color-ntf-contract-bg: #efeaf7;
+  --color-ntf-billing: #b85e15;
+  --color-ntf-billing-bg: #fbefe4;
+  --color-ntf-meter: #0f766e;
+  --color-ntf-meter-bg: #e2f3f0;
+  --color-ntf-checkout: #475569;
+  --color-ntf-checkout-bg: #eef1f5;
+  --color-ntf-account: #b42318;
+  --color-ntf-account-bg: #fdecea;
+  --color-ntf-platform: #a16207;
+  --color-ntf-platform-bg: #fbf3dc;
   --font-heading: var(--font-geist-sans);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -263,4 +289,4 @@ body {
 }
 
 /* Turbopack dev re-runs Tailwind only when this file changes: if new utility
-   classes do not show up in `pnpm dev`, edit this comment (or clear .next). */
+   classes do not show up in `pnpm dev`, edit this comment (or clear .next). Last: notifications. */

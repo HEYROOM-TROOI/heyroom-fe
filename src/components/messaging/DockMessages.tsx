@@ -2,7 +2,16 @@
 
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Headset, House, KeyRound, Maximize2, Search, UserRound, Users } from "lucide-react";
+import {
+  Headset,
+  House,
+  KeyRound,
+  Maximize2,
+  Search,
+  UserRound,
+  Users,
+  X,
+} from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useAiConversationMessages, useAiConversations } from "@/lib/api/assistant";
 import { useInbox, type ConversationKind, type InboxItem } from "@/lib/api/messaging";
@@ -43,18 +52,24 @@ function shortTime(value: string, locale: string): string {
 const iconLink =
   "inline-flex size-9 items-center justify-center rounded-full text-[#123b70] transition hover:bg-[#edf3fb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]";
 
-function KindTile({ kind, size = "md" }: { kind: ConversationKind; size?: "sm" | "md" }) {
+function KindTile({
+  kind,
+  size = "md",
+}: {
+  kind: ConversationKind;
+  size?: "xs" | "sm" | "md";
+}) {
   const { Icon, tile } = KIND_TILE[kind];
   return (
     <span
       className={cn(
         "flex shrink-0 items-center justify-center rounded-xl",
-        size === "md" ? "size-11" : "size-9",
+        size === "md" ? "size-11" : size === "sm" ? "size-9" : "size-8 rounded-lg",
         tile,
       )}
       aria-hidden
     >
-      <Icon className={size === "md" ? "size-5" : "size-4"} />
+      <Icon className={size === "md" ? "size-5" : size === "sm" ? "size-4" : "size-3.5"} />
     </span>
   );
 }
@@ -261,18 +276,52 @@ export function DockMessages() {
   );
 }
 
-/** The latest of your own conversations, under Rumi's starters, so a landlord's reply is not missed. */
-export function RecentConversation() {
+/**
+ * On Rumi's AI tab, a slim notice under the header when one of your own conversations has unread messages
+ * (a landlord replied, staff answered): people stay out of the AI thread, and the notice goes once read or
+ * dismissed — like an in-app message preview, not a list.
+ */
+export function UnreadBanner() {
   const t = useTranslations("messaging.dock");
   const show = useMessagingDock((state) => state.show);
-  const latest = useInbox({ scope: "personal" }).data?.pages[0]?.data?.items?.[0];
-  if (!latest) return null;
+  const [dismissed, setDismissed] = useState<string | null>(null);
+  const item = useInbox({ scope: "personal" })
+    .data?.pages.flatMap((page) => page.data?.items ?? [])
+    .find((row) => row.unread_count > 0);
+  const key = item ? `${item.id}:${item.last_message_at}` : null;
+  if (!item || dismissed === key) return null;
   return (
-    <div className="space-y-1.5">
-      <p className="px-0.5 text-xs font-semibold text-slate-500">{t("recent")}</p>
-      <div className="overflow-hidden rounded-2xl border border-[#ece6dc] bg-white">
-        <DockRow item={latest} onOpen={() => show(latest.id)} />
-      </div>
+    <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 flex shrink-0 items-center gap-2.5 border-b border-[#ece6dc] bg-white py-2 pr-1.5 pl-3">
+      <KindTile kind={item.kind} size="xs" />
+      <button
+        type="button"
+        onClick={() => show(item.id)}
+        className="min-w-0 flex-1 text-left focus-visible:outline-none"
+      >
+        <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[#123b70]">
+          <span className="size-1.5 rounded-full bg-[#dc2626]" aria-hidden />
+          {t("newMessage")}
+        </span>
+        <span className="block truncate text-xs text-slate-700">
+          <span className="font-semibold">{item.title}</span>
+          {item.last_message_preview ? ` · ${item.last_message_preview}` : ""}
+        </span>
+      </button>
+      <button
+        type="button"
+        onClick={() => show(item.id)}
+        className="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold text-[#123b70] transition hover:bg-[#edf3fb]"
+      >
+        {t("view")}
+      </button>
+      <button
+        type="button"
+        onClick={() => setDismissed(key)}
+        aria-label={t("dismiss")}
+        className="inline-flex size-7 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+      >
+        <X className="size-3.5" aria-hidden />
+      </button>
     </div>
   );
 }

@@ -11,11 +11,7 @@ import { useAiCapabilities } from "@/lib/api/assistant";
 import { useUnreadCount } from "@/lib/api/messaging";
 import { useAuthStore } from "@/lib/stores";
 import { cn } from "@/lib/utils";
-import {
-  DockMessages,
-  RecentConversation,
-  RumiFooter,
-} from "@/components/messaging/DockMessages";
+import { DockMessages, RumiFooter, UnreadBanner } from "@/components/messaging/DockMessages";
 import { PERSONAL_INBOX } from "@/components/messaging/messages-href";
 import { useMessagingDock, type DockTab } from "@/components/messaging/messaging-dock";
 import { AssistantChat } from "./AssistantChat";
@@ -158,6 +154,7 @@ export function FloatingAssistant() {
               </div>
             ) : null}
           </div>
+          {activeTab === "ai" && signedIn ? <UnreadBanner /> : null}
           <div className="flex min-h-0 flex-1 flex-col">
             {activeTab === "messages" ? (
               <DockMessages />
@@ -166,7 +163,6 @@ export function FloatingAssistant() {
                 variant="panel"
                 blocked={capabilities?.quota?.limit_today === 0}
                 firstName={signedIn ? firstName : undefined}
-                emptyExtra={signedIn ? <RecentConversation /> : null}
                 footer={<RumiFooter signedIn={signedIn} />}
               />
             ) : isHydrated ? (

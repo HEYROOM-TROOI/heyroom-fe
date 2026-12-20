@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ArrowUpRight,
   GraduationCap,
   House,
   MessageSquarePlus,
@@ -450,23 +451,39 @@ export function AssistantChat({
                 </p>
               </div>
             </div>
-            <p className="px-0.5 text-xs font-semibold text-slate-500">{t("welcome.try")}</p>
-            <div className="grid grid-cols-2 gap-2">
+            <p className="px-1 pt-1 text-xs font-medium text-slate-400">{t("welcome.try")}</p>
+            {/* Soft prompts, one per line, fading in top to bottom: hints, not boxes (PO 2026-12-20). */}
+            <ul className="-mx-1 -mt-1">
               {SUGGESTION_ICONS.map((Icon, index) => (
-                <button
+                <li
                   key={index}
-                  type="button"
-                  onClick={() => {
-                    setDraft(t(`suggestion${index}`));
-                    inputRef.current?.focus();
+                  className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 fill-mode-both"
+                  style={{
+                    animationDelay: `${150 + index * 120}ms`,
+                    animationDuration: "450ms",
                   }}
-                  className="flex flex-col gap-1.5 rounded-xl border border-[#ece6dc] bg-white px-3 py-2.5 text-left text-[13px] leading-snug text-slate-700 transition hover:border-[#123b70] hover:text-[#123b70] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
                 >
-                  <Icon className="size-4 text-[#b85e15]" aria-hidden />
-                  {t(`suggestion${index}`)}
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDraft(t(`suggestion${index}`));
+                      inputRef.current?.focus();
+                    }}
+                    className="group flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left text-sm text-slate-400 transition hover:bg-[#f7f3ec] hover:text-slate-800 focus-visible:bg-[#f7f3ec] focus-visible:text-slate-800 focus-visible:outline-none"
+                  >
+                    <Icon
+                      className="size-4 shrink-0 text-slate-300 transition group-hover:text-[#b85e15] group-focus-visible:text-[#b85e15]"
+                      aria-hidden
+                    />
+                    <span className="min-w-0 flex-1">{t(`suggestion${index}`)}</span>
+                    <ArrowUpRight
+                      className="size-3.5 shrink-0 text-[#123b70] opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100"
+                      aria-hidden
+                    />
+                  </button>
+                </li>
               ))}
-            </div>
+            </ul>
             {emptyExtra}
           </div>
         )}

@@ -9,13 +9,11 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  MessageCircle,
   Sparkles,
   UserRound,
   X,
 } from "lucide-react";
 import { MessagesHeaderLink } from "@/components/messaging/MessagesHeaderLink";
-import { PERSONAL_INBOX } from "@/components/messaging/messages-href";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
@@ -126,15 +124,6 @@ function AccountMenu({
               className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition outline-none hover:bg-[#f5f1e9] focus:bg-[#f5f1e9]"
             >
               <Heart className="size-4 text-slate-500" /> {t("favorites")}
-            </Link>
-          </DropdownMenu.Item>
-          <DropdownMenu.Item asChild>
-            <Link
-              href={PERSONAL_INBOX}
-              onClick={onNavigate}
-              className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition outline-none hover:bg-[#f5f1e9] focus:bg-[#f5f1e9]"
-            >
-              <MessageCircle className="size-4 text-slate-500" /> {t("messages")}
             </Link>
           </DropdownMenu.Item>
           {assistantAvailable && (

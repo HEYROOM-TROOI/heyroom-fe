@@ -6,13 +6,30 @@ import { useSearchParams } from "next/navigation";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { useRealtime } from "@/lib/realtime/use-realtime";
-import { useInbox, type ConversationDetail, type InboxQuery } from "@/lib/api/messaging";
+import { useGetProperties } from "@/api/endpoints/property";
+import { Select } from "@/components/ui/select";
+import {
+  useInbox,
+  type ConversationDetail,
+  type InboxQuery,
+  type SupportCategory,
+} from "@/lib/api/messaging";
 import { ConversationView } from "./ConversationView";
 import { InboxList } from "./InboxList";
 
 export type MessagesRole = "admin" | "owner" | "staff" | "tenant" | "user";
 
 type Tab = { key: string; query: InboxQuery };
+
+const SUPPORT_CATEGORIES: SupportCategory[] = [
+  "BUG",
+  "LISTING_REPORT",
+  "MESSAGE_REPORT",
+  "IOT_DEVICE",
+  "BILLING",
+  "ACCOUNT",
+  "OTHER",
+];
 
 function tabsFor(role: MessagesRole): Tab[] {
   if (role === "admin") {
@@ -57,10 +74,20 @@ export function MessagesScreen({
   const tabs = useMemo(() => tabsFor(role), [role]);
   const [tab, setTab] = useState(tabs[0]?.key ?? "");
   const [showClosed, setShowClosed] = useState(false);
+  const [propertyId, setPropertyId] = useState("");
+  const [category, setCategory] = useState("");
   const { connected } = useRealtime();
-  const query = {
+  const managesProperties = role === "owner" || role === "staff";
+  const properties = useGetProperties(
+    { page: 1, pageSize: 100 },
+    { query: { enabled: managesProperties, staleTime: 60_000 } },
+  );
+  const propertyRows = properties.data?.data?.rows ?? [];
+  const query: InboxQuery = {
     ...(tabs.find((x) => x.key === tab)?.query ?? {}),
     ...(showClosed ? { include_closed: true } : {}),
+    ...(managesProperties && propertyId ? { property_id: propertyId } : {}),
+    ...(role === "admin" && category ? { support_category: category as SupportCategory } : {}),
   };
   const inbox = useInbox(query);
   const items = inbox.data?.pages.flatMap((page) => page.data?.items ?? []) ?? [];
@@ -112,6 +139,36 @@ export function MessagesScreen({
                   {tabLabel(x.key)}
                 </button>
               ))}
+            </div>
+          ) : null}
+          {managesProperties && propertyRows.length > 1 ? (
+            <div className="shrink-0 border-b border-[#e8e2d8] p-3">
+              <Select
+                options={[
+                  { value: "", label: t("inbox.allProperties") },
+                  ...propertyRows.map((property) => ({
+                    value: property.id,
+                    label: property.name,
+                  })),
+                ]}
+                value={propertyId}
+                onValueChange={setPropertyId}
+              />
+            </div>
+          ) : null}
+          {role === "admin" ? (
+            <div className="shrink-0 border-b border-[#e8e2d8] p-3">
+              <Select
+                options={[
+                  { value: "", label: t("inbox.allCategories") },
+                  ...SUPPORT_CATEGORIES.map((key) => ({
+                    value: key,
+                    label: t(`categories.${key}`),
+                  })),
+                ]}
+                value={category}
+                onValueChange={setCategory}
+              />
             </div>
           ) : null}
           <div className="min-h-0 flex-1 overflow-y-auto">

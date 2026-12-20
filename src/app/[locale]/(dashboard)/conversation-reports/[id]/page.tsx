@@ -2,7 +2,7 @@
 
 import { use, useState } from "react";
 import { useTranslations } from "next-intl";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -24,9 +24,13 @@ export default function ConversationReportReviewPage({
   const router = useRouter();
   const qc = useQueryClient();
   const [confirm, setConfirm] = useState(false);
-  const review = useQuery({
+  // Pages are oldest-first, newest page first; older pages load on demand (each read is audited).
+  const review = useInfiniteQuery({
     queryKey: messagingKeys.report(id),
-    queryFn: () => messagingApi.reportReview(id),
+    queryFn: ({ pageParam }) => messagingApi.reportReview(id, pageParam),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) =>
+      last.data?.has_more ? (last.data.messages[0]?.id ?? undefined) : undefined,
     retry: false,
   });
   const resolve = useMutation({
@@ -38,7 +42,10 @@ export default function ConversationReportReviewPage({
     },
     onError: (error) => toast.apiError(error),
   });
-  const data = review.data?.data;
+  const data = review.data?.pages[0]?.data;
+  const messages = [...(review.data?.pages ?? [])]
+    .reverse()
+    .flatMap((page) => page.data?.messages ?? []);
 
   return (
     <div className="flex flex-col gap-6">
@@ -81,7 +88,19 @@ export default function ConversationReportReviewPage({
             </p>
           </header>
           <div role="log" className="space-y-4 px-4 py-5 sm:px-6">
-            {data.messages.map((m) => (
+            {review.hasNextPage ? (
+              <div className="flex justify-center">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  loading={review.isFetchingNextPage}
+                  onClick={() => void review.fetchNextPage()}
+                >
+                  {t("conversation.loadOlder")}
+                </Button>
+              </div>
+            ) : null}
+            {messages.map((m) => (
               <div
                 key={m.id}
                 className={

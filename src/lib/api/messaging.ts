@@ -5,6 +5,7 @@ import {
   useQueryClient,
   type InfiniteData,
 } from "@tanstack/react-query";
+import { useSyncExternalStore } from "react";
 import { mainInstance } from "@/api/mutator/custom-instance";
 
 /** Messaging (MESSAGING 2026-12-19): conversations, messages, support, reports, quick replies. */
@@ -269,7 +270,7 @@ export const messagingApi = {
       method: "GET",
       params: { status },
     }),
-  reportReview: (id: string) =>
+  reportReview: (id: string, before?: string) =>
     mainInstance<
       Envelope<{
         report: ConversationReport;
@@ -277,7 +278,11 @@ export const messagingApi = {
         messages: ChatMessage[];
         has_more: boolean;
       }>
-    >({ url: `/api/v1/conversation-reports/${id}`, method: "GET" }),
+    >({
+      url: `/api/v1/conversation-reports/${id}`,
+      method: "GET",
+      params: before ? { before } : undefined,
+    }),
   resolveReport: (id: string) =>
     mainInstance<Envelope<ConversationReport>>({
       url: `/api/v1/conversation-reports/${id}/resolve`,
@@ -287,31 +292,50 @@ export const messagingApi = {
 
 // ---------------------------------------------------------------- hooks
 
-/** Polling only while the realtime channel is down (set by RealtimeProvider). */
-let fallbackPolling = false;
+/**
+ * Polling only while the realtime channel is down (set by RealtimeProvider). A small external
+ * store, so every hook re-renders with the new interval the moment the socket drops: TanStack
+ * only re-reads `refetchInterval` on a render or a query update, never on its own.
+ */
+let fallbackPolling = true;
+const pollListeners = new Set<() => void>();
 export function setMessagingFallbackPolling(on: boolean) {
+  if (fallbackPolling === on) return;
   fallbackPolling = on;
+  pollListeners.forEach((notify) => notify());
 }
-const pollWhileOffline = () => (fallbackPolling ? FALLBACK_POLL_MS : false);
+function usePollWhileOffline(): number | false {
+  const on = useSyncExternalStore(
+    (notify) => {
+      pollListeners.add(notify);
+      return () => pollListeners.delete(notify);
+    },
+    () => fallbackPolling,
+    () => false,
+  );
+  return on ? FALLBACK_POLL_MS : false;
+}
 
 export function useInbox(q: InboxQuery, enabled = true) {
+  const poll = usePollWhileOffline();
   return useInfiniteQuery({
     queryKey: messagingKeys.inbox(q),
     queryFn: ({ pageParam }) => messagingApi.inbox(q, pageParam),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.data?.next_cursor ?? undefined,
     enabled,
-    refetchInterval: pollWhileOffline,
+    refetchInterval: poll,
   });
 }
 
 export function useUnreadCount(enabled = true) {
+  const poll = usePollWhileOffline();
   return useQuery({
     queryKey: messagingKeys.unread,
     queryFn: messagingApi.unread,
     select: (res) => res.data ?? { total: 0 },
     enabled,
-    refetchInterval: pollWhileOffline,
+    refetchInterval: poll,
   });
 }
 
@@ -327,6 +351,7 @@ export function useConversation(id: string | null) {
 type MessagesPage = Envelope<{ items: ChatMessage[]; has_more: boolean }>;
 
 export function useMessages(id: string | null) {
+  const poll = usePollWhileOffline();
   return useInfiniteQuery({
     queryKey: messagingKeys.messages(id ?? ""),
     queryFn: ({ pageParam }) => messagingApi.messages(id!, pageParam),
@@ -335,7 +360,7 @@ export function useMessages(id: string | null) {
     getNextPageParam: (last) =>
       last.data?.has_more ? (last.data.items[0]?.id ?? undefined) : undefined,
     enabled: !!id,
-    refetchInterval: pollWhileOffline,
+    refetchInterval: poll,
   });
 }
 

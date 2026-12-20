@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowLeft } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -59,13 +59,22 @@ export function ConversationView({
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
   }, [last?.id]);
 
-  // Mark read when the newest message is on screen and the tab is focused.
+  // Re-check read state when the person comes back to this tab.
+  const [tabVisible, setTabVisible] = useState(true);
+  useEffect(() => {
+    const onChange = () => setTabVisible(document.visibilityState === "visible");
+    onChange();
+    document.addEventListener("visibilitychange", onChange);
+    return () => document.removeEventListener("visibilitychange", onChange);
+  }, []);
+
+  // Mark read when the newest message is on screen and the tab is visible.
   useEffect(() => {
     if (!c || !last || last.pending || last.mine || c.viewer === "report_reviewer") return;
-    if (lastReadSent.current === last.id || document.visibilityState !== "visible") return;
+    if (lastReadSent.current === last.id || !tabVisible) return;
     lastReadSent.current = last.id;
     markRead.mutate(last.id);
-  }, [c, last, markRead]);
+  }, [c, last, markRead, tabVisible]);
 
   if (conversation.isError) {
     return <p className="p-6 text-sm text-slate-500">{t("conversation.notFound")}</p>;

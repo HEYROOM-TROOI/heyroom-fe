@@ -29,6 +29,8 @@
     "OTHER": "Khác"
   },
   "inbox": {
+    "allProperties": "Tất cả khu",
+    "allCategories": "Tất cả phân loại",
     "closed": "Đã đóng",
     "showClosed": "Xem cuộc trò chuyện đã đóng",
     "hideClosed": "Ẩn cuộc trò chuyện đã đóng",

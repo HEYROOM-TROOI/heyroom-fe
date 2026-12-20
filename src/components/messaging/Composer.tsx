@@ -30,6 +30,14 @@ export function Composer({
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
+  // The last send that failed: retrying the same text and files reuses its id (the server then
+  // returns the message if it did commit) and its uploaded files.
+  const [failed, setFailed] = useState<{
+    clientMessageId: string;
+    body: string;
+    files: File[];
+    fileIds: string[];
+  } | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const textarea = useRef<HTMLTextAreaElement>(null);
   const lastTyping = useRef(0);
@@ -61,9 +69,10 @@ export function Composer({
     const body = text.trim();
     if ((!body && !files.length) || busy) return;
     setBusy(true);
-    let fileIds: string[] = [];
+    const retry = failed && failed.body === body && failed.files === files ? failed : null;
+    let fileIds: string[] = retry?.fileIds ?? [];
     try {
-      if (files.length) {
+      if (files.length && !retry) {
         const uploaded = await uploadMultipleFiles({ files });
         fileIds = (uploaded.data ?? []).map((file) => file.id).filter(Boolean) as string[];
       }
@@ -72,7 +81,8 @@ export function Composer({
       setBusy(false);
       return;
     }
-    const clientMessageId = crypto.randomUUID();
+    const clientMessageId = retry?.clientMessageId ?? crypto.randomUUID();
+    const sentFiles = files;
     setText("");
     setFiles([]);
     send.mutate(
@@ -82,8 +92,11 @@ export function Composer({
         file_ids: fileIds.length ? fileIds : undefined,
       },
       {
+        onSuccess: () => setFailed(null),
         onError: (error) => {
           setText(body);
+          setFiles(sentFiles);
+          setFailed({ clientMessageId, body, files: sentFiles, fileIds });
           toast.error(
             apiErrorOf(error).code === "TOO_MANY_REQUESTS"
               ? t("rateLimited")

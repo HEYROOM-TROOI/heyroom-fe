@@ -29,6 +29,8 @@
     "OTHER": "Other"
   },
   "inbox": {
+    "allProperties": "All properties",
+    "allCategories": "All categories",
     "closed": "Closed",
     "showClosed": "Show closed conversations",
     "hideClosed": "Hide closed conversations",

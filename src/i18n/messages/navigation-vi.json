@@ -73,7 +73,8 @@
     "tenantDirectory": "Cư dân / người thuê",
     "settings": "Cấu hình",
     "systemSettings": "Cấu hình hệ thống",
-    "seoFooterSettings": "Cấu hình SEO & Footer",
+    "homepageContent": "Trang chủ & ưu đãi",
+    "seoFooterSettings": "Cấu hình SEO",
     "auditLogs": "Nhật ký hệ thống",
     "auditLogsAdmin": "Nhật ký kiểm toán",
     "meterReadings": "Chỉ số điện nước",
@@ -84,7 +85,8 @@
     "customersGroup": "Khách thuê",
     "rentalProcesses": "Yêu cầu & quy trình thuê",
     "contractsGroup": "Hợp đồng",
-    "platformFinance": "Dòng tiền & SePay"
+    "platformFinance": "Dòng tiền & SePay",
+    "aiQuotas": "Hạn mức trợ lý AI"
   },
   "unavailable": {
     "label": "Chưa khả dụng",

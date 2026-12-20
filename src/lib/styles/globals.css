@@ -216,5 +216,51 @@ body {
   }
 }
 
+/* Rumi's hello on the first visit of a session (components/assistant/Mascot.tsx):
+   three hops that get smaller, then a wave (a sway about the feet). */
+.rumi-hello {
+  transform-origin: 50% 100%;
+  animation: rumi-hello 2.8s ease-in-out 0.4s both;
+}
+@keyframes rumi-hello {
+  0%,
+  52%,
+  100% {
+    transform: none;
+  }
+  5%,
+  19%,
+  33% {
+    transform: scale(1.08, 0.9);
+  }
+  12% {
+    transform: translateY(-38%) scale(0.96, 1.05);
+  }
+  26% {
+    transform: translateY(-28%) scale(0.96, 1.05);
+  }
+  40% {
+    transform: translateY(-18%) scale(0.97, 1.03);
+  }
+  47% {
+    transform: scale(1.04, 0.95);
+  }
+  60% {
+    transform: rotate(-10deg);
+  }
+  68% {
+    transform: rotate(10deg);
+  }
+  76% {
+    transform: rotate(-8deg);
+  }
+  84% {
+    transform: rotate(7deg);
+  }
+  92% {
+    transform: rotate(-3deg);
+  }
+}
+
 /* Turbopack dev re-runs Tailwind only when this file changes: if new utility
    classes do not show up in `pnpm dev`, edit this comment (or clear .next). */

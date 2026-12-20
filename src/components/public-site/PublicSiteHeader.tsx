@@ -241,6 +241,7 @@ export function PublicSiteHeader({ overlay = false }: { overlay?: boolean }) {
 
   return (
     <header
+      data-site-header
       className={
         overlay
           ? cn(
@@ -339,6 +340,7 @@ export function PublicSiteHeader({ overlay = false }: { overlay?: boolean }) {
           >
             {mobileLink("/", t("home"))}
             <PublicMegaMenuMobile onNavigate={() => setMenuOpen(false)} />
+            {mobileLink("/pricing", t("pricing"))}
             {mobileLink("/about", t("about"))}
             {mobileLink("/contact", t("contact"))}
             <div className="mt-2 flex flex-col gap-2 border-t border-slate-200 pt-3">

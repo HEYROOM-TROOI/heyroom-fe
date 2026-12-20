@@ -33,7 +33,7 @@
     "mega": {
       "rooms": {
         "eyebrow": "TÌM NƠI Ở PHÙ HỢP",
-        "imageAlt": "Trang tìm phòng HeyRoom trên máy tính và điện thoại",
+        "imageAlt": "Người thuê tìm phòng trên HeyRoom",
         "findCta": "Tìm phòng ngay",
         "typesEyebrow": "TÌM THEO LOẠI HÌNH",
         "room": "Phòng trọ",
@@ -97,53 +97,16 @@
         "promoText": "Những điều nên kiểm tra trước khi đặt cọc: ánh sáng, khoá cửa, điện nước và các khoản phí.",
         "promoLink": "Đọc cẩm nang »"
       }
-    }
+    },
+    "pricing": "Bảng giá"
   },
   "landing": {
     "heroEyebrow": "Nền tảng thuê trọ HeyRoom",
     "heroLine1": "Tìm nơi ở phù hợp.",
     "heroLine2": "Thuê trọ an tâm hơn.",
     "heroSubtitle": "Xem phòng thật với giá và vị trí rõ ràng. Liên hệ trực tiếp chủ trọ, miễn phí và không cần đăng ký.",
-    "heroImageAlt": "Chủ trọ trao chìa khoá cho người thuê",
+    "heroImageAlt": "Landmark 81 bên sông Sài Gòn lúc hoàng hôn",
     "heroSearchLabel": "Bạn muốn thuê ở đâu?",
-    "heroStat1Value": "2.000+",
-    "heroStat1Label": "Chủ nhà tin dùng",
-    "heroStat2Value": "10.000+",
-    "heroStat2Label": "Phòng trọ trên nền tảng",
-    "heroStat3Value": "50.000+",
-    "heroStat3Label": "Người thuê",
-    "heroStat4Value": "4.9/5",
-    "heroStat4Label": "Đánh giá trung bình",
-    "categoryApartmentTitle": "Căn hộ dịch vụ",
-    "categoryApartmentDescription": "Cho thuê theo phòng hoặc căn hộ độc lập",
-    "categoryHouseTitle": "Nhà trọ & phòng ở",
-    "categoryHouseDescription": "Quản lý theo dãy, tầng, phòng và giường",
-    "categoryVillaTitle": "Nhà nguyên căn",
-    "categoryVillaDescription": "Không gian thuê dài hạn cho hộ gia đình",
-    "seekerLabel": "Dành cho người tìm trọ",
-    "ownerLabel": "Dành cho chủ trọ",
-    "audienceEyebrow": "Dành cho người thuê và chủ trọ",
-    "audienceTitle": "Tìm phòng hay cho thuê, HeyRoom đều sẵn sàng.",
-    "seekerTitle": "Tìm phòng ưng ý cho chính bạn",
-    "seekerDescription": "Xem ảnh thật, giá thuê và vị trí rõ ràng, rồi liên hệ thẳng chủ trọ. <b>Miễn phí, không cần đăng ký.</b>",
-    "seekerCta": "Bắt đầu tìm trọ",
-    "ownerCardTitle": "Cho thuê và quản lý nhà trọ ở một nơi",
-    "ownerCardDescription": "Đăng tin, theo dõi phòng, hợp đồng, hoá đơn và sự cố mà không cần bảng tính. <b>Bắt đầu chỉ trong vài phút.</b>",
-    "ownerCta": "Trở thành chủ trọ",
-    "seekerImageAlt": "Trang tìm phòng HeyRoom với danh sách phòng trọ có ảnh thật, giá thuê và địa chỉ, trên máy tính và điện thoại",
-    "ownerImageAlt": "Bảng điều khiển chủ trọ HeyRoom: tiền thuê đã thu, tỷ lệ lấp đầy, phòng theo tầng và hoá đơn tháng trên điện thoại",
-    "categoriesTitle": "Tìm đúng loại hình cho nhu cầu của bạn.",
-    "categoriesDescription": "Chọn loại không gian trước, sau đó lọc theo khu vực và mức thuê.",
-    "viewCatalog": "Xem danh mục",
-    "viewSample": "Xem mẫu",
-    "journeyTitle": "Từ tìm phòng đến ở yên tâm.",
-    "journeyDescription": "HeyRoom được thiết kế để nối trải nghiệm của khách thuê với nhịp vận hành của chủ nhà — không phải là một website rời rạc.",
-    "workflowSpaceTitle": "Chọn đúng không gian",
-    "workflowSpaceText": "Khám phá loại hình phù hợp và xem thông tin phòng rõ ràng.",
-    "workflowConnectTitle": "Kết nối minh bạch",
-    "workflowConnectText": "Hợp đồng, thông báo và các mốc thuê đều có một nơi để theo dõi.",
-    "workflowOperateTitle": "Vận hành đúng nhịp",
-    "workflowOperateText": "Hoá đơn, thanh toán và yêu cầu sửa chữa được xử lý theo luồng.",
     "blogSectionTitle": "Một vài điều nên chuẩn bị trước buổi xem trọ.",
     "blogSectionDescription": "Cẩm nang giúp người thuê biết nên hỏi gì và cần kiểm tra gì khi gặp chủ trọ.",
     "viewGuides": "Xem cẩm nang",
@@ -154,8 +117,6 @@
     "blogFeesText": "Ghi lại tiền thuê, điện nước, dịch vụ và thời điểm thanh toán.",
     "blogMeetingTitle": "Chuẩn bị buổi gặp",
     "blogMeetingText": "Hẹn giờ trước, xác nhận địa chỉ và trao đổi điều kiện thuê trực tiếp.",
-    "showcaseTitle": "Xem thử một trang trọ trên HeyRoom.",
-    "openFindRoom": "Mở trang tìm trọ",
     "trustTitle": "Tin cậy trong từng thao tác quản lý.",
     "trustDescription": "Các luồng nền tảng như phiên đăng nhập, quyền truy cập và nhật ký hoạt động được giữ nguyên theo kiến trúc HeyRoom hiện tại.",
     "ownerEyebrow": "CÙNG MỘT NHỊP VẬN HÀNH",
@@ -163,7 +124,8 @@
     "ownerHighlight1": "Theo dõi thông báo và công việc quan trọng mỗi ngày.",
     "ownerHighlight2": "Quản lý thông tin cư dân, hợp đồng và thanh toán có tổ chức.",
     "ownerHighlight3": "Giữ trải nghiệm thân thiện mà không đánh đổi sự chặt chẽ của hệ thống.",
-    "createAccount": "Tạo tài khoản"
+    "createAccount": "Tạo tài khoản",
+    "heroPopular": "Đang có nhiều tin:"
   },
   "findRoom": {
     "metaTitle": "Tìm trọ",
@@ -524,15 +486,23 @@
     "exploreTitle": "Khám phá",
     "findRoom": "Tìm trọ",
     "guides": "Bài viết",
-    "services": "Dịch vụ HeyRoom",
-    "accountTitle": "Tài khoản",
     "forLandlords": "Dành cho chủ trọ",
-    "login": "Đăng nhập",
     "privacy": "Chính sách bảo mật",
     "copyright": "© 2026 HeyRoom · Nền tảng tìm trọ và quản lý nhà cho thuê.",
     "about": "Giới thiệu",
-    "facebookLabel": "HeyRoom trên Facebook",
-    "zaloLabel": "HeyRoom trên Zalo"
+    "pricing": "Bảng giá",
+    "phone": "Điện thoại",
+    "email": "Email",
+    "address": "Địa chỉ",
+    "hours": "Giờ làm việc",
+    "followUs": "Mạng xã hội",
+    "socialAria": "HeyRoom trên {name}",
+    "navAria": "Liên kết cuối trang",
+    "contact": "Liên hệ",
+    "paymentsTitle": "Thanh toán và đối soát",
+    "partnersTitle": "Đối tác công nghệ",
+    "taxCode": "Mã số thuế {code}",
+    "socialSoon": "{name}: sắp có"
   },
   "homeSearch": {
     "cityHcm": "TP. Hồ Chí Minh",
@@ -571,46 +541,9 @@
     "budget4To6": "4–6 triệu / tháng",
     "budget6To10": "6–10 triệu / tháng",
     "budgetOver10m": "Trên 10 triệu / tháng",
-    "searchAria": "Tìm phòng trọ"
-  },
-  "featured": {
-    "loadingAria": "Đang tải phòng trọ",
-    "loadError": "Chưa thể tải tin đăng.",
-    "retry": "Thử lại",
-    "emptyTitle": "Chưa có tin đang mở",
-    "emptyHint": "Tin cho thuê sẽ xuất hiện tại đây sau khi chủ trọ đăng và công khai phòng còn trống.",
-    "imageAlt": "Ảnh tin {title}",
-    "noImage": "Chưa có ảnh",
-    "roomsAvailable": "{count} phòng đang nhận yêu cầu",
-    "viewDetails": "Xem chi tiết",
-    "locationLabel": "Khu vực muốn xem",
-    "allCities": "Tất cả tỉnh / thành phố",
-    "useCurrentLocation": "Dùng vị trí hiện tại",
-    "clearLocation": "Bỏ vị trí hiện tại",
-    "locating": "Đang xác định vị trí…",
-    "nearbyMode": "Đang xếp tin theo khoảng cách từ vị trí bạn chọn.",
-    "cityMode": "Tin mới đăng tại {city}; chưa sắp theo khoảng cách.",
-    "latestMode": "Tin mới đăng trên HeyRoom.",
-    "locationDenied": "Bạn chưa cho phép truy cập vị trí. Có thể chọn tỉnh / thành để xem tin.",
-    "locationUnavailable": "Thiết bị không thể xác định vị trí lúc này. Hãy chọn tỉnh / thành để xem tin.",
-    "emptyAreaHint": "Khu vực này chưa có tin phù hợp. Hãy chọn tỉnh / thành khác hoặc xem tất cả tin.",
-    "expandDetails": "Xem nhanh",
-    "closeDetails": "Thu gọn thông tin",
-    "detailsAria": "Thông tin nhanh cho {title}",
-    "previousImage": "Ảnh trước",
-    "nextImage": "Ảnh tiếp theo",
-    "imageCounter": "Ảnh {current} trên {total}",
-    "descriptionFallback": "Xem thông tin phòng và điều kiện thuê trong trang chi tiết.",
-    "availableFrom": "Có thể nhận phòng từ {date}",
-    "roomDetails": "Phòng đang nhận yêu cầu",
-    "roomCapacity": "Tối đa {count} người",
-    "roomArea": "{area} m²",
-    "roomRent": "{price} / tháng",
-    "moreRooms": "và {count} phòng khác",
-    "month": "tháng",
-    "viewToggleAria": "Chế độ hiển thị",
-    "viewGrid": "Lưới",
-    "viewMap": "Bản đồ"
+    "submit": "Tìm phòng",
+    "openFilters": "Mở bộ lọc tìm phòng",
+    "summaryAnywhere": "Mọi khu vực"
   },
   "listingCard": {
     "propertyTypeDorm": "Phòng trọ",
@@ -842,5 +775,217 @@
     "ownerBody": "Gửi hồ sơ để đăng ký đăng tin và quản lý chỗ thuê trên HeyRoom.",
     "ownerLink": "Đăng ký làm chủ nhà",
     "supportTitle": "Hỗ trợ qua email"
+  },
+  "pricing": {
+    "metaTitle": "Bảng giá HeyRoom — phần mềm quản lý nhà trọ theo số phòng",
+    "metaDescription": "Bắt đầu miễn phí, trả theo số phòng. Hợp đồng điện tử, hoá đơn tháng tự động, thu tiền VietQR, trả phòng & hoàn cọc trong mọi gói.",
+    "eyebrow": "BẢNG GIÁ",
+    "title": "Trả theo số phòng. Bắt đầu miễn phí.",
+    "intro": "Mọi gói đều có đủ tính năng quản lý nhà trọ của HeyRoom. Gói Miễn phí dùng mãi cho tối đa {rooms} phòng; khi có thêm phòng, chọn gói lớn hơn.",
+    "trust": {
+      "noCard": "Không cần thẻ tín dụng",
+      "noAutoRenew": "Không tự gia hạn, không phí ẩn",
+      "keepData": "Hết hạn vẫn giữ nguyên dữ liệu"
+    },
+    "unavailable": "Bảng giá đang được cập nhật, vui lòng quay lại sau.",
+    "periodLabel": "Kỳ thanh toán",
+    "months": "{count, plural, other {# tháng}}",
+    "periodHint": "Trả trước 12 tháng tiết kiệm đến {percent}%.",
+    "calculatorLabel": "Bạn đang quản lý bao nhiêu phòng?",
+    "roomsUnit": "phòng",
+    "calculatorResult": "nên chọn gói {plan}",
+    "calculatorAbove": "Hơn 200 phòng? Liên hệ HeyRoom để có gói riêng cho chuỗi phòng trọ của bạn.",
+    "fitBadge": "Vừa {rooms} phòng",
+    "free": "Miễn phí",
+    "perMonth": "₫/tháng",
+    "perMonthShort": "/tháng",
+    "freeNote": "Dùng mãi, không cần thanh toán.",
+    "billedAs": "Thanh toán {total} cho {months} tháng.",
+    "saved": "Tiết kiệm {amount}",
+    "rooms": "{count, plural, other {Tối đa # phòng}}",
+    "roomsHint": "Tính trên tổng số phòng của mọi nơi cho thuê",
+    "ctaOwner": "Quản lý gói của tôi",
+    "ctaFree": "Bắt đầu miễn phí",
+    "ctaPaid": "Chọn gói này",
+    "everythingIn": "Mọi tính năng gói {plan}, thêm:",
+    "compareTitle": "So sánh các gói",
+    "compareSubtitle": "Tính năng như nhau ở mọi gói — khác nhau ở số phòng và mức hỗ trợ.",
+    "compareFeature": "Hạng mục",
+    "compareRooms": "Số phòng tối đa",
+    "comparePrice": "Giá mỗi tháng (kỳ {months} tháng)",
+    "compareTotal": "Tổng thanh toán {months} tháng",
+    "compareCore": "Tính năng quản lý",
+    "compareExtras": "Hỗ trợ & tiện ích thêm",
+    "included": "Có",
+    "notIncluded": "Không có",
+    "coreTitle": "Gói nào cũng có đủ những thứ này",
+    "coreSubtitle": "Không khoá tính năng sau gói đắt tiền. Chủ trọ 5 phòng hay 200 phòng đều quản lý theo cùng một quy trình chuyên nghiệp.",
+    "core": {
+      "rental": {
+        "title": "Quy trình thuê từ A–Z",
+        "body": "Nhận yêu cầu thuê, hồ sơ người thuê, điều khoản, ký, thu tiền và bàn giao theo từng bước."
+      },
+      "contract": {
+        "title": "Hợp đồng điện tử",
+        "body": "Ký trên HeyRoom, tự điền thông tin pháp lý hai bên, khoá văn bản sau khi ký, in hoặc tải về."
+      },
+      "autoBilling": {
+        "title": "Hoá đơn tháng tự động",
+        "body": "Đến ngày chốt sổ, hoá đơn tự lập từ hợp đồng, chỉ số và các khoản thu cố định."
+      },
+      "vietqr": {
+        "title": "Thu tiền VietQR & Sổ thu",
+        "body": "Tiền vào thẳng tài khoản của bạn. Mọi khoản thu có phiếu thu và lưu trong Sổ thu."
+      },
+      "meters": {
+        "title": "Chỉ số điện nước",
+        "body": "Người thuê chụp đồng hồ gửi lên, bạn chỉ cần duyệt. Sẵn sàng cho đồng hồ IoT."
+      },
+      "checkout": {
+        "title": "Trả phòng & hoàn cọc",
+        "body": "Biên bản bàn giao có ảnh, bảng trừ cọc minh bạch, hoàn cọc bằng VietQR."
+      },
+      "listing": {
+        "title": "Tin đăng tìm phòng",
+        "body": "Đăng phòng trống lên trang tìm phòng của HeyRoom để người thuê liên hệ trực tiếp."
+      },
+      "notifications": {
+        "title": "Thông báo & nhắc nợ",
+        "body": "Thông báo trong ứng dụng, email và nhắc hạn thanh toán tự động cho người thuê."
+      }
+    },
+    "rentDirectTitle": "HeyRoom không giữ tiền thuê của bạn.",
+    "rentDirectBody": "Người thuê chuyển khoản thẳng vào tài khoản ngân hàng của chủ trọ; HeyRoom chỉ thu phí sử dụng phần mềm theo gói.",
+    "faqTitle": "Câu hỏi thường gặp",
+    "faqSubtitle": "Chưa thấy câu trả lời bạn cần? Đội ngũ HeyRoom luôn sẵn sàng hỗ trợ.",
+    "faqContact": "Liên hệ HeyRoom",
+    "faq": {
+      "free": {
+        "q": "Gói Miễn phí có giới hạn thời gian không?",
+        "a": "Không. Gói Miễn phí dùng mãi cho tối đa {rooms} phòng, với đầy đủ hợp đồng điện tử, hoá đơn tự động và thu tiền VietQR."
+      },
+      "payment": {
+        "q": "Tôi thanh toán phí gói bằng cách nào?",
+        "a": "Bạn chuyển khoản bằng mã VietQR hiện trên màn hình đăng ký hoặc trang Gói dịch vụ. HeyRoom tự xác nhận khi tiền về, thường chỉ sau vài phút, và gửi biên nhận cho bạn."
+      },
+      "expire": {
+        "q": "Hết hạn gói thì sao?",
+        "a": "Gói không tự gia hạn nên không bao giờ tự trừ tiền. Khi hết hạn, tài khoản về hạn mức gói Miễn phí; mọi dữ liệu, hợp đồng, hoá đơn vẫn giữ nguyên, chỉ không tạo thêm phòng vượt hạn mức."
+      },
+      "upgrade": {
+        "q": "Tôi có thể nâng cấp giữa kỳ không?",
+        "a": "Có. Nâng cấp lên gói nhiều phòng hơn có hiệu lực ngay khi HeyRoom nhận tiền. Gia hạn cùng gói sẽ nối tiếp ngày hết hạn hiện tại."
+      },
+      "rent": {
+        "q": "HeyRoom có thu hộ tiền thuê không?",
+        "a": "Không. Tiền thuê và tiền cọc đi thẳng từ người thuê vào tài khoản của chủ trọ. HeyRoom chỉ ghi nhận, đối soát và lưu Sổ thu cho bạn."
+      },
+      "limit": {
+        "q": "Nếu tôi có nhiều phòng hơn hạn mức?",
+        "a": "Hệ thống báo trước khi bạn tạo phòng vượt hạn mức. Bạn nâng cấp gói ngay trong trang Gói dịch vụ là có thể thêm phòng."
+      },
+      "receipt": {
+        "q": "Tôi có nhận chứng từ khi trả phí không?",
+        "a": "Mỗi lần trả phí bạn nhận biên nhận thanh toán điện tử kèm hợp đồng dịch vụ đã ký giữa bạn và HeyRoom."
+      },
+      "refund": {
+        "q": "Chính sách hoàn tiền thế nào?",
+        "a": "Nếu hồ sơ đăng ký chủ trọ không được duyệt sau khi bạn đã trả phí, HeyRoom hoàn lại toàn bộ số tiền vào tài khoản bạn đã chuyển."
+      }
+    },
+    "ctaTitle": "Sẵn sàng số hoá nhà trọ của bạn?",
+    "ctaBody": "Đăng ký làm chủ trọ trong vài phút. Bắt đầu với gói Miễn phí cho {rooms} phòng, nâng cấp khi cần.",
+    "ctaPrimary": "Đăng ký làm chủ trọ",
+    "ctaSecondary": "Nói chuyện với HeyRoom"
+  },
+  "promotions": {
+    "title": "Ưu đãi đang diễn ra",
+    "vouchersTitle": "Mã giảm giá cho chủ trọ",
+    "vouchersHint": "Nhập mã khi chọn gói dịch vụ HeyRoom. Phí được giảm ngay trên mã VietQR thanh toán.",
+    "next": "Xem tiếp",
+    "previous": "Xem trước",
+    "off": "giảm",
+    "thousand": "{count}K",
+    "maxDiscount": "Tối đa {amount}",
+    "minAmount": "Đơn từ {amount}",
+    "periods": "Kỳ {months} tháng",
+    "purpose": {
+      "ONBOARDING": "Chủ trọ mới",
+      "RENEWAL": "Gia hạn gói"
+    },
+    "until": "Đến {date}",
+    "copied": "Đã sao chép mã {code}",
+    "copyFailed": "Không sao chép được. Hãy chép mã bằng tay.",
+    "copyAria": "Sao chép mã {code}",
+    "use": "Dùng mã"
+  },
+  "homeListings": {
+    "title": "Phòng đang cho thuê",
+    "openFindRoom": "Xem tất cả phòng",
+    "seeAll": "Xem thêm",
+    "kinds": {
+      "room": "Phòng trọ",
+      "studio": "Căn hộ mini / studio",
+      "house": "Nhà nguyên căn"
+    },
+    "cityFilterAria": "Chọn tỉnh, thành phố cho {kind}",
+    "allCities": "Tất cả",
+    "loadError": "Chưa tải được tin phòng.",
+    "retry": "Thử lại",
+    "empty": "Khu vực này chưa có tin đang mở. Hãy chọn nơi khác.",
+    "nearMe": "Tìm phòng gần đây",
+    "locating": "Đang lấy vị trí…",
+    "nearTitle": "Gần vị trí của bạn",
+    "nearClear": "Ẩn",
+    "nearEmpty": "Chưa có tin nào gắn vị trí trên bản đồ.",
+    "locationDenied": "Trình duyệt đang chặn vị trí. Hãy cho phép HeyRoom dùng vị trí trong cài đặt trang rồi bấm lại.",
+    "locationUnavailable": "Chưa lấy được vị trí. Hãy bật định vị trên thiết bị rồi bấm lại.",
+    "distanceM": "Cách bạn {value} m",
+    "distanceKm": "Cách bạn {value} km",
+    "seeAllTile": "Xem tất cả",
+    "showMore": "Thêm {count} tin",
+    "showMoreAria": "Xem thêm {count} tin: {name}",
+    "showPreviousAria": "Quay lại các tin đầu: {name}"
+  },
+  "homeCategories": {
+    "title": "Tìm đúng loại hình cho nhu cầu của bạn",
+    "description": "Chọn loại không gian trước, sau đó lọc theo khu vực và mức thuê.",
+    "openListings": "{count, plural, other {# tin đang mở}}",
+    "roomTitle": "Phòng trọ",
+    "roomText": "Gần trường, gần chỗ làm, chi phí nhẹ. Hợp với sinh viên và người mới đi làm.",
+    "studioTitle": "Căn hộ mini / studio",
+    "studioText": "Bếp và nhà tắm riêng, dọn vào là ở.",
+    "houseTitle": "Nhà nguyên căn",
+    "houseText": "Không gian riêng cho gia đình hoặc nhóm bạn."
+  },
+  "homeJourney": {
+    "title": "Từ tìm phòng đến ở yên tâm",
+    "description": "Mỗi bước thuê và cho thuê đều làm được trên HeyRoom. Chọn một bước để xem màn hình thật.",
+    "audienceAria": "Chọn vai trò",
+    "screenAlt": "Màn hình HeyRoom: {step}",
+    "renter": {
+      "tab": "Người thuê",
+      "cta": "Tìm phòng ngay",
+      "step1Title": "Tìm phòng hợp ý",
+      "step1Text": "Lọc theo khu vực, loại hình và mức giá.",
+      "step2Title": "Xem kỹ rồi hẹn lịch",
+      "step2Text": "Ảnh, vị trí, giá thuê và nút gửi yêu cầu ở cùng một trang.",
+      "step3Title": "Ký hợp đồng trực tuyến",
+      "step3Text": "Đọc, ký và xem lại hợp đồng bất cứ lúc nào.",
+      "step4Title": "Theo dõi tiền phòng",
+      "step4Text": "Biết khoản cần trả, hạn trả và những gì đã thanh toán."
+    },
+    "owner": {
+      "tab": "Chủ trọ",
+      "cta": "Trở thành chủ trọ",
+      "step1Title": "Đăng tin cho thuê",
+      "step1Text": "Đưa phòng trống lên trang tìm phòng công khai.",
+      "step2Title": "Nhận yêu cầu thuê",
+      "step2Text": "Mỗi khách có một quy trình riêng, biết rõ bước tiếp theo.",
+      "step3Title": "Lập hợp đồng",
+      "step3Text": "Soạn từ mẫu có sẵn và ký điện tử với người thuê.",
+      "step4Title": "Thu tiền và theo dõi",
+      "step4Text": "Xem khoản đã thu, còn phải thu và tỷ lệ lấp đầy."
+    }
   }
 }

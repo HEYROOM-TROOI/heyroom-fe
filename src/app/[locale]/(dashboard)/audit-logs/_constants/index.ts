@@ -161,6 +161,46 @@ export const ACTION_CONFIG: Record<string, { labelKey: string; variant: BadgeVar
     labelKey: "auditLogs.actionNames.PLATFORM_SEPAY_SYNCED",
     variant: "default",
   },
+  BILLING_AUTO_RUN: {
+    labelKey: "auditLogs.actionNames.BILLING_AUTO_RUN",
+    variant: "info",
+  },
+  BILLING_SETTINGS_UPDATED: {
+    labelKey: "auditLogs.actionNames.BILLING_SETTINGS_UPDATED",
+    variant: "warning",
+  },
+  METER_READING_SUBMITTED: {
+    labelKey: "auditLogs.actionNames.METER_READING_SUBMITTED",
+    variant: "default",
+  },
+  METER_READING_RECORDED: {
+    labelKey: "auditLogs.actionNames.METER_READING_RECORDED",
+    variant: "default",
+  },
+  METER_READING_APPROVED: {
+    labelKey: "auditLogs.actionNames.METER_READING_APPROVED",
+    variant: "success",
+  },
+  METER_READING_REJECTED: {
+    labelKey: "auditLogs.actionNames.METER_READING_REJECTED",
+    variant: "danger",
+  },
+  CONTRACT_OCCUPANCY_UPDATED: {
+    labelKey: "auditLogs.actionNames.CONTRACT_OCCUPANCY_UPDATED",
+    variant: "default",
+  },
+  SERVICE_PLAN_CREATED: {
+    labelKey: "auditLogs.actionNames.SERVICE_PLAN_CREATED",
+    variant: "success",
+  },
+  SERVICE_PLAN_REORDERED: {
+    labelKey: "auditLogs.actionNames.SERVICE_PLAN_REORDERED",
+    variant: "default",
+  },
+  SERVICE_PLAN_DELETED: {
+    labelKey: "auditLogs.actionNames.SERVICE_PLAN_DELETED",
+    variant: "danger",
+  },
   PLATFORM_PAYMENT_RECEIVED: {
     labelKey: "auditLogs.actionNames.PLATFORM_PAYMENT_RECEIVED",
     variant: "success",
@@ -173,6 +213,16 @@ export const ACTION_CONFIG: Record<string, { labelKey: string; variant: BadgeVar
     labelKey: "auditLogs.actionNames.PLAN_RENEWAL_REQUESTED",
     variant: "info",
   },
+  BANNER_CREATED: { labelKey: "auditLogs.actionNames.BANNER_CREATED", variant: "success" },
+  BANNER_UPDATED: { labelKey: "auditLogs.actionNames.BANNER_UPDATED", variant: "info" },
+  BANNER_LAYOUT_UPDATED: {
+    labelKey: "auditLogs.actionNames.BANNER_LAYOUT_UPDATED",
+    variant: "info",
+  },
+  BANNER_DELETED: { labelKey: "auditLogs.actionNames.BANNER_DELETED", variant: "danger" },
+  VOUCHER_CREATED: { labelKey: "auditLogs.actionNames.VOUCHER_CREATED", variant: "success" },
+  VOUCHER_UPDATED: { labelKey: "auditLogs.actionNames.VOUCHER_UPDATED", variant: "warning" },
+  VOUCHER_DELETED: { labelKey: "auditLogs.actionNames.VOUCHER_DELETED", variant: "danger" },
   SERVICE_PLAN_UPDATED: {
     labelKey: "auditLogs.actionNames.SERVICE_PLAN_UPDATED",
     variant: "warning",
@@ -392,6 +442,7 @@ export const MODULE_CONFIG: Record<string, { labelKey: string }> = {
   SYSTEM_CONFIG: { labelKey: "auditLogs.moduleNames.SYSTEM_CONFIG" },
   AUDIT: { labelKey: "auditLogs.moduleNames.AUDIT" },
   SUBSCRIPTION: { labelKey: "auditLogs.moduleNames.SUBSCRIPTION" },
+  PROMOTION: { labelKey: "auditLogs.moduleNames.PROMOTION" },
   API: { labelKey: "auditLogs.moduleNames.API" },
 };
 
@@ -542,6 +593,7 @@ export const MODULE_OPTIONS = [
   { value: "POST", labelKey: "auditLogs.moduleNames.POST" },
   { value: "AI", labelKey: "auditLogs.moduleNames.AI" },
   { value: "SUBSCRIPTION", labelKey: "auditLogs.moduleNames.SUBSCRIPTION" },
+  { value: "PROMOTION", labelKey: "auditLogs.moduleNames.PROMOTION" },
   { value: "SYSTEM_CONFIG", labelKey: "auditLogs.moduleNames.SYSTEM_CONFIG" },
   { value: "AUDIT", labelKey: "auditLogs.moduleNames.AUDIT" },
 ];

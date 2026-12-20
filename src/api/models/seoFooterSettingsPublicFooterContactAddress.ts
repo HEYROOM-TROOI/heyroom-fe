@@ -1,13 +1,13 @@
 /* eslint-disable */
 
-export type SeoFooterSettingsPublicFooterColumn1Heading = {
+export type SeoFooterSettingsPublicFooterContactAddress = {
   /**
-   * @maxLength 60
+   * @maxLength 200
    * @nullable
    */
   vi: string | null;
   /**
-   * @maxLength 60
+   * @maxLength 200
    * @nullable
    */
   en: string | null;

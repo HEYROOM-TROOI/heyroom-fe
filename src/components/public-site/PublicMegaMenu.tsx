@@ -338,6 +338,7 @@ export function PublicMegaMenu({
           </NavigationMenu.Content>
         </NavigationMenu.Item>
 
+        {plainLink("/pricing", tHeader("pricing"))}
         {plainLink("/about", tHeader("about"))}
         {plainLink("/contact", tHeader("contact"))}
       </NavigationMenu.List>

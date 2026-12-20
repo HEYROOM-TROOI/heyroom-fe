@@ -456,12 +456,14 @@ function TermsForm({
     deposit_amount: number;
     payment_day: number;
     contract_type_id: string | null;
+    occupant_count?: number;
+    vehicle_count?: number;
   };
   onSaved: () => void;
 }) {
   const t = useTranslations("contracts.rentals");
   const refresh = useRefresh();
-  const [form, setForm] = useState(initial);
+  const [form, setForm] = useState({ occupant_count: 1, vehicle_count: 0, ...initial });
   const types = (
     useGetContractTypes({ page: 1, pageSize: 100 }, { query: { staleTime: 300_000 } }).data
       ?.data?.rows ?? []
@@ -478,6 +480,8 @@ function TermsForm({
         deposit_amount: form.deposit_amount,
         payment_day: form.payment_day,
         contract_type_id: form.contract_type_id,
+        occupant_count: form.occupant_count,
+        vehicle_count: form.vehicle_count,
       };
       return rental.contract
         ? updateContractDraft(rental.contract.id, {
@@ -563,7 +567,36 @@ function TermsForm({
           step={100_000}
           suffix="₫"
         />
+        <Input
+          id="terms-occupants"
+          type="number"
+          min={1}
+          max={20}
+          label={t("terms.occupants")}
+          value={String(form.occupant_count)}
+          onChange={(event) =>
+            setForm({
+              ...form,
+              occupant_count: Math.max(1, Math.min(20, Number(event.target.value) || 1)),
+            })
+          }
+        />
+        <Input
+          id="terms-vehicles"
+          type="number"
+          min={0}
+          max={20}
+          label={t("terms.vehicles")}
+          value={String(form.vehicle_count)}
+          onChange={(event) =>
+            setForm({
+              ...form,
+              vehicle_count: Math.max(0, Math.min(20, Number(event.target.value) || 0)),
+            })
+          }
+        />
       </div>
+      <p className="text-xs text-slate-500">{t("terms.occupancyHint")}</p>
       <p className="text-xs text-slate-500">{t("terms.prefillHint")}</p>
       <div className="flex justify-end">
         <Button
@@ -591,6 +624,13 @@ function TermsSummary({ rental }: { rental: RentalProcess }) {
         [t("terms.start"), fmt.date(contract.start_date)],
         [t("terms.end"), contract.end_date ? fmt.date(contract.end_date) : t("terms.noEnd")],
         [t("terms.paymentDay"), t("terms.paymentDayValue", { day: contract.payment_day })],
+        [
+          t("terms.occupancy"),
+          t("terms.occupancyValue", {
+            people: contract.occupant_count ?? 1,
+            vehicles: contract.vehicle_count ?? 0,
+          }),
+        ],
       ]}
     />
   );
@@ -652,6 +692,8 @@ function TermsPanel({ rental }: { rental: RentalProcess }) {
                 deposit_amount: contract.deposit_amount,
                 payment_day: contract.payment_day,
                 contract_type_id: contract.contract_type_id ?? defaults.contract_type_id,
+                occupant_count: contract.occupant_count ?? 1,
+                vehicle_count: contract.vehicle_count ?? 0,
               }
             : defaults
         }

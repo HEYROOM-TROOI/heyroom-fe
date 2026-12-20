@@ -121,6 +121,8 @@ export interface ContractDraftInput {
   monthly_rent: number;
   deposit_amount: number;
   payment_day: number;
+  occupant_count?: number;
+  vehicle_count?: number;
 }
 
 function request<T>(config: AxiosRequestConfig): Promise<T> {

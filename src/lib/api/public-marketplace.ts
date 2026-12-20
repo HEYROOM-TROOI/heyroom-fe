@@ -14,7 +14,6 @@ import type { PublicListingMedia } from "@/api/models/publicListingMedia";
 import type { PublicPropertyInquiryCreateBody } from "@/api/models/publicPropertyInquiryCreateBody";
 import type { PublicPropertyInquiryReceiptData } from "@/api/models/publicPropertyInquiryReceiptData";
 import type { PublicPropertyListing } from "@/api/models/publicPropertyListing";
-import type { PublicListingRecommendationsBody } from "@/api/models/publicListingRecommendationsBody";
 import type { PublicPropertyRoom } from "@/api/models/publicPropertyRoom";
 import baseConfig from "@configs/base";
 import {
@@ -63,8 +62,6 @@ export interface PropertyInquiryPage {
 
 const keys = {
   publicProperties: (filters: PublicListingFilters) => ["public-properties", filters] as const,
-  publicRecommendations: (filters: PublicListingRecommendationsBody) =>
-    ["public-listing-recommendations", filters] as const,
   publicMapProperties: (filters: PublicListingFilters) =>
     [
       "public-map-properties",
@@ -131,11 +128,16 @@ export async function listPublicListings(
   });
 }
 
-export function usePublicListingRecommendations(input: PublicListingRecommendationsBody) {
+export function useNearbyListings(input: {
+  latitude: number;
+  longitude: number;
+  limit: number;
+}) {
   return useQuery({
-    queryKey: keys.publicRecommendations(input),
+    queryKey: ["public-listing-nearby", input],
     queryFn: ({ signal }) => getPublicListingRecommendations(input, signal),
     staleTime: 30_000,
+    // A precise position is not worth keeping once the row is closed.
     gcTime: 0,
     refetchOnWindowFocus: false,
   });

@@ -73,7 +73,8 @@
     "tenantDirectory": "Residents / tenants",
     "settings": "Configuration",
     "systemSettings": "System configuration",
-    "seoFooterSettings": "SEO & Footer",
+    "homepageContent": "Homepage & offers",
+    "seoFooterSettings": "SEO settings",
     "auditLogs": "System logs",
     "auditLogsAdmin": "Audit logs",
     "meterReadings": "Meter readings",
@@ -84,7 +85,8 @@
     "customersGroup": "Tenants",
     "rentalProcesses": "Requests & rental process",
     "contractsGroup": "Contracts",
-    "platformFinance": "Cash flow & SePay"
+    "platformFinance": "Cash flow & SePay",
+    "aiQuotas": "AI assistant quotas"
   },
   "unavailable": {
     "label": "Not available yet",

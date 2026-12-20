@@ -57,6 +57,7 @@ export function PlatformPayPanel({
   checking: boolean;
 }) {
   const t = useTranslations("public.ownerApplication.pay");
+  const tv = useTranslations("promotions.field");
   const fmt = useFormat();
   if (payment.status !== "PENDING" || !payment.transfer) {
     return (
@@ -105,6 +106,14 @@ export function PlatformPayPanel({
           value={String(transfer.amount)}
           display={fmt.vnd(transfer.amount)}
         />
+        {payment.discount_amount > 0 && (
+          <p className="py-2 text-sm text-emerald-800">
+            {tv("paidWith", {
+              code: payment.voucher_code ?? "",
+              amount: fmt.vnd(payment.discount_amount),
+            })}
+          </p>
+        )}
         <CopyRow label={t("content")} value={transfer.content} />
         <p className="mt-4 flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
           <Clock3

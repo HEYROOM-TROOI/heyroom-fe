@@ -180,6 +180,50 @@ export interface BillingSettings {
   bank_account_number: string | null;
   bank_account_name: string | null;
   payment_account_id?: string | null;
+  billing_day?: number;
+  auto_generate?: boolean;
+  auto_issue?: boolean;
+  water_mode?: "METER" | "PER_PERSON";
+  reading_reminder_days?: number;
+  last_auto_period?: string | null;
+  fee_items?: FeeItem[];
+}
+
+/** Recurring fee of a property: multiplied by 1 room, the contract's people or its vehicles. */
+export interface FeeItem {
+  id?: string | null;
+  name: string;
+  unit: "ROOM" | "PERSON" | "VEHICLE";
+  unit_price: number;
+  is_active: boolean;
+}
+
+export function runPropertyBilling(propertyId: string, period?: string) {
+  return mainInstance<
+    ApiEnvelope<{
+      period: string;
+      created: number;
+      skipped_existing: number;
+      issued: number;
+      waiting: number;
+      auto_issue: boolean;
+    }>
+  >({
+    url: `/api/v1/properties/${propertyId}/billing-run`,
+    method: "POST",
+    data: period ? { period } : {},
+  });
+}
+
+export function setContractOccupancy(
+  contractId: string,
+  body: { occupant_count: number; vehicle_count: number },
+) {
+  return mainInstance<ApiEnvelope<{ id: string }>>({
+    url: `/api/v1/contracts/${contractId}/occupancy`,
+    method: "PATCH",
+    data: body,
+  });
 }
 
 /** "Tài khoản nhận tiền": an owner's receiving bank account, linked to properties. */

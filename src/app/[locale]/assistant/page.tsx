@@ -87,7 +87,7 @@ export default function AssistantPage() {
               </Link>
             </div>
           ) : (
-            <AssistantChat />
+            <AssistantChat blocked={capabilities?.quota?.limit_today === 0} />
           )}
         </div>
       </section>

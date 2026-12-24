@@ -1,218 +1,224 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { Plus, Search, Pencil, Trash2, Tag } from "lucide-react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { DataTablePage } from "@/components/layout/data-table-page";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { useQuery } from "@tanstack/react-query";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
-} from "@/components/ui/table";
-import { Pagination } from "@/components/ui/pagination";
-import { useGetIncidentTypes, useDeleteIncidentType } from "@/api/endpoints/incident-types";
-import { useDebounce } from "@/lib/hooks/use-debounce";
-import { toast } from "@/lib/utils/toast";
-import { useInvalidate } from "@/lib/query";
-import { useFormat } from "@/lib/i18n/use-format";
+  useCreateIncidentType,
+  useDeleteIncidentType,
+  useListIncidentTypes,
+  useUpdateIncidentType,
+} from "@/api/endpoints/incident";
+import type { IncidentType } from "@/api/models";
+import { useRefreshIncidents } from "@/components/incidents/incident-ui";
+import { DashboardError } from "@/app/[locale]/(dashboard)/dashboard/_components/DashboardUi";
+import { PageHeader } from "@/components/layout/page-header";
+import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { IncidentTypeCreateDialog } from "./_components/IncidentTypeCreateDialog";
-import { IncidentTypeEditDialog } from "./_components/IncidentTypeEditDialog";
-import { IncidentTypeDetailDialog } from "./_components/IncidentTypeDetailDialog";
+import { FormDialog } from "@/components/ui/form-dialog";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { getBillingProperties } from "@/lib/api/billing";
+import { useWorkspaceRole } from "@/lib/hooks/use-workspace-role";
+import { toast } from "@/lib/utils/toast";
 
+/** Admin keeps the list every landlord starts with; a landlord may add names for one of their properties. */
 export default function IncidentTypesPage() {
-  const t = useTranslations("operations");
-  const fmt = useFormat();
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [viewingId, setViewingId] = useState<string | null>(null);
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [deletingItem, setDeletingItem] = useState<{ id: string; name: string } | null>(null);
-  const debouncedSearch = useDebounce(search, 500);
-  const invalidate = useInvalidate();
-
-  const filters = useMemo(() => {
-    if (!debouncedSearch) return "deleted_at==null";
-    return `deleted_at==null,name@=${debouncedSearch}`;
-  }, [debouncedSearch]);
-
-  const { data, isLoading } = useGetIncidentTypes(
-    {
-      page,
-      pageSize: 20,
-      filters,
-      sortOrder: "desc",
-      sortField: "created_at",
-    },
-    {
-      query: {
-        staleTime: 5 * 60 * 1000,
-      },
-    },
-  );
-
-  const deleteIncidentTypeMutation = useDeleteIncidentType({
+  const t = useTranslations("operations.incidentTypes");
+  const role = useWorkspaceRole();
+  const admin = role === "admin";
+  const refresh = useRefreshIncidents();
+  const list = useListIncidentTypes();
+  const rows = list.data?.data?.rows ?? [];
+  const [editing, setEditing] = useState<IncidentType | "new" | null>(null);
+  const [removing, setRemoving] = useState<IncidentType | null>(null);
+  const remove = useDeleteIncidentType({
     mutation: {
-      onSuccess: async (_data, vars) => {
-        toast.success(t("incidentTypes.list.deleteSuccess"));
-        invalidate.removeDetail("incidentTypes", vars.id);
-        await invalidate.resource("incidentTypes");
+      onSuccess: async () => {
+        await refresh();
+        toast.success(t("removedToast"));
+        setRemoving(null);
       },
-      onError: (error: unknown) => {
-        toast.apiError(error, t("incidentTypes.list.deleteError"));
-      },
+      onError: (error) => toast.apiError(error),
     },
   });
-
-  const handleDelete = (id: string, name: string) => {
-    setDeletingItem({ id, name });
-    setConfirmOpen(true);
-  };
-
-  const handleConfirmDelete = async () => {
-    if (!deletingItem) return;
-    try {
-      await deleteIncidentTypeMutation.mutateAsync({ id: deletingItem.id });
-    } catch (error: unknown) {
-      toast.apiError(error, t("incidentTypes.list.deleteError"));
-    } finally {
-      setConfirmOpen(false);
-      setDeletingItem(null);
-    }
-  };
-
-  const total = data?.data?.count || 0;
-  const pageSize = data?.data?.pageSize || 20;
-  const totalPages = pageSize ? Math.ceil(total / pageSize) : 1;
+  const groups = [
+    { key: "own", rows: rows.filter((row) => row.property_id) },
+    { key: "shared", rows: rows.filter((row) => !row.property_id) },
+  ] as const;
 
   return (
-    <>
-      <DataTablePage
-        title={t("incidentTypes.list.title")}
-        description={t("incidentTypes.list.description")}
-        icon={<Tag className="h-4 w-4" />}
-        stats={[{ label: t("incidentTypes.list.statUnit"), value: total }]}
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title={t("title")}
+        description={t(admin ? "descriptionAdmin" : "descriptionOwner")}
         actions={
-          <Button
-            leftIcon={<Plus className="h-4 w-4" />}
-            onClick={() => setIsCreateDialogOpen(true)}
-          >
-            {t("incidentTypes.list.addButton")}
-          </Button>
+          admin || role === "owner" ? (
+            <Button size="lg" leftIcon={<Plus />} onClick={() => setEditing("new")}>
+              {t("add")}
+            </Button>
+          ) : undefined
         }
-        filters={
-          <Input
-            placeholder={t("incidentTypes.list.searchPlaceholder")}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            leftElement={<Search className="h-4 w-4" />}
-            className="w-72"
-          />
-        }
-        isLoading={isLoading}
-        isEmpty={!isLoading && (data?.data?.rows?.length ?? 0) === 0}
-        emptyTitle={t("incidentTypes.list.emptyTitle")}
-        emptyDescription={t("incidentTypes.list.emptyDescription")}
-        pagination={
-          totalPages > 1
-            ? { page, pageSize, total, totalPages, onPageChange: setPage }
-            : undefined
-        }
-      >
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("incidentTypes.list.colName")}</TableHead>
-              <TableHead>{t("incidentTypes.list.colDescription")}</TableHead>
-              <TableHead>{t("incidentTypes.list.colCreatedAt")}</TableHead>
-              <TableHead className="text-right">
-                {t("incidentTypes.list.colActions")}
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {data?.data?.rows?.map((type) => (
-              <TableRow key={type.id}>
-                <TableCell
-                  className="cursor-pointer font-medium hover:text-blue-600"
-                  onClick={() => setViewingId(type.id)}
-                >
-                  {type.name}
-                </TableCell>
-                <TableCell className="text-gray-600">{type.description || "-"}</TableCell>
-                <TableCell className="text-gray-600">{fmt.date(type.created_at)}</TableCell>
-                <TableCell className="text-right">
-                  <div className="flex justify-end gap-2">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setEditingId(type.id)}
-                      leftIcon={<Pencil className="h-4 w-4" />}
-                    >
-                      {t("incidentTypes.list.edit")}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleDelete(type.id, type.name)}
-                      leftIcon={<Trash2 className="h-4 w-4" />}
-                      loading={deleteIncidentTypeMutation.isPending}
-                    >
-                      {t("incidentTypes.list.delete")}
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-
-        {totalPages > 1 && (
-          <div className="border-t border-gray-200 px-4 py-3">
-            <Pagination meta={{ page, pageSize, total, totalPages }} onPageChange={setPage} />
-          </div>
-        )}
-      </DataTablePage>
-
-      <IncidentTypeCreateDialog
-        open={isCreateDialogOpen}
-        onOpenChange={setIsCreateDialogOpen}
       />
-
-      {editingId && (
-        <IncidentTypeEditDialog
-          incidentTypeId={editingId}
-          open={!!editingId}
-          onOpenChange={(open) => !open && setEditingId(null)}
-        />
+      {list.isError ? (
+        <DashboardError onRetry={() => void list.refetch()} />
+      ) : list.isLoading ? (
+        <div className="h-40 animate-pulse rounded-2xl bg-slate-100" />
+      ) : (
+        groups
+          .filter((group) => group.rows.length)
+          .map((group) => (
+            <section key={group.key} className="overflow-hidden rounded-2xl border bg-white">
+              <h2 className="border-b bg-slate-50 px-5 py-3 text-sm font-semibold text-slate-700">
+                {t(`group.${group.key}`)}
+              </h2>
+              <ul className="divide-y">
+                {group.rows.map((row) => (
+                  <li
+                    key={row.id}
+                    className="flex min-h-14 items-center justify-between gap-3 px-5 py-2.5"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-slate-900">{row.name}</p>
+                      <p className="truncate text-xs text-slate-500">
+                        {[
+                          row.property_name,
+                          row.description,
+                          row.incident_count ? t("used", { count: row.incident_count }) : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    </div>
+                    {row.can_edit ? (
+                      <div className="flex shrink-0">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          aria-label={t("edit", { name: row.name })}
+                          onClick={() => setEditing(row)}
+                        >
+                          <Pencil />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          aria-label={t("remove", { name: row.name })}
+                          onClick={() => setRemoving(row)}
+                        >
+                          <Trash2 />
+                        </Button>
+                      </div>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
       )}
-
-      {viewingId && (
-        <IncidentTypeDetailDialog
-          incidentTypeId={viewingId}
-          open={!!viewingId}
-          onOpenChange={(open) => !open && setViewingId(null)}
+      {editing ? (
+        <TypeDialog
+          row={editing === "new" ? null : editing}
+          admin={admin}
+          onClose={() => setEditing(null)}
         />
-      )}
-
+      ) : null}
       <ConfirmDialog
-        open={confirmOpen}
-        onOpenChange={setConfirmOpen}
+        open={Boolean(removing)}
+        onOpenChange={(open) => !open && setRemoving(null)}
         variant="delete"
-        title={t("incidentTypes.list.deleteTitle")}
-        description={t("incidentTypes.list.deleteDescription", {
-          name: deletingItem?.name ?? "",
-        })}
-        isLoading={deleteIncidentTypeMutation.isPending}
-        onConfirm={handleConfirmDelete}
+        title={t("remove", { name: removing?.name ?? "" })}
+        description={t("removeHint")}
+        isLoading={remove.isPending}
+        onConfirm={() => removing && remove.mutate({ id: removing.id })}
       />
-    </>
+    </div>
+  );
+}
+
+function TypeDialog({
+  row,
+  admin,
+  onClose,
+}: {
+  row: IncidentType | null;
+  admin: boolean;
+  onClose: () => void;
+}) {
+  const t = useTranslations("operations.incidentTypes");
+  const refresh = useRefreshIncidents();
+  const [name, setName] = useState(row?.name ?? "");
+  const [description, setDescription] = useState(row?.description ?? "");
+  const [chosen, setChosen] = useState("");
+  const choosing = !admin && !row;
+  const properties = useQuery({
+    queryKey: ["/api/v1/properties", "billing"],
+    queryFn: ({ signal }) => getBillingProperties(signal),
+    enabled: choosing,
+  });
+  const propertyRows = properties.data?.data?.rows ?? [];
+  const propertyId = chosen || (propertyRows.length === 1 ? propertyRows[0]!.id : "");
+  const mutation = {
+    onSuccess: async () => {
+      await refresh();
+      toast.success(t("savedToast"));
+      onClose();
+    },
+    onError: (error: unknown) => toast.apiError(error),
+  };
+  const create = useCreateIncidentType({ mutation });
+  const update = useUpdateIncidentType({ mutation });
+  const submit = () => {
+    const data = { name: name.trim(), description: description.trim() || null };
+    if (row) update.mutate({ id: row.id, data });
+    else create.mutate({ data: admin ? data : { ...data, property_id: propertyId } });
+  };
+
+  return (
+    <FormDialog
+      title={row ? t("edit", { name: row.name }) : t("add")}
+      description={t(admin ? "formHintAdmin" : "formHintOwner")}
+      onClose={onClose}
+      footer={
+        <>
+          <Button variant="outline" onClick={onClose}>
+            {t("cancel")}
+          </Button>
+          <Button
+            loading={create.isPending || update.isPending}
+            disabled={name.trim().length < 2 || (choosing && !propertyId)}
+            onClick={submit}
+          >
+            {t("save")}
+          </Button>
+        </>
+      }
+    >
+      {choosing ? (
+        <Select
+          label={t("property")}
+          options={propertyRows.map((property) => ({
+            value: property.id,
+            label: property.name,
+          }))}
+          value={propertyId}
+          onValueChange={setChosen}
+          placeholder={t("propertyPlaceholder")}
+        />
+      ) : null}
+      <Input
+        label={t("name")}
+        value={name}
+        maxLength={100}
+        onChange={(event) => setName(event.target.value)}
+      />
+      <Input
+        label={t("descriptionLabel")}
+        value={description}
+        maxLength={1000}
+        onChange={(event) => setDescription(event.target.value)}
+      />
+    </FormDialog>
   );
 }

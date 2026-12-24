@@ -15,6 +15,7 @@ import {
   ReceiptText,
   User,
   DoorOpen,
+  Wrench,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { getTenantDashboard } from "@/lib/api/dashboard";
@@ -350,6 +351,23 @@ export function TenantDashboardPanel() {
         </p>
         <p className="mt-0.5 text-xs text-slate-500">
           {t("overview.tenantPanel.tiles.moveOutHint")}
+        </p>
+      </Link>
+      <Link
+        href={workspaceHref("tenant", "/incidents")}
+        className="col-span-2 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,.04)] transition-shadow outline-none hover:shadow-md focus-visible:ring-2 focus-visible:ring-[#2563eb]/40"
+      >
+        <span
+          aria-hidden="true"
+          className="flex size-9 items-center justify-center rounded-full bg-rose-50 text-rose-600"
+        >
+          <Wrench className="size-4" />
+        </span>
+        <p className="mt-3 text-sm font-semibold text-slate-900">
+          {t("overview.tenantPanel.tiles.repair")}
+        </p>
+        <p className="mt-0.5 text-xs text-slate-500">
+          {t("overview.tenantPanel.tiles.repairHint")}
         </p>
       </Link>
     </div>

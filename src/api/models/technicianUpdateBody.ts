@@ -1,15 +1,21 @@
 /* eslint-disable */
-import type { TechnicianUpdateBodyStatus } from './technicianUpdateBodyStatus';
 
 export interface TechnicianUpdateBody {
   /**
-   * @minLength 1
-   * @maxLength 100
+   * @minLength 2
+   * @maxLength 150
    */
-  specialty?: string;
-  status?: TechnicianUpdateBodyStatus;
-  /** @nullable */
-  avatar_id?: string | null;
-  /** @nullable */
+  name: string;
+  /** @pattern ^\+?[0-9][0-9 .-]{7,18}$ */
+  phone: string;
+  /**
+   * @maxLength 100
+   * @nullable
+   */
+  specialty?: string | null;
+  /**
+   * @maxLength 1000
+   * @nullable
+   */
   notes?: string | null;
 }

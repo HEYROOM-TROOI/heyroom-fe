@@ -2,13 +2,13 @@
 
 export interface IncidentTypeUpdateBody {
   /**
-   * @minLength 1
-   * @maxLength 200
+   * @minLength 2
+   * @maxLength 100
    */
-  name?: string;
+  name: string;
   /**
-   * @minLength 1
-   * @maxLength 200
+   * @maxLength 1000
+   * @nullable
    */
-  description?: string;
+  description?: string | null;
 }

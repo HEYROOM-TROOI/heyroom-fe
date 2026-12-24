@@ -3,29 +3,18 @@
 import { use, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  ArrowLeft,
-  Camera,
-  Check,
-  DoorOpen,
-  Download,
-  ImagePlus,
-  Plus,
-  Trash2,
-  X,
-} from "lucide-react";
-import { uploadMultipleFiles } from "@/api/endpoints/files";
+import { ArrowLeft, Camera, Check, DoorOpen, Download, Plus, Trash2, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FormattedNumberInput } from "@/components/ui/formatted-number-input";
 import { Input } from "@/components/ui/input";
+import { PhotoPicker, Photos } from "@/components/ui/photo-picker";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { Textarea } from "@/components/ui/textarea";
 import { RentalStepper } from "@/components/rentals/RentalStepper";
 import { Link } from "@/i18n/navigation";
 import { bankName, VN_BANKS } from "@/lib/banks";
 import { cn } from "@/lib/utils";
-import { getFileUrl } from "@/lib/utils/file-url";
 import { toast } from "@/lib/utils/toast";
 import { useFormat } from "@/lib/i18n/use-format";
 import type { RentalStepState } from "@/lib/api/rentals";
@@ -272,91 +261,6 @@ function RequestPanel({ row }: { row: CheckoutDetail }) {
           {t("request.withdraw")}
         </Button>
       )}
-    </div>
-  );
-}
-
-function PhotoPicker({
-  value,
-  onChange,
-  label,
-}: {
-  value: string[];
-  onChange: (ids: string[]) => void;
-  label: string;
-}) {
-  const t = useTranslations("contracts.checkout");
-  const [uploading, setUploading] = useState(false);
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      {value.map((fileId) => (
-        <span key={fileId} className="relative">
-          {/* eslint-disable-next-line @next/next/no-img-element -- private file served by our API */}
-          <img
-            src={getFileUrl(fileId)}
-            alt=""
-            className="size-16 rounded-lg border object-cover"
-          />
-          <button
-            type="button"
-            aria-label={t("removePhoto")}
-            onClick={() => onChange(value.filter((id) => id !== fileId))}
-            className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-slate-900 text-white"
-          >
-            <X className="size-3" />
-          </button>
-        </span>
-      ))}
-      <label
-        className={cn(
-          "inline-flex h-16 cursor-pointer items-center gap-2 rounded-lg border border-dashed px-3 text-xs font-medium text-slate-600 hover:border-[#123b70]/50",
-          uploading && "opacity-60",
-        )}
-      >
-        <ImagePlus className="size-4" aria-hidden /> {uploading ? t("uploading") : label}
-        <input
-          type="file"
-          accept="image/*"
-          multiple
-          className="sr-only"
-          disabled={uploading}
-          onChange={async (event) => {
-            const files = [...(event.target.files ?? [])];
-            event.target.value = "";
-            if (!files.length) return;
-            setUploading(true);
-            try {
-              const uploaded = await uploadMultipleFiles({ files, title: label });
-              onChange([
-                ...value,
-                ...((uploaded.data ?? []).map((file) => file.id).filter(Boolean) as string[]),
-              ]);
-            } catch (error) {
-              toast.apiError(error, t("uploadError"));
-            } finally {
-              setUploading(false);
-            }
-          }}
-        />
-      </label>
-    </div>
-  );
-}
-
-function Photos({ ids }: { ids?: string[] }) {
-  if (!ids?.length) return null;
-  return (
-    <div className="mt-2 flex flex-wrap gap-2">
-      {ids.map((fileId) => (
-        <a key={fileId} href={getFileUrl(fileId)} target="_blank" rel="noreferrer">
-          {/* eslint-disable-next-line @next/next/no-img-element -- private file served by our API */}
-          <img
-            src={getFileUrl(fileId)}
-            alt=""
-            className="size-16 rounded-lg border object-cover hover:opacity-90"
-          />
-        </a>
-      ))}
     </div>
   );
 }

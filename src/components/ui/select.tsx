@@ -239,7 +239,9 @@ function Select({
     onValueChangeSync?.(emitted);
   };
 
-  const radixValue = toRadix(value ?? defaultValue);
+  // "" shows the placeholder; an "empty" option only wins when the caller offers one.
+  const current = value ?? defaultValue ?? "";
+  const radixValue = options.some((o) => o.value === current) ? toRadix(current) : current;
   const selectedLabel = options.find((o) => o.value === (value ?? ""))?.label;
 
   return (

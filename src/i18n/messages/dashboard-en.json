@@ -518,7 +518,8 @@
         "notificationsEmpty": "View inbox",
         "repair": "Report a repair",
         "moveOut": "Move out",
-        "moveOutHint": "Give notice, track your refund"
+        "moveOutHint": "Give notice, track your refund",
+        "repairHint": "Tell your landlord what is broken"
       }
     },
     "portfolio": {
@@ -588,9 +589,7 @@
         "outstandingLabel": "Rent outstanding"
       },
       "notAvailable": {
-        "incidentWorkflow": "incident assignment and lifecycle updates",
-        "iotReadings": "direct IoT meter readings",
-        "aiAssistant": "AI assistant"
+        "iotReadings": "direct IoT meter readings"
       },
       "conflictType": {
         "MAINTENANCE_WITH_OCCUPANCY": "This room is under maintenance but still has an active contract or open stay.",

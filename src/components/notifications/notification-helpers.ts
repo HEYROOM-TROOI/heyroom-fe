@@ -6,6 +6,7 @@ export const NOTIFICATION_CATEGORIES = [
   "billing",
   "meter",
   "checkout",
+  "incident",
   "account",
   "platform",
 ] as const;

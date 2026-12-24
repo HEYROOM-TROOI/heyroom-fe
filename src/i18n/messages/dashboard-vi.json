@@ -518,7 +518,8 @@
         "notificationsEmpty": "Xem hộp thư",
         "repair": "Báo sửa chữa",
         "moveOut": "Trả phòng",
-        "moveOutHint": "Báo trả phòng, xem hoàn cọc"
+        "moveOutHint": "Báo trả phòng, xem hoàn cọc",
+        "repairHint": "Phòng có gì hỏng thì báo chủ trọ"
       }
     },
     "portfolio": {
@@ -588,9 +589,7 @@
         "outstandingLabel": "Tiền thuê đang nợ"
       },
       "notAvailable": {
-        "incidentWorkflow": "giao việc và cập nhật vòng đời sự cố",
-        "iotReadings": "số đo công tơ IoT trực tiếp",
-        "aiAssistant": "trợ lý AI"
+        "iotReadings": "số đo công tơ IoT trực tiếp"
       },
       "conflictType": {
         "MAINTENANCE_WITH_OCCUPANCY": "Phòng đang bảo trì nhưng vẫn có hợp đồng hoặc lượt lưu trú đang mở.",

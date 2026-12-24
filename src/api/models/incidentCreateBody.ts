@@ -1,45 +1,22 @@
 /* eslint-disable */
+import type { IncidentCreateBodyOrigin } from './incidentCreateBodyOrigin';
+import type { IncidentPriority } from './incidentPriority';
 
 export interface IncidentCreateBody {
+  origin?: IncidentCreateBodyOrigin;
+  room_id: string;
+  type_id: string;
   /**
-   * @minLength 1
-   * @maxLength 200
+   * @minLength 3
+   * @maxLength 255
    */
   title: string;
   /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  description: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  type_id: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  room_id: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  reporter_id: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
+   * @maxLength 5000
    * @nullable
    */
-  technician_id?: string | null;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  priority?: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  status?: string;
+  description?: string | null;
+  priority?: IncidentPriority;
+  /** @maxItems 6 */
+  photo_ids?: string[];
 }

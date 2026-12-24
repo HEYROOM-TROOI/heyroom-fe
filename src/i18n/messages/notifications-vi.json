@@ -371,7 +371,8 @@
       "meter": "Điện nước",
       "checkout": "Trả phòng & cọc",
       "account": "Tài khoản & bảo mật",
-      "platform": "HeyRoom"
+      "platform": "HeyRoom",
+      "incident": "Sự cố"
     },
     "categoryHint": {
       "rental": "Yêu cầu xem, thuê phòng, hồ sơ thuê, lời mời",
@@ -380,7 +381,8 @@
       "meter": "Nhắc ghi chỉ số, chỉ số người thuê gửi",
       "checkout": "Yêu cầu trả phòng, bảng trừ cọc, hoàn cọc",
       "account": "Luôn bật để bạn biết ngay khi tài khoản có dấu hiệu lạ",
-      "platform": "Gói dịch vụ, tin đăng, thông báo chung"
+      "platform": "Gói dịch vụ, tin đăng, thông báo chung",
+      "incident": "Người thuê báo hỏng, tiến độ sửa, xác nhận đã xong"
     },
     "day": {
       "today": "Hôm nay",

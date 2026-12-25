@@ -16,6 +16,17 @@ import { unavailableFeatureFor } from "@/lib/navigation/unavailable-features";
 import { UnavailableFeaturePage } from "@/components/layout/unavailable-feature-page";
 import { DashboardFooter } from "@/components/layout/dashboard-footer";
 
+const SIDEBAR_COLLAPSED_KEY = "heyroom:sidebar-collapsed";
+
+// Storage can be blocked by the browser: the sidebar then simply starts open.
+function readSidebarCollapsed() {
+  try {
+    return window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 export default function DashboardLayoutClient({
   children,
   requestedWorkspace: requestedWorkspaceFromServer,
@@ -36,6 +47,8 @@ export default function DashboardLayoutClient({
     "checking" | "authenticated" | "unauthenticated"
   >("checking");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  // Safe to read here: nothing renders until the session check has run in the browser.
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(readSidebarCollapsed);
   const [verifiedCapabilities, setVerifiedCapabilities] = useState<UserRole[]>([]);
   const [verifiedRoles, setVerifiedRoles] = useState<UserRole[]>([]);
 
@@ -87,6 +100,16 @@ export default function DashboardLayoutClient({
     router.replace(fallbackPath);
   }, [fallbackPath, router, workspaceForbidden]);
 
+  const toggleSidebar = () => {
+    const next = !sidebarCollapsed;
+    setSidebarCollapsed(next);
+    try {
+      window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, next ? "1" : "0");
+    } catch {
+      // Not remembered for next time, still folds now.
+    }
+  };
+
   if (!isHydrated || sessionState === "checking") return null;
   if (sessionState === "unauthenticated" || workspaceForbidden || !isAuthenticated)
     return null;
@@ -97,9 +120,17 @@ export default function DashboardLayoutClient({
 
   return (
     <div className="fixed inset-0 flex overflow-hidden">
-      <Sidebar mobileOpen={mobileMenuOpen} onMobileClose={() => setMobileMenuOpen(false)} />
+      <Sidebar
+        collapsed={sidebarCollapsed}
+        onToggle={toggleSidebar}
+        mobileOpen={mobileMenuOpen}
+        onMobileClose={() => setMobileMenuOpen(false)}
+      />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <Header onMenuClick={() => setMobileMenuOpen(true)} />
+        <Header
+          onMenuClick={() => setMobileMenuOpen(true)}
+          sidebarCollapsed={sidebarCollapsed}
+        />
         <main
           className={`min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-4 md:p-6 lg:p-8 ${
             requestedWorkspace === "tenant"

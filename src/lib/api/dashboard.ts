@@ -190,6 +190,39 @@ export interface TenantDashboard {
   availability: DashboardPortfolio["availability"];
 }
 
+/** Electricity in kWh, water in m³. DEVICE: live from the room's meter device; READING: approved monthly readings. */
+export interface TenantMeter {
+  source: "DEVICE" | "READING" | "NONE";
+  period: string | null;
+  meter_value: number | null;
+  used: number | null;
+  unit_price: number | null;
+  estimated_cost: number | null;
+  online: boolean | null;
+  last_seen_at: string | null;
+  power_w: number | null;
+  daily: { date: string; used: number }[];
+  months: { period: string; used: number | null }[];
+}
+
+export interface TenantUsageRoom {
+  contract_id: string;
+  room_id: string;
+  room_name: string;
+  property_name: string;
+  electricity: TenantMeter;
+  water: TenantMeter;
+  water_mode: "METER" | "PER_PERSON";
+  water_price_per_person: number | null;
+}
+
+export interface TenantUsage {
+  generated_at: string;
+  as_of: string;
+  period: string;
+  rooms: TenantUsageRoom[];
+}
+
 export interface TenantBill {
   id: string;
   bill_code: string;
@@ -240,4 +273,8 @@ export function getAdminDashboard(params: { period?: string }) {
 
 export function getTenantDashboard() {
   return getData<TenantDashboard>("/api/v1/dashboard/tenant");
+}
+
+export function getTenantUsage() {
+  return getData<TenantUsage>("/api/v1/dashboard/tenant-usage");
 }

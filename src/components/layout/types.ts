@@ -15,4 +15,4 @@ export type NavGroup = {
   children: NavLeaf[];
   activePrefixes?: string[];
 };
-export type NavItem = NavLeaf | NavGroup | { type: "separator"; label: string };
+export type NavItem = NavLeaf | NavGroup;

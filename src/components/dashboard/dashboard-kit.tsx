@@ -127,7 +127,7 @@ const SUB_TONE = {
   success: "text-emerald-600",
 } as const;
 
-const cardClass =
+export const cardClass =
   "rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,.04)]";
 
 export function KpiCard({

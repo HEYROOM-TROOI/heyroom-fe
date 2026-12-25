@@ -146,14 +146,17 @@ export default function CheckoutDetailPage({ params }: { params: Promise<{ id: s
         </div>
       ) : (
         <>
-          <RentalStepper<StepKey>
-            steps={steps}
-            selected={selected}
-            onSelect={setPicked}
-            label={(key) => t(`steps.${key}`)}
-          />
+          <div data-rumi="checkout-steps">
+            <RentalStepper<StepKey>
+              steps={steps}
+              selected={selected}
+              onSelect={setPicked}
+              label={(key) => t(`steps.${key}`)}
+            />
+          </div>
           <section
             key={selected}
+            data-rumi="checkout-now"
             className="animate-in fade-in slide-in-from-bottom-2 rounded-2xl border bg-white p-5 shadow-sm duration-300 motion-reduce:animate-none sm:p-7"
           >
             {selected === "REQUEST" && <RequestPanel row={row} />}

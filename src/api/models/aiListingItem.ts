@@ -1,7 +1,7 @@
 /* eslint-disable */
-import type { AiToolResultDisplayItemsItemAreaRange } from './aiToolResultDisplayItemsItemAreaRange';
+import type { AiListingItemAreaRange } from './aiListingItemAreaRange';
 
-export type AiToolResultDisplayItemsItem = {
+export interface AiListingItem {
   slug: string;
   title: string;
   address: string;
@@ -16,7 +16,7 @@ export type AiToolResultDisplayItemsItem = {
    */
   max_rent: number | null;
   /** @nullable */
-  area_range: AiToolResultDisplayItemsItemAreaRange;
+  area_range: AiListingItemAreaRange;
   /** @minimum 0 */
   vacant_room_count: number;
-};
+}

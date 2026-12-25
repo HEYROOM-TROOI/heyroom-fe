@@ -8,26 +8,35 @@
     "browse": "Browse vacant rooms"
   },
   "degraded": "Assistant temporarily unavailable",
-  "greeting": "Hi! I'm HeyRoom's AI assistant. I can answer your questions and help you manage smarter.",
-  "welcome": { "named": "Hi {name} 👋", "guest": "Hi there 👋", "try": "Try asking Rumi" },
+  "greeting": "I am Rumi, HeyRoom’s AI assistant. I help you find a room, rent it, and look after the room you live in.",
+  "welcome": {
+    "named": "Hi {name} 👋",
+    "guest": "Hi there 👋",
+    "try": "Try asking Rumi"
+  },
   "suggestion0": "Find a room in Bien Hoa under 3 million",
   "suggestion1": "Rental rooms in Di An from 20m2",
   "suggestion2": "Dorms in Thu Duc",
-  "suggestion3": "Whole-house rentals in Dong Nai",
+  "suggestion3": "I want to rent out rooms on HeyRoom",
+  "suggestion4": "How do I start renting a room?",
+  "home0": "How much do I still have to pay this month?",
+  "home1": "How do I send my meter readings?",
+  "home2": "Something in my room is broken",
+  "home3": "I want to move out and get my deposit back",
   "newConversation": "New conversation",
   "messagesAria": "Conversation messages",
   "inputAria": "Message content",
-  "inputPlaceholder": "Ask about vacant rooms…",
+  "inputPlaceholder": "Ask about finding or renting a room, bills…",
   "send": "Send",
   "cancel": "Cancel",
   "stage": {
     "received": "Receiving…",
     "thinking": "Thinking…",
-    "toolRunning": "Searching rooms…",
+    "toolRunning": "Looking it up…",
     "answering": "Writing the reply…"
   },
   "refusal": {
-    "OUT_OF_SCOPE": "I can only help with finding vacant rooms.",
+    "OUT_OF_SCOPE": "I can only help with finding and renting a room.",
     "NO_DATA": "No matching rooms yet. Try widening your criteria, or browse all vacant rooms.",
     "NOT_PERMITTED": "That request is beyond what the assistant may access.",
     "NEEDS_CLARIFICATION": "Tell me a location, budget, or area you would like."
@@ -35,13 +44,353 @@
   "card": {
     "vacant": "{count} vacant rooms",
     "rentContact": "Contact",
-    "view": "View listing"
+    "view": "View listing",
+    "choose": "Choose this room",
+    "chosen": "Chosen"
   },
   "fab": {
-    "open": "Open the find-room assistant",
+    "open": "Open Rumi, the assistant",
     "close": "Close assistant",
-    "panelAria": "Find-room assistant panel",
+    "panelAria": "Chat with Rumi",
     "fullScreen": "Open full screen"
+  },
+  "context": {
+    "step": "Current step: {step}",
+    "yourTurn": "Your turn",
+    "landlordTurn": "Waiting for the landlord",
+    "open": "View the rental",
+    "inArea": "I want to find a room in {area}"
+  },
+  "bills": {
+    "monthly": "Bill for {period}",
+    "moveIn": "Move-in payment",
+    "due": "Due {date}",
+    "overdue": "Overdue since {date}",
+    "waiting": "{amount} reported, waiting for the landlord to confirm",
+    "open": "View bill"
+  },
+  "guide": {
+    "aria": "Guide by Rumi",
+    "start": "Rumi, show me on the page",
+    "stepOf": "Step {step}/{total}",
+    "finished": "All done!",
+    "next": "Next",
+    "understood": "Got it",
+    "showAgain": "Show me again",
+    "nextLegal": "Fill in legal details",
+    "noNeed": "Stop the guide",
+    "waiting": "Please sign in or create an account. I will carry on from the same place right after.",
+    "lost": "The place I wanted to show is not open on this page. Please ask me again in the chat.",
+    "title": {
+      "rent_room": "How to send a rental request",
+      "book_viewing": "How to book a viewing",
+      "legal_info": "How to fill in your legal details",
+      "track_request": "See how your request is going",
+      "sign_contract": "How to sign the contract",
+      "pay_move_in": "How to pay before moving in",
+      "create_account": "How to create an account",
+      "reset_password": "How to reset your password",
+      "pay_bill": "How to pay a bill",
+      "send_meter": "How to send meter readings",
+      "report_incident": "How to report a problem in your room",
+      "move_out": "How to move out and get the deposit back",
+      "become_owner": "Register to rent out rooms on HeyRoom",
+      "add_property": "Steps to add a property",
+      "add_room": "Steps to add a room",
+      "post_listing": "Steps to post a listing",
+      "handle_request": "Steps to handle a rental request",
+      "remind_payment": "See who has not paid and remind them"
+    },
+    "steps": {
+      "listing-card": {
+        "name": "Choose a room",
+        "say": "Press a room you like to open it. Use the search box and filters to narrow by area or price."
+      },
+      "inquiry-type": {
+        "name": "Rent now or see it first",
+        "say": "Choose to rent the room right away, or to book a viewing first."
+      },
+      "inquiry-room": {
+        "name": "Choose the room",
+        "say": "Pick the room you want here. The move-in date and number of people above can stay empty."
+      },
+      "inquiry-viewing": {
+        "name": "Choose “Schedule a viewing”",
+        "say": "Press here to choose a viewing."
+      },
+      "inquiry-time": {
+        "name": "Pick a date and time",
+        "say": "Pick when you want to see the room, at least 1 hour from now."
+      },
+      "inquiry-contact": {
+        "name": "Enter your contact details",
+        "say": "Enter your name, phone number and email so the landlord can reply."
+      },
+      "inquiry-submit": {
+        "name": "Send it to the landlord",
+        "say": "Check everything, then press this button. If you are not signed in, you will be asked to first. What you typed is kept."
+      },
+      "inquiry-done": {
+        "name": "Request sent",
+        "say": "The landlord has your request. HeyRoom will tell you when there is a reply."
+      },
+      "legal-scan": {
+        "name": "Scan the QR code on your ID",
+        "say": "Scanning the QR code on your ID card is fastest: the form fills itself. If it does not work, press “Next” to type it in."
+      },
+      "legal-fields": {
+        "name": "Check your details",
+        "say": "Check the fields below and correct anything missing or different from your ID card."
+      },
+      "legal-signature": {
+        "name": "Draw your signature",
+        "say": "Draw your signature in this box. It is used to sign the contract on the web."
+      },
+      "legal-save": {
+        "name": "Save",
+        "say": "When everything is ready, press this button to save."
+      },
+      "rental-open": {
+        "name": "Open your request",
+        "say": "Press here to open your rental request."
+      },
+      "rental-steps": {
+        "name": "See the current step",
+        "say": "This row is the whole process. Finished steps are marked."
+      },
+      "rental-now": {
+        "name": "See what to do now",
+        "say": "This tells you what to do next, or that you are waiting for the landlord."
+      },
+      "sign-read": {
+        "name": "Read the contract carefully",
+        "say": "Scroll down and read all of it, above all the rent, the deposit and the start date. At the end I will show you where to sign."
+      },
+      "sign-now": {
+        "name": "Sign the contract",
+        "say": "If you agree with everything, press this button to sign. If you have questions, message the landlord first."
+      },
+      "pay-amount": {
+        "name": "Check the amount",
+        "say": "This is what you pay before moving in. Check that it matches the contract."
+      },
+      "pay-qr": {
+        "name": "Scan the code to transfer",
+        "say": "Open your bank app and scan this code; on a phone, download the QR code and pick the picture in the app. Check the recipient’s name and keep the transfer note as it is."
+      },
+      "pay-report": {
+        "name": "Report the transfer",
+        "say": "After the transfer, press this button so the landlord can confirm it."
+      },
+      "register-name": {
+        "name": "Enter your name",
+        "say": "Enter your last name and first name."
+      },
+      "register-email": {
+        "name": "Enter your email and phone number",
+        "say": "Use an email you can open: the verification code is sent there. The phone number goes below."
+      },
+      "register-password": {
+        "name": "Set a password",
+        "say": "Set a password and type it again."
+      },
+      "register-submit": {
+        "name": "Create the account",
+        "say": "Press this button to create your account."
+      },
+      "verify-code": {
+        "name": "Enter the code",
+        "say": "Find the 6-digit code in your email and enter it here. Check the spam folder if you do not see it."
+      },
+      "forgot-email": {
+        "name": "Enter your email",
+        "say": "Enter the email you signed up with, then press the button right below to get a code."
+      },
+      "forgot-code": {
+        "name": "Enter the code from the email",
+        "say": "Enter the 6-digit code here, then set a new password in the two fields below."
+      },
+      "forgot-save": {
+        "name": "Change the password",
+        "say": "Press this button to finish, then sign in with the new password."
+      },
+      "bill-amount": {
+        "name": "Check what is left to pay",
+        "say": "This is what is left to pay. Each item, such as electricity, water and services, is in the bill’s table; if something looks wrong, ask the landlord before you transfer."
+      },
+      "bill-qr": {
+        "name": "Scan the code to transfer",
+        "say": "Open your bank app and scan this code; on a phone, take a screenshot and pick it in the app. Check the recipient’s name and keep the transfer note as it is."
+      },
+      "bill-report": {
+        "name": "Say you have transferred",
+        "say": "Once you have transferred, press this button so the landlord can confirm. Do not press it before that."
+      },
+      "meter-value": {
+        "name": "Enter the number on the meter",
+        "say": "Look at the meter in your room and type the number it shows here."
+      },
+      "meter-photo": {
+        "name": "Take a photo of the meter",
+        "say": "Press here to photograph the meter, with the number easy to read. You cannot send without a photo."
+      },
+      "meter-send": {
+        "name": "Press send",
+        "say": "With both the number and the photo in place, press this button. If there is a water reading too, do the same there."
+      },
+      "incident-new": {
+        "name": "Press report a problem",
+        "say": "Press here to report something broken in your room."
+      },
+      "incident-type": {
+        "name": "Choose the kind of problem",
+        "say": "Choose the closest kind, such as electricity, water or a lock."
+      },
+      "incident-details": {
+        "name": "Say what is broken, add photos",
+        "say": "Write briefly what is broken and where. Photos below help the landlord, but you can leave them out."
+      },
+      "incident-send": {
+        "name": "Send it to the landlord",
+        "say": "Press this button and the landlord gets it right away. For something dangerous, such as a short circuit, phone the landlord at once."
+      },
+      "checkout-start": {
+        "name": "Press announce move-out",
+        "say": "Press here to tell the landlord you are going to leave the room."
+      },
+      "checkout-date": {
+        "name": "Choose the move-out date",
+        "say": "Choose the day you will leave. Give at least 30 days’ notice; leaving before the contract ends with less notice can cost you the deposit."
+      },
+      "checkout-send": {
+        "name": "Send it to the landlord",
+        "say": "Check the date, then press send. You can still withdraw it until the landlord answers."
+      },
+      "checkout-steps": {
+        "name": "See which step you are on",
+        "say": "This is the whole process: the landlord accepts, you hand over the room, deductions if any, then the deposit is returned."
+      },
+      "checkout-now": {
+        "name": "See what to do",
+        "say": "This tells you what to do next. When the list of deductions arrives, answer within 3 days: no answer counts as agreeing."
+      },
+      "apply-legal": {
+        "name": "Fill in your legal details",
+        "say": "Press here to fill in your ID details and signature for the agreement. Once saved, you come back here."
+      },
+      "apply-plan": {
+        "name": "Choose a plan by number of rooms",
+        "say": "Choose the plan that fits the rooms you have. With only a few rooms the free plan is enough, and you can upgrade it any time."
+      },
+      "apply-phone": {
+        "name": "Enter your phone number",
+        "say": "Enter a phone number so HeyRoom can reach you when needed. The other fields can stay empty."
+      },
+      "apply-save": {
+        "name": "Save the plan",
+        "say": "Press this button to go on to the agreement. Nothing to pay at this step."
+      },
+      "apply-sign": {
+        "name": "Read and sign the service agreement",
+        "say": "Read the agreement above, the fee and the period first of all. If you agree, press this button to sign. If anything is unclear, message HeyRoom support first."
+      },
+      "apply-pay": {
+        "name": "Pay the plan's fee (not for the free plan)",
+        "say": "Scan the code with your banking app and keep the transfer note as it is. The page notices the money by itself. The free plan has no such step."
+      },
+      "apply-review": {
+        "name": "Wait for HeyRoom to approve",
+        "say": "Your part is done. HeyRoom checks your file and signs, then lets you know right away."
+      },
+      "property-model": {
+        "name": "Choose the kind of house",
+        "say": "Press the box that looks like your place."
+      },
+      "property-name": {
+        "name": "Name the property",
+        "say": "Give it a name that is easy to remember, such as “Mrs Ba's house”."
+      },
+      "property-address": {
+        "name": "Enter the address",
+        "say": "Type the address and pick it from the list. The province, ward and map position are filled in for you. You need the position to post a listing later."
+      },
+      "property-rooms": {
+        "name": "Enter the rooms and the rent",
+        "say": "Enter the number of rooms, their size and the usual rent. Rooms with another price can be changed later."
+      },
+      "property-save": {
+        "name": "Press create",
+        "say": "When everything looks right, press this button. The property and its rooms are created together."
+      },
+      "room-place": {
+        "name": "Choose the property",
+        "say": "Choose the property this room is in."
+      },
+      "room-name": {
+        "name": "Name the room",
+        "say": "Enter the room's name, such as “Room 5”."
+      },
+      "room-rent": {
+        "name": "Enter the rent",
+        "say": "Enter the rent for one month, with all the zeros. The box next to it is how many people can live there."
+      },
+      "room-visibility": {
+        "name": "Choose whether it shows in listings",
+        "say": "To let people looking for a room see this one, choose “Public”. Otherwise leave it “Private”."
+      },
+      "room-save": {
+        "name": "Press create room",
+        "say": "Press this button and you are done."
+      },
+      "listing-place": {
+        "name": "Choose the property to post",
+        "say": "Choose the property that has a vacant room."
+      },
+      "listing-title": {
+        "name": "Write a title",
+        "say": "Keep it short, such as “Room near Di An market, with a loft”."
+      },
+      "listing-description": {
+        "name": "Write a description",
+        "say": "Tell people about the room: what is in it, how electricity and water are charged, and the house hours. Write as you would say it."
+      },
+      "listing-contact": {
+        "name": "Check the phone number",
+        "say": "Press “Fill contact from account” here to fill in your own phone number and email."
+      },
+      "listing-publish": {
+        "name": "Press publish",
+        "say": "The search details can stay empty. Press this button and people see the listing right away. Not ready yet? Save it as a draft."
+      },
+      "request-open": {
+        "name": "Open the request",
+        "say": "Press here to open the request."
+      },
+      "request-now": {
+        "name": "See what to do",
+        "say": "What to do now is in this box. Once it is done, the page moves on to the next thing."
+      },
+      "request-accept": {
+        "name": "Answer the request",
+        "say": "To accept, press this button. To decline, write the reason in the box above, then press the decline button next to it."
+      },
+      "unpaid-total": {
+        "name": "See how much is missing",
+        "say": "This is all the rent not received yet. The overdue box is the part that is late."
+      },
+      "unpaid-room": {
+        "name": "See which rooms have not paid",
+        "say": "Each line is one room: the tenant, the amount and the due date. Press the phone number to call."
+      },
+      "unpaid-confirm": {
+        "name": "Confirm money received",
+        "say": "This room says the money was sent. Check your bank account, and press here to confirm once it is there."
+      },
+      "unpaid-remind": {
+        "name": "Remind the tenant",
+        "say": "To remind the tenant, press this button and HeyRoom sends a notice. You do not have to: the site also reminds them near the due date."
+      }
+    }
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -113,5 +462,29 @@
     "colTokens": "Tokens",
     "emptyUsage": "No usage in the last 7 days.",
     "saveOverride": "Save"
+  },
+  "greetingOwner": "I'm Rumi, HeyRoom's AI assistant. I show you step by step how to post a listing, answer requests and see who has not paid.",
+  "inputPlaceholderOwner": "Ask about tenants, rent, listings…",
+  "owner0": "Someone sent a request, what do I do next?",
+  "owner1": "Who has not paid this month?",
+  "owner2": "I want to post a listing",
+  "owner3": "How do I add a new room?",
+  "business": {
+    "wants": {
+      "RENT": "Wants to rent",
+      "VIEWING": "Wants to see the room"
+    },
+    "sent": "Sent on {date}",
+    "step": "Step: {step}",
+    "yourTurn": "Your turn",
+    "tenantTurn": "Waiting for the tenant",
+    "allRequests": "See all {count} requests",
+    "total": "{amount} missing",
+    "bills": "{count, plural, one {# bill} other {# bills}} not fully paid",
+    "monthly": "Month {period}",
+    "due": "Due {date}",
+    "late": "{days, plural, one {# day} other {# days}} late",
+    "reported": "Says {amount} was sent, waiting for you to confirm",
+    "allUnpaid": "See all {count} bills"
   }
 }

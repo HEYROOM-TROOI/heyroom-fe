@@ -85,7 +85,10 @@ export function ListingCreateForm() {
           <CardTitle>{t("form.infoTitle")}</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <label className="block text-sm font-medium text-slate-700 sm:col-span-2">
+          <label
+            data-rumi="listing-place"
+            className="block text-sm font-medium text-slate-700 sm:col-span-2"
+          >
             {t("form.propertyLabel")} <span className="text-rose-600">*</span>
             <select
               value={form.property_id}
@@ -103,7 +106,7 @@ export function ListingCreateForm() {
               ))}
             </select>
           </label>
-          <div className="sm:col-span-2">
+          <div data-rumi="listing-title" className="sm:col-span-2">
             <Input
               label={t("form.titleLabel")}
               placeholder={t("form.titlePlaceholder")}
@@ -115,7 +118,7 @@ export function ListingCreateForm() {
               }
             />
           </div>
-          <div className="sm:col-span-2">
+          <div data-rumi="listing-description" className="sm:col-span-2">
             <Textarea
               label={t("form.descriptionLabel")}
               placeholder={t("form.descriptionPlaceholder")}
@@ -143,7 +146,10 @@ export function ListingCreateForm() {
           <CardTitle>{t("form.contactTitle")}</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 sm:col-span-2">
+          <div
+            data-rumi="listing-contact"
+            className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 sm:col-span-2"
+          >
             <p className="text-xs font-medium text-slate-500">{t("form.ownerNameLabel")}</p>
             <p className="mt-1 font-semibold text-slate-900">
               {user?.fullName || t("form.ownerNameMissing")}
@@ -261,6 +267,7 @@ export function ListingCreateForm() {
         </Button>
         <Button
           type="button"
+          data-rumi="listing-publish"
           loading={createListing.isPending}
           onClick={() => void save("PUBLISHED")}
         >

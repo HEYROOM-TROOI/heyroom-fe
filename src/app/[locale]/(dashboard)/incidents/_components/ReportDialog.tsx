@@ -81,7 +81,12 @@ export function ReportDialog({ owner, onClose }: { owner: boolean; onClose: () =
           <Button variant="outline" onClick={onClose}>
             {t("cancel")}
           </Button>
-          <Button loading={create.isPending} disabled={!room || !type} onClick={submit}>
+          <Button
+            data-rumi="incident-send"
+            loading={create.isPending}
+            disabled={!room || !type}
+            onClick={submit}
+          >
             {t(owner ? "save" : "send")}
           </Button>
         </>
@@ -110,14 +115,19 @@ export function ReportDialog({ owner, onClose }: { owner: boolean; onClose: () =
               {t("room")}: <strong>{room.name}</strong> · {room.property_name}
             </p>
           ) : null}
-          <Select
-            label={t("type")}
-            options={typeRows.map((row) => ({ value: row.id, label: row.name }))}
-            value={typeId}
-            onValueChange={setTypeId}
-            placeholder={t("typePlaceholder")}
-          />
-          <label className="block space-y-1.5 text-sm font-medium text-slate-700">
+          <div data-rumi="incident-type">
+            <Select
+              label={t("type")}
+              options={typeRows.map((row) => ({ value: row.id, label: row.name }))}
+              value={typeId}
+              onValueChange={setTypeId}
+              placeholder={t("typePlaceholder")}
+            />
+          </div>
+          <label
+            data-rumi="incident-details"
+            className="block space-y-1.5 text-sm font-medium text-slate-700"
+          >
             {t("details")}
             <Textarea
               rows={3}

@@ -167,7 +167,7 @@ export default function RegisterPage() {
           </h1>
           <p className="mt-3 text-base text-slate-600">{t("subtitle")}</p>
           <form onSubmit={handleSubmit(onSubmit)} className="mt-9 space-y-5" noValidate>
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div data-rumi="register-name" className="grid gap-5 sm:grid-cols-2">
               <Input
                 label={t("lastNameLabel")}
                 autoComplete="family-name"
@@ -185,6 +185,7 @@ export default function RegisterPage() {
               />
             </div>
             <Input
+              data-rumi="register-email"
               label={t("emailLabel")}
               type="email"
               autoComplete="email"
@@ -202,7 +203,7 @@ export default function RegisterPage() {
               leftElement={<Phone className="size-4" />}
               {...register("phone")}
             />
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div data-rumi="register-password" className="grid gap-5 sm:grid-cols-2">
               <Input
                 label={t("passwordLabel")}
                 type="password"
@@ -231,6 +232,7 @@ export default function RegisterPage() {
             )}
             <Button
               type="submit"
+              data-rumi="register-submit"
               loading={isSubmitting}
               size="lg"
               className="h-12 w-full rounded-full bg-[#123b70] hover:bg-[#0d2f5b]"

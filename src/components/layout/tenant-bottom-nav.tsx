@@ -46,6 +46,7 @@ export function TenantBottomNav() {
 
   return (
     <nav
+      data-bottom-bar
       aria-label={t("ariaLabel")}
       className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white lg:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}

@@ -2,12 +2,18 @@
 
 import {
   ArrowUpRight,
+  DoorOpen,
+  Gauge,
   GraduationCap,
   House,
+  Inbox,
+  Megaphone,
   MessageSquarePlus,
+  Route,
   Ruler,
   SendHorizonal,
   Wallet,
+  Wrench,
   type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
@@ -26,6 +32,7 @@ import {
   useAiConversationMessages,
   useAiConversations,
 } from "@/lib/api/assistant";
+import { cn } from "@/lib/utils";
 import { MessageItem, type UiMessage, type RefusalCode } from "./MessageItem";
 
 const PENDING_KEY = "heyroom.assistant.pending";
@@ -73,8 +80,29 @@ function toUi(message: AiHistoryMessage): UiMessage {
   };
 }
 
-/** One icon per starter question (suggestion0..3: budget, size, dorm, whole house). */
-const SUGGESTION_ICONS: LucideIcon[] = [Wallet, Ruler, GraduationCap, House];
+/** Starter questions, "how do I start renting?" first (RUMI-GUIDE 2026-12-25). */
+const STARTERS: { key: string; Icon: LucideIcon }[] = [
+  { key: "suggestion4", Icon: Route },
+  { key: "suggestion0", Icon: Wallet },
+  { key: "suggestion1", Icon: Ruler },
+  { key: "suggestion2", Icon: GraduationCap },
+  { key: "suggestion3", Icon: House },
+];
+/** Asked from the tenant's own pages: about the room they live in, not about finding one. */
+const HOME_STARTERS: typeof STARTERS = [
+  { key: "home0", Icon: Wallet },
+  { key: "home1", Icon: Gauge },
+  { key: "home2", Icon: Wrench },
+  { key: "home3", Icon: DoorOpen },
+];
+
+/** Asked from the landlord's own pages (RUMI-GUIDE phase 3). */
+const OWNER_STARTERS: typeof STARTERS = [
+  { key: "owner0", Icon: Inbox },
+  { key: "owner1", Icon: Wallet },
+  { key: "owner2", Icon: Megaphone },
+  { key: "owner3", Icon: DoorOpen },
+];
 
 /**
  * `blocked`: the admin set this account's AI limit to 0 (AI-QUOTA) — input stays locked.
@@ -87,14 +115,23 @@ export function AssistantChat({
   firstName,
   emptyExtra,
   footer,
+  workspace = null,
 }: {
   blocked?: boolean;
+  /** The workspace it was opened from; elsewhere it is about finding a room. */
+  workspace?: "tenant" | "owner" | null;
   variant?: "page" | "panel";
   firstName?: string;
   emptyExtra?: ReactNode;
   footer?: ReactNode;
 } = {}) {
   const panel = variant === "panel";
+  const forOwner = workspace === "owner";
+  const starters = forOwner
+    ? OWNER_STARTERS
+    : workspace === "tenant"
+      ? HOME_STARTERS
+      : STARTERS;
   const t = useTranslations("assistant");
   const queryClient = useQueryClient();
   const [pending, setPending] = useState<PendingRef | null>(() => readPending());
@@ -130,6 +167,7 @@ export function AssistantChat({
   );
   const fetchedMessages = (messagesQuery.data?.data?.rows ?? []).map(toUi);
   const messages = [...fetchedMessages, ...optimistic];
+  const answered = messages.length > 1 && messages.at(-1)?.role === "ASSISTANT";
 
   const stopPolling = useCallback(() => {
     pollRef.current?.();
@@ -239,14 +277,19 @@ export function AssistantChat({
         invalidateAll();
       } else if (code === "FORBIDDEN") setNotice({ key: "errors.forbidden" });
       else if (code === "NOT_FOUND") {
+        // Without freshStart the chat falls back to the cached latest conversation, the one that is gone.
         setConversationId(null);
+        setFreshStart(true);
         setOptimistic([]);
+        void queryClient.invalidateQueries({
+          queryKey: assistantKeys.conversations(CURRENT_CONVERSATION_PARAMS),
+        });
         setNotice({ key: "errors.notFound" });
       } else if (code === "CANCELLED") setNotice({ key: "errors.cancelled" });
       else if (retryable) setNotice({ key: "errors.upstream", retryText: text });
       else setNotice({ key: "errors.generic" });
     },
-    [clearPending, invalidateAll],
+    [clearPending, invalidateAll, queryClient],
   );
 
   const send = useCallback(
@@ -381,8 +424,14 @@ export function AssistantChat({
   }, []);
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
-  }, [messages.length, stage]);
+    const log = scrollRef.current;
+    if (!log) return;
+    // An answer with cards can be taller than the panel: start reading at the question, not at the last card.
+    const question = answered ? (log.children[messages.length - 2] as HTMLElement) : null;
+    log.scrollTo({
+      top: question ? question.offsetTop - log.offsetTop - 12 : log.scrollHeight,
+    });
+  }, [messages.length, answered, stage]);
 
   // The textarea is disabled while a request runs, so focus can only return once it settles.
   useEffect(() => {
@@ -399,7 +448,12 @@ export function AssistantChat({
     }
     setDeleting(true);
     try {
-      await deleteAssistantConversation(activeConversationId);
+      await deleteAssistantConversation(activeConversationId).catch(
+        (error: { status?: number }) => {
+          // 401/404: the guest cookie expired or the conversation is already gone, so there is nothing left to delete.
+          if (error?.status !== 401 && error?.status !== 404) throw error;
+        },
+      );
       setConversationId(null);
       setFreshStart(true);
       setOptimistic([]);
@@ -446,17 +500,22 @@ export function AssistantChat({
                 <p className="text-base font-semibold text-slate-900">
                   {firstName ? t("welcome.named", { name: firstName }) : t("welcome.guest")}
                 </p>
-                <p className="mt-0.5 text-[13px] leading-snug text-slate-600">
-                  {t("greeting")}
+                <p
+                  className={cn(
+                    "mt-0.5 leading-snug text-slate-600",
+                    forOwner ? "text-[15px]" : "text-[13px]",
+                  )}
+                >
+                  {t(forOwner ? "greetingOwner" : "greeting")}
                 </p>
               </div>
             </div>
             <p className="px-1 pt-1 text-xs font-medium text-slate-400">{t("welcome.try")}</p>
             {/* Soft prompts, one per line, fading in top to bottom: hints, not boxes (PO 2026-12-20). */}
             <ul className="-mx-1 -mt-1">
-              {SUGGESTION_ICONS.map((Icon, index) => (
+              {starters.map(({ key, Icon }, index) => (
                 <li
-                  key={index}
+                  key={key}
                   className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 fill-mode-both"
                   style={{
                     animationDelay: `${150 + index * 120}ms`,
@@ -466,16 +525,21 @@ export function AssistantChat({
                   <button
                     type="button"
                     onClick={() => {
-                      setDraft(t(`suggestion${index}`));
+                      setDraft(t(key));
                       inputRef.current?.focus();
                     }}
-                    className="group flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left text-sm text-slate-400 transition hover:bg-[#f7f3ec] hover:text-slate-800 focus-visible:bg-[#f7f3ec] focus-visible:text-slate-800 focus-visible:outline-none"
+                    className={cn(
+                      "group flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left transition hover:bg-[#f7f3ec] hover:text-slate-800 focus-visible:bg-[#f7f3ec] focus-visible:text-slate-800 focus-visible:outline-none",
+                      forOwner
+                        ? "min-h-11 text-base text-slate-700"
+                        : "text-sm text-slate-400",
+                    )}
                   >
                     <Icon
                       className="size-4 shrink-0 text-slate-300 transition group-hover:text-[#b85e15] group-focus-visible:text-[#b85e15]"
                       aria-hidden
                     />
-                    <span className="min-w-0 flex-1">{t(`suggestion${index}`)}</span>
+                    <span className="min-w-0 flex-1">{t(key)}</span>
                     <ArrowUpRight
                       className="size-3.5 shrink-0 text-[#123b70] opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100"
                       aria-hidden
@@ -493,24 +557,33 @@ export function AssistantChat({
               message={{ id: "greeting", role: "ASSISTANT", content: t("greeting") }}
             />
             <div className="flex flex-wrap gap-2 pl-1">
-              {[0, 1, 2, 3].map((index) => (
+              {starters.map(({ key }) => (
                 <button
-                  key={index}
+                  key={key}
                   type="button"
                   onClick={() => {
-                    setDraft(t(`suggestion${index}`));
+                    setDraft(t(key));
                     inputRef.current?.focus();
                   }}
                   className="min-h-11 rounded-full border border-[#e8e2d8] bg-[#fffefa] px-4 text-sm text-slate-700 transition hover:border-[#123b70] hover:text-[#123b70] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
                 >
-                  {t(`suggestion${index}`)}
+                  {t(key)}
                 </button>
               ))}
             </div>
           </div>
         )}
-        {messages.map((message) => (
-          <MessageItem key={message.id} message={message} />
+        {messages.map((message, index) => (
+          <MessageItem
+            key={message.id}
+            message={message}
+            large={forOwner}
+            onAsk={
+              index === messages.length - 1 && !pending && !blocked
+                ? (text) => void send(text)
+                : undefined
+            }
+          />
         ))}
         {pending && (
           <div className="flex items-center gap-3 text-sm text-slate-500" aria-live="polite">
@@ -585,7 +658,7 @@ export function AssistantChat({
               ref={inputRef}
               value={draft}
               aria-label={t("inputAria")}
-              placeholder={t("inputPlaceholder")}
+              placeholder={t(forOwner ? "inputPlaceholderOwner" : "inputPlaceholder")}
               rows={1}
               maxLength={MAX_MESSAGE_LENGTH}
               disabled={!!pending || blocked}
@@ -618,7 +691,7 @@ export function AssistantChat({
               ref={inputRef}
               value={draft}
               aria-label={t("inputAria")}
-              placeholder={t("inputPlaceholder")}
+              placeholder={t(forOwner ? "inputPlaceholderOwner" : "inputPlaceholder")}
               rows={2}
               maxLength={MAX_MESSAGE_LENGTH}
               disabled={!!pending || blocked}

@@ -3,7 +3,7 @@
 /**
  * @nullable
  */
-export type AiToolResultDisplayItemsItemAreaRange = {
+export type AiListingItemAreaRange = {
   /** @minimum 0 */
   min: number;
   /** @minimum 0 */

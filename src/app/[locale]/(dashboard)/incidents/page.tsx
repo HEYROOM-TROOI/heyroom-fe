@@ -31,7 +31,12 @@ export default function IncidentsPage() {
         description={role === "admin" ? tTicket("descriptionAdmin") : t(`description.${role}`)}
         actions={
           role === "owner" || role === "tenant" ? (
-            <Button size="lg" leftIcon={<Plus />} onClick={() => setCreating(true)}>
+            <Button
+              data-rumi="incident-new"
+              size="lg"
+              leftIcon={<Plus />}
+              onClick={() => setCreating(true)}
+            >
               {tickets ? tTicket("create") : t(`create.${role}`)}
             </Button>
           ) : undefined

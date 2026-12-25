@@ -33,7 +33,7 @@ const DialogContent = React.forwardRef<
     title?: string;
     description?: string;
   }
->(({ className, children, title, description, ...props }, ref) => (
+>(({ className, children, title, description, onInteractOutside, ...props }, ref) => (
   <DialogPortal>
     <DialogOverlay />
     <DialogPrimitive.Content
@@ -47,6 +47,12 @@ const DialogContent = React.forwardRef<
         "focus:outline-none",
         className,
       )}
+      onInteractOutside={(event) => {
+        // Rumi's live guide stands on top of the dialog and talks about it: pressing "Next" must not close it.
+        if ((event.target as Element | null)?.closest?.("[data-rumi-layer]"))
+          event.preventDefault();
+        onInteractOutside?.(event);
+      }}
       {...props}
     >
       {/* Header */}

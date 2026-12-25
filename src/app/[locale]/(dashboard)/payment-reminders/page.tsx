@@ -52,7 +52,7 @@ export default function PaymentRemindersPage() {
     <div className="flex flex-col gap-6">
       <PageHeader title={t("title")} description={t("description")} />
       {data ? (
-        <dl className="grid gap-4 sm:grid-cols-2">
+        <dl data-rumi="unpaid-total" className="grid gap-4 sm:grid-cols-2">
           <Total
             label={t("unpaid", { count: data.summary.count })}
             value={fmt.vnd(data.summary.total)}
@@ -158,7 +158,10 @@ function ReminderRow({
   const bill = workspaceHref(role, `/bills/${row.bill_id}`);
 
   return (
-    <li className="grid items-center gap-x-6 gap-y-3 px-5 py-4 md:grid-cols-[minmax(0,1fr)_14rem_13rem]">
+    <li
+      data-rumi="unpaid-room"
+      className="grid items-center gap-x-6 gap-y-3 px-5 py-4 md:grid-cols-[minmax(0,1fr)_14rem_13rem]"
+    >
       <div className="min-w-0">
         <p className="font-semibold text-slate-900">
           {row.room_name}
@@ -197,7 +200,7 @@ function ReminderRow({
       </div>
       <div className="flex flex-col items-start gap-1 md:items-end">
         {role !== "owner" ? null : row.state === "REPORTED" ? (
-          <Button asChild variant="outline">
+          <Button asChild variant="outline" data-rumi="unpaid-confirm">
             <Link href={bill}>{t("confirmPayment")}</Link>
           </Button>
         ) : !row.has_account ? (
@@ -206,6 +209,7 @@ function ReminderRow({
           <>
             <Button
               leftIcon={<BellRing />}
+              data-rumi={row.can_remind ? "unpaid-remind" : undefined}
               disabled={!row.can_remind}
               loading={send.isPending}
               onClick={() => send.mutate({ id: row.bill_id })}

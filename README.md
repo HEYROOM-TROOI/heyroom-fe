@@ -209,10 +209,10 @@ explanation instead of calling an API.
 `Dockerfile` has `development` and `production` targets (`node:20-alpine`, port 3000, health check
 `GET /api/health`).
 
-## About the project
+## Repositories
 
-HeyRoom is a graduation project at Dong Nai Technology University (DNTU), made by the Tro Oi Team. It
-is split into separate repositories, and some of them need access.
+HeyRoom is built by the Tro Oi Team. The product is split into separate repositories, and some of them
+need access.
 
 | Repository                                                                      | What it holds                        |
 | ------------------------------------------------------------------------------- | ------------------------------------ |

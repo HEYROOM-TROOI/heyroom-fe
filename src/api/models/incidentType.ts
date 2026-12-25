@@ -2,19 +2,12 @@
 
 export interface IncidentType {
   id: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
   name: string;
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  description: string;
-  created_at: string;
   /** @nullable */
-  updated_at: string | null;
+  description: string | null;
+  property_id: string;
   /** @nullable */
-  deleted_at: string | null;
+  property_name: string | null;
+  incident_count: number;
+  can_edit: boolean;
 }

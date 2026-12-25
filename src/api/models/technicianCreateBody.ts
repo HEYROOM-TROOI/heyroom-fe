@@ -1,32 +1,23 @@
 /* eslint-disable */
-import type { TechnicianCreateBodyStatus } from './technicianCreateBodyStatus';
+import type { TechnicianTeam } from './technicianTeam';
 
 export interface TechnicianCreateBody {
   /**
-   * @minLength 1
-   * @maxLength 100
+   * @minLength 2
+   * @maxLength 150
    */
-  first_name: string;
-  /**
-   * @minLength 1
-   * @maxLength 100
-   */
-  last_name?: string;
-  /**
-   * @minLength 1
-   * @maxLength 20
-   */
+  name: string;
+  /** @pattern ^\+?[0-9][0-9 .-]{7,18}$ */
   phone: string;
-  /** @nullable */
-  email?: string | null;
   /**
-   * @minLength 1
    * @maxLength 100
+   * @nullable
    */
-  specialty: string;
-  status?: TechnicianCreateBodyStatus;
-  /** @nullable */
-  avatar_id?: string | null;
-  /** @nullable */
+  specialty?: string | null;
+  /**
+   * @maxLength 1000
+   * @nullable
+   */
   notes?: string | null;
+  team?: TechnicianTeam;
 }

@@ -2,8 +2,12 @@
   "title": "Messages",
   "description": "Chat with landlords, tenants and the HeyRoom support team.",
   "descriptionAdmin": "Support queue and reported conversations.",
-  "nav": { "label": "Messages" },
-  "realtime": { "offline": "Reconnecting… messages still refresh every 15 seconds." },
+  "nav": {
+    "label": "Messages"
+  },
+  "realtime": {
+    "offline": "Reconnecting… messages still refresh every 15 seconds."
+  },
   "kinds": {
     "ALL": "All",
     "INQUIRY": "Inquiries",
@@ -18,7 +22,10 @@
     "IN_PROGRESS": "In progress",
     "RESOLVED": "Resolved"
   },
-  "queue": { "mine": "Mine", "unassigned": "Unassigned" },
+  "queue": {
+    "mine": "Mine",
+    "unassigned": "Unassigned"
+  },
   "categories": {
     "BUG": "Software bug",
     "LISTING_REPORT": "Listing report",
@@ -245,6 +252,14 @@
     "startersMore": "Add suggested replies",
     "startersHint": "15 everyday replies: greeting, viewing times, deposit, contract signing, payment reminders, move-out… Edit or delete any of them later.",
     "startersAdded": "Added {count} suggested replies.",
-    "startersNone": "You already have all the suggested replies."
+    "startersNone": "You already have all the suggested replies.",
+    "manage": "Manage replies",
+    "close": "Close",
+    "loading": "Loading quick replies",
+    "loadFailed": "Quick replies could not be loaded.",
+    "retry": "Try again",
+    "emptyHint": "Add the ready-made set, then edit or delete any of them.",
+    "emptyStaff": "The landlord has not written any yet.",
+    "startersHintAdmin": "10 support replies: greeting, asking for a screenshot, device offline, payment check… Edit or delete any of them later."
   }
 }

@@ -149,6 +149,8 @@ body {
   --color-ntf-meter-bg: #e2f3f0;
   --color-ntf-checkout: #475569;
   --color-ntf-checkout-bg: #eef1f5;
+  --color-ntf-incident: #be123c;
+  --color-ntf-incident-bg: #fdecef;
   --color-ntf-account: #b42318;
   --color-ntf-account-bg: #fdecea;
   --color-ntf-platform: #a16207;
@@ -288,5 +290,97 @@ body {
   }
 }
 
+/* Rumi's live guide (components/guide/RumiGuide.tsx): walks to a place on the page and points at it.
+   The arm is two layers around the body: a solid shoulder behind, a faded one in front. */
+.rumi-guide {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 132px;
+  height: 132px;
+  transform-origin: 100% 100%;
+}
+.rumi-guide.is-walking,
+.rumi-guide.is-moving {
+  transition: transform 0.9s cubic-bezier(0.45, 0, 0.2, 1);
+}
+.rumi-guide.is-walking .rumi-guide-body {
+  animation: rumi-walk 0.3s ease-in-out infinite alternate;
+}
+.rumi-guide-body,
+.rumi-guide-flip {
+  position: absolute;
+  inset: 0;
+}
+.rumi-guide-body {
+  filter: drop-shadow(0 5px 7px rgba(15, 23, 42, 0.25));
+}
+.rumi-guide.is-mirrored .rumi-guide-flip {
+  scale: -1 1;
+}
+.rumi-guide img {
+  position: absolute;
+  inset: 0;
+  width: 132px;
+  height: 132px;
+  max-width: none;
+  object-fit: contain;
+}
+.rumi-guide img.rumi-arm {
+  inset: auto;
+  left: -12px;
+  top: 64.6px;
+  width: 68.4px;
+  height: 31.6px;
+  object-fit: fill;
+  transform-origin: 86.15% 50%;
+  rotate: var(--rumi-arm, 0deg);
+  scale: 0.35;
+}
+.rumi-guide .rumi-pose,
+.rumi-guide.is-pointing .rumi-idle {
+  opacity: 0;
+}
+.rumi-guide.is-pointing .rumi-pose {
+  opacity: 1;
+}
+.rumi-guide.is-pointing img.rumi-arm {
+  animation:
+    rumi-arm-grow 0.38s cubic-bezier(0.3, 1.5, 0.5, 1) forwards,
+    rumi-arm-poke 0.75s 0.4s ease-in-out infinite alternate;
+}
+.rumi-guide-ring {
+  position: absolute;
+  border: 3px solid #f5a33a;
+  border-radius: 16px;
+  box-shadow: 0 0 0 6px rgba(245, 163, 58, 0.22);
+  transition: opacity 0.25s;
+}
+@keyframes rumi-walk {
+  to {
+    transform: translateY(-9px) rotate(3deg);
+  }
+}
+@keyframes rumi-arm-grow {
+  to {
+    scale: 1;
+  }
+}
+@keyframes rumi-arm-poke {
+  to {
+    scale: 1.09 1.03;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rumi-guide,
+  .rumi-guide * {
+    transition: none !important;
+    animation: none !important;
+  }
+  .rumi-guide.is-pointing img.rumi-arm {
+    scale: 1;
+  }
+}
+
 /* Turbopack dev re-runs Tailwind only when this file changes: if new utility
-   classes do not show up in `pnpm dev`, edit this comment (or clear .next). Last: notifications. */
+   classes do not show up in `pnpm dev`, edit this comment (or clear .next). Last: rumi guide for landlords. */

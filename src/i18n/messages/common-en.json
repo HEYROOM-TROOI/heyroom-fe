@@ -281,6 +281,11 @@
       "geolocationUnsupported": "Your browser does not support geolocation.",
       "geolocationFailed": "Could not get your current location. You can drag the map to pick a spot instead.",
       "mapUnavailable": "The map layer could not load. Check the map key configuration or network connection."
+    },
+    "photoPicker": {
+      "remove": "Remove photo",
+      "uploading": "Uploading…",
+      "uploadError": "Could not upload the photo"
     }
   }
 }

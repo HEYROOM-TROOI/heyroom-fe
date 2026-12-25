@@ -81,7 +81,7 @@ export function MapAddressSearch({
   const showSuggestions = !disabled && !selected && debouncedValue.length >= 2 && !placeError;
 
   return (
-    <div className="relative sm:col-span-2">
+    <div data-rumi="property-address" className="relative sm:col-span-2">
       <Input
         id={inputId}
         label={t("addressSearchLabel")}

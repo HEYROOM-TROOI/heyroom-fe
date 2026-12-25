@@ -202,6 +202,7 @@ function VerifyEmailForm() {
           label={t("codeLabel")}
           inputMode="numeric"
           autoComplete="one-time-code"
+          data-rumi="verify-code"
           autoFocus
           placeholder="000000"
           error={errors.code?.message}

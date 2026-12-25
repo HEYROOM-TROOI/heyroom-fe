@@ -311,6 +311,7 @@ export default function BillDetailPage({ params }: { params: Promise<{ id: strin
               : t("billDetail.statRemainingOut")
           }
           value={fmt.vnd(remaining)}
+          data-rumi="bill-amount"
         />
       </section>
 
@@ -595,7 +596,7 @@ export default function BillDetailPage({ params }: { params: Promise<{ id: strin
                 </CardHeader>
                 <CardContent>
                   {!canManage && qr && (
-                    <div className="mb-4 rounded-lg border p-3">
+                    <div data-rumi="bill-qr" className="mb-4 rounded-lg border p-3">
                       {pendingPayments.length > 0 ? (
                         <p className="mb-2 rounded-md bg-amber-50 p-2 text-xs leading-5 text-amber-800">
                           {t("billDetail.qrPendingReserve", {
@@ -674,6 +675,7 @@ export default function BillDetailPage({ params }: { params: Promise<{ id: strin
                       />
                     </label>
                     <Button
+                      data-rumi="bill-report"
                       leftIcon={<CircleDollarSign />}
                       loading={submitPayment.isPending}
                       disabled={
@@ -756,9 +758,17 @@ export default function BillDetailPage({ params }: { params: Promise<{ id: strin
   );
 }
 
-function Stat({ label, value }: { label: string; value: ReactNode }) {
+function Stat({
+  label,
+  value,
+  ...rest
+}: {
+  label: string;
+  value: ReactNode;
+  "data-rumi"?: string;
+}) {
   return (
-    <div className="rounded-xl border bg-white p-4">
+    <div {...rest} className="rounded-xl border bg-white p-4">
       <p className="text-sm text-gray-500">{label}</p>
       <div className="mt-2 text-lg font-semibold">{value}</div>
     </div>

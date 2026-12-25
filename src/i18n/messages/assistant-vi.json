@@ -8,26 +8,35 @@
     "browse": "Xem phòng đang trống"
   },
   "degraded": "Trợ lý tạm thời không khả dụng",
-  "greeting": "Xin chào! Mình là trợ lý AI của HeyRoom. Mình có thể giúp bạn giải đáp thắc mắc và hỗ trợ quản lý thông minh.",
-  "welcome": { "named": "Chào {name} 👋", "guest": "Chào bạn 👋", "try": "Thử hỏi Rumi" },
+  "greeting": "Mình là Rumi, trợ lý AI của HeyRoom. Mình giúp bạn tìm phòng, thuê phòng và lo việc của phòng đang ở.",
+  "welcome": {
+    "named": "Chào {name} 👋",
+    "guest": "Chào bạn 👋",
+    "try": "Thử hỏi Rumi"
+  },
   "suggestion0": "Tìm phòng ở Biên Hòa dưới 3 triệu",
   "suggestion1": "Phòng trọ ở Dĩ An từ 20m2 trở lên",
   "suggestion2": "Ký túc xá ở Thủ Đức",
-  "suggestion3": "Nhà nguyên căn ở Đồng Nai",
+  "suggestion3": "Tôi muốn cho thuê phòng trên HeyRoom",
+  "suggestion4": "Tôi muốn thuê trọ thì bắt đầu thế nào?",
+  "home0": "Tháng này tôi còn phải đóng bao nhiêu?",
+  "home1": "Gửi chỉ số điện nước thế nào?",
+  "home2": "Phòng tôi có đồ bị hỏng",
+  "home3": "Tôi muốn trả phòng và lấy lại cọc",
   "newConversation": "Cuộc trò chuyện mới",
   "messagesAria": "Tin nhắn hội thoại",
   "inputAria": "Nội dung tin nhắn",
-  "inputPlaceholder": "Hỏi về phòng trống…",
+  "inputPlaceholder": "Hỏi về tìm phòng, thuê phòng, hoá đơn…",
   "send": "Gửi",
   "cancel": "Huỷ",
   "stage": {
     "received": "Đang tiếp nhận…",
     "thinking": "Đang suy nghĩ…",
-    "toolRunning": "Đang tìm phòng…",
+    "toolRunning": "Đang tìm thông tin…",
     "answering": "Đang soạn trả lời…"
   },
   "refusal": {
-    "OUT_OF_SCOPE": "Mình chỉ hỗ trợ tìm phòng đang trống thôi nhé.",
+    "OUT_OF_SCOPE": "Mình chỉ giúp được việc tìm phòng và thuê phòng thôi nhé.",
     "NO_DATA": "Chưa tìm thấy phòng phù hợp. Thử nới tiêu chí, hoặc xem tất cả phòng trống.",
     "NOT_PERMITTED": "Yêu cầu này nằm ngoài quyền truy cập của trợ lý.",
     "NEEDS_CLARIFICATION": "Bạn cho mình thêm vị trí, ngân sách hoặc diện tích mong muốn nhé."
@@ -35,13 +44,353 @@
   "card": {
     "vacant": "{count} phòng trống",
     "rentContact": "Liên hệ",
-    "view": "Xem tin"
+    "view": "Xem tin",
+    "choose": "Chọn phòng này",
+    "chosen": "Đã chọn"
   },
   "fab": {
-    "open": "Mở trợ lý tìm phòng",
+    "open": "Mở trợ lý Rumi",
     "close": "Đóng trợ lý",
-    "panelAria": "Bảng trợ lý tìm phòng",
+    "panelAria": "Khung trò chuyện với Rumi",
     "fullScreen": "Mở toàn màn hình"
+  },
+  "context": {
+    "step": "Đang ở bước: {step}",
+    "yourTurn": "Tới lượt bạn",
+    "landlordTurn": "Đang chờ chủ trọ",
+    "open": "Xem quy trình thuê",
+    "inArea": "Tôi muốn tìm phòng ở {area}"
+  },
+  "bills": {
+    "monthly": "Hoá đơn tháng {period}",
+    "moveIn": "Khoản thu khi nhận phòng",
+    "due": "Hạn {date}",
+    "overdue": "Quá hạn từ {date}",
+    "waiting": "Đã báo chuyển {amount}, chờ chủ trọ xác nhận",
+    "open": "Xem hoá đơn"
+  },
+  "guide": {
+    "aria": "Rumi hướng dẫn",
+    "start": "Rumi, hướng dẫn trực tiếp",
+    "stepOf": "Bước {step}/{total}",
+    "finished": "Xong rồi!",
+    "next": "Tiếp theo",
+    "understood": "Tôi hiểu rồi",
+    "showAgain": "Chỉ lại cho tôi",
+    "nextLegal": "Nhập thông tin pháp lý",
+    "noNeed": "Không cần chỉ nữa",
+    "waiting": "Bạn đăng nhập hoặc tạo tài khoản nhé. Xong là mình chỉ tiếp ngay chỗ đang dở.",
+    "lost": "Chỗ mình định chỉ chưa mở trên trang này. Bạn hỏi lại mình trong khung chat nhé.",
+    "title": {
+      "rent_room": "Các bước gửi yêu cầu thuê phòng",
+      "book_viewing": "Các bước hẹn xem phòng",
+      "legal_info": "Các bước nhập thông tin pháp lý",
+      "track_request": "Xem yêu cầu thuê đang tới đâu",
+      "sign_contract": "Các bước ký hợp đồng",
+      "pay_move_in": "Các bước trả tiền nhận phòng",
+      "create_account": "Các bước tạo tài khoản",
+      "reset_password": "Các bước đặt lại mật khẩu",
+      "pay_bill": "Các bước trả hoá đơn",
+      "send_meter": "Các bước gửi chỉ số điện nước",
+      "report_incident": "Các bước báo sự cố trong phòng",
+      "move_out": "Các bước trả phòng, nhận lại cọc",
+      "become_owner": "Đăng ký cho thuê trên HeyRoom",
+      "add_property": "Các bước thêm nhà trọ",
+      "add_room": "Các bước thêm phòng",
+      "post_listing": "Các bước đăng tin cho thuê",
+      "handle_request": "Các bước xử lý yêu cầu thuê",
+      "remind_payment": "Xem ai chưa đóng tiền và nhắc"
+    },
+    "steps": {
+      "listing-card": {
+        "name": "Chọn một phòng",
+        "say": "Bạn chọn phòng mình thích rồi bấm vào để xem. Muốn lọc theo khu vực, giá thì dùng ô tìm kiếm và bộ lọc nhé."
+      },
+      "inquiry-type": {
+        "name": "Chọn thuê ngay hay hẹn xem trước",
+        "say": "Muốn thuê luôn thì bạn chọn “Đề nghị thuê phòng”. Chưa chắc thì chọn “Hẹn xem phòng” để tới xem trước."
+      },
+      "inquiry-room": {
+        "name": "Chọn phòng muốn thuê",
+        "say": "Bạn chọn đúng phòng muốn thuê ở đây. Ngày vào ở và số người ở phía trên có thể để trống."
+      },
+      "inquiry-viewing": {
+        "name": "Chọn “Hẹn xem phòng”",
+        "say": "Bạn bấm vào đây để chọn hẹn xem phòng."
+      },
+      "inquiry-time": {
+        "name": "Chọn ngày giờ muốn xem",
+        "say": "Bạn chọn ngày giờ muốn tới xem, cách bây giờ ít nhất 1 tiếng."
+      },
+      "inquiry-contact": {
+        "name": "Nhập tên và số điện thoại",
+        "say": "Bạn nhập họ tên, số điện thoại và email để chủ trọ liên hệ lại."
+      },
+      "inquiry-submit": {
+        "name": "Gửi cho chủ trọ",
+        "say": "Bạn xem lại rồi bấm nút này để gửi. Chưa đăng nhập thì web sẽ mời bạn đăng nhập trước, những gì đã nhập vẫn còn."
+      },
+      "inquiry-done": {
+        "name": "Đã gửi yêu cầu",
+        "say": "Yêu cầu đã tới chủ trọ. Có trả lời là HeyRoom báo cho bạn ngay."
+      },
+      "legal-scan": {
+        "name": "Quét mã QR trên CCCD",
+        "say": "Nhanh nhất là quét mã QR trên căn cước, web tự điền giúp bạn. Không quét được thì bấm “Tiếp theo” để nhập tay."
+      },
+      "legal-fields": {
+        "name": "Kiểm tra thông tin",
+        "say": "Bạn xem lại các ô bên dưới, ô nào còn trống hoặc sai thì sửa cho đúng với căn cước."
+      },
+      "legal-signature": {
+        "name": "Vẽ chữ ký",
+        "say": "Bạn vẽ chữ ký vào khung này, dùng để ký hợp đồng trên web."
+      },
+      "legal-save": {
+        "name": "Bấm lưu",
+        "say": "Xong hết thì bạn bấm nút này để lưu lại."
+      },
+      "rental-open": {
+        "name": "Mở yêu cầu của bạn",
+        "say": "Bạn bấm vào đây để mở yêu cầu thuê."
+      },
+      "rental-steps": {
+        "name": "Xem đang ở bước nào",
+        "say": "Hàng này là toàn bộ quy trình. Bước nào xong sẽ được đánh dấu."
+      },
+      "rental-now": {
+        "name": "Xem việc cần làm",
+        "say": "Chỗ này cho biết bạn cần làm gì tiếp, hoặc đang chờ chủ trọ."
+      },
+      "sign-read": {
+        "name": "Đọc kỹ hợp đồng",
+        "say": "Bạn kéo xuống đọc hết hợp đồng, nhớ xem kỹ tiền thuê, tiền cọc và ngày bắt đầu. Đọc tới cuối, mình sẽ chỉ chỗ ký."
+      },
+      "sign-now": {
+        "name": "Bấm ký hợp đồng",
+        "say": "Đồng ý hết rồi thì bạn bấm nút này để ký. Còn thắc mắc thì nhắn chủ trọ trước, đừng ký vội nhé."
+      },
+      "pay-amount": {
+        "name": "Kiểm tra số tiền",
+        "say": "Đây là số tiền cần trả để nhận phòng. Bạn xem có đúng như trong hợp đồng không nhé."
+      },
+      "pay-qr": {
+        "name": "Quét mã để chuyển khoản",
+        "say": "Bạn mở ứng dụng ngân hàng và quét mã này; đang dùng điện thoại thì bấm “Tải mã QR” rồi chọn ảnh trong ứng dụng. Nhớ kiểm tra tên người nhận và giữ nguyên nội dung chuyển khoản."
+      },
+      "pay-report": {
+        "name": "Báo đã chuyển khoản",
+        "say": "Chuyển xong thì bạn bấm nút này để báo chủ trọ xác nhận."
+      },
+      "register-name": {
+        "name": "Nhập họ tên",
+        "say": "Bạn nhập họ và tên của mình."
+      },
+      "register-email": {
+        "name": "Nhập email và số điện thoại",
+        "say": "Bạn nhập email đang dùng vì mã xác minh sẽ gửi về đó. Ô bên dưới là số điện thoại."
+      },
+      "register-password": {
+        "name": "Đặt mật khẩu",
+        "say": "Bạn đặt mật khẩu và nhập lại lần nữa cho giống."
+      },
+      "register-submit": {
+        "name": "Bấm tạo tài khoản",
+        "say": "Bạn bấm nút này để tạo tài khoản."
+      },
+      "verify-code": {
+        "name": "Nhập mã xác minh",
+        "say": "Bạn mở email lấy mã 6 số rồi nhập vào đây. Không thấy thì xem thử trong thư rác nhé."
+      },
+      "forgot-email": {
+        "name": "Nhập email",
+        "say": "Bạn nhập email đã đăng ký rồi bấm nút gửi mã ngay bên dưới."
+      },
+      "forgot-code": {
+        "name": "Nhập mã trong email",
+        "say": "Bạn mở email lấy mã 6 số nhập vào đây, rồi đặt mật khẩu mới ở hai ô bên dưới."
+      },
+      "forgot-save": {
+        "name": "Bấm đổi mật khẩu",
+        "say": "Bạn bấm nút này là xong, sau đó đăng nhập bằng mật khẩu mới."
+      },
+      "bill-amount": {
+        "name": "Xem số tiền còn phải trả",
+        "say": "Đây là số tiền còn phải trả. Từng khoản điện, nước, dịch vụ có trong bảng của hoá đơn; thấy lạ thì bạn hỏi chủ trọ trước khi chuyển."
+      },
+      "bill-qr": {
+        "name": "Quét mã để chuyển khoản",
+        "say": "Bạn mở ứng dụng ngân hàng và quét mã này; đang dùng điện thoại thì chụp màn hình rồi chọn ảnh trong ứng dụng. Nhớ kiểm tra tên người nhận và giữ nguyên nội dung chuyển khoản."
+      },
+      "bill-report": {
+        "name": "Báo đã chuyển khoản",
+        "say": "Chuyển xong thì bạn bấm nút này để chủ trọ xác nhận. Chưa chuyển thì đừng bấm nhé."
+      },
+      "meter-value": {
+        "name": "Nhập số trên đồng hồ",
+        "say": "Bạn nhìn đồng hồ trong phòng rồi nhập số đang hiện vào ô này."
+      },
+      "meter-photo": {
+        "name": "Chụp ảnh đồng hồ",
+        "say": "Bạn bấm vào đây để chụp đồng hồ, nhớ thấy rõ số. Phải có ảnh mới gửi được."
+      },
+      "meter-send": {
+        "name": "Bấm gửi",
+        "say": "Có đủ số và ảnh thì bấm nút này. Nếu còn ô chỉ số nước, bạn làm y như vậy nhé."
+      },
+      "incident-new": {
+        "name": "Bấm báo sự cố",
+        "say": "Bạn bấm vào đây để báo chỗ hỏng trong phòng."
+      },
+      "incident-type": {
+        "name": "Chọn loại sự cố",
+        "say": "Bạn chọn loại gần đúng nhất, ví dụ điện, nước hay cửa khoá."
+      },
+      "incident-details": {
+        "name": "Ghi chỗ hỏng, kèm ảnh",
+        "say": "Bạn ghi ngắn gọn hỏng gì, ở đâu. Thêm ảnh bên dưới thì chủ trọ dễ hiểu hơn, không có cũng được."
+      },
+      "incident-send": {
+        "name": "Gửi cho chủ trọ",
+        "say": "Bạn bấm nút này là chủ trọ nhận được ngay. Việc nguy hiểm như chập điện thì gọi điện cho chủ trọ luôn nhé."
+      },
+      "checkout-start": {
+        "name": "Bấm báo trả phòng",
+        "say": "Bạn bấm vào đây để báo cho chủ trọ biết mình sẽ trả phòng."
+      },
+      "checkout-date": {
+        "name": "Chọn ngày trả phòng",
+        "say": "Bạn chọn ngày sẽ trả phòng. Nên báo trước ít nhất 30 ngày; báo gấp mà trả trước hạn hợp đồng thì có thể mất tiền cọc."
+      },
+      "checkout-send": {
+        "name": "Gửi cho chủ trọ",
+        "say": "Bạn xem lại ngày rồi bấm gửi. Khi chủ trọ chưa trả lời, bạn vẫn rút lại được."
+      },
+      "checkout-steps": {
+        "name": "Xem đang ở bước nào",
+        "say": "Đây là cả quy trình: chủ trọ đồng ý, bàn giao phòng, trừ cọc nếu có, rồi hoàn cọc."
+      },
+      "checkout-now": {
+        "name": "Xem việc cần làm",
+        "say": "Chỗ này cho biết bạn cần làm gì tiếp. Khi có bảng trừ cọc, bạn nhớ xem và trả lời trong 3 ngày, không trả lời là coi như đồng ý."
+      },
+      "apply-legal": {
+        "name": "Điền thông tin pháp lý",
+        "say": "Bạn bấm vào đây để điền thông tin trên căn cước và chữ ký, dùng để làm hợp đồng. Lưu xong là quay lại đây."
+      },
+      "apply-plan": {
+        "name": "Chọn gói theo số phòng",
+        "say": "Bạn chọn gói vừa với số phòng mình có. Ít phòng thì gói Miễn phí là đủ, sau này nâng gói lúc nào cũng được."
+      },
+      "apply-phone": {
+        "name": "Điền số điện thoại",
+        "say": "Bạn điền số điện thoại để HeyRoom liên hệ khi cần. Mấy ô còn lại để trống cũng được."
+      },
+      "apply-save": {
+        "name": "Lưu gói đã chọn",
+        "say": "Bạn bấm nút này để qua phần hợp đồng. Bước này chưa phải trả tiền."
+      },
+      "apply-sign": {
+        "name": "Đọc và ký hợp đồng dịch vụ",
+        "say": "Bạn đọc kỹ hợp đồng phía trên, nhất là phí và thời hạn. Đồng ý thì bấm nút này để ký, chưa rõ thì nhắn Hỗ trợ HeyRoom trước."
+      },
+      "apply-pay": {
+        "name": "Trả phí gói (gói Miễn phí không cần)",
+        "say": "Bạn quét mã bằng ứng dụng ngân hàng, giữ nguyên nội dung chuyển khoản. Tiền vào là web tự nhận. Gói Miễn phí thì không có bước này."
+      },
+      "apply-review": {
+        "name": "Chờ HeyRoom duyệt",
+        "say": "Phần của bạn xong rồi. HeyRoom xem hồ sơ và ký lại, có kết quả là báo cho bạn ngay."
+      },
+      "property-model": {
+        "name": "Chọn kiểu nhà",
+        "say": "Nhà bạn thuộc kiểu nào thì bấm vào ô đó."
+      },
+      "property-name": {
+        "name": "Đặt tên nhà trọ",
+        "say": "Bạn đặt tên cho dễ nhớ, ví dụ “Nhà trọ cô Ba”."
+      },
+      "property-address": {
+        "name": "Nhập địa chỉ",
+        "say": "Bạn gõ địa chỉ rồi chọn trong danh sách hiện ra. Web tự điền tỉnh, phường và vị trí trên bản đồ. Có vị trí thì sau này mới đăng tin được."
+      },
+      "property-rooms": {
+        "name": "Nhập số phòng và giá thuê",
+        "say": "Bạn nhập số phòng, diện tích và giá thuê chung. Phòng nào khác giá thì sửa lại sau."
+      },
+      "property-save": {
+        "name": "Bấm tạo",
+        "say": "Xem lại thấy đúng thì bạn bấm nút này. Web tạo nhà và các phòng cùng lúc."
+      },
+      "room-place": {
+        "name": "Chọn nhà trọ",
+        "say": "Bạn chọn nhà trọ có phòng này."
+      },
+      "room-name": {
+        "name": "Đặt tên phòng",
+        "say": "Bạn nhập tên phòng, ví dụ “Phòng 5”."
+      },
+      "room-rent": {
+        "name": "Nhập giá thuê",
+        "say": "Bạn nhập giá thuê một tháng, viết đủ số 0. Ô bên cạnh là số người ở tối đa."
+      },
+      "room-visibility": {
+        "name": "Chọn có hiện trên tin đăng không",
+        "say": "Muốn khách tìm phòng nhìn thấy phòng này thì chọn “Công khai”. Chưa muốn thì để “Riêng tư”."
+      },
+      "room-save": {
+        "name": "Bấm tạo phòng",
+        "say": "Bạn bấm nút này là xong."
+      },
+      "listing-place": {
+        "name": "Chọn nhà trọ muốn đăng",
+        "say": "Bạn chọn nhà trọ có phòng đang trống."
+      },
+      "listing-title": {
+        "name": "Viết tên tin",
+        "say": "Bạn viết ngắn gọn, ví dụ “Phòng trọ gần chợ Dĩ An, có gác”."
+      },
+      "listing-description": {
+        "name": "Viết mô tả",
+        "say": "Bạn kể về phòng: có gì trong phòng, tiền điện nước tính sao, giờ giấc thế nào. Viết như đang nói với khách là được."
+      },
+      "listing-contact": {
+        "name": "Kiểm tra số điện thoại",
+        "say": "Bạn bấm dòng “Điền liên hệ từ tài khoản” ở đây để web tự điền số điện thoại và email của bạn."
+      },
+      "listing-publish": {
+        "name": "Bấm công khai",
+        "say": "Phần “Thông tin tìm kiếm” bỏ trống cũng được. Bấm nút này là khách thấy tin ngay, chưa muốn đăng thì bấm “Lưu bản nháp”."
+      },
+      "request-open": {
+        "name": "Mở yêu cầu",
+        "say": "Bạn bấm vào đây để mở yêu cầu của khách."
+      },
+      "request-now": {
+        "name": "Xem việc cần làm",
+        "say": "Việc cần làm bây giờ nằm ở khung này. Làm xong, web tự chuyển sang việc tiếp theo."
+      },
+      "request-accept": {
+        "name": "Trả lời khách",
+        "say": "Đồng ý thì bạn bấm nút này. Không nhận thì ghi lý do vào ô phía trên rồi bấm nút từ chối bên cạnh."
+      },
+      "unpaid-total": {
+        "name": "Xem còn thiếu bao nhiêu",
+        "say": "Đây là tổng tiền chưa thu. Ô có chữ quá hạn là phần đã trễ ngày đóng."
+      },
+      "unpaid-room": {
+        "name": "Xem phòng nào chưa đóng",
+        "say": "Mỗi dòng là một phòng: tên người thuê, số tiền và hạn đóng. Bấm số điện thoại là gọi được luôn."
+      },
+      "unpaid-confirm": {
+        "name": "Xác nhận tiền đã nhận",
+        "say": "Phòng này báo đã chuyển tiền. Bạn xem tài khoản ngân hàng, thấy tiền rồi thì bấm vào đây để xác nhận."
+      },
+      "unpaid-remind": {
+        "name": "Bấm nhắc người thuê",
+        "say": "Muốn nhắc thì bạn bấm nút này, HeyRoom gửi thông báo cho người thuê. Không bắt buộc, vì web cũng tự nhắc khi gần tới hạn."
+      }
+    }
   },
   "errors": {
     "generic": "Có lỗi xảy ra. Vui lòng thử lại.",
@@ -113,5 +462,29 @@
     "colTokens": "Token",
     "emptyUsage": "Chưa có lượt dùng trong 7 ngày qua.",
     "saveOverride": "Lưu"
+  },
+  "greetingOwner": "Mình là Rumi, trợ lý AI của HeyRoom. Mình chỉ bạn từng bước đăng tin, trả lời khách thuê và xem ai chưa đóng tiền.",
+  "inputPlaceholderOwner": "Hỏi về khách thuê, tiền phòng, đăng tin…",
+  "owner0": "Có người gửi yêu cầu, tôi làm gì tiếp?",
+  "owner1": "Tháng này ai chưa đóng tiền?",
+  "owner2": "Tôi muốn đăng tin cho thuê phòng",
+  "owner3": "Thêm phòng mới thế nào?",
+  "business": {
+    "wants": {
+      "RENT": "Muốn thuê",
+      "VIEWING": "Hẹn xem phòng"
+    },
+    "sent": "Gửi ngày {date}",
+    "step": "Bước: {step}",
+    "yourTurn": "Tới lượt bạn",
+    "tenantTurn": "Đang chờ người thuê",
+    "allRequests": "Xem tất cả {count} yêu cầu",
+    "total": "Còn thiếu {amount}",
+    "bills": "{count} hoá đơn chưa đóng đủ",
+    "monthly": "Tháng {period}",
+    "due": "Hạn {date}",
+    "late": "Trễ {days} ngày",
+    "reported": "Báo đã chuyển {amount}, chờ bạn xác nhận",
+    "allUnpaid": "Xem tất cả {count} hoá đơn"
   }
 }

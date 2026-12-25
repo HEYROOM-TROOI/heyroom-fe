@@ -51,10 +51,6 @@ import {
   getGetTenantDashboardQueryKey,
 } from "@/api/endpoints/dashboard";
 import {
-  getGetDebtReminderPoliciesQueryKey,
-  getGetDebtReminderPolicyByIdQueryKey,
-} from "@/api/endpoints/debt-reminder-policies";
-import {
   getGetEmailVerifyTokensQueryKey,
   getGetEmailVerifyTokenByIdQueryKey,
 } from "@/api/endpoints/email-verify-tokens";
@@ -73,18 +69,7 @@ import {
   getGetFileContentQueryKey,
   getGetFileLinkQueryKey,
 } from "@/api/endpoints/files";
-import {
-  getGetIncidentFilesQueryKey,
-  getGetIncidentFileByIdQueryKey,
-} from "@/api/endpoints/incident-files";
-import {
-  getGetIncidentTypesQueryKey,
-  getGetIncidentTypeByIdQueryKey,
-} from "@/api/endpoints/incident-types";
-import {
-  getGetIncidentsQueryKey,
-  getGetIncidentByIdQueryKey,
-} from "@/api/endpoints/incidents";
+import { getGetIncidentQueryKey } from "@/api/endpoints/incident";
 import {
   getGetMapAddressSuggestionsQueryKey,
   getGetMapAddressPlaceQueryKey,
@@ -185,10 +170,6 @@ import {
   getGetSystemConfigsQueryKey,
   getGetSystemConfigByIdQueryKey,
 } from "@/api/endpoints/system-configs";
-import {
-  getGetTechniciansQueryKey,
-  getGetTechnicianByIdQueryKey,
-} from "@/api/endpoints/technicians";
 import {
   getGetUserAuthsQueryKey,
   getGetUserAuthByIdQueryKey,
@@ -299,12 +280,6 @@ export const queryKeys = {
     statusConflicts: getGetDashboardStatusConflictsQueryKey,
     tenantDashboard: getGetTenantDashboardQueryKey,
   },
-  debtReminderPolicies: {
-    all: ["/api/v1/debt-reminder-policies"] as const,
-    lists: () => ["/api/v1/debt-reminder-policies"] as const,
-    list: getGetDebtReminderPoliciesQueryKey,
-    detail: getGetDebtReminderPolicyByIdQueryKey,
-  },
   emailVerifyTokens: {
     all: ["/api/v1/email-verify-tokens"] as const,
     lists: () => ["/api/v1/email-verify-tokens"] as const,
@@ -332,23 +307,10 @@ export const queryKeys = {
     content: getGetFileContentQueryKey,
     link: getGetFileLinkQueryKey,
   },
-  incidentFiles: {
-    all: ["/api/v1/incident-files"] as const,
-    lists: () => ["/api/v1/incident-files"] as const,
-    list: getGetIncidentFilesQueryKey,
-    detail: getGetIncidentFileByIdQueryKey,
-  },
-  incidentTypes: {
-    all: ["/api/v1/incident-types"] as const,
-    lists: () => ["/api/v1/incident-types"] as const,
-    list: getGetIncidentTypesQueryKey,
-    detail: getGetIncidentTypeByIdQueryKey,
-  },
-  incidents: {
+  incident: {
     all: ["/api/v1/incidents"] as const,
     lists: () => ["/api/v1/incidents"] as const,
-    list: getGetIncidentsQueryKey,
-    detail: getGetIncidentByIdQueryKey,
+    incident: getGetIncidentQueryKey,
   },
   maps: {
     all: ["/api/v1/maps/address/place"] as const,
@@ -507,12 +469,6 @@ export const queryKeys = {
     lists: () => ["/api/v1/system-configs"] as const,
     list: getGetSystemConfigsQueryKey,
     detail: getGetSystemConfigByIdQueryKey,
-  },
-  technicians: {
-    all: ["/api/v1/technicians"] as const,
-    lists: () => ["/api/v1/technicians"] as const,
-    list: getGetTechniciansQueryKey,
-    detail: getGetTechnicianByIdQueryKey,
   },
   userAuths: {
     all: ["/api/v1/user-auths"] as const,

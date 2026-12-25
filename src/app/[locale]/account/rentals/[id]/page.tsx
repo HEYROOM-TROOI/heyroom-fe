@@ -93,7 +93,7 @@ export default function TenantRentalPage({ params }: { params: Promise<{ id: str
                 <h2 className="border-b border-slate-100 pb-4 text-lg font-semibold">
                   {t(`steps.${active}.label`)}
                 </h2>
-                <div className="mt-4">
+                <div data-rumi="rental-now" className="mt-4">
                   <TenantPanel rental={rental} step={active} />
                 </div>
               </section>

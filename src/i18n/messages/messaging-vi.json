@@ -2,8 +2,12 @@
   "title": "Tin nhắn",
   "description": "Trò chuyện với chủ trọ, người thuê và đội hỗ trợ HeyRoom.",
   "descriptionAdmin": "Hàng đợi hỗ trợ và các cuộc trò chuyện bị báo cáo.",
-  "nav": { "label": "Tin nhắn" },
-  "realtime": { "offline": "Đang kết nối lại… tin nhắn vẫn được cập nhật mỗi 15 giây." },
+  "nav": {
+    "label": "Tin nhắn"
+  },
+  "realtime": {
+    "offline": "Đang kết nối lại… tin nhắn vẫn được cập nhật mỗi 15 giây."
+  },
   "kinds": {
     "ALL": "Tất cả",
     "INQUIRY": "Hỏi phòng",
@@ -18,7 +22,10 @@
     "IN_PROGRESS": "Đang xử lý",
     "RESOLVED": "Đã xong"
   },
-  "queue": { "mine": "Của tôi", "unassigned": "Chưa ai nhận" },
+  "queue": {
+    "mine": "Của tôi",
+    "unassigned": "Chưa ai nhận"
+  },
   "categories": {
     "BUG": "Lỗi phần mềm",
     "LISTING_REPORT": "Báo cáo tin đăng",
@@ -245,6 +252,14 @@
     "startersMore": "Thêm mẫu gợi ý",
     "startersHint": "15 câu trả lời hay dùng: chào hỏi, hẹn xem phòng, tiền cọc, ký hợp đồng, nhắc đóng tiền, trả phòng… Bạn sửa hoặc xóa từng mẫu sau.",
     "startersAdded": "Đã thêm {count} mẫu gợi ý.",
-    "startersNone": "Bạn đã có đủ các mẫu gợi ý."
+    "startersNone": "Bạn đã có đủ các mẫu gợi ý.",
+    "manage": "Quản lý mẫu",
+    "close": "Đóng",
+    "loading": "Đang tải mẫu trả lời",
+    "loadFailed": "Chưa tải được mẫu trả lời.",
+    "retry": "Thử lại",
+    "emptyHint": "Thêm bộ mẫu soạn sẵn, sau đó sửa hoặc xoá tuỳ ý.",
+    "emptyStaff": "Chủ trọ chưa soạn mẫu nào.",
+    "startersHintAdmin": "10 câu trả lời cho đội hỗ trợ: chào hỏi, xin ảnh lỗi, thiết bị mất kết nối, kiểm tra thanh toán… Bạn sửa hoặc xoá từng mẫu sau."
   }
 }

@@ -3,6 +3,8 @@
 import { use, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Lock } from "lucide-react";
+import { ModerationDialog, type ModerationTarget } from "@/components/admin/ModerationDialog";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -20,6 +22,8 @@ export default function ConversationReportReviewPage({
 }) {
   const { id } = use(params);
   const t = useTranslations("messaging");
+  const tm = useTranslations("moderation");
+  const [target, setTarget] = useState<ModerationTarget | null>(null);
   const fmt = useFormat();
   const router = useRouter();
   const qc = useQueryClient();
@@ -46,6 +50,17 @@ export default function ConversationReportReviewPage({
   const messages = [...(review.data?.pages ?? [])]
     .reverse()
     .flatMap((page) => page.data?.messages ?? []);
+  // Everyone who wrote in what the admin can see, once each. The reporter is marked: an unnamed or
+  // unmarked button is how the wrong person gets locked.
+  const people = [
+    ...new Map(
+      messages
+        .filter(
+          (m) => m.sender_kind === "USER" && m.sender_user_id && m.sender_label && !m.mine,
+        )
+        .map((m) => [m.sender_user_id as string, m.sender_label as string]),
+    ),
+  ];
 
   return (
     <div className="flex flex-col gap-6">
@@ -115,6 +130,27 @@ export default function ConversationReportReviewPage({
           </div>
         </section>
       )}
+      {people.length ? (
+        <section className="rounded-2xl border border-[#e8e2d8] bg-white px-4 py-4">
+          <h2 className="text-sm font-semibold text-slate-900">{tm("report.title")}</h2>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {people.map(([personId, name]) => (
+              <Button
+                key={personId}
+                variant="outline"
+                leftIcon={<Lock className="size-4" />}
+                onClick={() =>
+                  setTarget({ kind: "account", id: personId, name, blocked: false })
+                }
+              >
+                {tm("report.lock", { name })}
+                {personId === data?.report.reporter_id ? ` (${tm("report.reporter")})` : ""}
+              </Button>
+            ))}
+          </div>
+        </section>
+      ) : null}
+      {target ? <ModerationDialog target={target} onClose={() => setTarget(null)} /> : null}
       <ConfirmDialog
         open={confirm}
         onOpenChange={setConfirm}

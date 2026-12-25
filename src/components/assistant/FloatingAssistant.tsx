@@ -12,6 +12,7 @@ import { useUnreadCount } from "@/lib/api/messaging";
 import { useAuthStore } from "@/lib/stores";
 import { cn } from "@/lib/utils";
 import { DockMessages, RumiFooter, UnreadBanner } from "@/components/messaging/DockMessages";
+import { useRumiGuide } from "@/components/guide/rumi-guide-store";
 import { PERSONAL_INBOX } from "@/components/messaging/messages-href";
 import { useMessagingDock, type DockTab } from "@/components/messaging/messaging-dock";
 import { AssistantChat } from "./AssistantChat";
@@ -21,7 +22,17 @@ import { Mascot } from "./Mascot";
 // find-room assistant (guests too) and, once signed in, a "Tin nhắn" tab with your own conversations — AI and
 // people are never mixed in one thread. The trigger is portaled to document.body — the header's blur/transform
 // would otherwise make it a containing block and pin the "fixed" button to the top-right.
-export function FloatingAssistant() {
+// Also in the tenant's and the landlord's workspaces, except on the pages about money and contracts (MASCOT_RUMI
+// §3.3): there Rumi comes only when a guide is asked for.
+const SERIOUS_PAGES =
+  /^(\/tenant|\/owner)?\/(bills|payments|invoices|contracts|room-checkout-requests|messages|payment-accounts|subscription|rentals\/[^/]+)(\/|$)|^\/tenant\/account\/contracts(\/|$)/;
+
+export function FloatingAssistant({
+  workspace = null,
+}: {
+  /** The workspace around it; null on public pages. */
+  workspace?: "tenant" | "owner" | null;
+}) {
   const t = useTranslations("assistant");
   const tm = useTranslations("messaging.dock");
   const pathname = usePathname();
@@ -32,13 +43,17 @@ export function FloatingAssistant() {
   const { open, tab, setOpen, setTab, setAvailable } = useMessagingDock();
   const unread = useUnreadCount(signedIn).data?.personal ?? 0;
 
+  const guiding = useRumiGuide((state) => !!state.run);
   const capabilitiesQuery = useAiCapabilities(true, signedIn ? "user" : "guest");
   const capabilities = capabilitiesQuery.data?.data;
   const aiEnabled = !!capabilities?.enabled;
   const chatReady = aiEnabled && (capabilities?.tools?.length ?? 0) > 0;
   // Rumi stays for signed-in people even with the assistant off: the messages tab still works.
   const visible =
-    (aiEnabled || signedIn) && pathname !== "/assistant" && pathname !== PERSONAL_INBOX;
+    (aiEnabled || signedIn) &&
+    pathname !== "/assistant" &&
+    pathname !== PERSONAL_INBOX &&
+    !SERIOUS_PAGES.test(pathname);
   const activeTab: DockTab = !signedIn ? "ai" : !aiEnabled ? "messages" : tab;
 
   useEffect(() => {
@@ -50,7 +65,17 @@ export function FloatingAssistant() {
 
   const trigger = (
     <DialogPrimitive.Trigger asChild>
-      <Mascot aria-label={t("fab.open")} badge={signedIn ? unread : 0} />
+      <Mascot
+        aria-label={t("fab.open")}
+        badge={signedIn ? unread : 0}
+        away={guiding}
+        // Above the tenant's bottom bar on phones and tablets.
+        className={
+          workspace === "tenant"
+            ? "bottom-[calc(4.25rem+env(safe-area-inset-bottom))] sm:bottom-[calc(4.25rem+env(safe-area-inset-bottom))] lg:bottom-5"
+            : undefined
+        }
+      />
     </DialogPrimitive.Trigger>
   );
   const tabs: { key: DockTab; label: string; Icon: typeof Sparkles; count: number }[] = [
@@ -161,6 +186,7 @@ export function FloatingAssistant() {
             ) : isHydrated && chatReady ? (
               <AssistantChat
                 variant="panel"
+                workspace={workspace}
                 blocked={capabilities?.quota?.limit_today === 0}
                 firstName={signedIn ? firstName : undefined}
                 footer={<RumiFooter signedIn={signedIn} />}

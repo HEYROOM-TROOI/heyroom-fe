@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useAuthStore } from "@/lib/stores";
+import { FloatingAssistant } from "@/components/assistant/FloatingAssistant";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { TenantBottomNav } from "@/components/layout/tenant-bottom-nav";
@@ -25,6 +26,7 @@ export default function DashboardLayoutClient({
   const router = useRouter();
   const pathname = usePathname();
   const requestedWorkspace = workspaceFromPath(pathname) ?? requestedWorkspaceFromServer;
+  const user = useAuthStore((s) => s.user);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const isHydrated = useAuthStore((s) => s.isHydrated);
   const setAuth = useAuthStore((s) => s.setAuth);
@@ -90,6 +92,8 @@ export default function DashboardLayoutClient({
     return null;
 
   const unavailableFeature = unavailableFeatureFor(pathname);
+  // Many links inside a workspace leave its name out of the address, as the sidebar allows for.
+  const assistantWorkspace = requestedWorkspace ?? user?.primaryRole ?? user?.role;
 
   return (
     <div className="fixed inset-0 flex overflow-hidden">
@@ -115,6 +119,9 @@ export default function DashboardLayoutClient({
         </main>
       </div>
       {requestedWorkspace === "tenant" ? <TenantBottomNav /> : null}
+      {assistantWorkspace === "tenant" || assistantWorkspace === "owner" ? (
+        <FloatingAssistant workspace={assistantWorkspace} />
+      ) : null}
     </div>
   );
 }

@@ -441,9 +441,6 @@
     "statementToast": "Deduction statement sent.",
     "accountToast": "Refund account saved.",
     "refundSentToast": "Refund recorded.",
-    "removePhoto": "Remove photo",
-    "uploading": "Uploading…",
-    "uploadError": "Could not upload the photo",
     "yes": "Yes",
     "no": "No",
     "request": {

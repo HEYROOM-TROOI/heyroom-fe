@@ -189,7 +189,9 @@ export default function OwnerApplicationPage() {
               )}
               {selected === "PAY" && <PayStep state={state} onChecked={setState} />}
               {selected === "REVIEW" && (
-                <ReviewStep state={state} onReapply={() => setPicked("PLAN")} />
+                <div data-rumi="apply-review">
+                  <ReviewStep state={state} onReapply={() => setPicked("PLAN")} />
+                </div>
               )}
             </section>
             {state.application &&
@@ -248,6 +250,7 @@ function LegalStep({ state }: { state: OwnerOnboardingState }) {
       )}
       <Link
         href={`/account/legal?returnTo=${encodeURIComponent(SELF)}`}
+        data-rumi="apply-legal"
         className="mt-5 inline-flex"
       >
         <Button variant={done ? "outline" : "primary"} className="rounded-full">
@@ -367,6 +370,7 @@ function PlanStep({
         ))}
       </div>
       <div
+        data-rumi="apply-plan"
         className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
         role="radiogroup"
         aria-label={t("title")}
@@ -462,16 +466,18 @@ function PlanStep({
           save.mutate();
         }}
       >
-        <Input
-          label={t("phoneLabel")}
-          type="tel"
-          required
-          minLength={8}
-          maxLength={25}
-          value={phone}
-          disabled={locked}
-          onChange={(event) => setPhone(event.target.value)}
-        />
+        <div data-rumi="apply-phone">
+          <Input
+            label={t("phoneLabel")}
+            type="tel"
+            required
+            minLength={8}
+            maxLength={25}
+            value={phone}
+            disabled={locked}
+            onChange={(event) => setPhone(event.target.value)}
+          />
+        </div>
         <Input
           label={t("cityLabel")}
           value={city}
@@ -505,6 +511,7 @@ function PlanStep({
           <div className="flex justify-end sm:col-span-3">
             <Button
               type="submit"
+              data-rumi="apply-save"
               className="rounded-full"
               loading={save.isPending}
               disabled={
@@ -621,6 +628,7 @@ function SignStep({
         )}
         {awaiting && (
           <Button
+            data-rumi="apply-sign"
             className="rounded-full bg-[#c0262d] hover:bg-[#a51f25]"
             leftIcon={<FileSignature className="size-4" />}
             disabled={!document}
@@ -673,7 +681,7 @@ function PayStep({
         subtitle={free ? t("freeBody") : t("subtitle")}
       />
       {!free && state.payment && (
-        <div className="mt-6">
+        <div data-rumi="apply-pay" className="mt-6">
           <PlatformPayPanel
             payment={state.payment}
             checking={check.isPending}

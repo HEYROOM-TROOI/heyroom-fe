@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, type ComponentProps } from "react";
+import { cn } from "@/lib/utils";
 
 // Rumi, the floating button that opens the assistant, fixed in the
 // bottom-right corner. On the first visit of a browser session Rumi says
@@ -14,13 +15,15 @@ const GREETED_KEY = "heyroom:mascot-greeted";
 type Props = Omit<ComponentProps<"button">, "children"> & {
   /** Unread personal messages: a red count on Rumi's corner (INBOX_PLACEMENT step 2). */
   badge?: number;
+  /** Rumi is walking around the page (live guide), so the corner is empty. */
+  away?: boolean;
 };
 
 /**
  * The trigger button itself, so Radix `Trigger asChild` can merge its props
  * and ref onto it.
  */
-export function Mascot({ className, badge = 0, ...rest }: Props) {
+export function Mascot({ className, badge = 0, away = false, ...rest }: Props) {
   const artRef = useRef<HTMLDivElement>(null);
 
   // Hello, once per browser session; skipped when the user prefers less motion.
@@ -53,7 +56,11 @@ export function Mascot({ className, badge = 0, ...rest }: Props) {
     <button
       {...rest}
       type="button"
-      className={`fixed right-3 bottom-3 z-40 size-12 rounded-2xl transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] sm:right-5 sm:bottom-5 sm:size-16 ${className ?? ""}`}
+      className={cn(
+        "fixed right-3 bottom-3 z-40 size-12 rounded-2xl transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] sm:right-5 sm:bottom-5 sm:size-16",
+        away && "invisible",
+        className,
+      )}
     >
       <div ref={artRef} className="pointer-events-none absolute inset-0">
         <Image

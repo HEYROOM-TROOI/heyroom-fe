@@ -247,7 +247,7 @@ export function RentalSetupForm() {
           </h2>
           <p className="mt-1 text-sm text-slate-500">{t("create.modelPickerSubtitle")}</p>
         </div>
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div data-rumi="property-model" className="grid gap-4 lg:grid-cols-3">
           {modelOptions.map((option) => {
             const Icon = option.icon;
             return (
@@ -310,13 +310,14 @@ export function RentalSetupForm() {
           <CardTitle>{t("create.infoTitle")}</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Input
-            containerClassName="sm:col-span-2"
-            label={t("form.rentalNameLabel")}
-            placeholder={t("form.namePlaceholder")}
-            error={errors.name?.message}
-            {...register("name")}
-          />
+          <div data-rumi="property-name" className="sm:col-span-2">
+            <Input
+              label={t("form.rentalNameLabel")}
+              placeholder={t("form.namePlaceholder")}
+              error={errors.name?.message}
+              {...register("name")}
+            />
+          </div>
           <MapAddressSearch
             focus={{ latitude, longitude }}
             onPlaceSelected={(place: MapAddressPlace) => {
@@ -470,7 +471,7 @@ export function RentalSetupForm() {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card data-rumi="property-rooms">
         <CardHeader>
           <CardTitle>{t(`create.setupTitle.${selectedModel}`)}</CardTitle>
           <p className="text-sm text-slate-500">{t("create.setupNote")}</p>
@@ -658,6 +659,7 @@ export function RentalSetupForm() {
         </Button>
         <Button
           type="submit"
+          data-rumi="property-save"
           disabled={Boolean(quota && estimatedRooms > quota.room_limit - quota.rooms_used)}
           loading={isSubmitting || propertyMutation.isPending || buildingMutation.isPending}
         >

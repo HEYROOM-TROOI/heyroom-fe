@@ -1,11 +1,9 @@
 /* eslint-disable */
-import type { AiToolResultDisplayType } from './aiToolResultDisplayType';
-import type { AiToolResultDisplayItemsItem } from './aiToolResultDisplayItemsItem';
+import type { AiListingCards } from './aiListingCards';
+import type { AiRentingContext } from './aiRentingContext';
+import type { AiGuide } from './aiGuide';
+import type { AiMyBills } from './aiMyBills';
+import type { AiOwnerRentals } from './aiOwnerRentals';
+import type { AiUnpaidRooms } from './aiUnpaidRooms';
 
-export type AiToolResultDisplay = {
-  type: AiToolResultDisplayType;
-  /** @minimum 0 */
-  count: number;
-  /** @maxItems 5 */
-  items: AiToolResultDisplayItemsItem[];
-};
+export type AiToolResultDisplay = AiListingCards | AiRentingContext | AiGuide | AiMyBills | AiOwnerRentals | AiUnpaidRooms;

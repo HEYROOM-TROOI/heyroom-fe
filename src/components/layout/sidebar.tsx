@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import {
   LayoutDashboard,
   LayoutTemplate,
+  ListChecks,
   Users,
   Bot,
   Building2,
@@ -69,9 +70,10 @@ const ROLE_HIDDEN_PATHS: Record<UserRole, readonly string[]> = {
     "/settings",
     "/audit-logs",
     "/beds",
-    "/technician-board",
   ],
   staff: [
+    "/incident-types",
+    "/technician-board",
     "/support-settings",
     "/conversation-reports",
     "/platform-finance",
@@ -189,8 +191,8 @@ function useNavItems() {
       icon: AlertTriangle,
       children: [
         { label: t("incidents"), href: "/incidents", icon: AlertTriangle },
-        { label: t("incidentTypes"), href: "/incident-types", icon: AlertTriangle },
         { label: t("technicianBoard"), href: "/technician-board", icon: Wrench },
+        { label: t("incidentTypes"), href: "/incident-types", icon: ListChecks },
       ],
     },
     { type: "separator", label: t("content") },
@@ -230,6 +232,7 @@ function useNavItems() {
       icon: Users,
       children: [
         { label: t("ownerDirectory"), href: "/owners", icon: Building2 },
+        { label: t("landlordListings"), href: "/property-listings", icon: Megaphone },
         { label: t("tenantDirectory"), href: "/tenants", icon: Users },
         { label: t("accounts"), href: "/accounts", icon: ShieldCheck },
         {
@@ -279,9 +282,9 @@ function useNavItems() {
         { label: t("postsAdmin"), href: "/post-reviews", icon: Megaphone },
         { label: t("postManagement"), href: "/post-management", icon: Archive },
         { label: t("platformNotifications"), href: "/platform-notifications", icon: Bell },
-        { label: t("incidentsShort"), href: "/incidents", icon: AlertTriangle },
-        { label: t("incidentTypes"), href: "/incident-types", icon: AlertTriangle },
-        { label: t("technicianBoard"), href: "/technician-board", icon: Wrench },
+        { label: t("serviceTickets"), href: "/incidents", icon: AlertTriangle },
+        { label: t("incidentTypes"), href: "/incident-types", icon: ListChecks },
+        { label: t("heyroomTechnicians"), href: "/technician-board", icon: Wrench },
         { label: t("systemSettings"), href: "/settings", icon: SlidersHorizontal },
         { label: t("seoFooterSettings"), href: "/settings?tab=seo", icon: Globe },
         { label: t("auditLogsAdmin"), href: "/audit-logs", icon: ClipboardList },

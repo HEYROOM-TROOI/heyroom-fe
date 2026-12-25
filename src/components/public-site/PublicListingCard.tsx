@@ -43,6 +43,7 @@ export function PublicListingCard({
 
   return (
     <article
+      data-rumi="listing-card"
       onMouseEnter={() => onHoverChange?.(listing.listing_id)}
       onMouseLeave={() => onHoverChange?.(null)}
       onFocus={() => onHoverChange?.(listing.listing_id)}

@@ -2,7 +2,7 @@
 
 import { personName } from "@/lib/utils";
 import { useState } from "react";
-import { Building2, Search } from "lucide-react";
+import { Building2, Lock, LockOpen, MessageCircle, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { PageHeader } from "@/components/layout/page-header";
 import { DataTablePage } from "@/components/layout/data-table-page";
@@ -17,20 +17,28 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Pagination } from "@/components/ui/pagination";
-import { UnavailableBadge } from "@/components/ui/unavailable-badge";
+import { Button } from "@/components/ui/button";
+import { ModerationDialog, type ModerationTarget } from "@/components/admin/ModerationDialog";
+import { AdminNewMessageDialog } from "@/components/messaging/AdminNewMessageDialog";
 import { useGetOwnerDirectory } from "@/api/endpoints/owner-directory";
+import type { OwnerDirectoryOwner } from "@/api/models";
+import { useRouter } from "@/i18n/navigation";
+import { workspaceHref } from "@/lib/auth/workspace-routes";
 import { useDebounce } from "@/lib/hooks/use-debounce";
 import { useFormat } from "@/lib/i18n/use-format";
 
-const KNOWN_STATUSES = ["active", "inactive"] as const;
+const KNOWN_STATUSES = ["active", "inactive", "suspended"] as const;
 
 export default function OwnersPage() {
   const t = useTranslations("dashboard");
-  const tUnavailable = useTranslations("navigation.unavailable");
+  const tm = useTranslations("moderation");
+  const router = useRouter();
   const fmt = useFormat();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const pageSize = 20;
+  const [supporting, setSupporting] = useState<OwnerDirectoryOwner | null>(null);
+  const [target, setTarget] = useState<ModerationTarget | null>(null);
   const debouncedSearch = useDebounce(search, 300);
   const query = useGetOwnerDirectory(
     { page, pageSize, ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}) },
@@ -94,7 +102,15 @@ export default function OwnersPage() {
                   </TableCell>
                   <TableCell>{row.phone ?? t("owners.noPhone")}</TableCell>
                   <TableCell>
-                    <Badge variant={row.status === "active" ? "success" : "secondary"}>
+                    <Badge
+                      variant={
+                        row.status === "active"
+                          ? "success"
+                          : row.status === "suspended"
+                            ? "danger"
+                            : "secondary"
+                      }
+                    >
                       {(KNOWN_STATUSES as readonly string[]).includes(row.status)
                         ? t(`owners.statuses.${row.status}`)
                         : row.status}
@@ -110,19 +126,37 @@ export default function OwnersPage() {
                       : ""}
                   </TableCell>
                   <TableCell>
-                    <button
-                      type="button"
-                      aria-disabled="true"
-                      aria-describedby={`support-reason-${row.user_id}`}
-                      title={tUnavailable("reasons.ownerSupport")}
-                      className="inline-flex cursor-not-allowed items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-400"
-                    >
-                      {t("owners.supportAction")}
-                      <UnavailableBadge />
-                      <span id={`support-reason-${row.user_id}`} className="sr-only">
-                        {tUnavailable("reasons.ownerSupport")}
-                      </span>
-                    </button>
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        leftIcon={<MessageCircle />}
+                        onClick={() => setSupporting(row)}
+                      >
+                        {t("owners.supportAction")}
+                      </Button>
+                      {row.status === "active" || row.status === "suspended" ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          leftIcon={row.status === "suspended" ? <LockOpen /> : <Lock />}
+                          onClick={() =>
+                            setTarget({
+                              kind: "account",
+                              id: row.user_id,
+                              name: `${personName(row) || row.username || t("owners.noName")} · ${row.email}`,
+                              blocked: row.status === "suspended",
+                            })
+                          }
+                        >
+                          {tm(
+                            row.status === "suspended"
+                              ? "account.restore.action"
+                              : "account.block.action",
+                          )}
+                        </Button>
+                      ) : null}
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
@@ -132,6 +166,20 @@ export default function OwnersPage() {
       </DataTablePage>
       {totalPages > 1 ? (
         <Pagination meta={{ page, pageSize, total, totalPages }} onPageChange={setPage} />
+      ) : null}
+      {target ? <ModerationDialog target={target} onClose={() => setTarget(null)} /> : null}
+      {supporting ? (
+        <AdminNewMessageDialog
+          open
+          initialTarget={{
+            id: supporting.user_id,
+            email: supporting.email,
+            first_name: supporting.first_name,
+            last_name: supporting.last_name,
+          }}
+          onOpenChange={(open) => !open && setSupporting(null)}
+          onOpened={(id) => router.push(workspaceHref("admin", `/messages?c=${id}`))}
+        />
       ) : null}
     </div>
   );

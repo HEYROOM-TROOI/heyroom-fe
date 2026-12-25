@@ -281,6 +281,11 @@
       "geolocationUnsupported": "Trình duyệt không hỗ trợ lấy vị trí.",
       "geolocationFailed": "Không lấy được vị trí hiện tại. Bạn có thể kéo bản đồ để chọn.",
       "mapUnavailable": "Không tải được lớp bản đồ. Vui lòng kiểm tra cấu hình key hoặc kết nối mạng."
+    },
+    "photoPicker": {
+      "remove": "Xoá ảnh",
+      "uploading": "Đang tải…",
+      "uploadError": "Không tải được ảnh"
     }
   }
 }

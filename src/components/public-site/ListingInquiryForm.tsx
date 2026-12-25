@@ -224,7 +224,11 @@ export function ListingInquiryForm({
 
   if (receiptId)
     return (
-      <div role="status" className="border border-emerald-200 bg-emerald-50 p-5">
+      <div
+        role="status"
+        data-rumi="inquiry-done"
+        className="border border-emerald-200 bg-emerald-50 p-5"
+      >
         <CheckCircle2 className="size-6 text-emerald-700" />
         <h3 className="mt-3 font-semibold text-emerald-950">
           {t(requestType === "VIEWING" ? "successViewingTitle" : "successTitle")}
@@ -246,12 +250,13 @@ export function ListingInquiryForm({
 
   return (
     <form onSubmit={(event) => void onSubmit(event)} className="space-y-5" noValidate>
-      <fieldset>
+      <fieldset data-rumi="inquiry-type">
         <legend className="text-sm font-medium text-slate-700">{t("typeLabel")}</legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {(["RENTAL", "VIEWING"] as const).map((type) => (
             <label
               key={type}
+              data-rumi={type === "VIEWING" ? "inquiry-viewing" : undefined}
               className={`flex cursor-pointer items-center gap-2 border px-4 py-3 text-sm font-medium ${
                 requestType === type
                   ? "border-[#123b70] bg-[#123b70]/5 text-[#123b70]"
@@ -270,7 +275,7 @@ export function ListingInquiryForm({
         </div>
       </fieldset>
       {requestType === "VIEWING" && (
-        <label className="block text-sm font-medium text-slate-700">
+        <label data-rumi="inquiry-time" className="block text-sm font-medium text-slate-700">
           {t("preferredTimeLabel")} <span className="text-rose-600">*</span>
           <input
             {...register("preferredTime")}
@@ -308,7 +313,7 @@ export function ListingInquiryForm({
           </label>
         </div>
       )}
-      <label className="block text-sm font-medium text-slate-700">
+      <label data-rumi="inquiry-room" className="block text-sm font-medium text-slate-700">
         {t("roomLabel")} <span className="text-rose-600">*</span>
         <select
           {...roomField}
@@ -332,7 +337,7 @@ export function ListingInquiryForm({
           </span>
         )}
       </label>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div data-rumi="inquiry-contact" className="grid gap-4 sm:grid-cols-2">
         {isHydrated && isAuthenticated && user ? (
           <div className="flex items-center justify-between gap-3 border border-slate-200 bg-slate-50 px-4 py-3 sm:col-span-2">
             <p className="text-xs leading-5 text-slate-600">{t("autofillHint")}</p>
@@ -417,6 +422,7 @@ export function ListingInquiryForm({
       ) : null}
       <Button
         type="submit"
+        data-rumi="inquiry-submit"
         disabled={isSubmitting || !listing.rooms.length || !isHydrated}
         className="min-h-11"
       >

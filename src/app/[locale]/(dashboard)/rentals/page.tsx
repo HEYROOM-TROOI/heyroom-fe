@@ -165,6 +165,7 @@ function RentalCard({ rental }: { rental: RentalProcess }) {
         <span>{t("sentAt", { time: fmt.dateTime(rental.created_at) })}</span>
         <Link
           href={`/rentals/${rental.id}`}
+          data-rumi="request-open"
           className="inline-flex items-center gap-1.5 rounded-full bg-[#123b70] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0d2f5b]"
         >
           {t("openProcess")} <ArrowRight className="size-4" aria-hidden />

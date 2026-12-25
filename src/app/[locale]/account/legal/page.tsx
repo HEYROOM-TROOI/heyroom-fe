@@ -218,7 +218,7 @@ function LegalProfileContent() {
             className="mt-8 space-y-6 rounded-3xl border border-[#e8e2d8] bg-white p-6 shadow-sm sm:p-8"
             noValidate
           >
-            <section aria-labelledby="scan-title" className="space-y-3">
+            <section data-rumi="legal-scan" aria-labelledby="scan-title" className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 id="scan-title" className="font-semibold">
@@ -254,7 +254,7 @@ function LegalProfileContent() {
                 </p>
               ) : null}
             </section>
-            <div className="border-t border-slate-100 pt-6">
+            <div data-rumi="legal-fields" className="border-t border-slate-100 pt-6">
               <h2 className="font-semibold">{t("manualTitle")}</h2>
               <p className="text-sm text-slate-600">{t("manualSubtitle")}</p>
             </div>
@@ -343,7 +343,7 @@ function LegalProfileContent() {
               {...form.register("phone")}
             />
 
-            <section className="border-t border-slate-100 pt-6">
+            <section data-rumi="legal-signature" className="border-t border-slate-100 pt-6">
               <h2 className="font-semibold">{t("signatureTitle")}</h2>
               <p className="mt-1 text-sm text-slate-600">{t("signatureDescription")}</p>
               <div className="mt-3">
@@ -388,6 +388,7 @@ function LegalProfileContent() {
             <div className="flex justify-end">
               <Button
                 type="submit"
+                data-rumi="legal-save"
                 disabled={isSubmitting || uploadingId}
                 leftIcon={<Save className="size-4" />}
               >

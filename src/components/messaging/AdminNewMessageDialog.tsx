@@ -30,7 +30,9 @@ const CATEGORIES: SupportCategory[] = [
   "OTHER",
 ];
 
-const nameOf = (user: User) =>
+type Target = Pick<User, "id" | "email" | "first_name" | "last_name">;
+
+const nameOf = (user: Target) =>
   [user.last_name, user.first_name].filter(Boolean).join(" ").trim() || user.email;
 
 /**
@@ -41,15 +43,18 @@ export function AdminNewMessageDialog({
   open,
   onOpenChange,
   onOpened,
+  initialTarget = null,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onOpened: (conversationId: string) => void;
+  /** Recipient already known (owner directory); the admin can still change it. */
+  initialTarget?: Target | null;
 }) {
   const t = useTranslations("messaging");
   const start = useStartSupport();
   const [search, setSearch] = useState("");
-  const [target, setTarget] = useState<User | null>(null);
+  const [target, setTarget] = useState<Target | null>(initialTarget);
   const [category, setCategory] = useState<SupportCategory>("OTHER");
   const [body, setBody] = useState("");
   // The filter grammar uses "," and "|" as separators: keep them out of the typed text.
@@ -68,7 +73,7 @@ export function AdminNewMessageDialog({
 
   const reset = () => {
     setSearch("");
-    setTarget(null);
+    setTarget(initialTarget);
     setCategory("OTHER");
     setBody("");
   };

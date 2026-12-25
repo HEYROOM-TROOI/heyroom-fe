@@ -17,7 +17,7 @@ import { SiteSettingsProvider } from "@/lib/site-settings/context";
 import { pickLocalized } from "@/lib/site-settings/render-template";
 
 const SITE_URL = siteUrl;
-const SEO_IMAGE = `${SITE_URL}/ThumnailSeo.png`;
+const SEO_IMAGE = `${SITE_URL}/og-heyroom.jpg`;
 const DEFAULT_KEYWORDS = [
   "Heyroom",
   "quản lý nhà cho thuê",

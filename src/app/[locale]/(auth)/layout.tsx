@@ -5,7 +5,7 @@ import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import siteUrl from "@/lib/configs/site-url";
 
 const SITE_URL = siteUrl;
-const SEO_IMAGE = `${SITE_URL}/ThumnailSeo.png`;
+const SEO_IMAGE = `${SITE_URL}/og-heyroom.jpg`;
 
 export async function generateMetadata({
   params,

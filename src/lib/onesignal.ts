@@ -8,6 +8,7 @@
  */
 
 const APP_ID = process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID;
+const SAFARI_WEB_ID = process.env.NEXT_PUBLIC_ONESIGNAL_SAFARI_WEB_ID;
 const SDK_URL = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";
 const DEVICE_ID_KEY = "heyroom.web_device_id";
 const REGISTERED_SUB_KEY = "heyroom.onesignal_registered_sub";
@@ -49,6 +50,7 @@ function loadSdk(): Promise<OneSignalClient | null> {
       if (!APP_ID) return;
       await OneSignal.init({
         appId: APP_ID,
+        ...(SAFARI_WEB_ID ? { safari_web_id: SAFARI_WEB_ID } : {}),
         // Local dev runs on http://localhost:3000 — the official dev flag from
         // the OneSignal snippet. Production HTTPS origins are unaffected.
         allowLocalhostAsSecureOrigin: true,

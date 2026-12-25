@@ -11,7 +11,7 @@ import { pickLocalized } from "@/lib/site-settings/render-template";
 import { getPublicSiteSettings, indexingAllowed } from "@/lib/site-settings/server";
 import { TableOfContents } from "./TableOfContents";
 
-const SEO_IMAGE = `${siteUrl}/ThumnailSeo.png`;
+const SEO_IMAGE = `${siteUrl}/og-heyroom.jpg`;
 
 /** Anchor targets (the cookie notice links to #cookie): keep them stable. */
 const SECTIONS = [

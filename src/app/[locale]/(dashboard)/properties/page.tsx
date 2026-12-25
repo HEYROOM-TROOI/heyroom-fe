@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useDebounce } from "@/lib/hooks/use-debounce";
+import { useWorkspaceRole } from "@/lib/hooks/use-workspace-role";
 import { useManagedPropertyListings } from "@/lib/api/property-listings";
 import { useAuthStore } from "@/lib/stores";
 
@@ -18,6 +19,8 @@ type ListingStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
 
 export default function PropertiesPage() {
   const t = useTranslations("properties.properties");
+  // Admins only look: the API lets nobody but the landlord change their homes.
+  const readOnly = useWorkspaceRole() === "admin";
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 350);
@@ -69,9 +72,11 @@ export default function PropertiesPage() {
               {t("list.trashLink")}
             </Button>
           </Link>
-          <Link href="/properties/create">
-            <Button leftIcon={<Plus className="h-4 w-4" />}>{t("list.createLink")}</Button>
-          </Link>
+          {readOnly ? null : (
+            <Link href="/properties/create">
+              <Button leftIcon={<Plus className="h-4 w-4" />}>{t("list.createLink")}</Button>
+            </Link>
+          )}
         </>
       }
       filters={

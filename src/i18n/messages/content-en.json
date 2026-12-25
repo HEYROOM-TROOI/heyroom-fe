@@ -470,7 +470,7 @@
         "preview": "Google snippet preview",
         "meta": "Search Engine Meta Tags",
         "og": "Open Graph & Social",
-        "dashboardFooter": "Backend Dashboard Footer & Sidebar"
+        "dashboardFooter": "Dashboard footer"
       },
       "fields": {
         "defaultTitle": "Default meta title",
@@ -485,7 +485,6 @@
         "twitterCard": "Twitter/X card",
         "ogDescription": "OG description",
         "ogImage": "OG cover image 1200×630",
-        "sidebarSubtitle": "Sidebar subtitle",
         "rightText": "Footer right text",
         "dashboardCopyright": "Footer left copyright",
         "showVersion": "Show version badge"

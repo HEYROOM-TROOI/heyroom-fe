@@ -1,0 +1,60 @@
+{
+  "title": "Reviews and comments",
+  "starsAria": "{value} out of 5 stars",
+  "ratingCount": "{count, plural, one {# rating} other {# ratings}}",
+  "noRatings": "No ratings yet",
+  "empty": "No comments yet. Be the first.",
+  "guestHint": "Sign in to rate or comment.",
+  "signIn": "Sign in",
+  "loadError": "Reviews could not be loaded.",
+  "retry": "Try again",
+  "more": "Show more comments",
+  "anonymous": "HeyRoom user",
+  "edited": "edited",
+  "reply": "Reply",
+  "edit": "Edit",
+  "delete": "Delete",
+  "deleteTitle": "Delete this comment?",
+  "deleteDescription": "Its stars and the replies below it will no longer be shown.",
+  "deleted": "Comment deleted",
+  "labels": {
+    "ADMIN": "Admin",
+    "OWNER": "Landlord",
+    "OWNER_FRIENDLY": "Friendly landlord",
+    "OWNER_TRUSTED": "Trusted landlord",
+    "TENANT": "Tenant",
+    "TENANT_FRIENDLY": "Friendly tenant",
+    "TENANT_TRUSTED": "Trusted tenant"
+  },
+  "picker": {
+    "1": "1 star · Very poor",
+    "2": "2 stars · Not good",
+    "3": "3 stars · Okay",
+    "4": "4 stars · Good",
+    "5": "5 stars · Very good"
+  },
+  "form": {
+    "starsLabel": "Tap to rate",
+    "commentLabel": "Write a comment…",
+    "replyLabel": "Write a reply…",
+    "send": "Send",
+    "reply": "Reply",
+    "save": "Save",
+    "cancel": "Cancel",
+    "sent": "Sent",
+    "updated": "Saved",
+    "failed": "Not sent. Please try again."
+  },
+  "rented": {
+    "title": "Rate the room you rent",
+    "hint": "Your stars and comment appear on the room's listing.",
+    "rate": "Rate",
+    "edit": "Edit rating"
+  },
+  "tenant": {
+    "title": "Your rating of this tenant",
+    "label": "Tap to rate",
+    "hint": "Others never see the stars, only a label such as “Trusted tenant” when this person comments.",
+    "saved": "Rating saved"
+  }
+}

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { mainInstance } from "@/api/mutator/custom-instance";
 import type { ApiEnvelope } from "@/lib/api/public-marketplace";
+import type { ListingAmenity } from "@/lib/listing-amenities";
 
 export type ManagedListingStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
 
@@ -18,6 +19,8 @@ export interface ManagedPropertyListing {
   contact_phone: string | null;
   contact_email: string | null;
   contact_zalo: string | null;
+  amenities: ListingAmenity[];
+  show_utility_prices: boolean;
   created_at: string;
   updated_at: string;
   property_name: string;
@@ -50,6 +53,8 @@ export interface ManagedListingInput {
   contact_phone?: string | null;
   contact_email?: string | null;
   contact_zalo?: string | null;
+  amenities?: ListingAmenity[];
+  show_utility_prices?: boolean;
   status: "DRAFT" | "PUBLISHED";
 }
 

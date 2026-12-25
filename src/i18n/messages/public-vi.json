@@ -31,6 +31,14 @@
       "ownerRequests": "Mở yêu cầu thuê trong dashboard"
     },
     "mega": {
+      "budget": {
+        "range": "0 – {max, number} triệu / tháng",
+        "any": "Mọi mức giá",
+        "slider": "Giá thuê cao nhất mỗi tháng",
+        "see": "Xem phòng",
+        "seeCount": "Xem {count, number} phòng",
+        "none": "Chưa có phòng ở mức này"
+      },
       "rooms": {
         "findCta": "Tìm phòng ngay",
         "typesEyebrow": "Loại hình",
@@ -38,6 +46,9 @@
         "studio": "Căn hộ mini / studio",
         "house": "Nhà nguyên căn",
         "areasEyebrow": "Khu vực nổi bật",
+        "listingCount": "{count, number} tin",
+        "badgeMost": "Hot",
+        "badgeNew": "Trọ mới",
         "budgetEyebrow": "Theo ngân sách",
         "allRooms": "Tất cả phòng"
       },
@@ -301,87 +312,174 @@
   },
   "privacy": {
     "metaTitle": "Chính sách quyền riêng tư",
-    "metaDescription": "Đọc Chính sách quyền riêng tư của HeyRoom để hiểu cách chúng tôi thu thập, sử dụng, lưu trữ và bảo vệ thông tin cá nhân của bạn.",
-    "metaTitleWithBrand": "Chính sách quyền riêng tư | HeyRoom",
-    "metaDescriptionShort": "Đọc Chính sách quyền riêng tư của HeyRoom để hiểu cách chúng tôi thu thập, sử dụng, lưu trữ và bảo vệ thông tin cá nhân.",
-    "badge": "Quyền riêng tư & Bảo mật",
-    "pageTitle": "Chính sách quyền riêng tư",
-    "heroIntro": "HEYROOM cam kết bảo vệ quyền riêng tư và dữ liệu cá nhân của người dùng khi sử dụng ứng dụng.",
-    "effectiveDate": "Ngày hiệu lực:01/08/2025",
-    "backToTopAria": "Lên đầu trang",
-    "sections": {
-      "collect": "1. Dữ liệu được thu thập",
-      "purpose": "2. Mục đích sử dụng",
-      "sharing": "3. Chia sẻ dữ liệu",
-      "deviceAccess": "4. Quyền truy cập thiết bị",
-      "security": "5. Bảo mật và lưu trữ",
-      "userRights": "6. Quyền của người dùng",
-      "contact": "7. Liên hệ"
+    "metaDescription": "HeyRoom thu thập dữ liệu gì, dùng vào việc gì, chia sẻ với ai, lưu bao lâu, dùng cookie nào và bạn có những quyền gì.",
+    "pageTitle": "Dữ liệu của bạn, HeyRoom dùng thế nào?",
+    "intro": "Đây là Chính sách quyền riêng tư của HeyRoom. Trang này giải thích chúng tôi giữ thông tin gì khi bạn tìm phòng, thuê phòng hoặc cho thuê, và bạn có thể làm gì với thông tin đó.",
+    "updated": "Cập nhật lần cuối: 26/12/2026",
+    "toc": "Trong trang này",
+    "summary": {
+      "title": "Tóm tắt nhanh",
+      "items": [
+        "Chúng tôi không bán dữ liệu cá nhân của bạn.",
+        "Không có cookie quảng cáo hay cookie theo dõi bạn.",
+        "Chỉ lấy thông tin cần cho việc tìm phòng, thuê phòng và thanh toán.",
+        "Bạn có thể xem, sửa hoặc yêu cầu xoá dữ liệu của mình."
+      ]
     },
-    "body": {
-      "collectIntro": "HEYROOM có thể thu thập các thông tin cần thiết để cung cấp dịch vụ, bao gồm:",
-      "collectItems": [
-        "Họ tên, số điện thoại, email và thông tin tài khoản;",
-        "Thông tin cư trú, hợp đồng thuê và người ở cùng;",
-        "Thông tin hóa đơn, thanh toán và lịch sử giao dịch;",
-        "Nội dung báo cáo sự cố, hình ảnh đính kèm và đánh giá xử lý;",
-        "Thông tin thiết bị, phiên bản ứng dụng và lịch sử sử dụng."
+    "collect": {
+      "title": "Dữ liệu chúng tôi thu thập",
+      "intro": "Bạn xem tin và tìm phòng mà không cần tạo tài khoản. Khi bạn dùng thêm tính năng, chúng tôi cần thêm thông tin tương ứng.",
+      "head": ["Nhóm dữ liệu", "Gồm có", "Dùng để"],
+      "rows": [
+        [
+          "Tài khoản",
+          "Họ tên, email, số điện thoại, ảnh đại diện, mật khẩu đã mã hoá một chiều.",
+          "Đăng nhập, liên lạc và bảo vệ tài khoản."
+        ],
+        [
+          "Thông tin pháp lý",
+          "Số CCCD, ngày sinh, địa chỉ thường trú, ảnh giấy tờ, chữ ký.",
+          "Lập và ký hợp đồng thuê, hồ sơ cư trú."
+        ],
+        [
+          "Thuê và cho thuê",
+          "Yêu cầu thuê phòng, hợp đồng, người ở cùng, chỉ số điện nước, sự cố và ảnh kèm theo.",
+          "Quản lý việc thuê phòng giữa bạn và chủ trọ."
+        ],
+        [
+          "Thanh toán",
+          "Hoá đơn, lịch sử đóng tiền, tài khoản ngân hàng nhận tiền của chủ trọ.",
+          "Tạo mã VietQR, đối soát và nhắc hạn."
+        ],
+        [
+          "Tin nhắn, đánh giá",
+          "Nội dung trò chuyện, tệp gửi kèm, câu hỏi cho trợ lý Rumi, số sao và bình luận.",
+          "Kết nối người thuê với chủ trọ, trả lời và hỗ trợ bạn."
+        ],
+        [
+          "Thiết bị và nhật ký",
+          "Địa chỉ IP, loại trình duyệt, thời điểm đăng nhập và thao tác quan trọng.",
+          "Phát hiện truy cập lạ, sửa lỗi."
+        ]
       ],
-      "purposeIntro": "Dữ liệu được sử dụng để:",
-      "purposeItems": [
-        "Quản lý tài khoản và hồ sơ cư dân;",
-        "Cung cấp thông tin hóa đơn và hỗ trợ thanh toán;",
-        "Tiếp nhận, phân công và theo dõi xử lý sự cố;",
-        "Gửi thông báo từ ban quản lý;",
-        "Cải thiện chất lượng, hiệu năng và độ an toàn của ứng dụng;",
-        "Thực hiện các nghĩa vụ theo quy định pháp luật."
-      ],
-      "sharingIntro": "HEYROOM chỉ chia sẻ dữ liệu trong phạm vi cần thiết với:",
-      "sharingItems": [
-        "Ban quản lý, chủ nhà hoặc nhân sự có thẩm quyền;",
-        "Đơn vị thanh toán, lưu trữ, gửi thông báo hoặc hỗ trợ kỹ thuật;",
-        "Cơ quan nhà nước có thẩm quyền khi có yêu cầu hợp pháp."
-      ],
-      "noSellingNote": "HEYROOM không bán dữ liệu cá nhân của người dùng cho bên thứ ba.",
-      "deviceAccess1": "Ứng dụng có thể yêu cầu quyền truy cập camera, thư viện ảnh, tệp hoặc thông báo để phục vụ các chức năng như tải giấy tờ, gửi hình ảnh sự cố và nhận thông báo.",
-      "deviceAccess2": "Người dùng có thể thay đổi các quyền này trong phần cài đặt thiết bị.",
-      "securityBody": "HEYROOM áp dụng các biện pháp phù hợp để bảo vệ dữ liệu khỏi truy cập, sử dụng hoặc tiết lộ trái phép. Dữ liệu chỉ được lưu trong thời gian cần thiết để cung cấp dịch vụ, thực hiện hợp đồng hoặc đáp ứng yêu cầu pháp luật. Tin nhắn trên HeyRoom: các cuộc trò chuyện đã đóng (hỏi phòng đã đóng, trò chuyện với chủ trọ sau khi trả phòng, yêu cầu hỗ trợ đã xử lý xong) được lưu 24 tháng kể từ khi đóng, sau đó tự động xóa cùng tệp đính kèm. Khi bạn xóa tài khoản, tin nhắn của bạn trong nhóm dãy trọ vẫn được giữ lại nhưng tên hiển thị là “Người dùng đã xóa tài khoản”.",
-      "rightsIntro": "Người dùng có thể yêu cầu:",
-      "rightsItems": [
-        "Xem hoặc cập nhật thông tin cá nhân;",
-        "Chỉnh sửa dữ liệu chưa chính xác;",
-        "Rút lại sự đồng ý;",
-        "Yêu cầu hạn chế hoặc xóa dữ liệu trong phạm vi pháp luật cho phép;",
-        "Khiếu nại về việc xử lý dữ liệu cá nhân."
-      ],
-      "contactIntro": "Mọi yêu cầu liên quan đến quyền riêng tư vui lòng liên hệ:",
-      "emailLabel": "Email: {value}",
-      "phoneLabel": "Số điện thoại: {value}",
-      "addressLabel": "Địa chỉ: {value}",
-      "operatorLabel": "Đơn vị vận hành: {value}",
-      "consentNote": "Việc tiếp tục sử dụng HEYROOM đồng nghĩa với việc người dùng đã đọc và đồng ý với Chính sách quyền riêng tư này."
+      "note": "Đánh giá và bình luận của bạn ở tin đăng được hiển thị công khai cùng tên của bạn."
     },
-    "header": {
-      "homeAria": "Trang chủ HeyRoom",
-      "startNow": "Bắt đầu ngay",
-      "openMenu": "Mở menu",
-      "closeMenu": "Đóng menu",
-      "home": "Trang chủ",
-      "about": "Giới thiệu",
-      "services": "Dịch vụ",
-      "contact": "Liên hệ"
+    "sharing": {
+      "title": "Chúng tôi chia sẻ với ai",
+      "intro": "HeyRoom không bán dữ liệu cá nhân cho bất kỳ ai. Dữ liệu chỉ được chia sẻ khi cần cho dịch vụ bạn đang dùng.",
+      "head": ["Bên nhận", "Nhận gì, để làm gì"],
+      "rows": [
+        [
+          "Chủ trọ hoặc người thuê của bạn",
+          "Thông tin trong yêu cầu thuê, hợp đồng, hoá đơn, sự cố và tin nhắn giữa hai bên."
+        ],
+        [
+          "SePay, VietQR",
+          "Số tiền, nội dung chuyển khoản và tài khoản nhận, để tạo mã QR và xác nhận tiền đã đến."
+        ],
+        [
+          "OneSignal",
+          "Mã thiết bị và nội dung thông báo, để gửi thông báo đẩy khi bạn đã đăng nhập."
+        ],
+        [
+          "OpenAI",
+          "Câu hỏi bạn gửi cho trợ lý Rumi và phần dữ liệu cần để trả lời câu hỏi đó."
+        ],
+        ["TrackAsia", "Địa chỉ IP và vùng bản đồ bạn đang xem, khi bạn mở bản đồ."],
+        [
+          "Nhà cung cấp email",
+          "Địa chỉ email và nội dung thư, để gửi mã xác nhận và thông báo."
+        ],
+        ["Cơ quan nhà nước", "Dữ liệu được yêu cầu hợp pháp theo quy định của pháp luật."]
+      ],
+      "note": "Một số đơn vị trên có máy chủ ở nước ngoài. Quản trị viên HeyRoom chỉ mở cuộc trò chuyện giữa người thuê và chủ trọ khi cuộc đó bị báo cáo, và mỗi lần mở đều được ghi lại."
     },
-    "cookie": {
-      "title": "Chúng tôi sử dụng cookie",
-      "body": "Chúng tôi sử dụng cookie và các công nghệ tương tự để cải thiện trải nghiệm của bạn. Tìm hiểu thêm trong",
-      "policyLink": "Chính sách cookie",
-      "accept": "Đồng ý",
-      "closeAria": "Đóng thông báo cookie"
+    "cookies": {
+      "title": "Cookie và dữ liệu lưu trên máy bạn",
+      "intro": "Cookie là tệp nhỏ mà trang web lưu trong trình duyệt. HeyRoom chỉ dùng loại cần thiết để trang hoạt động, không dùng cookie quảng cáo hay đo lường.",
+      "head": ["Tên", "Dùng để", "Lưu trong"],
+      "rows": [
+        [
+          "access_token, refresh_token",
+          "Giữ bạn đăng nhập. Chỉ có khi bạn đăng nhập.",
+          "1 giờ và 7 ngày"
+        ],
+        ["csrf_token", "Chặn trang khác giả mạo thao tác của bạn.", "1 giờ"],
+        [
+          "NEXT_LOCALE",
+          "Nhớ bạn đang xem tiếng Việt hay tiếng Anh.",
+          "Đến khi đóng trình duyệt"
+        ],
+        ["ai_guest_id", "Giữ cuộc trò chuyện với Rumi khi bạn chưa đăng nhập.", "2 ngày"],
+        [
+          "Bộ nhớ trình duyệt",
+          "Nhớ thông tin tài khoản đang đăng nhập, mã thiết bị, nội dung bạn đang nhập dở, các thông báo đã đóng và lựa chọn thu gọn menu.",
+          "Đến khi bạn đăng xuất hoặc xoá dữ liệu trang"
+        ],
+        [
+          "OneSignal",
+          "Gửi thông báo đẩy. Chỉ tải khi bạn đã đăng nhập.",
+          "Đến khi bạn xoá dữ liệu trang"
+        ]
+      ],
+      "note": "Bạn có thể xoá hoặc chặn cookie trong phần cài đặt của trình duyệt; khi đó bạn sẽ không đăng nhập được. Nếu sau này cần thêm cookie không thiết yếu, chúng tôi sẽ hỏi bạn trước và bạn có thể từ chối."
     },
-    "toc": {
-      "toggle": "Mục lục",
-      "aria": "Mục lục"
+    "device": {
+      "title": "Quyền truy cập thiết bị",
+      "intro": "Trình duyệt luôn hỏi bạn trước. Bạn có thể từ chối và vẫn dùng được các phần khác.",
+      "head": ["Quyền", "Khi nào cần"],
+      "rows": [
+        ["Máy ảnh và ảnh", "Quét CCCD, chụp đồng hồ điện nước, gửi ảnh sự cố."],
+        ["Vị trí", "Tìm phòng gần bạn, đặt vị trí nhà cho thuê trên bản đồ."],
+        ["Thông báo", "Báo hoá đơn, hợp đồng và tin nhắn mới."]
+      ],
+      "note": "Muốn đổi ý, bạn mở phần cài đặt trang web của trình duyệt."
+    },
+    "retention": {
+      "title": "Lưu trữ và bảo mật",
+      "intro": "Chúng tôi giữ dữ liệu trong thời gian cần cho dịch vụ, cho hợp đồng hoặc theo quy định của pháp luật.",
+      "head": ["Dữ liệu", "Thời gian lưu"],
+      "rows": [
+        ["Câu hỏi tìm phòng gửi Rumi", "2 ngày"],
+        ["Trò chuyện khác với trợ lý AI", "90 ngày"],
+        ["Tin nhắn đã đóng", "24 tháng từ khi đóng, rồi tự xoá cùng tệp đính kèm"],
+        ["Hợp đồng, hoá đơn", "Trong thời gian thuê và thời hạn pháp luật yêu cầu"],
+        ["Tài khoản", "Đến khi bạn xoá tài khoản"]
+      ],
+      "note": "Mật khẩu được mã hoá một chiều nên chúng tôi không đọc được. Sau khi bạn xoá tài khoản, tin nhắn cũ trong nhóm dãy trọ vẫn còn nhưng tên hiển thị là “Người dùng đã xóa tài khoản”."
+    },
+    "rights": {
+      "title": "Quyền của bạn",
+      "intro": "Với dữ liệu cá nhân của mình, bạn có quyền:",
+      "items": [
+        "Biết dữ liệu nào đang được xử lý và để làm gì;",
+        "Đồng ý, không đồng ý hoặc rút lại sự đồng ý;",
+        "Xem, sửa hoặc yêu cầu sửa thông tin chưa đúng;",
+        "Yêu cầu cung cấp, xoá hoặc hạn chế xử lý dữ liệu;",
+        "Phản đối, khiếu nại về việc xử lý dữ liệu."
+      ],
+      "links": {
+        "profile": "Xem và sửa thông tin tài khoản",
+        "legal": "Xem và sửa thông tin pháp lý",
+        "delete": "Xoá tài khoản"
+      },
+      "note": "Nếu tài khoản còn gắn với hồ sơ thuê hoặc hợp đồng, hệ thống có thể chưa cho xoá ngay. Khi đó bạn liên hệ chúng tôi để được xử lý."
+    },
+    "contact": {
+      "title": "Liên hệ",
+      "intro": "Bạn có câu hỏi hoặc muốn thực hiện các quyền trên, hãy liên hệ:",
+      "page": "Trang liên hệ",
+      "operator": "Đơn vị vận hành: {name}",
+      "company": "Công ty TNHH Heyroom - Trọ ơi Việt Nam",
+      "manager": "Người phụ trách vận hành: Vy Nguyễn Minh Khang",
+      "changes": "Khi chính sách thay đổi, chúng tôi cập nhật trang này và ngày ở đầu trang."
     }
+  },
+  "cookieNotice": {
+    "title": "Chỉ cookie cần thiết",
+    "body": "HeyRoom dùng cookie để giữ bạn đăng nhập, nhớ ngôn ngữ và bảo mật. Không quảng cáo, không theo dõi.",
+    "ok": "Đã hiểu",
+    "details": "Xem chi tiết"
   },
   "ownerApplication": {
     "loadError": "Không tải được hồ sơ đăng ký chủ trọ.",
@@ -650,6 +748,7 @@
   },
   "locationMap": {
     "openInTrackAsia": "Mở bằng TrackAsia",
+    "openInGoogleMaps": "Mở bằng Google Maps",
     "buildings3D": "Tòa nhà 3D",
     "mapUnavailable": "Không tải được lớp bản đồ. Vui lòng thử lại sau."
   },
@@ -666,23 +765,37 @@
     "rentFrom": "Giá thuê từ",
     "contactFallback": "Liên hệ",
     "perMonth": "/ tháng",
-    "roomsAvailable": "{count} phòng đang nhận yêu cầu",
     "mediaAria": "Ảnh và video của tin đăng",
     "videoAlt": "Video {title}",
     "coverAlt": "Ảnh tin đăng {title}",
     "videoIndexAlt": "Video {index} của {title}",
     "imageIndexAlt": "Ảnh {index} của {title}",
+    "enlargeMedia": "Phóng to ảnh {index} trên {count}",
+    "viewAllMedia": "Xem tất cả {count} ảnh và video",
+    "closeMedia": "Đóng",
+    "previousMedia": "Ảnh trước",
+    "nextMedia": "Ảnh sau",
     "noMedia": "Chủ trọ chưa thêm ảnh hoặc video cho tin này.",
     "infoTitle": "Thông tin tin đăng",
     "noDescription": "Chủ trọ chưa thêm phần mô tả.",
     "infoType": "Loại hình",
-    "infoArea": "Khu vực",
-    "infoRooms": "Phòng trống",
-    "infoAvailableFrom": "Có thể nhận phòng từ",
     "capacityText": "Tối đa {capacity} người",
-    "chooseRoom": "Chọn phòng này",
-    "reviewsTitle": "Đánh giá",
-    "reviewsNote": "HeyRoom chưa có nguồn đánh giá gắn với hợp đồng thuê đã xác thực cho tin này. Chúng tôi chỉ hiển thị đánh giá sau khi có cơ chế xác minh người thuê.",
+    "rent": "Giá thuê",
+    "factArea": "Diện tích",
+    "factCapacity": "Số người ở",
+    "factCapacityValue": "Tối đa {capacity}",
+    "factMoveIn": "Nhận phòng",
+    "moveInNow": "Có ngay",
+    "moveInFrom": "Từ {date}",
+    "seeRooms": "Xem {count} phòng còn trống",
+    "roomsTitle": "{count} phòng còn trống ở đây",
+    "roomsOpenHint": "Đều thuộc {name}. Bấm vào phòng để xem ảnh và gửi yêu cầu cho phòng đó.",
+    "roomsPickHint": "Chọn phòng bạn thích rồi gửi yêu cầu cho chủ trọ.",
+    "roomsAll": "Xem hết ({count})",
+    "roomsLess": "Thu gọn",
+    "roomCurrent": "Đang xem",
+    "roomSelected": "Đã chọn",
+    "chooseRoom": "Chọn",
     "locationTitle": "Vị trí và khu vực",
     "noCoordinates": "Tin đăng chưa có toạ độ bản đồ do chủ trọ cung cấp.",
     "stepsTitle": "Các bước trước khi thuê",

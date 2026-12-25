@@ -16,37 +16,10 @@ const LOCALE_CODES: Record<AppLocale, string> = {
   en: "EN",
 };
 
-function LocaleFlag({ locale }: { locale: AppLocale }) {
-  return (
-    <svg
-      viewBox="0 0 30 20"
-      className="h-3 w-[18px] shrink-0 overflow-hidden rounded-[2px] shadow-sm"
-      aria-hidden="true"
-    >
-      {locale === "vi" ? (
-        <>
-          <rect width="30" height="20" fill="#DA251D" />
-          <polygon
-            points="15,4 16.35,8.15 20.71,8.15 17.18,10.71 18.53,14.85 15,12.29 11.47,14.85 12.82,10.71 9.29,8.15 13.65,8.15"
-            fill="#FFFF00"
-          />
-        </>
-      ) : (
-        <>
-          <rect width="30" height="20" fill="#012169" />
-          <path d="M0,0 L30,20 M30,0 L0,20" stroke="#fff" strokeWidth="4" />
-          <path d="M0,0 L30,20 M30,0 L0,20" stroke="#C8102E" strokeWidth="2" />
-          <path d="M15,0 v20 M0,10 h30" stroke="#fff" strokeWidth="6" />
-          <path d="M15,0 v20 M0,10 h30" stroke="#C8102E" strokeWidth="4" />
-        </>
-      )}
-    </svg>
-  );
-}
-
 /**
- * Locale switch for the public header and the workspace header: a two-sided toggle
- * (flag + VI | flag + EN) whose white thumb slides under the current language.
+ * Locale switch for the public header and the workspace header: plain "VI | EN" with the
+ * current language in bold. No flags: they stand for countries, not languages. The full
+ * language name is in the tooltip and for screen readers.
  * Switching keeps the current route, query string and hash (FE-I18N-01 §5.4).
  * It is a radio group, so arrow keys move between the two languages too.
  */
@@ -85,19 +58,8 @@ export function LanguageSwitcher({
         const count = routing.locales.length;
         switchTo(routing.locales[(index + step + count) % count]);
       }}
-      className={cn(
-        "relative inline-grid h-8 w-fit shrink-0 grid-cols-2 rounded-full p-0.5 transition-colors",
-        onDark ? "bg-white/15 backdrop-blur-sm" : "bg-slate-100",
-        isPending && "opacity-60",
-      )}
+      className={cn("inline-flex w-fit shrink-0 items-center", isPending && "opacity-60")}
     >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-white shadow-[0_1px_3px_rgba(15,23,42,0.22)] transition-transform duration-300 ease-out motion-reduce:transition-none",
-          index === 1 && "translate-x-full",
-        )}
-      />
       {routing.locales.map((item) => {
         const active = item === locale;
         return (
@@ -107,19 +69,26 @@ export function LanguageSwitcher({
             role="radio"
             aria-checked={active}
             aria-label={active ? LOCALE_LABELS[item] : t("switchTo", { language: t(item) })}
+            title={LOCALE_LABELS[item]}
             tabIndex={active ? 0 : -1}
             onClick={() => switchTo(item)}
             className={cn(
-              "relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-2.5 text-xs font-semibold tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
+              "inline-flex h-8 min-w-9 items-center justify-center rounded-md px-2 text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2",
+              // A thin line between the languages.
+              "not-first:before:mr-2 not-first:before:-ml-2 not-first:before:h-3.5 not-first:before:w-px not-first:before:content-['']",
+              onDark
+                ? "before:bg-white/40 focus-visible:outline-white"
+                : "before:bg-slate-300 focus-visible:outline-[#123b70]",
               active
-                ? "text-[#123b70]"
-                : onDark
-                  ? "text-white/85 hover:text-white"
-                  : "text-slate-500 hover:text-slate-800",
-              onDark ? "focus-visible:outline-white" : "focus-visible:outline-[#123b70]",
+                ? cn("font-bold", onDark ? "text-white" : "text-[#123b70]")
+                : cn(
+                    "font-medium",
+                    onDark
+                      ? "text-white/70 hover:text-white"
+                      : "text-slate-500 hover:text-slate-900",
+                  ),
             )}
           >
-            <LocaleFlag locale={item} />
             {LOCALE_CODES[item]}
           </button>
         );

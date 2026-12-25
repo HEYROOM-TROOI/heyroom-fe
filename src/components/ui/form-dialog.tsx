@@ -12,7 +12,7 @@ export function FormDialog({
 }: {
   title: string;
   description?: string;
-  footer: React.ReactNode;
+  footer?: React.ReactNode;
   onClose: () => void;
   children: React.ReactNode;
 }) {
@@ -24,7 +24,7 @@ export function FormDialog({
         className="max-h-[92dvh] overflow-y-auto"
       >
         <div className="space-y-4">{children}</div>
-        <DialogFooter className="-mx-5 mt-5 -mb-5">{footer}</DialogFooter>
+        {footer && <DialogFooter className="-mx-5 mt-5 -mb-5">{footer}</DialogFooter>}
       </DialogContent>
     </Dialog>
   );

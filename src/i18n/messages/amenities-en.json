@@ -1,0 +1,83 @@
+{
+  "highlightsTitle": "Top highlights",
+  "facilitiesTitle": "Facilities",
+  "showAll": "Show all ({count})",
+  "showLess": "Show less",
+  "facilitiesNote": "Provided by the landlord. Please check again when you view the room.",
+  "groups": {
+    "room": "In the room",
+    "shared": "Shared areas",
+    "safety": "Safety",
+    "rules": "House rules"
+  },
+  "items": {
+    "private_bathroom": "Private bathroom",
+    "air_conditioner": "Air conditioning",
+    "loft": "Loft",
+    "kitchen": "Kitchen in the room",
+    "water_heater": "Water heater",
+    "fridge": "Fridge",
+    "washing_machine": "Private washing machine",
+    "bed": "Bed",
+    "wardrobe": "Wardrobe",
+    "desk": "Desk",
+    "window": "Airy window",
+    "balcony": "Balcony",
+    "wifi": "Wi-Fi",
+    "motorbike_parking": "Motorbike parking",
+    "car_parking": "Car parking",
+    "elevator": "Elevator",
+    "shared_laundry": "Shared washing machine",
+    "drying_area": "Drying area",
+    "cleaning": "Shared areas cleaned",
+    "smart_lock": "Fingerprint or card lock",
+    "camera": "Security cameras",
+    "guard": "Security guard",
+    "fire_safety": "Fire extinguishers",
+    "free_hours": "No curfew",
+    "no_shared_owner": "Landlord lives elsewhere",
+    "cooking_allowed": "Cooking allowed",
+    "pets_allowed": "Pets allowed",
+    "residence_registration": "Help with residence registration"
+  },
+  "highlights": {
+    "RATING": {
+      "title": "Highly rated",
+      "detail": "{average}/5 stars on average from {count, plural, one {# rating} other {# ratings}}."
+    },
+    "PRICE": {
+      "title": "Good price for the area",
+      "detail": "Rent per m² is about {percent}% below the typical level of {rooms} similar rooms in {city} on HeyRoom."
+    },
+    "SPACE": {
+      "title": "Plenty of space",
+      "detail": "About {area} m² per person even when fully occupied."
+    },
+    "UTILITIES": {
+      "title": "Clear utility prices",
+      "detail": "Electricity {electricity}/kWh, water {water}/m³.",
+      "detailPerPerson": "Electricity {electricity}/kWh, water {water} per person a month."
+    },
+    "SELF_CONTAINED": {
+      "title": "Self-contained room",
+      "detail": "Your own bathroom and kitchen inside the room."
+    },
+    "FURNISHED": {
+      "title": "Furnished",
+      "detail": "Comes with {items}."
+    },
+    "SECURITY": {
+      "title": "Safe and secure",
+      "detail": "Has {items}."
+    },
+    "FREEDOM": {
+      "title": "Easy-going living"
+    }
+  },
+  "picker": {
+    "title": "Facilities",
+    "hint": "Tap what the room really has. Visitors will see it on the listing. You can skip this and add it later.",
+    "utilityPrices": "Show electricity and water prices on the listing",
+    "utilityPricesHint": "Taken from this place's billing settings. Visitors see nothing unless you tick this."
+  }
+}

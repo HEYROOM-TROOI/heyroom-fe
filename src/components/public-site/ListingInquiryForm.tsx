@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2, KeyRound, ShieldCheck } from "lucide-react";
+import { CheckCircle2, ChevronDown, KeyRound, ShieldCheck } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import {
   createPublicPropertyInquiry,
   type PublicProperty,
@@ -15,6 +14,7 @@ import {
 import { sortPublicListingRooms } from "@/lib/public-listing-room";
 import { useAuthStore } from "@/lib/stores";
 import { useFormat } from "@/lib/i18n/use-format";
+import { cn } from "@/lib/utils";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 
@@ -96,6 +96,32 @@ function storeDraft(slug: string, values: RentalRequest) {
   sessionStorage.setItem(
     draftKey(slug),
     JSON.stringify({ expiresAt: Date.now() + DRAFT_TTL_MS, values } satisfies StoredDraft),
+  );
+}
+
+/** One look for every box in this form. 16px text on phones keeps iOS from zooming in on focus. */
+const control =
+  "mt-2 w-full min-w-0 rounded-md border border-slate-300 bg-white px-3.5 text-base text-slate-900 shadow-xs outline-none transition-[border-color,box-shadow] placeholder:text-slate-500 hover:border-slate-400 focus:border-[#123b70] focus:ring-4 focus:ring-[#123b70]/10 aria-invalid:border-rose-500 aria-invalid:focus:ring-rose-500/15 motion-reduce:transition-none sm:text-sm";
+const box = `${control} h-12`;
+
+function Field({
+  label,
+  required,
+  error,
+  className,
+  children,
+  ...rest
+}: ComponentProps<"label"> & { label: string; required?: boolean; error?: string }) {
+  return (
+    <label className={cn("block text-sm font-medium text-slate-700", className)} {...rest}>
+      {label} {required && <span className="text-rose-600">*</span>}
+      {children}
+      {error && (
+        <span role="alert" className="mt-1.5 block text-xs text-rose-700">
+          {error}
+        </span>
+      )}
+    </label>
   );
 }
 
@@ -227,7 +253,7 @@ export function ListingInquiryForm({
       <div
         role="status"
         data-rumi="inquiry-done"
-        className="border border-emerald-200 bg-emerald-50 p-5"
+        className="rounded-md border border-emerald-200 bg-emerald-50 p-5"
       >
         <CheckCircle2 className="size-6 text-emerald-700" />
         <h3 className="mt-3 font-semibold text-emerald-950">
@@ -252,22 +278,23 @@ export function ListingInquiryForm({
     <form onSubmit={(event) => void onSubmit(event)} className="space-y-5" noValidate>
       <fieldset data-rumi="inquiry-type">
         <legend className="text-sm font-medium text-slate-700">{t("typeLabel")}</legend>
-        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+        <div className="mt-2 grid gap-3 sm:grid-cols-2 sm:gap-4">
           {(["RENTAL", "VIEWING"] as const).map((type) => (
             <label
               key={type}
               data-rumi={type === "VIEWING" ? "inquiry-viewing" : undefined}
-              className={`flex cursor-pointer items-center gap-2 border px-4 py-3 text-sm font-medium ${
+              className={cn(
+                "flex h-12 cursor-pointer items-center gap-2.5 rounded-md border px-3.5 text-sm font-medium shadow-xs transition-colors has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-[#123b70]/15 motion-reduce:transition-none",
                 requestType === type
-                  ? "border-[#123b70] bg-[#123b70]/5 text-[#123b70]"
-                  : "border-slate-300 bg-white text-slate-700"
-              }`}
+                  ? "border-[#123b70] bg-[#edf3fb] text-[#123b70]"
+                  : "border-slate-300 bg-white text-slate-700 hover:border-slate-400",
+              )}
             >
               <input
                 {...register("requestType")}
                 type="radio"
                 value={type}
-                className="size-4 accent-[#123b70]"
+                className="size-4 accent-[#123b70] outline-none"
               />
               {t(type === "RENTAL" ? "typeRental" : "typeViewing")}
             </label>
@@ -275,72 +302,76 @@ export function ListingInquiryForm({
         </div>
       </fieldset>
       {requestType === "VIEWING" && (
-        <label data-rumi="inquiry-time" className="block text-sm font-medium text-slate-700">
-          {t("preferredTimeLabel")} <span className="text-rose-600">*</span>
+        <Field
+          data-rumi="inquiry-time"
+          label={t("preferredTimeLabel")}
+          required
+          error={errors.preferredTime?.message}
+        >
           <input
             {...register("preferredTime")}
             type="datetime-local"
-            className="mt-2 h-11 w-full border border-slate-300 bg-white px-3 outline-none focus:border-[#123b70]"
+            aria-invalid={!!errors.preferredTime}
+            className={box}
           />
-          {errors.preferredTime && (
-            <span role="alert" className="mt-1 block text-xs text-rose-700">
-              {errors.preferredTime.message}
-            </span>
-          )}
-        </label>
+        </Field>
       )}
       {requestType === "RENTAL" && (
-        <div className="grid grid-cols-2 gap-3">
-          <label className="block text-sm font-medium text-slate-700">
-            {t("moveInDateLabel")}
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
+          <Field label={t("moveInDateLabel")}>
             <input
               {...register("moveInDate")}
               type="date"
               min={new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10)}
-              className="mt-2 h-11 w-full border border-slate-300 bg-white px-3 text-sm outline-none focus:border-[#123b70]"
+              className={box}
             />
-          </label>
-          <label className="block text-sm font-medium text-slate-700">
-            {t("occupantsLabel")}
+          </Field>
+          <Field label={t("occupantsLabel")}>
             <input
               {...register("occupants")}
               type="number"
               min={1}
               max={20}
               inputMode="numeric"
-              className="mt-2 h-11 w-full border border-slate-300 bg-white px-3 text-sm outline-none focus:border-[#123b70]"
+              className={box}
             />
-          </label>
+          </Field>
         </div>
       )}
-      <label data-rumi="inquiry-room" className="block text-sm font-medium text-slate-700">
-        {t("roomLabel")} <span className="text-rose-600">*</span>
-        <select
-          {...roomField}
-          onChange={(event) => {
-            roomField.onChange(event);
-            onRoomChange?.(event.target.value);
-          }}
-          required
-          className="mt-2 h-11 w-full border border-slate-300 bg-white px-3 text-sm outline-none focus:border-[#123b70] focus:ring-2 focus:ring-[#123b70]/20"
-        >
-          {sortedRooms.map((room) => (
-            <option key={room.id} value={room.id}>
-              {room.name} · {fmt.number(room.monthly_rent)} {t("perMonth")}
-              {room.area_m2 ? ` · ${room.area_m2} m²` : ""}
-            </option>
-          ))}
-        </select>
-        {errors.roomId && (
-          <span role="alert" className="mt-1 block text-xs text-rose-700">
-            {errors.roomId.message}
-          </span>
-        )}
-      </label>
-      <div data-rumi="inquiry-contact" className="grid gap-4 sm:grid-cols-2">
+      <Field
+        data-rumi="inquiry-room"
+        label={t("roomLabel")}
+        required
+        error={errors.roomId?.message}
+      >
+        <span className="relative block">
+          <select
+            {...roomField}
+            onChange={(event) => {
+              roomField.onChange(event);
+              onRoomChange?.(event.target.value);
+            }}
+            required
+            aria-invalid={!!errors.roomId}
+            className={cn(box, "cursor-pointer appearance-none truncate pr-10")}
+          >
+            {sortedRooms.map((room) => (
+              <option key={room.id} value={room.id}>
+                {room.name} · {fmt.number(room.monthly_rent)} {t("perMonth")}
+                {room.area_m2 ? ` · ${room.area_m2} m²` : ""}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            className="pointer-events-none absolute right-3.5 bottom-4 size-4 text-slate-500"
+            aria-hidden="true"
+          />
+        </span>
+      </Field>
+      <div data-rumi="inquiry-contact" className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
         {isHydrated && isAuthenticated && user ? (
-          <div className="flex items-center justify-between gap-3 border border-slate-200 bg-slate-50 px-4 py-3 sm:col-span-2">
-            <p className="text-xs leading-5 text-slate-600">{t("autofillHint")}</p>
+          <div className="flex items-center justify-between gap-3 rounded-md bg-[#edf3fb] px-4 py-3 sm:col-span-2">
+            <p className="text-xs leading-5 text-slate-700">{t("autofillHint")}</p>
             <button
               type="button"
               onClick={fillFromAccount}
@@ -350,72 +381,58 @@ export function ListingInquiryForm({
             </button>
           </div>
         ) : null}
-        <label className="text-sm font-medium text-slate-700">
-          {t("nameLabel")} <span className="text-rose-600">*</span>
+        <Field label={t("nameLabel")} required error={errors.contactName?.message}>
           <input
             {...register("contactName")}
             autoComplete="name"
-            className="mt-2 h-11 w-full border border-slate-300 bg-white px-3 outline-none focus:border-[#123b70]"
+            aria-invalid={!!errors.contactName}
+            className={box}
           />
-          {errors.contactName && (
-            <span role="alert" className="mt-1 block text-xs text-rose-700">
-              {errors.contactName.message}
-            </span>
-          )}
-        </label>
-        <label className="text-sm font-medium text-slate-700">
-          {t("phoneLabel")} <span className="text-rose-600">*</span>
+        </Field>
+        <Field label={t("phoneLabel")} required error={errors.contactPhone?.message}>
           <input
             {...register("contactPhone")}
             type="tel"
             autoComplete="tel"
-            className="mt-2 h-11 w-full border border-slate-300 bg-white px-3 outline-none focus:border-[#123b70]"
+            aria-invalid={!!errors.contactPhone}
+            className={box}
           />
-          {errors.contactPhone && (
-            <span role="alert" className="mt-1 block text-xs text-rose-700">
-              {errors.contactPhone.message}
-            </span>
-          )}
-        </label>
-        <label className="text-sm font-medium text-slate-700 sm:col-span-2">
-          {t("emailLabel")} <span className="text-rose-600">*</span>
+        </Field>
+        <Field
+          label={t("emailLabel")}
+          required
+          error={errors.contactEmail?.message}
+          className="sm:col-span-2"
+        >
           <input
             {...register("contactEmail")}
             type="email"
             autoComplete="email"
-            className="mt-2 h-11 w-full border border-slate-300 bg-white px-3 outline-none focus:border-[#123b70]"
+            aria-invalid={!!errors.contactEmail}
+            className={box}
           />
-          {errors.contactEmail && (
-            <span role="alert" className="mt-1 block text-xs text-rose-700">
-              {errors.contactEmail.message}
-            </span>
-          )}
-        </label>
+        </Field>
       </div>
-      <label className="block text-sm font-medium text-slate-700">
-        {t("messageLabel")}
-        <Textarea
+      <Field label={t("messageLabel")} error={errors.message?.message}>
+        <textarea
           {...register("message")}
           rows={4}
           maxLength={3000}
           placeholder={t("messagePlaceholder")}
+          aria-invalid={!!errors.message}
+          className={cn(control, "block min-h-28 resize-y py-3 leading-6")}
         />
-        {errors.message && (
-          <span role="alert" className="mt-1 block text-xs text-rose-700">
-            {errors.message.message}
-          </span>
-        )}
-      </label>
+      </Field>
       {requestError && (
         <p
           role="alert"
-          className="border border-rose-200 bg-rose-50 p-3 text-sm text-rose-900"
+          className="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900"
         >
           {requestError}
         </p>
       )}
       {isHydrated && !isAuthenticated ? (
-        <div className="flex items-start gap-3 bg-slate-50 p-4 text-sm leading-6 text-slate-600">
+        <div className="flex items-start gap-3 rounded-md bg-[#edf3fb] px-4 py-3 text-sm leading-6 text-slate-700">
           <ShieldCheck className="mt-0.5 size-5 shrink-0 text-[#123b70]" />
           <p>{t("loginNote")}</p>
         </div>
@@ -424,9 +441,9 @@ export function ListingInquiryForm({
         type="submit"
         data-rumi="inquiry-submit"
         disabled={isSubmitting || !listing.rooms.length || !isHydrated}
-        className="min-h-11"
+        className="h-12 w-full rounded-md bg-[#123b70] px-6 text-sm font-semibold text-white hover:bg-[#0d2f5b] sm:w-auto"
       >
-        <KeyRound className="mr-2 size-4" />
+        <KeyRound className="size-4" aria-hidden="true" />
         {isSubmitting
           ? t("submitting")
           : !isAuthenticated

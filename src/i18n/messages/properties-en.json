@@ -305,7 +305,7 @@
       "ARCHIVED": "Archived"
     },
     "page": {
-      "title": "Listing promotion",
+      "title": "Room listings",
       "description": "Prepare content, publish or hide properties on the room search page.",
       "createLink": "Create promotion",
       "searchPlaceholder": "Search by place name or title...",
@@ -356,12 +356,14 @@
       "publishNote": "To publish immediately, the property must be active, have coordinates and at least one vacant room. You can still save a draft and complete it later.",
       "cancel": "Cancel",
       "saveDraft": "Save draft",
+      "saveChanges": "Save changes",
       "createAndPublish": "Create and publish",
       "publish": "Publish",
       "errorPropertyTitleRequired": "Select a property and enter a listing title.",
       "errorTitleRequired": "Enter a listing title.",
       "publishedToast": "The place is now public.",
       "draftToast": "Listing draft saved.",
+      "savedToast": "Saved. The listing is still public.",
       "seoTitleHint": "Recommended 50–60 characters",
       "seoDescriptionHint": "Recommended 140–160 characters"
     },

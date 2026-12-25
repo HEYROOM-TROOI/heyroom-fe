@@ -305,7 +305,7 @@
       "ARCHIVED": "Đã lưu trữ"
     },
     "page": {
-      "title": "Quảng bá địa điểm",
+      "title": "Tin đăng cho thuê",
       "description": "Chuẩn bị nội dung, công khai hoặc tạm ẩn nơi cho thuê trên trang tìm phòng.",
       "createLink": "Tạo quảng bá",
       "searchPlaceholder": "Tìm theo tên địa điểm hoặc tiêu đề...",
@@ -356,12 +356,14 @@
       "publishNote": "Để công khai ngay, nơi cho thuê cần đang hoạt động, có tọa độ và có ít nhất một phòng trống. Bạn vẫn có thể lưu bản nháp để bổ sung sau.",
       "cancel": "Hủy",
       "saveDraft": "Lưu bản nháp",
+      "saveChanges": "Lưu thay đổi",
       "createAndPublish": "Tạo và công khai",
       "publish": "Công khai",
       "errorPropertyTitleRequired": "Vui lòng chọn nơi cho thuê và nhập tiêu đề quảng bá.",
       "errorTitleRequired": "Vui lòng nhập tiêu đề quảng bá.",
       "publishedToast": "Địa điểm đã được công khai.",
       "draftToast": "Đã lưu bản nháp quảng bá.",
+      "savedToast": "Đã lưu. Tin vẫn đang công khai.",
       "seoTitleHint": "Khuyến nghị 50–60 ký tự",
       "seoDescriptionHint": "Khuyến nghị 140–160 ký tự"
     },

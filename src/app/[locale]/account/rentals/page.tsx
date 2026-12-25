@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { ArrowLeft, ArrowRight, Home, Search } from "lucide-react";
 import { PublicSiteFooter } from "@/components/public-site/PublicSiteFooter";
 import { PublicSiteHeader } from "@/components/public-site/PublicSiteHeader";
+import { RentedRoomReviews } from "@/components/reviews/RentedRoomReviews";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useRentals, type RentalProcess } from "@/lib/api/rentals";
 import { useFormat } from "@/lib/i18n/use-format";
@@ -68,6 +69,7 @@ export default function MyRentalsPage() {
             ))}
           </ul>
         )}
+        <RentedRoomReviews enabled={isHydrated && isAuthenticated} />
       </div>
       <PublicSiteFooter />
     </main>

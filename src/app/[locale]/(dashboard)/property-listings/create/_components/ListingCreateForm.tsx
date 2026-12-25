@@ -14,6 +14,8 @@ import { useAuthStore } from "@/lib/stores";
 import { SnippetPreview } from "@/components/seo/SnippetPreview";
 import { CharCounter } from "@/components/seo/CharCounter";
 import siteUrl from "@/lib/configs/site-url";
+import type { ListingAmenity } from "@/lib/listing-amenities";
+import { AmenityPicker } from "../../_components/AmenityPicker";
 
 const initialForm = {
   property_id: "",
@@ -25,10 +27,13 @@ const initialForm = {
   contact_phone: "",
   contact_email: "",
   contact_zalo: "",
+  amenities: [] as ListingAmenity[],
+  show_utility_prices: false,
 };
 
 export function ListingCreateForm() {
   const t = useTranslations("properties.propertyListings");
+  const tAmenities = useTranslations("amenities.picker");
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const [form, setForm] = useState(() => ({
@@ -63,6 +68,8 @@ export function ListingCreateForm() {
         contact_phone: form.contact_phone.trim() || null,
         contact_email: form.contact_email.trim() || null,
         contact_zalo: form.contact_zalo.trim() || null,
+        amenities: form.amenities,
+        show_utility_prices: form.show_utility_prices,
         status,
       });
       toast.success(status === "PUBLISHED" ? t("form.publishedToast") : t("form.draftToast"));
@@ -136,6 +143,24 @@ export function ListingCreateForm() {
             value={form.available_from}
             onChange={(event) =>
               setForm((current) => ({ ...current, available_from: event.target.value }))
+            }
+          />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{tAmenities("title")}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <AmenityPicker
+            amenities={form.amenities}
+            onAmenitiesChange={(amenities) =>
+              setForm((current) => ({ ...current, amenities }))
+            }
+            showUtilityPrices={form.show_utility_prices}
+            onShowUtilityPricesChange={(show_utility_prices) =>
+              setForm((current) => ({ ...current, show_utility_prices }))
             }
           />
         </CardContent>

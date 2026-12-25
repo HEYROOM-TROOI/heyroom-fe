@@ -1,0 +1,60 @@
+{
+  "title": "Đánh giá và bình luận",
+  "starsAria": "{value} trên 5 sao",
+  "ratingCount": "{count} lượt đánh giá",
+  "noRatings": "Chưa có đánh giá",
+  "empty": "Chưa có ai bình luận. Hãy là người đầu tiên.",
+  "guestHint": "Đăng nhập để chấm sao hoặc bình luận.",
+  "signIn": "Đăng nhập",
+  "loadError": "Không tải được đánh giá.",
+  "retry": "Thử lại",
+  "more": "Xem thêm bình luận",
+  "anonymous": "Người dùng HeyRoom",
+  "edited": "đã sửa",
+  "reply": "Trả lời",
+  "edit": "Sửa",
+  "delete": "Xoá",
+  "deleteTitle": "Xoá bình luận này?",
+  "deleteDescription": "Sao và các câu trả lời bên dưới cũng không còn hiển thị.",
+  "deleted": "Đã xoá bình luận",
+  "labels": {
+    "ADMIN": "Admin",
+    "OWNER": "Chủ trọ",
+    "OWNER_FRIENDLY": "Chủ trọ thân thiện",
+    "OWNER_TRUSTED": "Chủ trọ uy tín",
+    "TENANT": "Người thuê",
+    "TENANT_FRIENDLY": "Người thuê thân thiện",
+    "TENANT_TRUSTED": "Người thuê uy tín"
+  },
+  "picker": {
+    "1": "1 sao · Rất tệ",
+    "2": "2 sao · Chưa tốt",
+    "3": "3 sao · Tạm ổn",
+    "4": "4 sao · Tốt",
+    "5": "5 sao · Rất tốt"
+  },
+  "form": {
+    "starsLabel": "Chạm để chấm sao",
+    "commentLabel": "Viết bình luận…",
+    "replyLabel": "Viết câu trả lời…",
+    "send": "Gửi",
+    "reply": "Trả lời",
+    "save": "Lưu",
+    "cancel": "Huỷ",
+    "sent": "Đã gửi",
+    "updated": "Đã lưu",
+    "failed": "Chưa gửi được. Vui lòng thử lại."
+  },
+  "rented": {
+    "title": "Đánh giá phòng bạn thuê",
+    "hint": "Sao và bình luận của bạn hiển thị trên tin đăng của phòng.",
+    "rate": "Đánh giá",
+    "edit": "Sửa đánh giá"
+  },
+  "tenant": {
+    "title": "Bạn đánh giá người thuê này",
+    "label": "Chạm để chấm sao",
+    "hint": "Người khác không thấy số sao, chỉ thấy nhãn như “Người thuê uy tín” khi người này bình luận.",
+    "saved": "Đã lưu số sao"
+  }
+}

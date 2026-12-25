@@ -15,6 +15,8 @@ import type { PublicPropertyInquiryCreateBody } from "@/api/models/publicPropert
 import type { PublicPropertyInquiryReceiptData } from "@/api/models/publicPropertyInquiryReceiptData";
 import type { PublicPropertyListing } from "@/api/models/publicPropertyListing";
 import type { PublicPropertyRoom } from "@/api/models/publicPropertyRoom";
+import type { ListingAmenity, ListingHighlight } from "@/lib/listing-amenities";
+import { citiesOf, cityBadges, type ListingFacet } from "@/lib/home/facets";
 import baseConfig from "@configs/base";
 import {
   INITIAL_LISTING_BATCH_SIZE,
@@ -35,7 +37,15 @@ export interface PublicListingOwner {
   phone_masked: string | null;
   has_zalo: boolean;
 }
-export type PublicProperty = PublicPropertyListing & { owner?: PublicListingOwner | null };
+/** Another published room of the same place; `slug` is the listing to open for it. */
+export type PublicOtherRoom = PublicPropertyRoom & { slug: string; cover_url: string | null };
+/** The owner and the fields below come only with the detail of one listing. */
+export type PublicProperty = PublicPropertyListing & {
+  owner?: PublicListingOwner | null;
+  amenities?: ListingAmenity[];
+  highlights?: ListingHighlight[];
+  other_rooms?: PublicOtherRoom[];
+};
 
 /** Signed-in visitors only; audited and rate-limited by the backend. */
 export function getPublicListingContact(slug: string) {
@@ -234,6 +244,41 @@ export function useInfinitePublicListings(
       return lastPage.rows.length && nextOffset < lastPage.count ? nextOffset : undefined;
     },
   });
+}
+
+/** Open listings and menu badge per short city name; `undefined` until the numbers are known. */
+export function useListingCities() {
+  return useQuery({
+    queryKey: ["public-listing-facets"],
+    staleTime: 60_000,
+    queryFn: async ({ signal }) => {
+      const response = await mainInstance<ApiEnvelope<ListingFacet[]>>({
+        url: "/api/v1/public/listings/facets",
+        method: "GET",
+        signal,
+      });
+      if (!response.data) throw new Error("Missing listing counts");
+      const cities = citiesOf(response.data);
+      return {
+        counts: new Map(cities.map(({ city, count }) => [city, count])),
+        badges: cityBadges(cities),
+      };
+    },
+  }).data;
+}
+
+/** How many open listings cost at most `maxRent`; the last number stays while the next one loads. */
+export function usePublicListingCount(maxRent?: number) {
+  return useQuery({
+    queryKey: ["public-listing-count", maxRent ?? null],
+    staleTime: 60_000,
+    placeholderData: keepPreviousData,
+    queryFn: async ({ signal }) => {
+      const response = await listPublicListings({ max_rent: maxRent, pageSize: 1 }, signal);
+      if (!response.data) throw new Error("Missing listing count");
+      return response.data.count;
+    },
+  }).data;
 }
 
 export function usePublicListingsForMap(filters: PublicListingFilters, enabled: boolean) {

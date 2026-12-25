@@ -15,6 +15,7 @@ import { useAuthStore } from "@/lib/stores";
 import { SnippetPreview } from "@/components/seo/SnippetPreview";
 import { CharCounter } from "@/components/seo/CharCounter";
 import siteUrl from "@/lib/configs/site-url";
+import { AmenityPicker } from "./AmenityPicker";
 
 interface ListingFormDialogProps {
   open: boolean;
@@ -24,6 +25,7 @@ interface ListingFormDialogProps {
 
 export function ListingFormDialog({ open, listing, onOpenChange }: ListingFormDialogProps) {
   const t = useTranslations("properties.propertyListings");
+  const tAmenities = useTranslations("amenities.picker");
   const user = useAuthStore((state) => state.user);
   const [form, setForm] = useState(() => ({
     title: listing.title,
@@ -34,11 +36,16 @@ export function ListingFormDialog({ open, listing, onOpenChange }: ListingFormDi
     contact_phone: listing.contact_phone ?? user?.phone ?? "",
     contact_email: listing.contact_email ?? user?.email ?? "",
     contact_zalo: listing.contact_zalo ?? "",
+    amenities: listing.amenities,
+    show_utility_prices: listing.show_utility_prices,
   }));
   const updateListing = useUpdateManagedPropertyListing();
   const pending = updateListing.isPending;
 
-  async function save(status: "DRAFT" | "PUBLISHED") {
+  const isPublic = listing.status === "PUBLISHED";
+
+  /** Without a status the listing stays as visible as it is; hiding has its own button in the list. */
+  async function save(status?: "DRAFT" | "PUBLISHED") {
     if (!form.title.trim()) {
       toast.error(t("form.errorTitleRequired"));
       return;
@@ -52,11 +59,19 @@ export function ListingFormDialog({ open, listing, onOpenChange }: ListingFormDi
       contact_phone: form.contact_phone.trim() || null,
       contact_email: form.contact_email.trim() || null,
       contact_zalo: form.contact_zalo.trim() || null,
-      status,
+      amenities: form.amenities,
+      show_utility_prices: form.show_utility_prices,
+      ...(status ? { status } : {}),
     };
     try {
       await updateListing.mutateAsync({ id: listing.id, data });
-      toast.success(status === "PUBLISHED" ? t("form.publishedToast") : t("form.draftToast"));
+      toast.success(
+        status === "PUBLISHED"
+          ? t("form.publishedToast")
+          : status === "DRAFT"
+            ? t("form.draftToast")
+            : t("form.savedToast"),
+      );
       onOpenChange(false);
     } catch (error) {
       toast.apiError(error, "Không thể lưu quảng bá. Hãy kiểm tra thông tin rồi thử lại.");
@@ -74,7 +89,7 @@ export function ListingFormDialog({ open, listing, onOpenChange }: ListingFormDi
           className="space-y-4"
           onSubmit={(event: FormEvent<HTMLFormElement>) => {
             event.preventDefault();
-            void save("DRAFT");
+            void save(isPublic ? undefined : "DRAFT");
           }}
         >
           <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
@@ -111,6 +126,21 @@ export function ListingFormDialog({ open, listing, onOpenChange }: ListingFormDi
               setForm((current) => ({ ...current, available_from: event.target.value }))
             }
           />
+          <fieldset className="rounded-lg border border-slate-200 p-4">
+            <legend className="px-1 text-sm font-semibold text-slate-800">
+              {tAmenities("title")}
+            </legend>
+            <AmenityPicker
+              amenities={form.amenities}
+              onAmenitiesChange={(amenities) =>
+                setForm((current) => ({ ...current, amenities }))
+              }
+              showUtilityPrices={form.show_utility_prices}
+              onShowUtilityPricesChange={(show_utility_prices) =>
+                setForm((current) => ({ ...current, show_utility_prices }))
+              }
+            />
+          </fieldset>
           <fieldset className="space-y-4 rounded-lg border border-slate-200 p-4">
             <legend className="px-1 text-sm font-semibold text-slate-800">
               {t("form.contactTitle")}
@@ -216,12 +246,20 @@ export function ListingFormDialog({ open, listing, onOpenChange }: ListingFormDi
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               {t("form.cancel")}
             </Button>
-            <Button type="submit" variant="outline" loading={pending}>
-              {t("form.saveDraft")}
-            </Button>
-            <Button type="button" loading={pending} onClick={() => void save("PUBLISHED")}>
-              {t("form.publish")}
-            </Button>
+            {isPublic ? (
+              <Button type="submit" loading={pending}>
+                {t("form.saveChanges")}
+              </Button>
+            ) : (
+              <>
+                <Button type="submit" variant="outline" loading={pending}>
+                  {t("form.saveDraft")}
+                </Button>
+                <Button type="button" loading={pending} onClick={() => void save("PUBLISHED")}>
+                  {t("form.publish")}
+                </Button>
+              </>
+            )}
           </div>
         </form>
       </DialogContent>

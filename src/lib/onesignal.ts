@@ -116,7 +116,19 @@ export async function onesignalLogin(userId: string): Promise<void> {
   }
 }
 
+/** Whether push was ever used in this browser, so signing out must also clear it at OneSignal. */
+function pushWasUsed(): boolean {
+  if (typeof window === "undefined") return false;
+  return (
+    Boolean((window as OneSignalWindow).OneSignal) ||
+    window.localStorage.getItem(REGISTERED_SUB_KEY) !== null ||
+    (typeof Notification !== "undefined" && Notification.permission === "granted")
+  );
+}
+
 export async function onesignalLogout(): Promise<void> {
+  // Guests who never used push do not load OneSignal at all (privacy policy, section "cookie").
+  if (!pushWasUsed()) return;
   const client = await initOneSignal();
   if (!client?.User) return;
   try {

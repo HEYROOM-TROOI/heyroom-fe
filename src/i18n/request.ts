@@ -43,6 +43,14 @@ const catalogs = {
     vi: () => import("./messages/moderation-vi.json"),
     en: () => import("./messages/moderation-en.json"),
   },
+  reviews: {
+    vi: () => import("./messages/reviews-vi.json"),
+    en: () => import("./messages/reviews-en.json"),
+  },
+  amenities: {
+    vi: () => import("./messages/amenities-vi.json"),
+    en: () => import("./messages/amenities-en.json"),
+  },
   dashboard: {
     vi: () => import("./messages/dashboard-vi.json"),
     en: () => import("./messages/dashboard-en.json"),

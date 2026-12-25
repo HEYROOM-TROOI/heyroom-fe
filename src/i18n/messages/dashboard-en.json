@@ -202,11 +202,9 @@
       "kpiReports": "Transfer reports",
       "kpiReportsSub": "Waiting for your confirmation",
       "roomMapTitle": "Your rooms",
-      "roomMapSubtitle": "Each room by floor. Click a room for details.",
-      "roomMapFloor": "Floor {floor}",
-      "roomMapNoFloor": "No floor",
+      "roomMapSubtitle": "Pick a floor, then a room on the map for details.",
       "roomMapCapped": "Showing the first 100 rooms; see the room list for all.",
-      "roomMapNote": "Tile colours use stored room status; the counters above follow contracts as of {asOf}.",
+      "roomMapNote": "Colours use stored room status; red is due or overdue, pink is not due yet or reported as paid. The counters above follow contracts as of {asOf}.",
       "trendTitle": "Collected per month",
       "trendSubtitle": "Rent collected, last 6 periods.",
       "trendAria": "Bar chart of rent collected per month",
@@ -654,6 +652,28 @@
           "body": "Put vacant rooms on the search page to receive rental requests."
         }
       }
+    },
+    "buildingMap": {
+      "filterLabel": "Filter rooms by status",
+      "all": "All",
+      "occupied": "{occupied}/{total} let",
+      "matching": "{count} {status}",
+      "floor": "Floor {floor}",
+      "noFloor": "No floor",
+      "hintFloor": "Click a floor to see its rooms",
+      "hintRoom": "Click a room for details",
+      "wholeHouse": "Whole house",
+      "addRoom": "Add room",
+      "noMatch": "No rooms with this status.",
+      "capacity": "Up to {count} people",
+      "viewRoom": "View room",
+      "postListing": "Post a listing",
+      "unnamed": "House",
+      "unpaid": "Unpaid",
+      "owes": "{amount} unpaid",
+      "noUnpaid": "No room owes money.",
+      "unpaidError": "Could not load unpaid rooms.",
+      "retry": "Try again"
     }
   },
   "accounts": {

@@ -2,19 +2,14 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { useQueryClient } from "@tanstack/react-query";
-import { AlarmClock, BellRing } from "lucide-react";
-import {
-  getListPaymentRemindersQueryKey,
-  useListPaymentReminders,
-  useSendPaymentReminder,
-} from "@/api/endpoints/payment-reminder";
+import { AlarmClock } from "lucide-react";
+import { useListPaymentReminders } from "@/api/endpoints/payment-reminder";
 import type { PaymentReminder, PaymentReminderState } from "@/api/models";
 import { FilterTabs, PhoneLink } from "@/components/incidents/incident-ui";
 import { DashboardError } from "@/app/[locale]/(dashboard)/dashboard/_components/DashboardUi";
+import { ReminderAction } from "@/components/payments/ReminderAction";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge, type BadgeVariant } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Pagination } from "@/components/ui/pagination";
 import { Link } from "@/i18n/navigation";
@@ -22,7 +17,6 @@ import { workspaceHref } from "@/lib/auth/workspace-routes";
 import { useWorkspaceRole } from "@/lib/hooks/use-workspace-role";
 import { useFormat } from "@/lib/i18n/use-format";
 import type { UserRole } from "@/lib/types";
-import { toast } from "@/lib/utils/toast";
 
 const PAGE_SIZE = 20;
 const STATE_VARIANT: Record<PaymentReminderState, BadgeVariant> = {
@@ -145,16 +139,6 @@ function ReminderRow({
 }) {
   const t = useTranslations("billing.reminders");
   const fmt = useFormat();
-  const queryClient = useQueryClient();
-  const send = useSendPaymentReminder({
-    mutation: {
-      onSuccess: () => toast.success(t("sentToast", { name: row.resident_name })),
-      onError: (error) => toast.apiError(error),
-      // Also after a refusal (paid or reminded meanwhile): show the current state.
-      onSettled: () =>
-        queryClient.invalidateQueries({ queryKey: getListPaymentRemindersQueryKey() }),
-    },
-  });
   const bill = workspaceHref(role, `/bills/${row.bill_id}`);
 
   return (
@@ -198,31 +182,8 @@ function ReminderRow({
             : t(`state.${row.state}`)}
         </Badge>
       </div>
-      <div className="flex flex-col items-start gap-1 md:items-end">
-        {role !== "owner" ? null : row.state === "REPORTED" ? (
-          <Button asChild variant="outline" data-rumi="unpaid-confirm">
-            <Link href={bill}>{t("confirmPayment")}</Link>
-          </Button>
-        ) : !row.has_account ? (
-          <p className="text-xs text-slate-500 md:text-right">{t("noAccount")}</p>
-        ) : (
-          <>
-            <Button
-              leftIcon={<BellRing />}
-              data-rumi={row.can_remind ? "unpaid-remind" : undefined}
-              disabled={!row.can_remind}
-              loading={send.isPending}
-              onClick={() => send.mutate({ id: row.bill_id })}
-            >
-              {t("remindNow")}
-            </Button>
-            {row.next_manual_at ? (
-              <p className="text-xs text-slate-500 md:text-right">
-                {t("nextManual", { hours, time: fmt.dateTime(row.next_manual_at) })}
-              </p>
-            ) : null}
-          </>
-        )}
+      <div className="flex flex-col items-start gap-1 md:items-end md:text-right">
+        {role === "owner" ? <ReminderAction row={row} hours={hours} /> : null}
       </div>
     </li>
   );

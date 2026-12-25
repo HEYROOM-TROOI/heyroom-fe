@@ -2,7 +2,7 @@
 
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Bar, BarChart, Cell, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import {
@@ -21,12 +21,10 @@ import { useGetDashboardStatusConflicts } from "@/api/endpoints/dashboard";
 import type { StatusConflictRow } from "@/api/models/statusConflictRow";
 import { useAuthStore } from "@/lib/stores";
 import { useGetRooms } from "@/api/endpoints/room";
-import type { Room } from "@/api/models/room";
 import { billingQueryKeys, getBillingPayments, getBillingSettings } from "@/lib/api/billing";
 import { workspaceHref } from "@/lib/auth/workspace-routes";
 import { OwnerOnboardingChecklist } from "./OwnerOnboardingChecklist";
 import { useFormat } from "@/lib/i18n/use-format";
-import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   BarList,
@@ -39,6 +37,7 @@ import {
   vnDateLine,
   vnDaypart,
 } from "@/components/dashboard/dashboard-kit";
+import { BuildingMap } from "@/components/dashboard/BuildingMap";
 import { DashboardError, DashboardLoading } from "./DashboardUi";
 import { PortfolioMetrics } from "./PortfolioMetrics";
 
@@ -55,25 +54,6 @@ function currentPeriod(): string {
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PERIOD_RE = /^\d{4}-\d{2}$/;
 
-const ROOM_TILE_CLASS: Record<string, string> = {
-  OCCUPIED: "bg-[#0f7b5f] text-white",
-  VACANT: "border border-dashed border-slate-300 bg-white text-slate-500",
-  RESERVED: "bg-amber-500 text-white",
-  MAINTENANCE: "border border-amber-300 text-amber-800",
-};
-const ROOM_TILE_STYLE: Record<string, CSSProperties | undefined> = {
-  MAINTENANCE: {
-    backgroundImage:
-      "repeating-linear-gradient(45deg,#fffbeb,#fffbeb 4px,#fde68a 4px,#fde68a 8px)",
-  },
-};
-const LEGEND_SWATCH_CLASS: Record<string, string> = {
-  OCCUPIED: "bg-[#0f7b5f]",
-  VACANT: "border border-dashed border-slate-300 bg-white",
-  RESERVED: "bg-amber-500",
-  MAINTENANCE: "border border-amber-300",
-};
-
 const paymentStatusTone = {
   CONFIRMED: "success",
   PENDING: "warning",
@@ -89,7 +69,6 @@ const primaryButtonClass = `${actionButtonClass} bg-[#2563eb] text-white hover:b
 
 export function OwnerDashboardPanel() {
   const t = useTranslations("dashboard");
-  const tRooms = useTranslations("rooms");
   const tBilling = useTranslations("billing");
   const fmt = useFormat();
   const locale = useLocale();
@@ -319,25 +298,9 @@ export function OwnerDashboardPanel() {
   );
 
   const rooms = roomsQuery.data?.data?.rows ?? [];
-  const roomsByProperty = new Map<string, Room[]>();
-  for (const room of rooms) {
-    const list = roomsByProperty.get(room.property_id) ?? [];
-    list.push(room);
-    roomsByProperty.set(room.property_id, list);
-  }
-  const knownPropertyIds = new Set(data.properties.map((p) => p.id));
-  const propertyBlocks = [
-    ...data.properties
-      .filter((property) => roomsByProperty.has(property.id))
-      .map((property) => ({ name: property.name, id: property.id })),
-    ...[...roomsByProperty.keys()]
-      .filter((id) => !knownPropertyIds.has(id))
-      .map((id) => ({ name: id.slice(0, 8), id })),
-  ];
-  const roomStatusCounts = rooms.reduce<Record<string, number>>((acc, room) => {
-    acc[room.status] = (acc[room.status] ?? 0) + 1;
-    return acc;
-  }, {});
+  const propertyNames = new Map(
+    data.properties.map((property) => [property.id, property.name]),
+  );
 
   const trendData = data.finance.trend.map((row) => ({
     label: t("overview.ownerPanel.trendMonthLabel", {
@@ -580,178 +543,89 @@ export function OwnerDashboardPanel() {
             />
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-3">
-            <div className="lg:col-span-2">
-              <Panel
-                title={t("overview.ownerPanel.roomMapTitle")}
-                subtitle={t("overview.ownerPanel.roomMapSubtitle")}
-                href={dash("/rooms")}
-                hrefLabel={t("overview.ownerPanel.roomMapTitle")}
-              >
-                {roomsQuery.isLoading ? (
-                  <div className="space-y-2 px-5 py-4" aria-hidden="true">
-                    {[0, 1, 2].map((index) => (
-                      <div
-                        key={index}
-                        className="h-10 animate-pulse rounded-lg bg-slate-100"
-                      />
-                    ))}
-                  </div>
-                ) : rooms.length === 0 ? (
-                  <div className="px-5 py-6">
-                    <p className="text-sm text-slate-500">
-                      {t("overview.ownerPanel.noRoomsNotice")}
-                    </p>
-                    <Link
-                      href={dash(
-                        propertyId
-                          ? `/properties/${propertyId}/rooms/create`
-                          : "/rooms/create",
-                      )}
-                      className={`mt-3 ${primaryButtonClass}`}
+          <Panel
+            title={t("overview.ownerPanel.roomMapTitle")}
+            subtitle={t("overview.ownerPanel.roomMapSubtitle")}
+            href={dash("/rooms")}
+            hrefLabel={t("overview.ownerPanel.roomMapTitle")}
+          >
+            {roomsQuery.isLoading ? (
+              <div className="space-y-2 px-5 py-4" aria-hidden="true">
+                {[0, 1, 2].map((index) => (
+                  <div key={index} className="h-10 animate-pulse rounded-lg bg-slate-100" />
+                ))}
+              </div>
+            ) : rooms.length === 0 ? (
+              <div className="px-5 py-6">
+                <p className="text-sm text-slate-500">
+                  {t("overview.ownerPanel.noRoomsNotice")}
+                </p>
+                <Link
+                  href={dash(
+                    propertyId ? `/properties/${propertyId}/rooms/create` : "/rooms/create",
+                  )}
+                  className={`mt-3 ${primaryButtonClass}`}
+                >
+                  {t("overview.ownerPanel.addRoomCta")}
+                </Link>
+              </div>
+            ) : (
+              <>
+                <BuildingMap
+                  rooms={rooms}
+                  propertyId={propertyId || undefined}
+                  propertyNames={propertyNames}
+                  href={dash}
+                />
+                <div className="space-y-3 border-t border-slate-100 px-5 py-4">
+                  <p className="text-xs leading-5 text-slate-500">
+                    {t("overview.ownerPanel.roomMapNote", { asOf: data.as_of })}
+                    {rooms.length === 100 ? ` ${t("overview.ownerPanel.roomMapCapped")}` : ""}
+                  </p>
+                  {data.occupancy.status_conflicts > 0 ? (
+                    <div
+                      role="status"
+                      className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3"
                     >
-                      {t("overview.ownerPanel.addRoomCta")}
-                    </Link>
-                  </div>
-                ) : (
-                  <div className="space-y-3 px-5 py-4">
-                    {propertyBlocks.map((block) => {
-                      const blockRooms = roomsByProperty.get(block.id) ?? [];
-                      const occ = data.property_occupancy.find(
-                        (row) => row.property_id === block.id,
-                      );
-                      const floors = new Map<number | null, Room[]>();
-                      for (const room of blockRooms) {
-                        const list = floors.get(room.floor) ?? [];
-                        list.push(room);
-                        floors.set(room.floor, list);
-                      }
-                      const floorKeys = [...floors.keys()].sort((a, b) => {
-                        if (a === null) return 1;
-                        if (b === null) return -1;
-                        return b - a;
-                      });
-                      return (
-                        <div key={block.id} className="rounded-xl bg-slate-50 p-3">
-                          <div className="mb-2 flex items-baseline justify-between gap-2 px-1">
-                            <p className="truncate text-sm font-semibold text-slate-800">
-                              {block.name}
-                            </p>
-                            <p className="shrink-0 text-xs text-slate-500">
-                              {t("overview.ownerPanel.kpiOccupancySub", {
-                                occupied: occ?.occupied_rooms ?? 0,
-                                rentable: occ?.total_rooms ?? blockRooms.length,
-                              })}
-                            </p>
-                          </div>
-                          <div className="space-y-1.5">
-                            {floorKeys.map((floor) => (
-                              <div key={floor ?? "none"} className="flex items-start gap-2">
-                                <span className="mt-2 w-14 shrink-0 text-[11px] font-medium text-slate-500">
-                                  {floor === null
-                                    ? t("overview.ownerPanel.roomMapNoFloor")
-                                    : t("overview.ownerPanel.roomMapFloor", { floor })}
-                                </span>
-                                <div className="flex flex-wrap gap-1.5">
-                                  {(floors.get(floor) ?? []).map((room) => {
-                                    const statusLabel = tRooms(`rooms.status.${room.status}`);
-                                    const tileLabel = `${room.name} · ${statusLabel}`;
-                                    return (
-                                      <Link
-                                        key={room.id}
-                                        href={dash(`/rooms/${room.id}`)}
-                                        title={tileLabel}
-                                        aria-label={tileLabel}
-                                        style={ROOM_TILE_STYLE[room.status]}
-                                        className={cn(
-                                          "flex h-10 min-w-14 items-center justify-center rounded-lg px-2 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563eb]",
-                                          ROOM_TILE_CLASS[room.status] ??
-                                            "bg-slate-200 text-slate-600",
-                                        )}
-                                      >
-                                        {room.name || room.code}
-                                      </Link>
-                                    );
-                                  })}
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      );
-                    })}
-                    <ul className="flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-100 pt-3">
-                      {(["OCCUPIED", "VACANT", "RESERVED", "MAINTENANCE"] as const).map(
-                        (status) => (
-                          <li
-                            key={status}
-                            className="flex items-center gap-1.5 text-xs text-slate-600"
-                          >
-                            <span
-                              aria-hidden="true"
-                              className={cn(
-                                "inline-block size-3 rounded",
-                                LEGEND_SWATCH_CLASS[status] ?? "bg-slate-200",
-                              )}
-                              style={ROOM_TILE_STYLE[status]}
-                            />
-                            {tRooms(`rooms.status.${status}`)}{" "}
-                            <span className="font-semibold">
-                              {roomStatusCounts[status] ?? 0}
-                            </span>
-                          </li>
-                        ),
-                      )}
-                    </ul>
-                    <p className="text-xs leading-5 text-slate-500">
-                      {t("overview.ownerPanel.roomMapNote", { asOf: data.as_of })}
-                      {rooms.length === 100
-                        ? ` ${t("overview.ownerPanel.roomMapCapped")}`
-                        : ""}
-                    </p>
-                    {data.occupancy.status_conflicts > 0 ? (
-                      <div
-                        role="status"
-                        className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3"
-                      >
-                        <p className="text-sm font-medium text-amber-900">
-                          {t("overview.portfolio.statusConflicts", {
-                            count: data.occupancy.status_conflicts,
-                          })}
-                        </p>
-                        <ul className="mt-2 space-y-2">
-                          {(
-                            (
-                              statusConflictsQuery.data as unknown as
-                                | { data?: { rows?: StatusConflictRow[] } }
-                                | undefined
-                            )?.data?.rows ?? []
-                          )
-                            .slice(0, 10)
-                            .map((row) => (
-                              <li key={row.room_id} className="text-sm">
-                                <Link
-                                  href={dash(`/rooms/${row.room_id}`)}
-                                  className="font-medium text-amber-900 underline-offset-4 hover:underline"
-                                >
-                                  {row.room_name} · {row.property_name}
-                                </Link>
-                                <p className="text-xs leading-5 text-amber-800">
-                                  {t(`overview.portfolio.conflictType.${row.conflict_type}`)}
-                                </p>
-                              </li>
-                            ))}
-                        </ul>
-                        <p className="mt-2 text-xs leading-5 text-amber-800">
-                          {t("overview.portfolio.conflictFooter")}
-                        </p>
-                      </div>
-                    ) : null}
-                  </div>
-                )}
-              </Panel>
-            </div>
+                      <p className="text-sm font-medium text-amber-900">
+                        {t("overview.portfolio.statusConflicts", {
+                          count: data.occupancy.status_conflicts,
+                        })}
+                      </p>
+                      <ul className="mt-2 space-y-2">
+                        {(
+                          (
+                            statusConflictsQuery.data as unknown as
+                              | { data?: { rows?: StatusConflictRow[] } }
+                              | undefined
+                          )?.data?.rows ?? []
+                        )
+                          .slice(0, 10)
+                          .map((row) => (
+                            <li key={row.room_id} className="text-sm">
+                              <Link
+                                href={dash(`/rooms/${row.room_id}`)}
+                                className="font-medium text-amber-900 underline-offset-4 hover:underline"
+                              >
+                                {row.room_name} · {row.property_name}
+                              </Link>
+                              <p className="text-xs leading-5 text-amber-800">
+                                {t(`overview.portfolio.conflictType.${row.conflict_type}`)}
+                              </p>
+                            </li>
+                          ))}
+                      </ul>
+                      <p className="mt-2 text-xs leading-5 text-amber-800">
+                        {t("overview.portfolio.conflictFooter")}
+                      </p>
+                    </div>
+                  ) : null}
+                </div>
+              </>
+            )}
+          </Panel>
 
+          <div className="grid gap-4 lg:grid-cols-3">
             <Panel
               title={t("overview.ownerPanel.trendTitle")}
               subtitle={t("overview.ownerPanel.trendSubtitle")}
@@ -806,9 +680,7 @@ export function OwnerDashboardPanel() {
                 </div>
               )}
             </Panel>
-          </div>
 
-          <div className="grid gap-4 lg:grid-cols-3">
             <Panel title={t("overview.ownerPanel.todayTitle")} icon={ClipboardList}>
               <ul className="divide-y divide-slate-100 px-5 py-2">
                 {todayRows.map((row) => (

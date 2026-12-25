@@ -1,7 +1,7 @@
 /**
  * OneSignal Web SDK v16 client helpers (Task 43 §6.5).
- * - Loads the CDN script once (StrictMode/HMR safe) with the OneSignal
- *   notifyButton bell enabled alongside HeyRoom's own inbox bell.
+ * - Loads the CDN script once (StrictMode/HMR safe), no notifyButton bell —
+ *   HeyRoom has its own inbox bell; opt-in happens from an explicit action.
  * - `login(user.id)` ties the OneSignal external_id to the HeyRoom account;
  *   `logout()` clears it on sign-out so subscriptions never cross accounts.
  * - Only the public App ID is used here; the REST key stays backend-only.
@@ -51,7 +51,6 @@ function loadSdk(): Promise<OneSignalClient | null> {
       await OneSignal.init({
         appId: APP_ID,
         ...(SAFARI_WEB_ID ? { safari_web_id: SAFARI_WEB_ID } : {}),
-        notifyButton: { enable: true },
         // Local dev runs on http://localhost:3000 — the official dev flag from
         // the OneSignal snippet. Production HTTPS origins are unaffected.
         allowLocalhostAsSecureOrigin: true,

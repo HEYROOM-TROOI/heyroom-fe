@@ -395,6 +395,9 @@
   "errors": {
     "generic": "Có lỗi xảy ra. Vui lòng thử lại.",
     "quota": "Bạn đã dùng hết lượt hỏi hôm nay. Quay lại vào ngày mai nhé.",
+    "guestQuota": "Hôm nay đã hết lượt hỏi thử. Bạn đăng nhập để hỏi tiếp nhé, đoạn chat này vẫn được giữ.",
+    "guestLogin": "Đăng nhập để hỏi tiếp",
+    "guestRegister": "Tạo tài khoản",
     "forbidden": "Thao tác bị từ chối. Vui lòng tải lại trang và thử lại.",
     "idReused": "Không gửi được tin nhắn (mã yêu cầu bị trùng). Hãy thử gửi lại nhé.",
     "notFound": "Hội thoại không còn tồn tại. Đã mở hội thoại mới.",

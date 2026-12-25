@@ -315,7 +315,7 @@
     "metaDescription": "What data HeyRoom collects, what it is for, who receives it, how long it is kept, which cookies we use and the rights you have.",
     "pageTitle": "How does HeyRoom use your data?",
     "intro": "This is the HeyRoom Privacy Policy. It explains what we keep when you look for a room, rent one or let one out, and what you can do about it.",
-    "updated": "Last updated: 25 December 2026",
+    "updated": "Last updated: 26 December 2026",
     "toc": "On this page",
     "summary": {
       "title": "In short",
@@ -409,7 +409,7 @@
         ["ai_guest_id", "Keeps your chat with Rumi when you are not signed in.", "2 days"],
         [
           "Browser storage",
-          "Remembers the signed-in account, device ID, unfinished input and the notices you closed.",
+          "Remembers the signed-in account, device ID, unfinished input, the notices you closed and whether the menu is collapsed.",
           "Until you sign out or clear the site data"
         ],
         [

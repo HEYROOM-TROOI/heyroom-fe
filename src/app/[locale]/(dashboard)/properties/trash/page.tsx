@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { useDebounce } from "@/lib/hooks/use-debounce";
+import { useWorkspaceRole } from "@/lib/hooks/use-workspace-role";
 import { useFormat } from "@/lib/i18n/use-format";
 import {
   usePermanentlyDeleteProperty,
@@ -21,6 +22,8 @@ import { toast } from "@/lib/utils/toast";
 
 export default function PropertyTrashPage() {
   const t = useTranslations("properties.properties");
+  // Admins only look: the API lets nobody but the landlord change their homes.
+  const readOnly = useWorkspaceRole() === "admin";
   const fmt = useFormat();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
@@ -101,24 +104,26 @@ export default function PropertyTrashPage() {
                     })}
                   </p>
                 </div>
-                <div className="flex shrink-0 gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    leftIcon={<RotateCcw className="size-4" />}
-                    onClick={() => setRestoreTarget(property)}
-                  >
-                    {t("trash.restore")}
-                  </Button>
-                  <Button
-                    variant="danger"
-                    size="sm"
-                    leftIcon={<Trash2 className="size-4" />}
-                    onClick={() => setDeleteTarget(property)}
-                  >
-                    {t("trash.deleteForever")}
-                  </Button>
-                </div>
+                {readOnly ? null : (
+                  <div className="flex shrink-0 gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      leftIcon={<RotateCcw className="size-4" />}
+                      onClick={() => setRestoreTarget(property)}
+                    >
+                      {t("trash.restore")}
+                    </Button>
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      leftIcon={<Trash2 className="size-4" />}
+                      onClick={() => setDeleteTarget(property)}
+                    >
+                      {t("trash.deleteForever")}
+                    </Button>
+                  </div>
+                )}
               </div>
             ))}
           </div>

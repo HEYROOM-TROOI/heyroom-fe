@@ -493,24 +493,17 @@ export function SeoFooterSettingsPanel() {
         </CardContent>
       </Card>
 
-      {/* 4. Backend Dashboard Footer & Sidebar */}
+      {/* 4. Dashboard footer */}
       <Card>
         <CardHeader>
           <CardTitle>{t("settings.seo.sections.dashboardFooter")}</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Input
-              label={t("settings.seo.fields.sidebarSubtitle")}
-              {...register(loc("dashboard_footer.sidebar_subtitle", editLocale))}
-              maxLength={60}
-            />
-            <Input
-              label={t("settings.seo.fields.rightText")}
-              {...register(loc("dashboard_footer.right_text", editLocale))}
-              maxLength={120}
-            />
-          </div>
+          <Input
+            label={t("settings.seo.fields.rightText")}
+            {...register(loc("dashboard_footer.right_text", editLocale))}
+            maxLength={120}
+          />
           <div>
             <Input
               label={t("settings.seo.fields.dashboardCopyright")}

@@ -305,7 +305,7 @@
       "ARCHIVED": "Archived"
     },
     "page": {
-      "title": "Listing promotion",
+      "title": "Room listings",
       "description": "Prepare content, publish or hide properties on the room search page.",
       "createLink": "Create promotion",
       "searchPlaceholder": "Search by place name or title...",

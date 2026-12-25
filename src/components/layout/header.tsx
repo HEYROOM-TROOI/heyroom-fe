@@ -21,6 +21,7 @@ import { SupportButton } from "@/components/messaging/SupportButton";
 import { MessagesHeaderLink } from "@/components/messaging/MessagesHeaderLink";
 import { LegalProfileReminder } from "@/components/account/LegalProfileReminder";
 import { useAuthStore } from "@/lib/stores";
+import { cn } from "@/lib/utils";
 import { useAiCapabilities } from "@/lib/api/assistant";
 import { useInvalidate } from "@/lib/query/invalidate";
 import { useLogout } from "@api/endpoints/authentication";
@@ -30,7 +31,13 @@ import { workspaceFromPath, workspaceHref } from "@/lib/auth/workspace-routes";
 import { getTenantDashboard } from "@/lib/api/dashboard";
 import { ROLE_DASHBOARD_ROUTES, type UserRole } from "@/lib/types/user";
 
-export function Header({ onMenuClick }: { onMenuClick: () => void }) {
+export function Header({
+  onMenuClick,
+  sidebarCollapsed,
+}: {
+  onMenuClick: () => void;
+  sidebarCollapsed: boolean;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const t = useTranslations("navigation.header");
@@ -103,7 +110,11 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
 
   return (
     <header
-      className="sticky top-0 z-50 flex h-16 items-center justify-between border-b px-3 sm:px-6"
+      className={cn(
+        "sticky top-0 z-50 flex h-16 items-center justify-between border-b px-3 transition-[padding] duration-300 motion-reduce:transition-none sm:px-6",
+        // Room for the tab that sticks out of the folded sidebar.
+        sidebarCollapsed && "lg:pl-[52px]",
+      )}
       style={{
         borderColor: "var(--border)",
         background: "var(--surface)",
@@ -136,7 +147,7 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
           type="button"
           onClick={onMenuClick}
           className={`size-9 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-subtle)] ${isTenant ? "hidden" : "flex lg:hidden"}`}
-          aria-label={tNavigation("sidebar.expandAria")}
+          aria-label={tNavigation("sidebar.expand")}
         >
           <Menu className="size-5" aria-hidden="true" />
         </button>

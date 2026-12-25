@@ -315,7 +315,7 @@
     "metaDescription": "HeyRoom thu thập dữ liệu gì, dùng vào việc gì, chia sẻ với ai, lưu bao lâu, dùng cookie nào và bạn có những quyền gì.",
     "pageTitle": "Dữ liệu của bạn, HeyRoom dùng thế nào?",
     "intro": "Đây là Chính sách quyền riêng tư của HeyRoom. Trang này giải thích chúng tôi giữ thông tin gì khi bạn tìm phòng, thuê phòng hoặc cho thuê, và bạn có thể làm gì với thông tin đó.",
-    "updated": "Cập nhật lần cuối: 25/12/2026",
+    "updated": "Cập nhật lần cuối: 26/12/2026",
     "toc": "Trong trang này",
     "summary": {
       "title": "Tóm tắt nhanh",
@@ -413,7 +413,7 @@
         ["ai_guest_id", "Giữ cuộc trò chuyện với Rumi khi bạn chưa đăng nhập.", "2 ngày"],
         [
           "Bộ nhớ trình duyệt",
-          "Nhớ thông tin tài khoản đang đăng nhập, mã thiết bị, nội dung bạn đang nhập dở và các thông báo đã đóng.",
+          "Nhớ thông tin tài khoản đang đăng nhập, mã thiết bị, nội dung bạn đang nhập dở, các thông báo đã đóng và lựa chọn thu gọn menu.",
           "Đến khi bạn đăng xuất hoặc xoá dữ liệu trang"
         ],
         [

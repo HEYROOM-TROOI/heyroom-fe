@@ -89,8 +89,8 @@ export function ConversationView({
   const lastMineIndex = items.map((m) => m.mine).lastIndexOf(true);
   const othersRead =
     c.kind !== "PROPERTY_GROUP" && lastMineIndex >= 0 && lastMineIndex < items.length - 1;
-  const canUseQuickReplies =
-    c.viewer === "owner" || c.viewer === "staff" || c.viewer === "admin";
+  const quickReplyRole =
+    c.viewer === "owner" || c.viewer === "staff" || c.viewer === "admin" ? c.viewer : null;
 
   return (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col" aria-label={c.title}>
@@ -168,7 +168,7 @@ export function ConversationView({
           {reason}
         </div>
       ) : (
-        <Composer conversationId={conversationId} canUseQuickReplies={canUseQuickReplies} />
+        <Composer conversationId={conversationId} quickReplyRole={quickReplyRole} />
       )}
     </section>
   );

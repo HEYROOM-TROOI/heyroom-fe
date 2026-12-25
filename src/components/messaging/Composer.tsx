@@ -6,7 +6,8 @@ import { MessageSquareText, Paperclip, SendHorizonal, X } from "lucide-react";
 import { uploadMultipleFiles } from "@/api/endpoints/files";
 import { toast } from "@/lib/utils/toast";
 import { useRealtime } from "@/lib/realtime/use-realtime";
-import { apiErrorOf, useQuickReplies, useSendMessage } from "@/lib/api/messaging";
+import { apiErrorOf, useSendMessage } from "@/lib/api/messaging";
+import { QuickReplyPicker, type QuickReplyRole } from "./QuickReplyPicker";
 
 const MAX_LENGTH = 2000;
 const MAX_FILES = 5;
@@ -20,10 +21,11 @@ const iconButton =
 /** Message input (AssistantChat's composer): Enter sends, Shift+Enter breaks the line, "/" opens quick replies. */
 export function Composer({
   conversationId,
-  canUseQuickReplies,
+  quickReplyRole,
 }: {
   conversationId: string;
-  canUseQuickReplies: boolean;
+  /** Who is writing, when they may use quick replies. */
+  quickReplyRole: QuickReplyRole | null;
 }) {
   const t = useTranslations("messaging.composer");
   const [text, setText] = useState("");
@@ -43,7 +45,6 @@ export function Composer({
   const lastTyping = useRef(0);
   const send = useSendMessage(conversationId);
   const { sendTyping } = useRealtime();
-  const replies = useQuickReplies(canUseQuickReplies && pickerOpen);
 
   const addFiles = (picked: FileList | null) => {
     const next = [...files];
@@ -133,33 +134,16 @@ export function Composer({
           ))}
         </ul>
       ) : null}
-      {pickerOpen && canUseQuickReplies ? (
-        <ul
-          role="listbox"
-          aria-label={t("quickReplies")}
-          className="mb-2 max-h-48 overflow-y-auto rounded-xl border border-[#e8e2d8] bg-white p-1"
-        >
-          {(replies.data?.items ?? []).map((reply) => (
-            <li key={reply.id}>
-              <button
-                type="button"
-                role="option"
-                aria-selected={false}
-                className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50"
-                onClick={() => {
-                  setText((current) =>
-                    (current.replace(/\/$/, "") + reply.body).slice(0, MAX_LENGTH),
-                  );
-                  setPickerOpen(false);
-                  textarea.current?.focus();
-                }}
-              >
-                <span className="font-semibold text-slate-800">{reply.title}</span>
-                <span className="block truncate text-xs text-slate-500">{reply.body}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+      {pickerOpen && quickReplyRole ? (
+        <QuickReplyPicker
+          role={quickReplyRole}
+          onClose={() => setPickerOpen(false)}
+          onPick={(body) => {
+            setText((current) => (current.replace(/\/$/, "") + body).slice(0, MAX_LENGTH));
+            setPickerOpen(false);
+            textarea.current?.focus();
+          }}
+        />
       ) : null}
       <div className="flex items-stretch gap-2">
         <input
@@ -177,16 +161,18 @@ export function Composer({
           type="button"
           className={iconButton}
           aria-label={t("attach")}
+          title={t("attach")}
           onClick={() => fileInput.current?.click()}
           disabled={busy}
         >
           <Paperclip className="size-5" aria-hidden />
         </button>
-        {canUseQuickReplies ? (
+        {quickReplyRole ? (
           <button
             type="button"
             className={iconButton}
             aria-label={t("quickReplies")}
+            title={t("quickReplies")}
             aria-expanded={pickerOpen}
             onClick={() => setPickerOpen((v) => !v)}
           >
@@ -205,7 +191,7 @@ export function Composer({
               const value = event.target.value;
               setText(value);
               if (
-                canUseQuickReplies &&
+                quickReplyRole &&
                 value.endsWith("/") &&
                 (value.length === 1 || /\s\/$/.test(value))
               )
@@ -217,6 +203,7 @@ export function Composer({
               }
             }}
             onKeyDown={(event) => {
+              if (event.key === "Escape") setPickerOpen(false);
               if (event.key === "Enter" && !event.shiftKey) {
                 event.preventDefault();
                 void submit();

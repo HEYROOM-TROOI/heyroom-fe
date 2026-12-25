@@ -22,6 +22,7 @@ import {
   apiErrorOf,
   messagingApi,
   messagingKeys,
+  useAddQuickReplyStarters,
   useQuickReplies,
   type QuickReply,
 } from "@/lib/api/messaging";
@@ -32,8 +33,7 @@ export default function QuickRepliesPage() {
   const qc = useQueryClient();
   const replies = useQuickReplies();
   const roles = useAuthStore((state) => state.user?.roles);
-  // Admins keep the shared HeyRoom set; the suggested set is an owner's.
-  const isOwner = !!roles?.includes("owner") && !roles.includes("admin");
+  const isAdmin = !!roles?.includes("admin");
   const [editing, setEditing] = useState<Partial<QuickReply> | null>(null);
   const [removing, setRemoving] = useState<QuickReply | null>(null);
   const done = (message: string) => {
@@ -60,16 +60,15 @@ export default function QuickRepliesPage() {
     },
     onError: (error) => toast.apiError(error),
   });
-  const addStarters = useMutation({
-    mutationFn: () => messagingApi.addQuickReplyStarters(),
-    onSuccess: (res) => {
-      const added = res.data?.added ?? 0;
-      if (added) done(t("startersAdded", { count: added }));
-      else toast.success(t("startersNone"));
-    },
-    onError: (error) =>
-      apiErrorOf(error).code === "CONFLICT" ? toast.error(t("limit")) : toast.apiError(error),
-  });
+  const starters = useAddQuickReplyStarters();
+  const addStarters = () =>
+    starters.mutate(undefined, {
+      onSuccess: (res) => {
+        const added = res.data?.added ?? 0;
+        toast.success(added ? t("startersAdded", { count: added }) : t("startersNone"));
+      },
+      onError: (error) => toast.apiError(error),
+    });
   const items = replies.data?.items ?? [];
   const canEdit = replies.data?.can_edit ?? false;
 
@@ -81,12 +80,12 @@ export default function QuickRepliesPage() {
         actions={
           canEdit ? (
             <div className="flex flex-wrap gap-2">
-              {isOwner && items.length > 0 ? (
+              {items.length > 0 ? (
                 <Button
                   variant="outline"
                   leftIcon={<Sparkles />}
-                  loading={addStarters.isPending}
-                  onClick={() => addStarters.mutate()}
+                  loading={starters.isPending}
+                  onClick={addStarters}
                 >
                   {t("startersMore")}
                 </Button>
@@ -107,14 +106,16 @@ export default function QuickRepliesPage() {
         <div className="flex flex-col items-center rounded-2xl border border-dashed bg-white px-6 py-14 text-center">
           <MessageSquareText className="size-10 text-slate-300" aria-hidden />
           <p className="mt-3 font-semibold text-slate-800">{t("empty")}</p>
-          {isOwner ? (
+          {canEdit ? (
             <>
-              <p className="mt-1 max-w-md text-sm text-slate-500">{t("startersHint")}</p>
+              <p className="mt-1 max-w-md text-sm text-slate-500">
+                {t(isAdmin ? "startersHintAdmin" : "startersHint")}
+              </p>
               <Button
                 className="mt-4"
                 leftIcon={<Sparkles />}
-                loading={addStarters.isPending}
-                onClick={() => addStarters.mutate()}
+                loading={starters.isPending}
+                onClick={addStarters}
               >
                 {t("starters")}
               </Button>

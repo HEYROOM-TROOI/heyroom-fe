@@ -199,6 +199,7 @@ export default function SignContractPage({ params }: { params: Promise<{ id: str
                 </Button>
                 <Button
                   type="button"
+                  data-rumi="sign-now"
                   className="rounded-full bg-[#c0262d] hover:bg-[#a51f25]"
                   leftIcon={<FileSignature className="size-4" />}
                   onClick={() => setSignOpen(true)}

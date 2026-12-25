@@ -518,7 +518,8 @@
         "notificationsEmpty": "Xem hộp thư",
         "repair": "Báo sửa chữa",
         "moveOut": "Trả phòng",
-        "moveOutHint": "Báo trả phòng, xem hoàn cọc"
+        "moveOutHint": "Báo trả phòng, xem hoàn cọc",
+        "repairHint": "Phòng có gì hỏng thì báo chủ trọ"
       }
     },
     "portfolio": {
@@ -588,9 +589,7 @@
         "outstandingLabel": "Tiền thuê đang nợ"
       },
       "notAvailable": {
-        "incidentWorkflow": "giao việc và cập nhật vòng đời sự cố",
-        "iotReadings": "số đo công tơ IoT trực tiếp",
-        "aiAssistant": "trợ lý AI"
+        "iotReadings": "số đo công tơ IoT trực tiếp"
       },
       "conflictType": {
         "MAINTENANCE_WITH_OCCUPANCY": "Phòng đang bảo trì nhưng vẫn có hợp đồng hoặc lượt lưu trú đang mở.",
@@ -630,8 +629,8 @@
     }
   },
   "accounts": {
-    "title": "Tài khoản nội bộ",
-    "description": "Quản lý tài khoản quản trị và nhân viên HeyRoom. Chủ trọ được quản lý riêng trong danh bạ Chủ trọ; người thuê nằm trong Cư dân.",
+    "title": "Tài khoản người dùng",
+    "description": "Quản lý tài khoản nội bộ của HeyRoom, tìm bất kỳ người dùng nào và khoá tài khoản vi phạm.",
     "assignAction": "Gán quyền",
     "searchPlaceholder": "Tìm tên, email...",
     "allRoles": "Tất cả role",
@@ -699,7 +698,8 @@
     "noPhone": "Chưa có số điện thoại",
     "statuses": {
       "active": "Đang hoạt động",
-      "inactive": "Vô hiệu"
+      "inactive": "Vô hiệu",
+      "suspended": "Đã khoá"
     },
     "propertyTotal": "{count} tổng",
     "propertyActive": "{count} đang hoạt động"

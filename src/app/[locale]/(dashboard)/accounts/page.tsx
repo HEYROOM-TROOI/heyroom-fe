@@ -21,7 +21,9 @@ import { useGetUsers } from "@/api/endpoints/users";
 import type { Role } from "@/api/models/role";
 import type { User } from "@/api/models/user";
 import type { UserRoleListResponse } from "@/api/models/userRoleListResponse";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AccountsTable } from "./_components/AccountsTable";
+import { AllUsersPanel } from "./_components/AllUsersPanel";
 import type { UserRoleRow, SelectOption } from "./_types";
 
 const PAGE_SIZE = 20;
@@ -45,6 +47,7 @@ type UserRoleRowRaw = {
 
 export default function AccountsPage() {
   const t = useTranslations("dashboard");
+  const tm = useTranslations("moderation");
   const locale = useLocale() as "vi" | "en";
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
@@ -231,51 +234,62 @@ export default function AccountsPage() {
         }
       />
 
-      <div className="flex flex-wrap gap-3">
-        <Input
-          placeholder={t("accounts.searchPlaceholder")}
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(1);
-          }}
-          leftElement={<Search className="h-4 w-4" />}
-          className="w-64"
-        />
-        <Select
-          options={roleOptions}
-          value={roleFilter}
-          onChange={(e) => {
-            setRoleFilter(e.target.value);
-            setPage(1);
-          }}
-          className="w-40"
-        />
-      </div>
-
-      <div className="rounded-lg border border-gray-200 bg-white">
-        {isLoading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-6 w-6 animate-spin text-gray-400" />
-          </div>
-        ) : (
-          <>
-            <AccountsTable
-              rows={rows}
-              onDelete={(id) => {
-                const row = rows.find((item) => item.id === id);
-                if (row)
-                  setRoleToRevoke({ id, userName: row.userName, roleName: row.roleName });
+      <Tabs defaultValue="internal">
+        <TabsList aria-label={tm("tabs.label")}>
+          <TabsTrigger value="internal">{tm("tabs.internal")}</TabsTrigger>
+          <TabsTrigger value="all">{tm("tabs.all")}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="all" className="pt-4">
+          <AllUsersPanel />
+        </TabsContent>
+        <TabsContent value="internal" className="flex flex-col gap-6 pt-4">
+          <div className="flex flex-wrap gap-3">
+            <Input
+              placeholder={t("accounts.searchPlaceholder")}
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
               }}
+              leftElement={<Search className="h-4 w-4" />}
+              className="w-64"
             />
-            <Pagination
-              meta={{ page: currentPage, pageSize: PAGE_SIZE, total, totalPages }}
-              onPageChange={setPage}
-              className="border-t border-gray-100"
+            <Select
+              options={roleOptions}
+              value={roleFilter}
+              onChange={(e) => {
+                setRoleFilter(e.target.value);
+                setPage(1);
+              }}
+              className="w-40"
             />
-          </>
-        )}
-      </div>
+          </div>
+
+          <div className="rounded-lg border border-gray-200 bg-white">
+            {isLoading ? (
+              <div className="flex items-center justify-center py-12">
+                <Loader2 className="h-6 w-6 animate-spin text-gray-400" />
+              </div>
+            ) : (
+              <>
+                <AccountsTable
+                  rows={rows}
+                  onDelete={(id) => {
+                    const row = rows.find((item) => item.id === id);
+                    if (row)
+                      setRoleToRevoke({ id, userName: row.userName, roleName: row.roleName });
+                  }}
+                />
+                <Pagination
+                  meta={{ page: currentPage, pageSize: PAGE_SIZE, total, totalPages }}
+                  onPageChange={setPage}
+                  className="border-t border-gray-100"
+                />
+              </>
+            )}
+          </div>
+        </TabsContent>
+      </Tabs>
 
       <Dialog open={assignOpen} onOpenChange={setAssignOpen}>
         <DialogContent title={t("accounts.assignDialogTitle")}>

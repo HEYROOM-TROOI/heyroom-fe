@@ -441,9 +441,6 @@
     "statementToast": "Đã gửi bảng trừ cọc cho người thuê.",
     "accountToast": "Đã lưu tài khoản nhận hoàn cọc.",
     "refundSentToast": "Đã ghi nhận hoàn cọc.",
-    "removePhoto": "Xoá ảnh",
-    "uploading": "Đang tải…",
-    "uploadError": "Không tải được ảnh",
     "yes": "Có",
     "no": "Không",
     "request": {

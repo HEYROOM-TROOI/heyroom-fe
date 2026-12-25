@@ -110,7 +110,10 @@ export function VietQrPayCard({
         <p className="inline-flex items-center gap-1.5 text-xs font-bold tracking-[.14em] text-[#123b70] uppercase">
           <ScanLine className="size-4" aria-hidden /> {t("scanTitle")}
         </p>
-        <div className="rounded-2xl bg-white p-3 shadow-[0_10px_30px_-12px_rgba(18,59,112,0.35)] ring-1 ring-slate-100">
+        <div
+          data-rumi="pay-qr"
+          className="rounded-2xl bg-white p-3 shadow-[0_10px_30px_-12px_rgba(18,59,112,0.35)] ring-1 ring-slate-100"
+        >
           {/* eslint-disable-next-line @next/next/no-img-element -- remote VietQR image, sized by the API */}
           <img
             src={qr}
@@ -167,6 +170,7 @@ export function VietQrPayCard({
           </label>
         </div>
         <Button
+          data-rumi="pay-report"
           className="h-11 rounded-full"
           disabled={report.isPending || amount <= 0}
           onClick={() => report.mutate()}

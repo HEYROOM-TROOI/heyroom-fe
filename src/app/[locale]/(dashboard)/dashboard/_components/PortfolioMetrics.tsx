@@ -369,13 +369,7 @@ export function PortfolioMetrics({
           {t("overview.portfolio.adminFootnote")}
         </p>
       ) : null}
-      <NotAvailableNote
-        items={[
-          t("overview.portfolio.notAvailable.incidentWorkflow"),
-          t("overview.portfolio.notAvailable.iotReadings"),
-          t("overview.portfolio.notAvailable.aiAssistant"),
-        ]}
-      />
+      <NotAvailableNote items={[t("overview.portfolio.notAvailable.iotReadings")]} />
     </div>
   );
 }

@@ -137,6 +137,7 @@ function TenantRentalCard({ rental }: { rental: RentalProcess }) {
         </span>
         <Link
           href={`/account/rentals/${rental.id}`}
+          data-rumi="rental-open"
           className="inline-flex items-center gap-1.5 rounded-full bg-[#123b70] px-4 py-2 font-semibold text-white hover:bg-[#0d2f5b]"
         >
           {yourTurn ? t("tenant.continue") : t("openProcess")}{" "}

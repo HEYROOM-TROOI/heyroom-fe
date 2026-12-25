@@ -52,7 +52,11 @@ export default function RoomCheckoutRequestsPage() {
         description={role === "tenant" ? t("descriptionTenant") : t("description")}
         actions={
           canStart ? (
-            <Button leftIcon={<Plus />} onClick={() => setCreating(true)}>
+            <Button
+              data-rumi="checkout-start"
+              leftIcon={<Plus />}
+              onClick={() => setCreating(true)}
+            >
               {role === "tenant" ? t("startTenant") : t("startOwner")}
             </Button>
           ) : undefined
@@ -218,14 +222,16 @@ function StartDialog({ role, onClose }: { role: "tenant" | "owner"; onClose: () 
               placeholder={t("contractPlaceholder")}
             />
           )}
-          <Input
-            label={t("moveOutDate")}
-            type="date"
-            min={today}
-            max={chosen?.end_date ?? undefined}
-            value={date}
-            onChange={(event) => setDate(event.target.value)}
-          />
+          <div data-rumi="checkout-date">
+            <Input
+              label={t("moveOutDate")}
+              type="date"
+              min={today}
+              max={chosen?.end_date ?? undefined}
+              value={date}
+              onChange={(event) => setDate(event.target.value)}
+            />
+          </div>
           {noticeDays !== null && noticeDays >= 0 && noticeDays < 30 && (
             <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
               {role === "tenant"
@@ -247,7 +253,12 @@ function StartDialog({ role, onClose }: { role: "tenant" | "owner"; onClose: () 
           <Button variant="outline" onClick={onClose}>
             {t("cancel")}
           </Button>
-          <Button loading={create.isPending} disabled={!valid} onClick={() => create.mutate()}>
+          <Button
+            data-rumi="checkout-send"
+            loading={create.isPending}
+            disabled={!valid}
+            onClick={() => create.mutate()}
+          >
             {t("send")}
           </Button>
         </DialogFooter>

@@ -536,7 +536,7 @@ function TenantMeter({
       )}
       {!locked && (
         <div className="mt-3 space-y-3">
-          <div className="flex items-center gap-2">
+          <div data-rumi="meter-value" className="flex w-fit items-center gap-2">
             <input
               type="number"
               min={state.previous?.value ?? 0}
@@ -560,6 +560,7 @@ function TenantMeter({
               />
             ) : null}
             <label
+              data-rumi="meter-photo"
               className={cn(
                 "inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-dashed px-3 text-sm text-slate-600 hover:border-[#123b70]/50",
                 uploading && "opacity-60",
@@ -597,6 +598,7 @@ function TenantMeter({
               />
             </label>
             <Button
+              data-rumi="meter-send"
               leftIcon={<Send className="size-4" />}
               loading={send.isPending}
               disabled={value === "" || !photo || uploading}

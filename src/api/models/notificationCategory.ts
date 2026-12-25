@@ -10,6 +10,7 @@ export const NotificationCategory = {
   billing: 'billing',
   meter: 'meter',
   checkout: 'checkout',
+  incident: 'incident',
   account: 'account',
   platform: 'platform',
 } as const;

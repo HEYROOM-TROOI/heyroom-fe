@@ -32,6 +32,12 @@ function isRefreshRequest(url?: string): boolean {
   return Boolean(url?.split("?")[0].endsWith(REFRESH_ENDPOINT));
 }
 
+// The assistant also serves visitors who never signed in. Their 401 means the guest cookie is gone, so there is
+// no session to refresh and no reason to send them to the login page; the chat starts over instead.
+function isGuestAssistantRequest(url?: string): boolean {
+  return Boolean(url?.includes("/api/v1/ai/")) && !useAuthStore.getState().isAuthenticated;
+}
+
 async function getCsrfToken(): Promise<string | undefined> {
   const response = await mainAxiosInstance.get<{
     data?: { csrf_token?: string } | null;
@@ -96,7 +102,8 @@ mainAxiosInstance.interceptors.response.use(
       error.response?.status === 401 &&
       originalRequest &&
       !originalRequest._retry &&
-      !isRefreshRequest(requestUrl)
+      !isRefreshRequest(requestUrl) &&
+      !isGuestAssistantRequest(requestUrl)
     ) {
       originalRequest._retry = true;
 

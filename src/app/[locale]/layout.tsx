@@ -5,6 +5,7 @@ import { GeistMono } from "geist/font/mono";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing, isAppLocale, type AppLocale } from "@/i18n/routing";
+import { RumiGuide } from "@/components/guide/RumiGuide";
 import { ToastLocaleSync } from "@/components/i18n/toast-locale-sync";
 import siteUrl from "@/lib/configs/site-url";
 import baseConfig from "@/lib/configs/base";
@@ -167,6 +168,7 @@ export default async function LocaleLayout({
           <ToastLocaleSync />
           <Providers>
             <SiteSettingsProvider value={settings}>{children}</SiteSettingsProvider>
+            <RumiGuide />
           </Providers>
         </NextIntlClientProvider>
       </body>

@@ -371,7 +371,8 @@
       "meter": "Utilities",
       "checkout": "Move-out & deposit",
       "account": "Account & security",
-      "platform": "HeyRoom"
+      "platform": "HeyRoom",
+      "incident": "Repairs"
     },
     "categoryHint": {
       "rental": "Viewing and rental requests, rental files, invitations",
@@ -380,7 +381,8 @@
       "meter": "Reading reminders, readings sent by tenants",
       "checkout": "Move-out requests, deduction statements, refunds",
       "account": "Always on so you hear at once about unusual sign-ins",
-      "platform": "Plans, listings, announcements"
+      "platform": "Plans, listings, announcements",
+      "incident": "Problems reported, repair progress, confirmation"
     },
     "day": {
       "today": "Today",

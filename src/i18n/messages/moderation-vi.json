@@ -1,0 +1,80 @@
+{
+  "cancel": "Để sau",
+  "reasonLabel": "Lý do *",
+  "currentReason": "Lý do trước đó: {reason}",
+  "statuses": {
+    "active": "Đang hoạt động",
+    "suspended": "Đã khoá",
+    "pending_verification": "Chưa xác thực email",
+    "inactive": "Ngừng dùng"
+  },
+  "roles": {
+    "admin": "Quản trị",
+    "staff": "Nhân viên",
+    "owner": "Chủ trọ",
+    "tenant": "Người thuê"
+  },
+  "tabs": {
+    "label": "Loại tài khoản",
+    "internal": "Tài khoản nội bộ",
+    "all": "Tất cả người dùng"
+  },
+  "users": {
+    "search": "Tìm theo tên, email hoặc số điện thoại",
+    "allStatuses": "Mọi trạng thái",
+    "loadError": "Không tải được danh sách người dùng. Hãy tải lại trang.",
+    "empty": "Không tìm thấy người dùng phù hợp.",
+    "lockedSince": "Khoá lúc {time}: {reason}"
+  },
+  "listing": {
+    "removedBadge": "Đã bị gỡ",
+    "removedReason": "HeyRoom đã gỡ tin này. Lý do: {reason}",
+    "removedHelp": "Nhắn Hỗ trợ HeyRoom để được xem lại",
+    "ownerLine": "Chủ trọ: {name}",
+    "adminTitle": "Tin đăng của chủ trọ",
+    "adminDescription": "Xem mọi tin trên HeyRoom và gỡ tin sai sự thật hoặc có dấu hiệu lừa đảo.",
+    "block": {
+      "action": "Gỡ tin",
+      "title": "Gỡ tin này?",
+      "description": "Tin biến mất khỏi trang tìm phòng ngay. Chủ trọ không đăng lại được cho tới khi bạn cho phép.",
+      "reasonPlaceholder": "Ví dụ: ảnh không đúng thực tế, khách báo bị lừa cọc",
+      "reasonHint": "Chủ trọ sẽ đọc được lý do này. Ít nhất 5 ký tự.",
+      "confirm": "Gỡ tin",
+      "success": "Đã gỡ tin và báo cho chủ trọ."
+    },
+    "restore": {
+      "action": "Cho đăng lại",
+      "title": "Cho đăng lại tin này?",
+      "description": "Tin trở về bản nháp. Chủ trọ nhận thông báo và tự bấm công khai khi sẵn sàng.",
+      "reasonPlaceholder": "",
+      "reasonHint": "",
+      "confirm": "Cho đăng lại",
+      "success": "Đã cho đăng lại và báo cho chủ trọ."
+    }
+  },
+  "account": {
+    "block": {
+      "action": "Khoá",
+      "title": "Khoá tài khoản này?",
+      "description": "Người này bị đăng xuất khỏi mọi thiết bị và không đăng nhập được nữa. Tin đăng của họ được ẩn. Nhà, hợp đồng và hoá đơn vẫn giữ nguyên.",
+      "reasonPlaceholder": "Ví dụ: nhiều khách báo bị lừa tiền cọc",
+      "reasonHint": "Người bị khoá sẽ đọc được lý do này khi đăng nhập. Ít nhất 5 ký tự.",
+      "confirm": "Khoá tài khoản",
+      "success": "Đã khoá tài khoản."
+    },
+    "restore": {
+      "action": "Mở khoá",
+      "title": "Mở khoá tài khoản này?",
+      "description": "Người này đăng nhập lại được bằng mật khẩu cũ. Tin đăng đang công khai của họ sẽ hiện trở lại.",
+      "reasonPlaceholder": "",
+      "reasonHint": "",
+      "confirm": "Mở khoá",
+      "success": "Đã mở khoá tài khoản."
+    }
+  },
+  "report": {
+    "title": "Xử lý người trong cuộc trò chuyện",
+    "lock": "Khoá {name}",
+    "reporter": "người báo cáo"
+  }
+}

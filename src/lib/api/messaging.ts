@@ -255,7 +255,7 @@ export const messagingApi = {
       method: "PUT",
       data,
     }),
-  /** Owner only: adds the suggested replies missing from their set. */
+  /** Adds the suggested replies missing from the owner's own set, or from the admins' shared one. */
   addQuickReplyStarters: () =>
     mainInstance<Envelope<{ added: number }>>({
       url: "/api/v1/quick-replies/starters",
@@ -480,6 +480,14 @@ export function useQuickReplies(enabled = true) {
     queryFn: messagingApi.quickReplies,
     select: (res) => res.data ?? { items: [], can_edit: false },
     enabled,
+  });
+}
+
+export function useAddQuickReplyStarters() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: messagingApi.addQuickReplyStarters,
+    onSuccess: () => qc.invalidateQueries({ queryKey: messagingKeys.quickReplies }),
   });
 }
 

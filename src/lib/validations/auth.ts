@@ -63,6 +63,31 @@ export function createVerifyEmailSchema(
 
 export type VerifyEmailFormValues = z.infer<ReturnType<typeof createVerifyEmailSchema>>;
 
+export function createForgotPasswordSchema(
+  t: ValidationTranslate = (key) => VI[key as keyof typeof VI] ?? key,
+) {
+  return z.object({ email: z.string().trim().toLowerCase().email(t("emailInvalid")) });
+}
+
+export type ForgotPasswordFormValues = z.infer<ReturnType<typeof createForgotPasswordSchema>>;
+
+export function createResetPasswordSchema(
+  t: ValidationTranslate = (key) => VI[key as keyof typeof VI] ?? key,
+) {
+  return z
+    .object({
+      code: z.string().regex(/^\d{6}$/, t("otpInvalid")),
+      password: z.string().min(8, t("passwordMin8")).max(128),
+      confirmPassword: z.string(),
+    })
+    .refine((values) => values.password === values.confirmPassword, {
+      message: t("confirmPasswordMismatch"),
+      path: ["confirmPassword"],
+    });
+}
+
+export type ResetPasswordFormValues = z.infer<ReturnType<typeof createResetPasswordSchema>>;
+
 /** Static `vi` fallbacks kept for non-converted imports; forms should use the factories. */
 export const loginSchema = createLoginSchema();
 export const registerSchema = createRegisterSchema();

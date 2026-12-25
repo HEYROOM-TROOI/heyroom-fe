@@ -91,6 +91,7 @@ export default function OwnerRentalPage({ params }: { params: Promise<{ id: stri
       >
         <section
           key={active}
+          data-rumi="request-now"
           className="animate-in fade-in slide-in-from-bottom-2 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm duration-300 motion-reduce:animate-none sm:p-7"
         >
           <StepHeading
@@ -253,6 +254,7 @@ function RequestPanel({ rental }: { rental: RentalProcess }) {
               {t("request.decline")}
             </Button>
             <Button
+              data-rumi="request-accept"
               className="rounded-full"
               disabled={review.isPending}
               onClick={() => review.mutate("ACCEPTED")}

@@ -92,7 +92,7 @@ export function RoomCreateForm() {
           <CardTitle>{t("rooms.form.infoTitle")}</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
+          <div data-rumi="room-place">
             <Select
               label={t("rooms.form.propertyLabel")}
               options={propertyOptions}
@@ -114,11 +114,13 @@ export function RoomCreateForm() {
               disabled={!propertyId}
             />
           </div>
-          <Input
-            label={t("rooms.form.nameLabel")}
-            error={errors.name?.message}
-            {...register("name")}
-          />
+          <div data-rumi="room-name">
+            <Input
+              label={t("rooms.form.nameLabel")}
+              error={errors.name?.message}
+              {...register("name")}
+            />
+          </div>
           <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-600 sm:col-span-2">
             {t("rooms.form.autoCodeHint")}
           </p>
@@ -140,13 +142,15 @@ export function RoomCreateForm() {
             error={errors.capacity?.message}
             {...register("capacity", { valueAsNumber: true })}
           />
-          <Input
-            label={t("rooms.form.monthlyRentLabel")}
-            type="number"
-            min={0}
-            error={errors.monthlyRent?.message}
-            {...register("monthlyRent", { valueAsNumber: true })}
-          />
+          <div data-rumi="room-rent">
+            <Input
+              label={t("rooms.form.monthlyRentLabel")}
+              type="number"
+              min={0}
+              error={errors.monthlyRent?.message}
+              {...register("monthlyRent", { valueAsNumber: true })}
+            />
+          </div>
           <Select
             label={t("rooms.form.statusLabel")}
             options={[
@@ -160,24 +164,30 @@ export function RoomCreateForm() {
               setValue("status", value as RoomCreateFormValues["status"])
             }
           />
-          <Select
-            label={t("rooms.form.visibilityLabel")}
-            options={[
-              { value: "PRIVATE", label: t("rooms.visibility.PRIVATE") },
-              { value: "PUBLIC", label: t("rooms.visibility.PUBLIC") },
-            ]}
-            value={watch("publicVisibility")}
-            onValueChangeSync={(value) =>
-              setValue("publicVisibility", value as RoomCreateFormValues["publicVisibility"])
-            }
-          />
+          <div data-rumi="room-visibility">
+            <Select
+              label={t("rooms.form.visibilityLabel")}
+              options={[
+                { value: "PRIVATE", label: t("rooms.visibility.PRIVATE") },
+                { value: "PUBLIC", label: t("rooms.visibility.PUBLIC") },
+              ]}
+              value={watch("publicVisibility")}
+              onValueChangeSync={(value) =>
+                setValue("publicVisibility", value as RoomCreateFormValues["publicVisibility"])
+              }
+            />
+          </div>
         </CardContent>
       </Card>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" onClick={() => router.push("/rooms")}>
           {t("common.cancel")}
         </Button>
-        <Button type="submit" loading={isSubmitting || mutation.isPending}>
+        <Button
+          type="submit"
+          data-rumi="room-save"
+          loading={isSubmitting || mutation.isPending}
+        >
           {t("rooms.create.submit")}
         </Button>
       </div>

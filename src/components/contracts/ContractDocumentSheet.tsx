@@ -75,7 +75,9 @@ export function ContractDocumentSheet({
           <p className="font-bold uppercase">Cộng hòa xã hội chủ nghĩa Việt Nam</p>
           <p className="font-semibold">Độc lập - Tự do - Hạnh phúc</p>
           <p aria-hidden className="mx-auto mt-1 w-40 border-b border-slate-900" />
-          <h1 className="mt-8 text-xl font-bold uppercase">{title}</h1>
+          <h1 data-rumi="sign-read" className="mt-8 text-xl font-bold uppercase">
+            {title}
+          </h1>
           {contractNumber ? <p className="mt-1 italic">Số: {contractNumber}</p> : null}
         </header>
         <div className="mt-6 text-justify [&_div]:gap-3 [&_div]:text-[15px] [&_div]:leading-7 [&_div]:text-slate-900 [&_h2]:mt-3 [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-slate-900 [&_h3]:text-base [&_h3]:text-slate-900 [&_li]:break-inside-avoid [&_ul]:gap-1">

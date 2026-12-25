@@ -1,10 +1,11 @@
 /* eslint-disable */
-import type { TechnicianListData } from './technicianListData';
+import type { TechnicianListResponseData } from './technicianListResponseData';
 import type { Error } from './error';
 
 export interface TechnicianListResponse {
   success: boolean;
-  data?: TechnicianListData;
+  /** @nullable */
+  data?: TechnicianListResponseData;
   /** @nullable */
   trace_id: string | null;
   timestamp: string;

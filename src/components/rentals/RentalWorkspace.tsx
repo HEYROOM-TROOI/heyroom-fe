@@ -98,7 +98,7 @@ export function RentalWorkspace({
         )}
 
         <div className="flex min-w-0 flex-col gap-6">
-          <section aria-label={t("stepperAria")} className="pt-1">
+          <section data-rumi="rental-steps" aria-label={t("stepperAria")} className="pt-1">
             <RentalStepper steps={rental.steps} selected={selected} onSelect={onSelect} />
           </section>
           {banner}

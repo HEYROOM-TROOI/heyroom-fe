@@ -6,14 +6,7 @@ import { WORKSPACE_ROLES } from "@/lib/auth/workspace-routes";
  * disabled rows and the dashboard layout swaps the page for an explanatory
  * placeholder instead of mounting a screen that calls missing endpoints.
  */
-export const UNAVAILABLE_FEATURES = [
-  { path: "/incidents", key: "incidents" },
-  { path: "/incident-types", key: "incidentTypes" },
-  { path: "/technician-board", key: "technicianBoard" },
-  { path: "/payment-reminders", key: "paymentReminders" },
-  { path: "/issues", key: "issues" },
-  { path: "/apartments", key: "apartments" },
-] as const;
+export const UNAVAILABLE_FEATURES = [{ path: "/apartments", key: "apartments" }] as const;
 
 export type UnavailableFeatureKey = (typeof UNAVAILABLE_FEATURES)[number]["key"];
 

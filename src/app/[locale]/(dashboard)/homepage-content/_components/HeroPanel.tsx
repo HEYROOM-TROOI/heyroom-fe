@@ -13,11 +13,11 @@ import {
 } from "./fields";
 
 const PHOTOS = [
-  { key: "hero_image_file_id", label: "photo1", fallback: "/landing/hero-landmark.webp" },
+  { key: "hero_image_file_id", label: "photo1", fallback: "/landing/hero-hanoi-sunset.webp" },
   {
     key: "hero_image_2_file_id",
     label: "photo2",
-    fallback: "/landing/hero-hanoi-sunset.webp",
+    fallback: "/landing/hero-landmark.webp",
   },
 ] as const;
 const MAX_STATS = 4;

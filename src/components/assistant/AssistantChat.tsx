@@ -20,6 +20,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import type { AiChatResult } from "@/api/models/aiChatResult";
 import type { AiRequestResponseDataStage } from "@/api/models/aiRequestResponseDataStage";
 import type { AiHistoryMessage } from "@/api/models/aiHistoryMessage";
@@ -32,10 +33,13 @@ import {
   useAiConversationMessages,
   useAiConversations,
 } from "@/lib/api/assistant";
+import { useAuthStore } from "@/lib/stores";
 import { cn } from "@/lib/utils";
 import { MessageItem, type UiMessage, type RefusalCode } from "./MessageItem";
 
 const PENDING_KEY = "heyroom.assistant.pending";
+/** The question a guest was asking when they left to sign in. */
+const DRAFT_KEY = "heyroom.assistant.draft";
 const MAX_MESSAGE_LENGTH = 2000;
 const CURRENT_CONVERSATION_PARAMS = { page: 1, pageSize: 1 };
 const MESSAGES_PAGE_SIZE = 50;
@@ -67,6 +71,14 @@ function readPending(): PendingRef | null {
     return parsed?.client_request_id ? parsed : null;
   } catch {
     return null;
+  }
+}
+
+function readDraft(): string {
+  try {
+    return typeof window !== "undefined" ? (sessionStorage.getItem(DRAFT_KEY) ?? "") : "";
+  } catch {
+    return "";
   }
 }
 
@@ -134,6 +146,9 @@ export function AssistantChat({
       : STARTERS;
   const t = useTranslations("assistant");
   const queryClient = useQueryClient();
+  const router = useRouter();
+  const pathname = usePathname();
+  const signedIn = useAuthStore((state) => state.isAuthenticated);
   const [pending, setPending] = useState<PendingRef | null>(() => readPending());
   const [conversationId, setConversationId] = useState<string | null>(
     () => readPending()?.conversation_id ?? null,
@@ -141,7 +156,7 @@ export function AssistantChat({
   // After "new conversation" the previous id is deleted; stay empty until the
   // next send instead of falling back to an older stored conversation.
   const [freshStart, setFreshStart] = useState(false);
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState(readDraft);
   const [stage, setStage] = useState<AiRequestResponseDataStage | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
   const [optimistic, setOptimistic] = useState<UiMessage[]>([]);
@@ -269,7 +284,7 @@ export function AssistantChat({
       ].includes(code);
       if (code === "CONFLICT") return;
       if (code === "AI_QUOTA_EXCEEDED" || code === "RATE_LIMITED") {
-        setNotice({ key: "errors.quota" });
+        setNotice({ key: signedIn ? "errors.quota" : "errors.guestQuota" });
         invalidateAll();
       } else if (code === "AI_REQUEST_ID_REUSED") setNotice({ key: "errors.idReused" });
       else if (code === "AI_DISABLED") {
@@ -289,7 +304,7 @@ export function AssistantChat({
       else if (retryable) setNotice({ key: "errors.upstream", retryText: text });
       else setNotice({ key: "errors.generic" });
     },
-    [clearPending, invalidateAll, queryClient],
+    [clearPending, invalidateAll, queryClient, signedIn],
   );
 
   const send = useCallback(
@@ -389,6 +404,25 @@ export function AssistantChat({
     }
   }, [pending]);
 
+  // Signing in moves this chat to the account (BE aiGuestClaimService); the unsent question comes back too.
+  const leaveToSignIn = (page: "/login" | "/register") => {
+    try {
+      sessionStorage.setItem(DRAFT_KEY, draft);
+    } catch {
+      // best-effort: they just type the question again
+    }
+    const returnTo = `${pathname}${window.location.search}`;
+    router.push(`${page}?returnTo=${encodeURIComponent(returnTo)}`);
+  };
+
+  useEffect(() => {
+    try {
+      sessionStorage.removeItem(DRAFT_KEY);
+    } catch {
+      // ignore
+    }
+  }, []);
+
   // Recover an interrupted send after a mid-request refresh.
   useEffect(() => {
     const recovered = pending;
@@ -427,11 +461,13 @@ export function AssistantChat({
     const log = scrollRef.current;
     if (!log) return;
     // An answer with cards can be taller than the panel: start reading at the question, not at the last card.
-    const question = answered ? (log.children[messages.length - 2] as HTMLElement) : null;
+    // A notice sits under the last answer, so it wins over that.
+    const question =
+      answered && !notice ? (log.children[messages.length - 2] as HTMLElement) : null;
     log.scrollTo({
       top: question ? question.offsetTop - log.offsetTop - 12 : log.scrollHeight,
     });
-  }, [messages.length, answered, stage]);
+  }, [messages.length, answered, stage, notice]);
 
   // The textarea is disabled while a request runs, so focus can only return once it settles.
   useEffect(() => {
@@ -623,6 +659,24 @@ export function AssistantChat({
               >
                 {t("errors.retry")}
               </button>
+            )}
+            {notice.key === "errors.guestQuota" && (
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => leaveToSignIn("/login")}
+                  className="min-h-11 rounded-full bg-[#123b70] px-5 text-sm font-semibold text-white transition hover:bg-[#0e2f59] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
+                >
+                  {t("errors.guestLogin")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => leaveToSignIn("/register")}
+                  className="min-h-11 rounded-full px-4 text-sm font-semibold text-[#123b70] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
+                >
+                  {t("errors.guestRegister")}
+                </button>
+              </div>
             )}
           </div>
         )}

@@ -3,16 +3,11 @@ import { useTranslations } from "next-intl";
 import { HomeSearchForm } from "@/components/public-site/HomeSearchForm";
 import { Link } from "@/i18n/navigation";
 import baseConfig from "@/lib/configs/base";
-import { cn } from "@/lib/utils";
 import type { SeoFooterSettingsHomeStatsItem } from "@/api/models/seoFooterSettingsHomeStatsItem";
 import type { CityCount } from "@/lib/home/facets";
 import { StatsStrip } from "./StatsStrip";
 
-// Anchored near the top so the tower's tip clears the header on every width.
-const DEFAULT_PHOTO = {
-  src: "/landing/hero-landmark.webp",
-  position: "object-[61%_center] lg:object-[center_8%]",
-};
+const DEFAULT_PHOTO = "/landing/hero-hanoi-sunset.webp";
 
 export function HomeHero({
   imageUrl,
@@ -32,14 +27,14 @@ export function HomeHero({
     >
       <div className="absolute inset-0 -z-10 overflow-hidden">
         <Image
-          src={imageUrl ? `${baseConfig.backendDomain}${imageUrl}` : DEFAULT_PHOTO.src}
+          src={imageUrl ? `${baseConfig.backendDomain}${imageUrl}` : DEFAULT_PHOTO}
           alt={imageUrl ? "" : t("heroImageAlt")}
           fill
           priority
           // Admin uploads redirect to signed storage URLs, which the image optimizer cannot follow.
           unoptimized={!!imageUrl}
           sizes="100vw"
-          className={cn("object-cover", imageUrl ? "object-center" : DEFAULT_PHOTO.position)}
+          className="object-cover object-center"
         />
         <div className="absolute inset-0 bg-[#081e3a]/60 lg:bg-transparent lg:bg-[linear-gradient(90deg,rgba(8,30,58,0.86)_0%,rgba(8,30,58,0.62)_32%,rgba(8,30,58,0.08)_62%,rgba(8,30,58,0)_100%)]" />
         <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#081e3a]/75 to-transparent" />

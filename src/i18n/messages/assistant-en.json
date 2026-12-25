@@ -395,6 +395,9 @@
   "errors": {
     "generic": "Something went wrong. Please try again.",
     "quota": "You have used today's questions. Please come back tomorrow.",
+    "guestQuota": "Today's free questions are used up. Sign in to keep asking; this chat will be kept.",
+    "guestLogin": "Sign in to keep asking",
+    "guestRegister": "Create an account",
     "forbidden": "The action was rejected. Please reload the page and try again.",
     "idReused": "Could not send the message (request id reused). Please send it again.",
     "notFound": "This conversation no longer exists. A new one was started.",

@@ -629,8 +629,8 @@
     }
   },
   "accounts": {
-    "title": "Internal accounts",
-    "description": "Manage HeyRoom admin and staff accounts. Landlords are managed separately in the landlord directory; tenants live under Residents.",
+    "title": "User accounts",
+    "description": "Manage HeyRoom internal accounts, find any user and lock accounts that break the rules.",
     "assignAction": "Assign role",
     "searchPlaceholder": "Search name, email...",
     "allRoles": "All roles",
@@ -698,7 +698,8 @@
     "noPhone": "No phone number",
     "statuses": {
       "active": "Active",
-      "inactive": "Deactivated"
+      "inactive": "Deactivated",
+      "suspended": "Locked"
     },
     "propertyTotal": "{count} total",
     "propertyActive": "{count} active"

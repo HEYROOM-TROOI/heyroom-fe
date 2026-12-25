@@ -27,6 +27,10 @@ export interface ManagedPropertyListing {
   longitude: number | null;
   vacant_room_count: number;
   public_room_count: number;
+  owner_id: string | null;
+  /** Set while HeyRoom has taken the listing down. */
+  removed_at: string | null;
+  removed_reason: string | null;
 }
 
 export interface ManagedPropertyListingPage {

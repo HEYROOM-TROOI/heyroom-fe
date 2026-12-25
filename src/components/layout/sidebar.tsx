@@ -232,6 +232,7 @@ function useNavItems() {
       icon: Users,
       children: [
         { label: t("ownerDirectory"), href: "/owners", icon: Building2 },
+        { label: t("landlordListings"), href: "/property-listings", icon: Megaphone },
         { label: t("tenantDirectory"), href: "/tenants", icon: Users },
         { label: t("accounts"), href: "/accounts", icon: ShieldCheck },
         {

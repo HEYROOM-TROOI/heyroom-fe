@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, ArrowRight, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
 import { useForm } from "react-hook-form";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useLoginWeb } from "@/api/endpoints/authentication";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,6 +33,7 @@ function RegisterLink() {
 export default function LoginPage() {
   const t = useTranslations("auth.login");
   const tv = useTranslations("validation.auth");
+  const locale = useLocale() as "vi" | "en";
   const router = useRouter();
   const { setAuth } = useAuthStore();
   const loginMutation = useLoginWeb();
@@ -66,11 +67,21 @@ export default function LoginPage() {
       // instead of the generic wrong-password message.
       const apiError = error as {
         status?: number;
-        data?: { errors?: Array<{ code?: string }> };
+        data?: {
+          errors?: Array<{ code?: string; messages?: { vi?: string; en?: string } }>;
+        };
       };
       if (apiError.data?.errors?.some((item) => item.code === "EMAIL_NOT_VERIFIED")) {
         setError("root", { message: t("errorEmailNotVerified") });
         setUnverifiedEmail(values.email.trim().toLowerCase());
+        return;
+      }
+      // A locked account: the server only says why after the right password.
+      const inactive = apiError.data?.errors?.find((item) => item.code === "ACCOUNT_INACTIVE");
+      if (inactive) {
+        setError("root", {
+          message: inactive.messages?.[locale] ?? t("errorAccountInactive"),
+        });
         return;
       }
       setError(
@@ -177,10 +188,10 @@ export default function LoginPage() {
             )}
             <div className="flex justify-end">
               <Link
-                href="/delete-account"
-                className="text-sm font-medium text-slate-500 hover:text-[#b85e15]"
+                href="/forgot-password"
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-[#b85e15] hover:underline"
               >
-                {t("needAccountHelp")}
+                {t("forgotPassword")}
               </Link>
             </div>
             <Button
@@ -199,6 +210,12 @@ export default function LoginPage() {
             </Link>{" "}
             {t("agreeSuffix")}
           </p>
+          <Link
+            href="/delete-account"
+            className="mt-2 inline-flex min-h-11 items-center text-xs text-slate-500 underline underline-offset-2 hover:text-slate-700"
+          >
+            {t("deleteAccount")}
+          </Link>
         </div>
       </section>
     </main>

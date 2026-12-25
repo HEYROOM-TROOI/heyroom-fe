@@ -629,8 +629,8 @@
     }
   },
   "accounts": {
-    "title": "Tài khoản nội bộ",
-    "description": "Quản lý tài khoản quản trị và nhân viên HeyRoom. Chủ trọ được quản lý riêng trong danh bạ Chủ trọ; người thuê nằm trong Cư dân.",
+    "title": "Tài khoản người dùng",
+    "description": "Quản lý tài khoản nội bộ của HeyRoom, tìm bất kỳ người dùng nào và khoá tài khoản vi phạm.",
     "assignAction": "Gán quyền",
     "searchPlaceholder": "Tìm tên, email...",
     "allRoles": "Tất cả role",
@@ -698,7 +698,8 @@
     "noPhone": "Chưa có số điện thoại",
     "statuses": {
       "active": "Đang hoạt động",
-      "inactive": "Vô hiệu"
+      "inactive": "Vô hiệu",
+      "suspended": "Đã khoá"
     },
     "propertyTotal": "{count} tổng",
     "propertyActive": "{count} đang hoạt động"

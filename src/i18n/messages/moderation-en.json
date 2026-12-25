@@ -1,0 +1,80 @@
+{
+  "cancel": "Not now",
+  "reasonLabel": "Reason *",
+  "currentReason": "Earlier reason: {reason}",
+  "statuses": {
+    "active": "Active",
+    "suspended": "Locked",
+    "pending_verification": "Email not verified",
+    "inactive": "Inactive"
+  },
+  "roles": {
+    "admin": "Admin",
+    "staff": "Staff",
+    "owner": "Landlord",
+    "tenant": "Tenant"
+  },
+  "tabs": {
+    "label": "Account type",
+    "internal": "Internal accounts",
+    "all": "All users"
+  },
+  "users": {
+    "search": "Search by name, email or phone",
+    "allStatuses": "Any status",
+    "loadError": "Could not load users. Reload the page.",
+    "empty": "No matching user.",
+    "lockedSince": "Locked {time}: {reason}"
+  },
+  "listing": {
+    "removedBadge": "Taken down",
+    "removedReason": "HeyRoom took this listing down. Reason: {reason}",
+    "removedHelp": "Message HeyRoom support for a review",
+    "ownerLine": "Landlord: {name}",
+    "adminTitle": "Landlord listings",
+    "adminDescription": "See every listing on HeyRoom and take down false or fraudulent ones.",
+    "block": {
+      "action": "Take down",
+      "title": "Take this listing down?",
+      "description": "It leaves the room search right away. The landlord cannot publish it again until you allow it.",
+      "reasonPlaceholder": "For example: photos do not match, renters report a deposit scam",
+      "reasonHint": "The landlord can read this reason. At least 5 characters.",
+      "confirm": "Take down",
+      "success": "The listing is down and the landlord was told."
+    },
+    "restore": {
+      "action": "Allow again",
+      "title": "Allow this listing again?",
+      "description": "It goes back to draft. The landlord is told and publishes it when ready.",
+      "reasonPlaceholder": "",
+      "reasonHint": "",
+      "confirm": "Allow again",
+      "success": "The listing is allowed again and the landlord was told."
+    }
+  },
+  "account": {
+    "block": {
+      "action": "Lock",
+      "title": "Lock this account?",
+      "description": "The person is signed out everywhere and can no longer sign in. Their listings are hidden. Properties, contracts and bills stay as they are.",
+      "reasonPlaceholder": "For example: several renters report a deposit scam",
+      "reasonHint": "The person reads this reason when signing in. At least 5 characters.",
+      "confirm": "Lock account",
+      "success": "The account is locked."
+    },
+    "restore": {
+      "action": "Unlock",
+      "title": "Unlock this account?",
+      "description": "The person can sign in again with the same password. Their published listings come back.",
+      "reasonPlaceholder": "",
+      "reasonHint": "",
+      "confirm": "Unlock",
+      "success": "The account is unlocked."
+    }
+  },
+  "report": {
+    "title": "Act on the people in this conversation",
+    "lock": "Lock {name}",
+    "reporter": "reporter"
+  }
+}

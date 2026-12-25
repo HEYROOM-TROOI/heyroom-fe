@@ -2,9 +2,21 @@
 
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Edit3, ExternalLink, EyeOff, MapPin, Megaphone, Plus } from "lucide-react";
+import {
+  Ban,
+  Edit3,
+  ExternalLink,
+  EyeOff,
+  MapPin,
+  Megaphone,
+  Plus,
+  RotateCcw,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
+import { ModerationDialog, type ModerationTarget } from "@/components/admin/ModerationDialog";
+import { messagesHref } from "@/components/messaging/messages-href";
+import { SupportDialog } from "@/components/messaging/SupportDialog";
 import { DataTablePage } from "@/components/layout/data-table-page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,6 +28,7 @@ import {
   type ManagedPropertyListing,
 } from "@/lib/api/property-listings";
 import { useDebounce } from "@/lib/hooks/use-debounce";
+import { useWorkspaceRole } from "@/lib/hooks/use-workspace-role";
 import { toast } from "@/lib/utils/toast";
 import { ListingFormDialog } from "./_components/ListingFormDialog";
 
@@ -40,6 +53,12 @@ function PropertyListingsPageInner({
 }) {
   const t = useTranslations("properties.propertyListings");
   const tProperties = useTranslations("properties.properties");
+  const tm = useTranslations("moderation");
+  // Admins look and take down; writing and publishing stay with the landlord.
+  const admin = useWorkspaceRole() === "admin";
+  const [target, setTarget] = useState<ModerationTarget | null>(null);
+  const [supportOpen, setSupportOpen] = useState(false);
+  const router = useRouter();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<ManagedListingStatus | "">(initialStatus);
@@ -82,17 +101,19 @@ function PropertyListingsPageInner({
   return (
     <>
       <DataTablePage
-        title={t("page.title")}
-        description={t("page.description")}
+        title={admin ? tm("listing.adminTitle") : t("page.title")}
+        description={admin ? tm("listing.adminDescription") : t("page.description")}
         icon={<Megaphone className="size-4" />}
         breadcrumbs={[
           { label: tProperties("list.title"), href: "/properties" },
-          { label: t("page.title") },
+          { label: admin ? tm("listing.adminTitle") : t("page.title") },
         ]}
         actions={
-          <Button asChild leftIcon={<Plus className="size-4" />}>
-            <Link href="/property-listings/create">{t("page.createLink")}</Link>
-          </Button>
+          admin ? undefined : (
+            <Button asChild leftIcon={<Plus className="size-4" />}>
+              <Link href="/property-listings/create">{t("page.createLink")}</Link>
+            </Button>
+          )
         }
         filters={
           <div className="flex w-full flex-col gap-3 sm:flex-row">
@@ -164,6 +185,9 @@ function PropertyListingsPageInner({
                       >
                         {t(`status.${listing.status}`)}
                       </Badge>
+                      {listing.removed_at ? (
+                        <Badge variant="danger">{tm("listing.removedBadge")}</Badge>
+                      ) : null}
                       <Badge variant={readyForMap ? "info" : "warning"}>
                         {readyForMap ? t("page.mapReady") : t("page.mapMissing")}
                       </Badge>
@@ -171,6 +195,11 @@ function PropertyListingsPageInner({
                     <p className="mt-1 text-sm font-medium text-slate-700">
                       {listing.property_name}
                     </p>
+                    {admin && listing.owner_name ? (
+                      <p className="mt-1 text-sm text-slate-600">
+                        {tm("listing.ownerLine", { name: listing.owner_name })}
+                      </p>
+                    ) : null}
                     <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
                       <MapPin className="size-3.5 shrink-0" />
                       {listing.address || t("page.noAddress")}
@@ -181,6 +210,24 @@ function PropertyListingsPageInner({
                         visible: listing.public_room_count,
                       })}
                     </p>
+                    {listing.removed_at ? (
+                      <div className="mt-2 text-sm text-rose-800">
+                        <p>
+                          {tm("listing.removedReason", {
+                            reason: listing.removed_reason ?? "—",
+                          })}
+                        </p>
+                        {admin ? null : (
+                          <button
+                            type="button"
+                            onClick={() => setSupportOpen(true)}
+                            className="min-h-11 text-left font-semibold underline underline-offset-2"
+                          >
+                            {tm("listing.removedHelp")}
+                          </button>
+                        )}
+                      </div>
+                    ) : null}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {listing.status === "PUBLISHED" && (
@@ -197,14 +244,44 @@ function PropertyListingsPageInner({
                         </Link>
                       </Button>
                     )}
-                    <Button
-                      variant="outline"
-                      leftIcon={<Edit3 className="size-4" />}
-                      onClick={() => openEditor(listing)}
-                    >
-                      {t("page.edit")}
-                    </Button>
-                    {listing.status !== "ARCHIVED" && (
+                    {admin ? (
+                      listing.removed_at || listing.status === "PUBLISHED" ? (
+                        <Button
+                          variant="outline"
+                          leftIcon={
+                            listing.removed_at ? (
+                              <RotateCcw className="size-4" />
+                            ) : (
+                              <Ban className="size-4" />
+                            )
+                          }
+                          onClick={() =>
+                            setTarget({
+                              kind: "listing",
+                              id: listing.id,
+                              name: listing.title,
+                              blocked: Boolean(listing.removed_at),
+                              reason: listing.removed_reason,
+                            })
+                          }
+                        >
+                          {tm(
+                            listing.removed_at
+                              ? "listing.restore.action"
+                              : "listing.block.action",
+                          )}
+                        </Button>
+                      ) : null
+                    ) : (
+                      <Button
+                        variant="outline"
+                        leftIcon={<Edit3 className="size-4" />}
+                        onClick={() => openEditor(listing)}
+                      >
+                        {t("page.edit")}
+                      </Button>
+                    )}
+                    {!admin && !listing.removed_at && listing.status !== "ARCHIVED" && (
                       <Button
                         variant="outline"
                         loading={updateListing.isPending}
@@ -227,6 +304,12 @@ function PropertyListingsPageInner({
           </div>
         )}
       </DataTablePage>
+      <SupportDialog
+        open={supportOpen}
+        onOpenChange={setSupportOpen}
+        onOpened={(id) => router.push(messagesHref(id))}
+      />
+      {target ? <ModerationDialog target={target} onClose={() => setTarget(null)} /> : null}
       {dialogOpen && editing && (
         <ListingFormDialog open listing={editing} onOpenChange={setDialogOpen} />
       )}

@@ -1,0 +1,83 @@
+{
+  "highlightsTitle": "Điểm nổi bật nhất",
+  "facilitiesTitle": "Cơ sở vật chất",
+  "showAll": "Xem hết ({count})",
+  "showLess": "Thu gọn",
+  "facilitiesNote": "Do chủ trọ khai. Bạn nhớ xem lại khi đến xem phòng.",
+  "groups": {
+    "room": "Trong phòng",
+    "shared": "Khu dùng chung",
+    "safety": "An ninh, an toàn",
+    "rules": "Giờ giấc, sinh hoạt"
+  },
+  "items": {
+    "private_bathroom": "Nhà vệ sinh riêng",
+    "air_conditioner": "Máy lạnh",
+    "loft": "Gác lửng",
+    "kitchen": "Bếp trong phòng",
+    "water_heater": "Máy nước nóng",
+    "fridge": "Tủ lạnh",
+    "washing_machine": "Máy giặt riêng",
+    "bed": "Giường",
+    "wardrobe": "Tủ quần áo",
+    "desk": "Bàn học",
+    "window": "Cửa sổ thoáng",
+    "balcony": "Ban công",
+    "wifi": "Wi-Fi",
+    "motorbike_parking": "Chỗ để xe máy",
+    "car_parking": "Chỗ đậu ô tô",
+    "elevator": "Thang máy",
+    "shared_laundry": "Máy giặt chung",
+    "drying_area": "Chỗ phơi đồ",
+    "cleaning": "Dọn vệ sinh khu chung",
+    "smart_lock": "Khoá vân tay hoặc thẻ từ",
+    "camera": "Camera an ninh",
+    "guard": "Bảo vệ",
+    "fire_safety": "Thiết bị chữa cháy",
+    "free_hours": "Giờ giấc tự do",
+    "no_shared_owner": "Không chung chủ",
+    "cooking_allowed": "Được nấu ăn",
+    "pets_allowed": "Được nuôi thú cưng",
+    "residence_registration": "Hỗ trợ đăng ký tạm trú"
+  },
+  "highlights": {
+    "RATING": {
+      "title": "Được đánh giá cao",
+      "detail": "Trung bình {average}/5 sao từ {count} lượt đánh giá."
+    },
+    "PRICE": {
+      "title": "Giá tốt trong khu vực",
+      "detail": "Giá thuê mỗi m² thấp hơn khoảng {percent}% so với mức phổ biến của {rooms} phòng cùng loại ở {city} trên HeyRoom."
+    },
+    "SPACE": {
+      "title": "Phòng rộng rãi",
+      "detail": "Ở đủ người vẫn có khoảng {area} m² cho mỗi người."
+    },
+    "UTILITIES": {
+      "title": "Giá điện nước rõ ràng",
+      "detail": "Điện {electricity}/kWh, nước {water}/m³.",
+      "detailPerPerson": "Điện {electricity}/kWh, nước {water}/người mỗi tháng."
+    },
+    "SELF_CONTAINED": {
+      "title": "Phòng khép kín",
+      "detail": "Nhà vệ sinh và bếp riêng ngay trong phòng."
+    },
+    "FURNISHED": {
+      "title": "Có sẵn nội thất",
+      "detail": "Đã có {items}."
+    },
+    "SECURITY": {
+      "title": "An ninh, an toàn",
+      "detail": "Có {items}."
+    },
+    "FREEDOM": {
+      "title": "Sinh hoạt thoải mái"
+    }
+  },
+  "picker": {
+    "title": "Cơ sở vật chất",
+    "hint": "Chạm để chọn những thứ phòng thật sự có. Khách sẽ thấy trên tin. Có thể bỏ qua và thêm sau.",
+    "utilityPrices": "Hiện giá điện, nước trên tin",
+    "utilityPricesHint": "Lấy từ Thiết lập thu phí của nhà này. Không chọn thì khách không thấy."
+  }
+}

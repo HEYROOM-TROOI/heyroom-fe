@@ -1,10 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { PROPERTY_TYPE_LABEL_KEYS } from "@/components/public-site/PublicListingCard";
 import {
   ArrowLeft,
   CalendarDays,
@@ -12,20 +10,20 @@ import {
   MapPin,
   MessageCircle,
   ShieldCheck,
-  Star,
 } from "lucide-react";
 import { PublicSiteFooter } from "@/components/public-site/PublicSiteFooter";
 import { PublicSiteHeader } from "@/components/public-site/PublicSiteHeader";
-import {
-  publicListingMediaUrl,
-  usePublicListing,
-  type PublicProperty,
-} from "@/lib/api/public-marketplace";
+import { usePublicListing, type PublicProperty } from "@/lib/api/public-marketplace";
 import { sortPublicListingRooms } from "@/lib/public-listing-room";
 import { useFormat } from "@/lib/i18n/use-format";
 import { formatPublicListingAddress } from "@/lib/public-listing-location";
 import { Link } from "@/i18n/navigation";
+import { ListingFacilities } from "@/components/public-site/ListingFacilities";
+import { ListingGallery } from "@/components/public-site/ListingGallery";
+import { ListingHighlights } from "@/components/public-site/ListingHighlights";
 import { ListingOwnerCard } from "@/components/public-site/ListingOwnerCard";
+import { ListingFacts, ListingRooms } from "@/components/public-site/ListingRooms";
+import { ListingRatingLink, ListingReviews } from "@/components/reviews/ListingReviews";
 
 const ListingInquiryForm = dynamic(
   () =>
@@ -54,13 +52,13 @@ export function LiveListingDetail({
   initialListing?: PublicProperty;
 }) {
   const t = useTranslations("public.listingDetail");
-  const tCard = useTranslations("public.listingCard");
   const fmt = useFormat();
   const listingQuery = usePublicListing(slug, initialListing);
   const listing = listingQuery.data?.data;
   const [selectedRoomId, setSelectedRoomId] = useState<string>();
   const sortedRooms = listing ? sortPublicListingRooms(listing.rooms) : [];
   const activeRoomId = selectedRoomId ?? sortedRooms[0]?.id;
+  const roomCount = sortedRooms.length + (listing?.other_rooms?.length ?? 0);
   const startingRent = listing
     ? (listing.monthly_rent ?? sortedRooms[0]?.monthly_rent ?? null)
     : null;
@@ -129,101 +127,31 @@ export function LiveListingDetail({
                   listing.city,
                 )}
               </p>
+              <ListingRatingLink listingId={listing.listing_id} />
             </div>
-            <div className="md:text-right">
-              <p className="text-xs text-slate-500">{t("rentFrom")}</p>
-              <p className="mt-1 text-2xl font-semibold text-[#123b70]">
+            <div className="shrink-0 md:text-right">
+              <p className="text-xs text-slate-500">
+                {t(listing.rooms.length > 1 ? "rentFrom" : "rent")}
+              </p>
+              <p className="mt-1 text-2xl font-semibold whitespace-nowrap text-[#123b70]">
                 {startingRent !== null ? fmt.vnd(startingRent) : t("contactFallback")}
                 <span className="ml-1 text-sm font-normal text-slate-500">
                   {t("perMonth")}
                 </span>
               </p>
-              <p className="mt-1 text-xs text-slate-500">
-                {t("roomsAvailable", { count: listing.rooms.length })}
-              </p>
+              {roomCount > 1 && (
+                <a
+                  href="#phong-con-trong"
+                  className="mt-1 inline-block text-sm font-semibold text-[#123b70] underline underline-offset-4"
+                >
+                  {t("seeRooms", { count: roomCount })}
+                </a>
+              )}
             </div>
           </div>
 
           {listing.media.length ? (
-            <section aria-label={t("mediaAria")} className="mt-6">
-              {(() => {
-                const ordered = [...listing.media].sort(
-                  (a, b) => Number(b.is_cover) - Number(a.is_cover),
-                );
-                const cover = ordered[0];
-                const rest = ordered.slice(1, 4);
-                return (
-                  <div
-                    className={`grid gap-2 ${rest.length ? "md:grid-cols-[1.6fr_1fr]" : ""}`}
-                  >
-                    <div className="relative min-h-[280px] overflow-hidden bg-[#e9e2d6] md:min-h-[430px]">
-                      {cover.mime_type.startsWith("video/") ? (
-                        <video
-                          src={publicListingMediaUrl(cover.url)}
-                          controls
-                          preload="metadata"
-                          className="h-full min-h-[280px] w-full object-cover md:min-h-[430px]"
-                          aria-label={t("videoAlt", { title: listing.title })}
-                        />
-                      ) : (
-                        <Image
-                          src={publicListingMediaUrl(cover.url)}
-                          alt={t("coverAlt", { title: listing.title })}
-                          fill
-                          unoptimized
-                          priority
-                          sizes="(min-width: 1024px) 60vw, 100vw"
-                          className="object-cover"
-                        />
-                      )}
-                    </div>
-                    {rest.length > 0 && (
-                      <div
-                        className={`grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-1 ${
-                          rest.length === 1
-                            ? "md:grid-rows-1"
-                            : rest.length === 2
-                              ? "md:grid-rows-2"
-                              : "md:grid-rows-3"
-                        }`}
-                      >
-                        {rest.map((media, index) => (
-                          <div
-                            key={media.id}
-                            className="relative min-h-24 overflow-hidden bg-[#e9e2d6] md:min-h-0"
-                          >
-                            {media.mime_type.startsWith("video/") ? (
-                              <video
-                                src={publicListingMediaUrl(media.url)}
-                                controls
-                                preload="metadata"
-                                className="h-full w-full object-cover"
-                                aria-label={t("videoIndexAlt", {
-                                  index: index + 2,
-                                  title: listing.title,
-                                })}
-                              />
-                            ) : (
-                              <Image
-                                src={publicListingMediaUrl(media.url)}
-                                alt={t("imageIndexAlt", {
-                                  index: index + 2,
-                                  title: listing.title,
-                                })}
-                                fill
-                                unoptimized
-                                sizes="(min-width: 768px) 40vw, 33vw"
-                                className="object-cover"
-                              />
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                );
-              })()}
-            </section>
+            <ListingGallery media={listing.media} title={listing.title} />
           ) : (
             <div className="mt-6 flex min-h-56 items-center justify-center border border-dashed border-slate-300 bg-white text-sm text-slate-500">
               {t("noMedia")}
@@ -232,70 +160,29 @@ export function LiveListingDetail({
 
           <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
             <div className="space-y-10">
+              <ListingHighlights highlights={listing.highlights ?? []} city={listing.city} />
+
               <section>
                 <h2 className="text-xl font-semibold">{t("infoTitle")}</h2>
+                <ListingFacts listing={listing} />
                 {listing.description ? (
-                  <p className="mt-3 max-w-3xl text-sm leading-7 whitespace-pre-line text-slate-600">
+                  <p className="mt-5 max-w-3xl text-sm leading-7 whitespace-pre-line text-slate-600">
                     {listing.description}
                   </p>
                 ) : (
-                  <p className="mt-3 text-sm text-slate-500">{t("noDescription")}</p>
+                  <p className="mt-5 text-sm text-slate-500">{t("noDescription")}</p>
                 )}
-                <dl className="mt-6 grid grid-cols-2 gap-px border border-[#e8e2d8] bg-[#e8e2d8] sm:grid-cols-3">
-                  {[
-                    [
-                      t("infoType"),
-                      tCard(
-                        PROPERTY_TYPE_LABEL_KEYS[listing.property_type] ?? "propertyTypeOther",
-                      ),
-                    ],
-                    [t("infoArea"), listing.district ?? listing.city],
-                    [t("infoRooms"), String(listing.rooms.length)],
-                    ...(listing.available_from
-                      ? [[t("infoAvailableFrom"), fmt.date(listing.available_from)]]
-                      : []),
-                  ].map(([label, value]) => (
-                    <div key={label} className="bg-white p-4">
-                      <dt className="text-xs text-slate-500">{label}</dt>
-                      <dd className="mt-1 font-semibold text-slate-900">{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                  {sortedRooms.map((room) => (
-                    <button
-                      key={room.id}
-                      type="button"
-                      onClick={() => selectRoom(room.id)}
-                      className={`border bg-white p-4 text-left transition hover:-translate-y-0.5 hover:border-[#123b70] hover:shadow-md ${activeRoomId === room.id ? "border-[#123b70] ring-2 ring-[#123b70]/15" : "border-slate-200"}`}
-                    >
-                      <div className="flex items-center justify-between gap-3">
-                        <h3 className="font-semibold">{room.name}</h3>
-                        <span className="text-sm font-semibold text-[#123b70]">
-                          {fmt.vnd(room.monthly_rent)} {t("perMonth")}
-                        </span>
-                      </div>
-                      <p className="mt-2 text-xs text-slate-500">
-                        {room.area_m2 ? `${room.area_m2} m² · ` : ""}
-                        {t("capacityText", { capacity: room.capacity })}
-                      </p>
-                      <span className="mt-3 block text-xs font-semibold text-[#123b70]">
-                        {t("chooseRoom")}
-                      </span>
-                    </button>
-                  ))}
-                </div>
               </section>
 
-              <section className="border-t border-[#e8e2d8] pt-8">
-                <div className="flex items-center gap-3">
-                  <Star className="size-5 text-[#b85e15]" />
-                  <h2 className="text-xl font-semibold">{t("reviewsTitle")}</h2>
-                </div>
-                <p className="mt-4 border border-dashed border-slate-300 bg-white p-5 text-sm leading-6 text-slate-600">
-                  {t("reviewsNote")}
-                </p>
-              </section>
+              <ListingRooms
+                listing={listing}
+                selectedRoomId={activeRoomId}
+                onSelect={selectRoom}
+              />
+
+              <ListingFacilities amenities={listing.amenities ?? []} />
+
+              <ListingReviews listingId={listing.listing_id} />
 
               <section className="border-t border-[#e8e2d8] pt-8">
                 <h2 className="text-xl font-semibold">{t("locationTitle")}</h2>
@@ -385,7 +272,7 @@ export function LiveListingDetail({
 
           <section
             id="gui-yeu-cau"
-            className="mt-12 scroll-mt-6 border-t border-[#e8e2d8] pt-8"
+            className="mt-12 scroll-mt-6 border-t border-[#e8e2d8] pt-8 pb-6 lg:pb-10"
           >
             <div className="grid gap-8 lg:grid-cols-[0.7fr_1.3fr]">
               <div>

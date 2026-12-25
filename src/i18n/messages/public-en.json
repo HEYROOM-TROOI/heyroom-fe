@@ -31,6 +31,14 @@
       "ownerRequests": "Open rental requests in dashboard"
     },
     "mega": {
+      "budget": {
+        "range": "0 – {max, number}M VND / month",
+        "any": "Any price",
+        "slider": "Highest monthly rent",
+        "see": "See rooms",
+        "seeCount": "See {count, plural, one {# room} other {# rooms}}",
+        "none": "No rooms at this price yet"
+      },
       "rooms": {
         "findCta": "Find a room now",
         "typesEyebrow": "Property type",
@@ -38,6 +46,9 @@
         "studio": "Mini apartments / studios",
         "house": "Whole houses",
         "areasEyebrow": "Popular areas",
+        "listingCount": "{count, plural, one {# listing} other {# listings}}",
+        "badgeMost": "Hot",
+        "badgeNew": "New rooms",
         "budgetEyebrow": "By budget",
         "allRooms": "All rooms"
       },
@@ -301,87 +312,176 @@
   },
   "privacy": {
     "metaTitle": "Privacy Policy",
-    "metaDescription": "Read the HeyRoom Privacy Policy to understand how we collect, use, store and protect your personal data.",
-    "metaTitleWithBrand": "Privacy Policy | HeyRoom",
-    "metaDescriptionShort": "Read the HeyRoom Privacy Policy to understand how we collect, use, store and protect personal data.",
-    "badge": "Privacy & Security",
-    "pageTitle": "Privacy Policy",
-    "heroIntro": "HEYROOM is committed to protecting the privacy and personal data of users of the application.",
-    "effectiveDate": "Effective date: 01/08/2025",
-    "backToTopAria": "Back to top",
-    "sections": {
-      "collect": "1. Data we collect",
-      "purpose": "2. Purposes of use",
-      "sharing": "3. Data sharing",
-      "deviceAccess": "4. Device access permissions",
-      "security": "5. Security and retention",
-      "userRights": "6. User rights",
-      "contact": "7. Contact"
+    "metaDescription": "What data HeyRoom collects, what it is for, who receives it, how long it is kept, which cookies we use and the rights you have.",
+    "pageTitle": "How does HeyRoom use your data?",
+    "intro": "This is the HeyRoom Privacy Policy. It explains what we keep when you look for a room, rent one or let one out, and what you can do about it.",
+    "updated": "Last updated: 25 December 2026",
+    "toc": "On this page",
+    "summary": {
+      "title": "In short",
+      "items": [
+        "We do not sell your personal data.",
+        "There are no advertising or tracking cookies.",
+        "We only take what is needed to find, rent and pay for a room.",
+        "You can view, correct or ask us to delete your data."
+      ]
     },
-    "body": {
-      "collectIntro": "HEYROOM may collect the information needed to provide the service, including:",
-      "collectItems": [
-        "Full name, phone number, email and account information;",
-        "Residence, rental contract and co-occupant information;",
-        "Invoice, payment and transaction history information;",
-        "Incident report content, attached images and handling reviews;",
-        "Device information, application version and usage history."
+    "collect": {
+      "title": "The data we collect",
+      "intro": "You can browse listings and search without an account. When you use more features, we need the information that goes with them.",
+      "head": ["Type of data", "What it includes", "What it is for"],
+      "rows": [
+        [
+          "Account",
+          "Full name, email, phone number, profile photo, one-way encrypted password.",
+          "Signing in, contacting you and protecting your account."
+        ],
+        [
+          "Legal details",
+          "Citizen ID number, date of birth, permanent address, photos of documents, signature.",
+          "Preparing and signing the lease and residence records."
+        ],
+        [
+          "Renting and letting",
+          "Rental requests, contracts, co-occupants, meter readings, incidents and their photos.",
+          "Managing the rental between you and the landlord."
+        ],
+        [
+          "Payments",
+          "Invoices, payment history, the bank account a landlord receives money on.",
+          "Creating VietQR codes, matching payments and sending reminders."
+        ],
+        [
+          "Messages and reviews",
+          "Conversations, attached files, questions to the assistant Rumi, stars and comments.",
+          "Connecting renters and landlords, answering and supporting you."
+        ],
+        [
+          "Device and logs",
+          "IP address, browser type, times of sign-in and important actions.",
+          "Spotting unusual access and fixing errors."
+        ]
       ],
-      "purposeIntro": "Data is used to:",
-      "purposeItems": [
-        "Manage resident accounts and profiles;",
-        "Provide invoice information and support payments;",
-        "Receive, assign and follow up on incident handling;",
-        "Send notifications from the management board;",
-        "Improve the quality, performance and safety of the application;",
-        "Fulfil obligations under applicable laws and regulations."
-      ],
-      "sharingIntro": "HEYROOM only shares data within the scope necessary with:",
-      "sharingItems": [
-        "Management boards, property owners or authorized personnel;",
-        "Payment, storage, notification or technical support providers;",
-        "Competent government authorities when legally required."
-      ],
-      "noSellingNote": "HEYROOM does not sell users' personal data to third parties.",
-      "deviceAccess1": "The application may request access to the camera, photo library, files or notifications to support features such as uploading documents, sending incident photos and receiving notifications.",
-      "deviceAccess2": "Users can change these permissions in the device settings.",
-      "securityBody": "HEYROOM applies appropriate measures to protect data from unauthorized access, use or disclosure. Data is only kept for as long as needed to provide the service, perform the contract or meet legal requirements. Messages on HeyRoom: closed conversations (closed room inquiries, chats with the landlord after move-out, resolved support requests) are kept for 24 months after closing and then deleted automatically together with their attachments. When you delete your account, your messages in a property group stay but the sender is shown as “Người dùng đã xóa tài khoản” (deleted user).",
-      "rightsIntro": "Users may request:",
-      "rightsItems": [
-        "View or update personal information;",
-        "Correct inaccurate data;",
-        "Withdraw consent;",
-        "Request restriction or deletion of data within what the law allows;",
-        "Complain about the processing of personal data."
-      ],
-      "contactIntro": "For any privacy-related request, please contact:",
-      "emailLabel": "Email: {value}",
-      "phoneLabel": "Phone number: {value}",
-      "addressLabel": "Address: {value}",
-      "operatorLabel": "Operating entity: {value}",
-      "consentNote": "Continuing to use HEYROOM means the user has read and agreed to this Privacy Policy."
+      "note": "Your reviews and comments on a listing are public and show your name."
     },
-    "header": {
-      "homeAria": "HeyRoom home",
-      "startNow": "Get started",
-      "openMenu": "Open menu",
-      "closeMenu": "Close menu",
-      "home": "Home",
-      "about": "About",
-      "services": "Services",
-      "contact": "Contact"
+    "sharing": {
+      "title": "Who we share it with",
+      "intro": "HeyRoom does not sell personal data to anyone. Data is shared only when the service you are using needs it.",
+      "head": ["Recipient", "What they receive and why"],
+      "rows": [
+        [
+          "Your landlord or tenant",
+          "Information in the rental request, contract, invoices, incidents and messages between you."
+        ],
+        [
+          "SePay, VietQR",
+          "Amount, transfer note and receiving account, to create the QR code and confirm the money arrived."
+        ],
+        [
+          "OneSignal",
+          "Device ID and notification content, to send push notifications once you have signed in."
+        ],
+        ["OpenAI", "The questions you ask Rumi and the data needed to answer them."],
+        [
+          "TrackAsia",
+          "Your IP address and the map area you are viewing, when you open a map."
+        ],
+        [
+          "Email provider",
+          "Your email address and the message, to send confirmation codes and notices."
+        ],
+        ["Public authorities", "Data that is lawfully requested."]
+      ],
+      "note": "Some of these providers have servers outside Vietnam. HeyRoom administrators open a conversation between a renter and a landlord only when it has been reported, and every time is logged."
     },
-    "cookie": {
-      "title": "We use cookies",
-      "body": "We use cookies and similar technologies to improve your experience. To learn more, see",
-      "policyLink": "Cookie Policy",
-      "accept": "Accept",
-      "closeAria": "Dismiss cookie notice"
+    "cookies": {
+      "title": "Cookies and data stored on your device",
+      "intro": "Cookies are small files a website keeps in your browser. HeyRoom only uses those needed to run the site, with no advertising or analytics cookies.",
+      "head": ["Name", "What it is for", "Kept for"],
+      "rows": [
+        [
+          "access_token, refresh_token",
+          "Keep you signed in. Only set when you sign in.",
+          "1 hour and 7 days"
+        ],
+        ["csrf_token", "Stops other sites from faking your actions.", "1 hour"],
+        ["NEXT_LOCALE", "Remembers Vietnamese or English.", "Until you close the browser"],
+        ["ai_guest_id", "Keeps your chat with Rumi when you are not signed in.", "2 days"],
+        [
+          "Browser storage",
+          "Remembers the signed-in account, device ID, unfinished input and the notices you closed.",
+          "Until you sign out or clear the site data"
+        ],
+        [
+          "OneSignal",
+          "Sends push notifications. Only loaded once you have signed in.",
+          "Until you clear the site data"
+        ]
+      ],
+      "note": "You can delete or block cookies in your browser settings, but then you cannot sign in. If we ever need cookies that are not essential, we will ask you first and you can refuse."
     },
-    "toc": {
-      "toggle": "Table of contents",
-      "aria": "Table of contents"
+    "device": {
+      "title": "Access to your device",
+      "intro": "Your browser always asks you first. You can refuse and still use everything else.",
+      "head": ["Permission", "When it is needed"],
+      "rows": [
+        [
+          "Camera and photos",
+          "Scanning your citizen ID, photographing meters, sending incident photos."
+        ],
+        ["Location", "Finding rooms near you, placing a rental on the map."],
+        ["Notifications", "Telling you about invoices, contracts and new messages."]
+      ],
+      "note": "To change your mind, open the site settings in your browser."
+    },
+    "retention": {
+      "title": "Storage and security",
+      "intro": "We keep data for as long as the service, a contract or the law requires.",
+      "head": ["Data", "Kept for"],
+      "rows": [
+        ["Room-search questions to Rumi", "2 days"],
+        ["Other chats with the AI assistant", "90 days"],
+        [
+          "Closed conversations",
+          "24 months after closing, then deleted with their attachments"
+        ],
+        ["Contracts and invoices", "During the rental and for as long as the law requires"],
+        ["Account", "Until you delete it"]
+      ],
+      "note": "Passwords are encrypted one way, so we cannot read them. After you delete your account, your old messages in a property group remain, but the sender is shown as “Người dùng đã xóa tài khoản” (deleted user)."
+    },
+    "rights": {
+      "title": "Your rights",
+      "intro": "For your own personal data, you have the right to:",
+      "items": [
+        "Know which data is processed and why;",
+        "Agree, refuse or withdraw your consent;",
+        "View, correct or ask us to correct information;",
+        "Ask for a copy, deletion or restriction of processing;",
+        "Object to or complain about the processing."
+      ],
+      "links": {
+        "profile": "View and edit your account",
+        "legal": "View and edit your legal details",
+        "delete": "Delete your account"
+      },
+      "note": "If your account is still tied to rental records or a contract, it may not be possible to delete it right away. Contact us and we will help."
+    },
+    "contact": {
+      "title": "Contact",
+      "intro": "If you have a question or want to use any of these rights, contact us:",
+      "page": "Contact page",
+      "operator": "Operated by: {name}",
+      "company": "Công ty TNHH Heyroom - Trọ ơi Việt Nam",
+      "manager": "Person in charge: Vy Nguyễn Minh Khang",
+      "changes": "When this policy changes, we update this page and the date at the top."
     }
+  },
+  "cookieNotice": {
+    "title": "Essential cookies only",
+    "body": "HeyRoom uses cookies to keep you signed in, remember your language and stay secure. No ads, no tracking.",
+    "ok": "Got it",
+    "details": "See details"
   },
   "ownerApplication": {
     "loadError": "Could not load your landlord application.",
@@ -650,6 +750,7 @@
   },
   "locationMap": {
     "openInTrackAsia": "Open in TrackAsia",
+    "openInGoogleMaps": "Open in Google Maps",
     "buildings3D": "3D buildings",
     "mapUnavailable": "The map layer could not load. Please try again later."
   },
@@ -666,23 +767,37 @@
     "rentFrom": "Rent from",
     "contactFallback": "Contact",
     "perMonth": "/ month",
-    "roomsAvailable": "{count, plural, one {# room} other {# rooms}} accepting requests",
     "mediaAria": "Listing photos and videos",
     "videoAlt": "Video of {title}",
     "coverAlt": "Listing photo {title}",
     "videoIndexAlt": "Video {index} of {title}",
     "imageIndexAlt": "Photo {index} of {title}",
+    "enlargeMedia": "Enlarge photo {index} of {count}",
+    "viewAllMedia": "View all {count} photos and videos",
+    "closeMedia": "Close",
+    "previousMedia": "Previous photo",
+    "nextMedia": "Next photo",
     "noMedia": "The landlord has not added photos or videos to this listing yet.",
     "infoTitle": "Listing information",
     "noDescription": "The landlord has not added a description yet.",
     "infoType": "Property type",
-    "infoArea": "Area",
-    "infoRooms": "Rooms available",
-    "infoAvailableFrom": "Move-in available from",
     "capacityText": "Up to {capacity} people",
-    "chooseRoom": "Choose this room",
-    "reviewsTitle": "Reviews",
-    "reviewsNote": "HeyRoom does not yet have review sources tied to verified rental contracts for this listing. We only show reviews once tenant verification is in place.",
+    "rent": "Rent",
+    "factArea": "Size",
+    "factCapacity": "People",
+    "factCapacityValue": "Up to {capacity}",
+    "factMoveIn": "Move in",
+    "moveInNow": "Now",
+    "moveInFrom": "From {date}",
+    "seeRooms": "See {count} available rooms",
+    "roomsTitle": "{count} rooms available here",
+    "roomsOpenHint": "All at {name}. Tap a room to see its photos and send a request for it.",
+    "roomsPickHint": "Pick the room you like, then send the landlord a request.",
+    "roomsAll": "Show all ({count})",
+    "roomsLess": "Show less",
+    "roomCurrent": "Viewing",
+    "roomSelected": "Selected",
+    "chooseRoom": "Choose",
     "locationTitle": "Location and area",
     "noCoordinates": "This listing has no map coordinates provided by the landlord yet.",
     "stepsTitle": "Steps before renting",

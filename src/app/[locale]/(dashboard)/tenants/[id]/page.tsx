@@ -37,6 +37,7 @@ import { useGetProperties } from "@/api/endpoints/property";
 import { toast } from "@/lib/utils/toast";
 import { useAuthStore } from "@/lib/stores/auth.store";
 import { useFormat } from "@/lib/i18n/use-format";
+import { TenantRating } from "@/components/reviews/TenantRating";
 import { ResidenceRecordPanel } from "./_components/ResidenceRecordDialog";
 
 const statusLabelKeys: Record<string, string> = {
@@ -232,6 +233,7 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
                 <dd>{profile.date_of_birth ? fmt.date(profile.date_of_birth) : "—"}</dd>
               </div>
             </dl>
+            {currentRole === "owner" && <TenantRating residentId={id} />}
           </CardContent>
         </Card>
         <Card>

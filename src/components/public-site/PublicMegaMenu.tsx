@@ -25,18 +25,29 @@ import {
   Search,
   ShieldCheck,
   Users,
-  Wallet,
   Wrench,
   type LucideIcon,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import Image from "next/image";
+import { useState } from "react";
 import { BLOG_TOPICS, topicHref } from "@/components/blog/blog-topics";
 import { Link, usePathname } from "@/i18n/navigation";
+import { useListingCities } from "@/lib/api/public-marketplace";
 import { useAuthStore } from "@/lib/stores";
 import { ROLE_DASHBOARD_ROUTES } from "@/lib/types/user";
 import { cn } from "@/lib/utils";
+import { BudgetPig, DEFAULT_BUDGET } from "./BudgetPig";
 
-type MegaLink = { href: string; title: string; description?: string; Icon: LucideIcon };
+type MobileSection = { title?: string; links: MegaLink[]; content?: React.ReactNode };
+type MegaLink = {
+  href: string;
+  title: string;
+  description?: string;
+  Icon: LucideIcon;
+  /** Shows how many listings this city has. */
+  city?: string;
+};
 
 const outlinedButton =
   "flex h-11 w-full items-center justify-center gap-2 rounded-md border border-slate-300 bg-white text-sm font-medium text-[#123b70] transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]";
@@ -61,22 +72,6 @@ const POPULAR_CITIES = [
   ["Bình Dương", "cityBinhDuong"],
 ] as const;
 
-/** Same ranges as the home search budget field. */
-const BUDGETS = [
-  ["", "2000000", "budgetUnder2m"],
-  ["2000000", "4000000", "budget2To4"],
-  ["4000000", "6000000", "budget4To6"],
-  ["6000000", "10000000", "budget6To10"],
-  ["10000000", "", "budgetOver10m"],
-] as const;
-
-function budgetHref(minPrice: string, maxPrice: string) {
-  const params = new URLSearchParams();
-  if (minPrice) params.set("minPrice", minPrice);
-  if (maxPrice) params.set("maxPrice", maxPrice);
-  return `/find-room?${params.toString()}`;
-}
-
 function useMegaLinks() {
   const t = useTranslations("public.header.mega");
   const tSearch = useTranslations("public.homeSearch");
@@ -94,11 +89,7 @@ function useMegaLinks() {
     href: `/find-room?city=${encodeURIComponent(city)}`,
     title: tSearch(key),
     Icon: MapPin,
-  }));
-  const budgets: MegaLink[] = BUDGETS.map(([min, max, key]) => ({
-    href: budgetHref(min, max),
-    title: tSearch(key),
-    Icon: Wallet,
+    city,
   }));
   const renterServices: MegaLink[] = (
     [
@@ -148,7 +139,7 @@ function useMegaLinks() {
     Icon,
   }));
 
-  return { t, isOwner, kinds, cities, budgets, renterServices, software, topics, aboutLinks };
+  return { t, isOwner, kinds, cities, renterServices, software, topics, aboutLinks };
 }
 
 function PanelLink({
@@ -189,7 +180,36 @@ function FeatureItem({ href, title, description, Icon }: MegaLink) {
   );
 }
 
-function RowItem({ href, title, Icon }: MegaLink) {
+/** Drawn by task-evidence/MEGA-MENU-BADGES/2026-12-25/gen.py; widths at 24px high. */
+const BADGE_WIDTHS = { most: { vi: 48, en: 48 }, new: { vi: 73, en: 95 } } as const;
+
+/** Its own component so the numbers are only fetched once a menu with cities is open. */
+function CityCount({ city }: { city: string }) {
+  const t = useTranslations("public.header.mega.rooms");
+  const locale = useLocale() === "en" ? "en" : "vi";
+  const listings = useListingCities();
+  if (!listings) return null;
+  const badge = listings.badges.get(city);
+  return (
+    <>
+      <span className="text-[13px] font-normal whitespace-nowrap text-slate-500 tabular-nums">
+        {t("listingCount", { count: listings.counts.get(city) ?? 0 })}
+      </span>
+      {badge && (
+        <Image
+          src={`/landing/badges/${badge}-${locale}.webp`}
+          alt={t(badge === "most" ? "badgeMost" : "badgeNew")}
+          width={BADGE_WIDTHS[badge][locale]}
+          height={24}
+          unoptimized
+          className="-ml-1 shrink-0"
+        />
+      )}
+    </>
+  );
+}
+
+function RowItem({ href, title, Icon, city }: MegaLink) {
   return (
     <PanelLink
       href={href}
@@ -200,6 +220,7 @@ function RowItem({ href, title, Icon }: MegaLink) {
     >
       <Icon className="size-[18px] shrink-0 text-[#123b70]" aria-hidden="true" />
       {title}
+      {city && <CityCount city={city} />}
     </PanelLink>
   );
 }
@@ -261,7 +282,9 @@ export function PublicMegaMenu({
 }) {
   const tHeader = useTranslations("public.header");
   const pathname = usePathname();
-  const { t, isOwner, kinds, cities, budgets, renterServices, software, topics, aboutLinks } =
+  // Kept here because the panel unmounts each time the menu closes.
+  const [budget, setBudget] = useState(DEFAULT_BUDGET);
+  const { t, isOwner, kinds, cities, renterServices, software, topics, aboutLinks } =
     useMegaLinks();
 
   const plainLink = (href: string, label: string) => (
@@ -300,11 +323,25 @@ export function PublicMegaMenu({
             active={pathname === "/find-room" || pathname.startsWith("/find-room/")}
           />
           <NavigationMenu.Content className={container}>
-            <div className="grid grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.3fr)]">
-              <div className="col-span-3 grid grid-cols-3 gap-10 py-8 pr-10">
+            <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,3fr)_minmax(0,1.3fr)]">
+              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)_minmax(0,1fr)] gap-6 py-8 pr-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)_minmax(0,1fr)] xl:gap-10 xl:pr-10">
                 <RowColumn title={t("rooms.typesEyebrow")} links={kinds} />
                 <RowColumn title={t("rooms.areasEyebrow")} links={cities} />
-                <RowColumn title={t("rooms.budgetEyebrow")} links={budgets} />
+                <div>
+                  <p className={eyebrow}>{t("rooms.budgetEyebrow")}</p>
+                  <div className="mt-3">
+                    <BudgetPig
+                      vertical
+                      value={budget}
+                      onChange={setBudget}
+                      renderLink={(href, children) => (
+                        <PanelLink href={href} className={solidButton}>
+                          {children}
+                        </PanelLink>
+                      )}
+                    />
+                  </div>
+                </div>
               </div>
               <div className={tintedColumn}>
                 <p className={heading}>{t("services.rentersTitle")}</p>
@@ -458,16 +495,31 @@ export function PublicMegaMenuMobile({
   part?: "main" | "about";
 }) {
   const tHeader = useTranslations("public.header");
-  const { t, isOwner, kinds, cities, budgets, renterServices, software, topics, aboutLinks } =
+  const [budget, setBudget] = useState(DEFAULT_BUDGET);
+  const { t, isOwner, kinds, cities, renterServices, software, topics, aboutLinks } =
     useMegaLinks();
 
-  const groups: { label: string; sections: { title?: string; links: MegaLink[] }[] }[] = [
+  const groups: { label: string; sections: MobileSection[] }[] = [
     {
       label: tHeader("findRoom"),
       sections: [
         { title: t("rooms.typesEyebrow"), links: kinds },
         { title: t("rooms.areasEyebrow"), links: cities },
-        { title: t("rooms.budgetEyebrow"), links: budgets },
+        {
+          title: t("rooms.budgetEyebrow"),
+          links: [],
+          content: (
+            <BudgetPig
+              value={budget}
+              onChange={setBudget}
+              renderLink={(href, children) => (
+                <Link href={href} onClick={onNavigate} className={solidButton}>
+                  {children}
+                </Link>
+              )}
+            />
+          ),
+        },
         { title: t("services.rentersTitle"), links: renterServices },
       ],
     },
@@ -513,17 +565,19 @@ export function PublicMegaMenuMobile({
         <ChevronDown aria-hidden="true" className="size-4 group-open/mega:rotate-180" />
       </summary>
       <div className="ml-3 border-l border-[#e8e2d8] pl-2">
-        {sections.map(({ title, links }, index) => (
+        {sections.map(({ title, links, content }: MobileSection, index) => (
           <div key={title ?? index}>
             {title && <p className={cn(eyebrow, "px-3 pt-3 pb-1")}>{title}</p>}
-            {links.map(({ href, title: linkTitle, Icon }) => (
+            {content && <div className="px-3 py-2">{content}</div>}
+            {links.map(({ href, title: linkTitle, Icon, city }) => (
               <Link
                 key={`${href}-${linkTitle}`}
                 href={href}
                 onClick={onNavigate}
                 className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm text-[#123b70] hover:bg-white focus-visible:outline-2 focus-visible:outline-[#123b70]"
               >
-                <Icon className="size-4" aria-hidden="true" /> {linkTitle}
+                <Icon className="size-4 shrink-0" aria-hidden="true" /> {linkTitle}
+                {city && <CityCount city={city} />}
               </Link>
             ))}
           </div>

@@ -6,7 +6,11 @@ import { ExternalLink } from "lucide-react";
 import { Map as TrackAsiaMap, Marker, NavigationControl, Popup } from "trackasia-gl";
 import { formatPublicListingAddress } from "@/lib/public-listing-location";
 import type { PublicProperty } from "@/lib/api/public-marketplace";
-import { getTrackAsiaLocationUrl, getTrackAsiaStyleUrl } from "@/lib/maps/map-links";
+import {
+  getGoogleMapsLocationUrl,
+  getTrackAsiaLocationUrl,
+  getTrackAsiaStyleUrl,
+} from "@/lib/maps/map-links";
 import "trackasia-gl/dist/trackasia-gl.css";
 
 const style = getTrackAsiaStyleUrl();
@@ -154,15 +158,28 @@ export default function ListingLocationMap({ listing }: { listing: PublicPropert
           </div>
         )}
       </div>
-      <p className="mt-2 text-sm text-slate-600">{address}</p>
-      <a
-        href={getTrackAsiaLocationUrl(latitude, longitude)}
-        target="_blank"
-        rel="noreferrer"
-        className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-[#123b70] underline underline-offset-4"
-      >
-        {t("openInTrackAsia")} <ExternalLink className="size-3.5" />
-      </a>
+      <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+        {[
+          {
+            href: getTrackAsiaLocationUrl(latitude, longitude),
+            label: t("openInTrackAsia"),
+          },
+          {
+            href: getGoogleMapsLocationUrl(latitude, longitude),
+            label: t("openInGoogleMaps"),
+          },
+        ].map(({ href, label }) => (
+          <a
+            key={href}
+            href={href}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#123b70] underline underline-offset-4"
+          >
+            {label} <ExternalLink className="size-3.5" aria-hidden="true" />
+          </a>
+        ))}
+      </div>
     </div>
   );
 }

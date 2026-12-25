@@ -5,7 +5,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/lib/stores";
 import { registerNotificationDevice } from "@/api/endpoints/notifications";
 import {
-  initOneSignal,
   isPushConfigured,
   onesignalLogin,
   onesignalLogout,
@@ -14,19 +13,18 @@ import {
 
 /**
  * Task 43 §6.5 — OneSignal identity lifecycle:
- * - init once on mount (client-only; the module guards StrictMode/HMR),
- * - login(user.id) when the HeyRoom session appears,
+ * - load and login(user.id) when the HeyRoom session appears; guests do not load the SDK,
  * - logout() when it disappears so subscriptions never cross accounts,
  * - register the web push subscription (if any) with the BE devices API.
  */
 export function OneSignalProvider() {
   const userId = useAuthStore((state) => state.user?.id);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const isHydrated = useAuthStore((state) => state.isHydrated);
   const queryClient = useQueryClient();
 
   useEffect(() => {
     if (!isPushConfigured()) return;
-    void initOneSignal();
     // The bell's explicit opt-in grants permission after mount — re-run the
     // device registration once the subscription exists.
     const onPushEnabled = () => {
@@ -48,7 +46,7 @@ export function OneSignalProvider() {
   }, []);
 
   useEffect(() => {
-    if (!isPushConfigured()) return;
+    if (!isPushConfigured() || !isHydrated) return;
     if (isAuthenticated && userId) {
       void onesignalLogin(userId).then(() =>
         registerWebDevice(async (deviceId, subscriptionId) => {
@@ -68,7 +66,7 @@ export function OneSignalProvider() {
     } else {
       void onesignalLogout();
     }
-  }, [isAuthenticated, userId, queryClient]);
+  }, [isAuthenticated, isHydrated, userId, queryClient]);
 
   return null;
 }

@@ -330,7 +330,11 @@ export function PublicSiteHeader({ overlay = false }: { overlay?: boolean }) {
       {menuOpen && (
         <div
           id="public-mobile-menu"
-          className="absolute inset-x-0 top-full border-b border-[#e8e2d8] bg-[#fbfaf7] px-5 py-4 shadow-lg lg:hidden"
+          className={cn(
+            "absolute inset-x-0 top-full border-b border-[#e8e2d8] bg-[#fbfaf7] px-5 py-4 shadow-lg lg:hidden",
+            // The fixed header does not move with the page, so a long menu scrolls on its own.
+            overlay && "max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain",
+          )}
         >
           <nav
             aria-label={t("primaryNavAria")}

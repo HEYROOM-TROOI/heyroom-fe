@@ -303,6 +303,18 @@ export const ACTION_CONFIG: Record<string, { labelKey: string; variant: BadgeVar
     labelKey: "auditLogs.actionNames.PROPERTY_LISTING_UPDATED",
     variant: "info",
   },
+  PROPERTY_LISTING_MEDIA_ADDED: {
+    labelKey: "auditLogs.actionNames.PROPERTY_LISTING_MEDIA_ADDED",
+    variant: "success",
+  },
+  PROPERTY_LISTING_MEDIA_ORDERED: {
+    labelKey: "auditLogs.actionNames.PROPERTY_LISTING_MEDIA_ORDERED",
+    variant: "info",
+  },
+  PROPERTY_LISTING_MEDIA_REMOVED: {
+    labelKey: "auditLogs.actionNames.PROPERTY_LISTING_MEDIA_REMOVED",
+    variant: "danger",
+  },
   LISTING_CONTACT_REVEALED: {
     labelKey: "auditLogs.actionNames.LISTING_CONTACT_REVEALED",
     variant: "warning",
@@ -507,6 +519,18 @@ export const ACTION_OPTIONS = [
   {
     value: "PROPERTY_LISTING_UPDATED",
     labelKey: "auditLogs.actionNames.PROPERTY_LISTING_UPDATED",
+  },
+  {
+    value: "PROPERTY_LISTING_MEDIA_ADDED",
+    labelKey: "auditLogs.actionNames.PROPERTY_LISTING_MEDIA_ADDED",
+  },
+  {
+    value: "PROPERTY_LISTING_MEDIA_ORDERED",
+    labelKey: "auditLogs.actionNames.PROPERTY_LISTING_MEDIA_ORDERED",
+  },
+  {
+    value: "PROPERTY_LISTING_MEDIA_REMOVED",
+    labelKey: "auditLogs.actionNames.PROPERTY_LISTING_MEDIA_REMOVED",
   },
   {
     value: "LISTING_CONTACT_REVEALED",

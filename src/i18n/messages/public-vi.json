@@ -852,7 +852,8 @@
       "guestHint": "Đăng nhập để xem số đầy đủ và nhắn Zalo.",
       "noPhone": "Chủ trọ chưa công khai số điện thoại. Hãy gửi yêu cầu qua HeyRoom.",
       "revealError": "Không lấy được số liên hệ"
-    }
+    },
+    "watchVideo": "Xem video"
   },
   "about": {
     "metaTitle": "Giới thiệu nền tảng tìm trọ và quản lý nhà cho thuê",

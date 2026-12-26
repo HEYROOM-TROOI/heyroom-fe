@@ -854,7 +854,8 @@
       "guestHint": "Sign in to see the full number and chat on Zalo.",
       "noPhone": "The landlord has not published a phone number. Send a request through HeyRoom.",
       "revealError": "Could not load the contact number"
-    }
+    },
+    "watchVideo": "Watch video"
   },
   "about": {
     "metaTitle": "About the room-finding and rental management platform",

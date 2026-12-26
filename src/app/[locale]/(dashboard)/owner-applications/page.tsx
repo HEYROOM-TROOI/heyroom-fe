@@ -3,7 +3,15 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Building2, Check, FileSignature, RefreshCw, X } from "lucide-react";
+import {
+  Building2,
+  Check,
+  FileSignature,
+  MessageCircle,
+  PencilLine,
+  RefreshCw,
+  X,
+} from "lucide-react";
 import { DataTablePage } from "@/components/layout/data-table-page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,6 +33,9 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { ContractDocumentSheet } from "@/components/contracts/ContractDocumentSheet";
 import { SignatureCapture } from "@/components/contracts/SignatureCapture";
+import { AdminNewMessageDialog } from "@/components/messaging/AdminNewMessageDialog";
+import { useRouter } from "@/i18n/navigation";
+import { workspaceHref } from "@/lib/auth/workspace-routes";
 import { cn, personName } from "@/lib/utils";
 import { toast } from "@/lib/utils/toast";
 import { useFormat } from "@/lib/i18n/use-format";
@@ -36,13 +47,13 @@ import {
   type OwnerApplicationStatus,
 } from "@/lib/api/owner-applications";
 
-const TABS = ["PENDING", "AWAITING_PAYMENT", "DRAFT", "APPROVED", "REJECTED"] as const;
+const TABS = ["PENDING", "NEEDS_CHANGES", "DRAFT", "APPROVED", "REJECTED"] as const;
 const STATUS_VARIANT: Record<
   OwnerApplicationStatus,
   "warning" | "success" | "danger" | "default" | "info"
 > = {
   DRAFT: "default",
-  AWAITING_PAYMENT: "info",
+  NEEDS_CHANGES: "info",
   PENDING: "warning",
   APPROVED: "success",
   REJECTED: "danger",
@@ -58,7 +69,7 @@ export default function OwnerApplicationsPage() {
   const list = useQuery({
     queryKey: ["/api/v1/owner-applications", status],
     queryFn: () => listOwnerApplications({ page: 1, pageSize: 100, status }),
-    refetchInterval: status === "AWAITING_PAYMENT" || status === "PENDING" ? 30_000 : false,
+    refetchInterval: status === "PENDING" ? 30_000 : false,
   });
   const rows = list.data?.data?.rows ?? [];
   const open = rows.find((row) => row.id === openId) ?? null;
@@ -182,7 +193,12 @@ export default function OwnerApplicationsPage() {
                       </p>
                     </>
                   ) : (
-                    "—"
+                    <>
+                      <p className="text-sm font-medium text-slate-800">
+                        {fmt.vnd(Number(row.amount))}
+                      </p>
+                      <p className="text-xs text-slate-500">{t("payAfterApproval")}</p>
+                    </>
                   )}
                 </TableCell>
                 <TableCell>
@@ -217,6 +233,8 @@ function ReviewDialog({
   const queryClient = useQueryClient();
   const [note, setNote] = useState("");
   const [signing, setSigning] = useState(false);
+  const [chatting, setChatting] = useState(false);
+  const router = useRouter();
   const doc = useQuery({
     queryKey: ["/api/v1/owner-applications", row.id, "agreement"],
     queryFn: () => getServiceAgreement(row.id),
@@ -224,7 +242,10 @@ function ReviewDialog({
   });
   const document = doc.data?.data;
   const review = useMutation({
-    mutationFn: (input: { decision: "APPROVED" | "REJECTED"; signature?: string }) =>
+    mutationFn: (input: {
+      decision: "APPROVED" | "CHANGES_REQUESTED" | "REJECTED";
+      signature?: string;
+    }) =>
       reviewOwnerApplication(row.id, {
         decision: input.decision,
         review_note: note.trim() || null,
@@ -234,7 +255,15 @@ function ReviewDialog({
         ...(input.signature ? { signature_image: input.signature } : {}),
       }),
     onSuccess: async (_response, input) => {
-      toast.success(input.decision === "APPROVED" ? t("approveSuccess") : t("rejectSuccess"));
+      toast.success(
+        input.decision === "REJECTED"
+          ? t("rejectSuccess")
+          : input.decision === "CHANGES_REQUESTED"
+            ? t("changesSuccess")
+            : Number(row.amount ?? 0) > 0 && row.payment?.status !== "PAID"
+              ? t("approvePaySuccess")
+              : t("approveSuccess"),
+      );
       await queryClient.invalidateQueries({ queryKey: ["/api/v1/owner-applications"] });
       await queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       onClose();
@@ -242,6 +271,8 @@ function ReviewDialog({
     onError: (error) => toast.apiError(error, t("reviewError")),
   });
   const pending = row.status === "PENDING";
+  const sendBack = (decision: "CHANGES_REQUESTED" | "REJECTED") =>
+    note.trim() ? review.mutate({ decision }) : toast.error(t("rejectRequiresNote"));
   const facts: Array<[string, string]> = [
     [
       t("detail.applicant"),
@@ -268,7 +299,7 @@ function ReviewDialog({
         ? t("free")
         : row.payment
           ? `${fmt.vnd(Number(row.payment.amount))} · ${t(`paymentStatus.${row.payment.status}`)}${row.payment.paid_at ? ` · ${fmt.dateTime(row.payment.paid_at)}` : ""}${row.payment.receipt_number ? ` · ${row.payment.receipt_number}` : ""}`
-          : "—",
+          : `${fmt.vnd(Number(row.amount))} · ${t("payAfterApproval")}`,
     ],
     [t("detail.message"), row.message ?? "—"],
   ];
@@ -297,9 +328,8 @@ function ReviewDialog({
                   onChange={(event) => setNote(event.target.value)}
                   placeholder={t("notePlaceholder")}
                 />
-                <div className="flex flex-wrap gap-2">
+                <div className="grid gap-2">
                   <Button
-                    className="flex-1"
                     leftIcon={<Check className="size-4" />}
                     disabled={!document || review.isPending}
                     onClick={() => setSigning(true)}
@@ -308,14 +338,18 @@ function ReviewDialog({
                   </Button>
                   <Button
                     variant="outline"
-                    className="flex-1"
+                    leftIcon={<PencilLine className="size-4" />}
+                    disabled={review.isPending}
+                    onClick={() => sendBack("CHANGES_REQUESTED")}
+                  >
+                    {t("requestChanges")}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="text-rose-700 hover:bg-rose-50"
                     leftIcon={<X className="size-4" />}
-                    loading={review.isPending}
-                    onClick={() =>
-                      note.trim()
-                        ? review.mutate({ decision: "REJECTED" })
-                        : toast.error(t("rejectRequiresNote"))
-                    }
+                    disabled={review.isPending}
+                    onClick={() => sendBack("REJECTED")}
                   >
                     {t("reject")}
                   </Button>
@@ -324,10 +358,23 @@ function ReviewDialog({
               </div>
             )}
             {row.review_note && (
-              <p className="rounded-xl bg-slate-50 p-3 text-sm text-slate-700">
+              <div className="rounded-xl bg-slate-50 p-3 text-sm text-slate-700">
+                {row.changes_requested_at && !row.reviewed_at && (
+                  <p className="text-xs text-slate-500">
+                    {t("changesAsked", { time: fmt.dateTime(row.changes_requested_at) })}
+                  </p>
+                )}
                 {row.review_note}
-              </p>
+              </div>
             )}
+            <Button
+              variant="outline"
+              className="w-full"
+              leftIcon={<MessageCircle className="size-4" />}
+              onClick={() => setChatting(true)}
+            >
+              {t("chat")}
+            </Button>
           </aside>
           <div className="max-h-[70vh] overflow-y-auto rounded-2xl border border-slate-200">
             {document ? (
@@ -356,6 +403,19 @@ function ReviewDialog({
             )}
           </div>
         </div>
+        {chatting && row.applicant && (
+          <AdminNewMessageDialog
+            open
+            onOpenChange={setChatting}
+            initialTarget={{
+              id: row.user_id,
+              email: row.applicant.email,
+              first_name: row.applicant.first_name ?? "",
+              last_name: row.applicant.last_name ?? "",
+            }}
+            onOpened={(id) => router.push(workspaceHref("admin", `/messages?c=${id}`))}
+          />
+        )}
         <Dialog open={signing} onOpenChange={setSigning}>
           <DialogContent className="max-w-lg">
             <DialogHeader>

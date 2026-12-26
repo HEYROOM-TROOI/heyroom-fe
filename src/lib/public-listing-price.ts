@@ -12,7 +12,11 @@ const LABELS: Record<AppLocale, { contact: string; perMonth: string }> = {
   en: { contact: "Contact", perMonth: "₫/month" },
 };
 
-export function publicListingRentRange(listing: PublicProperty) {
+type RentSource = Pick<PublicProperty, "monthly_rent"> & {
+  rooms: { monthly_rent: number }[];
+};
+
+export function publicListingRentRange(listing: RentSource) {
   const rents = listing.rooms.map((room) => room.monthly_rent);
   if (!rents.length && listing.monthly_rent != null) rents.push(listing.monthly_rent);
   if (!rents.length) return null;
@@ -23,10 +27,7 @@ export function publicListingRentRange(listing: PublicProperty) {
   };
 }
 
-export function formatPublicListingRentParts(
-  listing: PublicProperty,
-  locale: AppLocale = "vi",
-) {
+export function formatPublicListingRentParts(listing: RentSource, locale: AppLocale = "vi") {
   const range = publicListingRentRange(listing);
   if (!range) return { amount: LABELS[locale].contact, unit: null };
 

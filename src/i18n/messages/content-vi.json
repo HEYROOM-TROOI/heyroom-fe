@@ -275,6 +275,9 @@
       "ROOM_UPDATED": "Sửa phòng",
       "PROPERTY_LISTING_CREATED": "Tạo tin cho thuê",
       "PROPERTY_LISTING_UPDATED": "Sửa tin cho thuê",
+      "PROPERTY_LISTING_MEDIA_ADDED": "Thêm ảnh, video vào tin",
+      "PROPERTY_LISTING_MEDIA_ORDERED": "Đổi thứ tự ảnh của tin",
+      "PROPERTY_LISTING_MEDIA_REMOVED": "Xoá ảnh, video khỏi tin",
       "LISTING_CONTACT_REVEALED": "Xem SĐT chủ trọ",
       "PROPERTY_INQUIRY_CREATED": "Gửi yêu cầu thuê",
       "PROPERTY_INQUIRY_ACCEPTED": "Nhận yêu cầu thuê",
@@ -363,7 +366,13 @@
       "CONTRACT_OCCUPANCY_UPDATED": "Sửa số người / xe",
       "SERVICE_PLAN_CREATED": "Thêm gói dịch vụ",
       "SERVICE_PLAN_REORDERED": "Sắp xếp gói dịch vụ",
-      "SERVICE_PLAN_DELETED": "Xoá gói dịch vụ"
+      "SERVICE_PLAN_DELETED": "Xoá gói dịch vụ",
+      "OWNER_APPLICATION_CHANGES_REQUESTED": "Yêu cầu bổ sung hồ sơ chủ trọ",
+      "PLATFORM_REFUND_OPENED": "Tạo khoản hoàn tiền",
+      "PLATFORM_REFUND_ACCOUNT_DECLARED": "Khai tài khoản nhận hoàn tiền",
+      "PLATFORM_REFUND_SENT": "HeyRoom chuyển hoàn tiền",
+      "PLATFORM_REFUND_NOT_RECEIVED": "Báo chưa nhận tiền hoàn",
+      "PLATFORM_REFUND_COMPLETED": "Hoàn tiền xong"
     },
     "severityNames": {
       "LOW": "Thấp",

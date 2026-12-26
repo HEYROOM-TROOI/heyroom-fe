@@ -9,11 +9,11 @@ import { Button } from "@/components/ui/button";
 import { FormattedNumberInput } from "@/components/ui/formatted-number-input";
 import { Input } from "@/components/ui/input";
 import { PhotoPicker, Photos } from "@/components/ui/photo-picker";
-import { SearchableSelect } from "@/components/ui/searchable-select";
 import { Textarea } from "@/components/ui/textarea";
+import { BankAccountFields, isBankAccount } from "@/components/payments/BankAccountFields";
 import { RentalStepper } from "@/components/rentals/RentalStepper";
 import { Link } from "@/i18n/navigation";
-import { bankName, VN_BANKS } from "@/lib/banks";
+import { bankName } from "@/lib/banks";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/utils/toast";
 import { useFormat } from "@/lib/i18n/use-format";
@@ -797,52 +797,27 @@ function StatementPanel({ row }: { row: CheckoutDetail }) {
 
 function RefundAccountForm({ row }: { row: CheckoutDetail }) {
   const t = useTranslations("contracts.checkout");
-  const [bin, setBin] = useState(row.refund_bank_bin ?? "");
-  const [number, setNumber] = useState(row.refund_account_number ?? "");
-  const [name, setName] = useState(row.refund_account_name ?? "");
+  const [account, setAccount] = useState({
+    bin: row.refund_bank_bin ?? "",
+    number: row.refund_account_number ?? "",
+    name: row.refund_account_name ?? "",
+  });
   const act = useAct(row.id, "accountToast");
-  const holder = (value: string) =>
-    value
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/đ/gi, "D")
-      .toUpperCase();
   return (
     <div className="space-y-3 rounded-xl border p-4">
       <p className="text-sm font-semibold text-slate-800">{t("refund.accountTitle")}</p>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <SearchableSelect
-          label={t("refund.bank")}
-          options={Object.entries(VN_BANKS)
-            .map(([value, label]) => ({ value, label }))
-            .sort((a, b) => a.label.localeCompare(b.label))}
-          value={bin}
-          onValueChange={setBin}
-          placeholder={t("refund.bankPlaceholder")}
-        />
-        <Input
-          label={t("refund.accountNumber")}
-          value={number}
-          inputMode="numeric"
-          onChange={(event) => setNumber(event.target.value.replace(/[^A-Za-z0-9]/g, ""))}
-        />
-        <Input
-          label={t("refund.accountName")}
-          value={name}
-          onChange={(event) => setName(holder(event.target.value))}
-        />
-      </div>
+      <BankAccountFields value={account} onChange={setAccount} />
       <div className="flex justify-end">
         <Button
           size="sm"
           loading={act.isPending}
-          disabled={!/^\d{6}$/.test(bin) || number.length < 6 || name.trim().length < 2}
+          disabled={!isBankAccount(account)}
           onClick={() =>
             act.mutate({
               action: "REFUND_ACCOUNT",
-              bank_bin: bin,
-              account_number: number,
-              account_name: name.trim(),
+              bank_bin: account.bin,
+              account_number: account.number,
+              account_name: account.name.trim(),
             })
           }
         >

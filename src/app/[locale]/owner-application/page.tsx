@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   Clock3,
   FileSignature,
+  PencilLine,
   ScrollText,
   ShieldCheck,
   XCircle,
@@ -24,6 +25,7 @@ import { PublicSiteFooter } from "@/components/public-site/PublicSiteFooter";
 import { ContractDocumentSheet } from "@/components/contracts/ContractDocumentSheet";
 import { SignatureCapture } from "@/components/contracts/SignatureCapture";
 import { RentalStepper } from "@/components/rentals/RentalStepper";
+import { MyRefunds } from "@/components/payments/MyRefunds";
 import { PlatformPayPanel } from "@/components/payments/PlatformPayPanel";
 import { VoucherField, useVoucherPrice } from "@/components/payments/VoucherField";
 import { mapPublicUser } from "@/lib/auth/user-mapper";
@@ -46,33 +48,30 @@ import {
   type OwnerOnboardingState,
 } from "@/lib/api/owner-applications";
 
-type StepKey = "LEGAL" | "PLAN" | "SIGN" | "PAY" | "REVIEW";
+type StepKey = "LEGAL" | "PLAN" | "SIGN" | "REVIEW" | "PAY";
 const SELF = "/owner-application";
 
 /** Step states derive from the server; nothing is kept in the browser. */
 function stepsOf(state: OwnerOnboardingState): { key: StepKey; state: RentalStepState }[] {
   const app = state.application;
   const live =
-    app && ["DRAFT", "AWAITING_PAYMENT", "PENDING", "APPROVED"].includes(app.status)
-      ? app
-      : null;
+    app && ["DRAFT", "NEEDS_CHANGES", "PENDING", "APPROVED"].includes(app.status) ? app : null;
   const signed =
     state.agreement && ["SIGNED_BY_OWNER", "EXECUTED"].includes(state.agreement.status);
-  const free = Number(live?.amount ?? 0) === 0;
-  const paid = free
-    ? Boolean(signed)
-    : state.payment?.status === "PAID" || state.payment?.status === "REFUND_REQUIRED";
+  // Sent back by HeyRoom: the old agreement is gone until the plan step draws a new one.
+  const drafted = live && state.agreement?.status === "PENDING_OWNER";
+  const approved = live?.status === "APPROVED";
+  const free = live !== null && Number(live.amount ?? 0) === 0;
   const legal = state.legal.complete;
   return [
     { key: "LEGAL", state: legal ? "done" : "current" },
-    { key: "PLAN", state: live ? "done" : legal ? "current" : "upcoming" },
     {
-      key: "SIGN",
-      state: signed ? "done" : live?.status === "DRAFT" ? "current" : "upcoming",
+      key: "PLAN",
+      state: drafted || (live && signed) ? "done" : legal ? "current" : "upcoming",
     },
     {
-      key: "PAY",
-      state: paid ? "done" : live?.status === "AWAITING_PAYMENT" ? "current" : "upcoming",
+      key: "SIGN",
+      state: live && signed ? "done" : drafted ? "current" : "upcoming",
     },
     {
       key: "REVIEW",
@@ -83,6 +82,19 @@ function stepsOf(state: OwnerOnboardingState): { key: StepKey; state: RentalStep
             ? "waiting"
             : "upcoming",
     },
+    // The free plan ends at approval.
+    ...(free
+      ? []
+      : [
+          {
+            key: "PAY" as const,
+            state: (state.payment?.status === "PAID"
+              ? "done"
+              : approved
+                ? "current"
+                : "upcoming") as RentalStepState,
+          },
+        ]),
   ];
 }
 
@@ -108,8 +120,12 @@ export default function OwnerApplicationPage() {
     refetchOnMount: "always",
     // While money is on its way the server reads HeyRoom's transfers; poll so the page settles by itself.
     refetchInterval: (q) => {
-      const status = q.state.data?.data?.application?.status;
-      return status === "AWAITING_PAYMENT" ? 10_000 : status === "PENDING" ? 30_000 : false;
+      const data = q.state.data?.data;
+      return data?.payment?.status === "PENDING"
+        ? 10_000
+        : data?.application?.status === "PENDING"
+          ? 30_000
+          : false;
     },
   });
   const state = query.data?.data ?? null;
@@ -154,6 +170,11 @@ export default function OwnerApplicationPage() {
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t("title")}</h1>
         <p className="mt-2 max-w-3xl leading-7 text-slate-600">{t("intro")}</p>
 
+        <div className="mt-6 empty:hidden">
+          {/* A status change is when money may start being owed: load again. */}
+          <MyRefunds key={`${state?.application?.status}-${state?.payment?.status}`} />
+        </div>
+
         {query.isLoading || !state ? (
           <div className="mt-8 h-40 animate-pulse rounded-3xl bg-slate-100" />
         ) : ownerEnabled && !approved ? (
@@ -166,6 +187,7 @@ export default function OwnerApplicationPage() {
           </div>
         ) : (
           <>
+            <HeyRoomNote state={state} />
             <div className="mt-8">
               <RentalStepper<StepKey>
                 steps={steps}
@@ -190,12 +212,12 @@ export default function OwnerApplicationPage() {
               {selected === "PAY" && <PayStep state={state} onChecked={setState} />}
               {selected === "REVIEW" && (
                 <div data-rumi="apply-review">
-                  <ReviewStep state={state} onReapply={() => setPicked("PLAN")} />
+                  <ReviewStep state={state} />
                 </div>
               )}
             </section>
             {state.application &&
-              ["DRAFT", "AWAITING_PAYMENT"].includes(state.application.status) && (
+              ["DRAFT", "NEEDS_CHANGES", "PENDING"].includes(state.application.status) && (
                 <WithdrawButton onDone={setState} />
               )}
           </>
@@ -227,6 +249,46 @@ function StepHeader({
         )}
       </div>
     </header>
+  );
+}
+
+/** What HeyRoom wrote when it sent the application back or turned it down. */
+function HeyRoomNote({ state }: { state: OwnerOnboardingState }) {
+  const t = useTranslations("public.ownerApplication.review");
+  const app = state.application;
+  if (!app || !["NEEDS_CHANGES", "REJECTED"].includes(app.status)) return null;
+  const changes = app.status === "NEEDS_CHANGES";
+  return (
+    <section
+      role="status"
+      className={cn(
+        "mt-8 flex items-start gap-4 rounded-2xl border p-5",
+        changes ? "border-amber-200 bg-amber-50" : "border-rose-200 bg-rose-50",
+      )}
+    >
+      {changes ? (
+        <PencilLine className="mt-1 size-5 shrink-0 text-amber-700" aria-hidden />
+      ) : (
+        <XCircle className="mt-1 size-5 shrink-0 text-rose-700" aria-hidden />
+      )}
+      <div className="min-w-0">
+        <h2 className="text-lg font-semibold text-slate-900">
+          {changes ? t("changesTitle") : t("rejectedTitle")}
+        </h2>
+        <p className="mt-1 leading-7 whitespace-pre-line text-slate-800">{app.review_note}</p>
+        <p className="mt-2 text-sm leading-6 text-slate-600">
+          {changes ? t("changesHow") : t("rejectedHow")}
+        </p>
+        {changes && (
+          <Link
+            href={`/account/legal?returnTo=${encodeURIComponent(SELF)}`}
+            className="mt-2 inline-block text-sm font-semibold text-[#123b70] underline underline-offset-4"
+          >
+            {t("editLegal")}
+          </Link>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -308,12 +370,14 @@ function PlanStep({
       .find((item) => item.code === code)
       ?.prices?.find((item) => item.period_months === period)?.amount ?? 0;
   const locked = app?.status === "PENDING" || app?.status === "APPROVED";
+  // A fee paid before approval (the earlier order of steps) stays with its plan.
+  const planLocked = locked || state.payment?.status === "PAID";
   const voucher = useVoucherPrice({
     code: voucherCode,
     planCode,
     periodMonths: period,
     purpose: "ONBOARDING",
-    enabled: paid && !locked,
+    enabled: paid && !planLocked,
   });
   const save = useMutation({
     mutationFn: () =>
@@ -346,7 +410,7 @@ function PlanStep({
             type="button"
             role="radio"
             aria-checked={period === count}
-            disabled={locked}
+            disabled={planLocked}
             onClick={() => setPeriod(count)}
             className={cn(
               "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
@@ -384,7 +448,7 @@ function PlanStep({
               type="button"
               role="radio"
               aria-checked={chosen}
-              disabled={locked}
+              disabled={planLocked}
               onClick={() => setPlanCode(item.code)}
               className={cn(
                 "group relative flex flex-col rounded-2xl border bg-white p-5 text-left transition-all",
@@ -434,7 +498,7 @@ function PlanStep({
         })}
       </div>
 
-      {paid && !locked && (
+      {paid && !planLocked && (
         <div className="mt-5 space-y-3">
           <VoucherField code={voucherCode} onCodeChange={setVoucherCode} {...voucher} />
           <dl className="flex flex-wrap items-baseline justify-end gap-x-6 gap-y-1 text-sm text-slate-600">
@@ -517,7 +581,7 @@ function PlanStep({
               disabled={
                 !state.legal.complete ||
                 phone.trim().length < 8 ||
-                (paid && (voucher.loading || voucher.error !== null))
+                (paid && !planLocked && (voucher.loading || voucher.error !== null))
               }
             >
               {save.isPending ? t("saving") : t("submit")}
@@ -672,15 +736,17 @@ function PayStep({
     },
     onError: (error) => toast.apiError(error, t("notFoundYet")),
   });
-  const free = Number(state.application?.amount ?? 0) === 0;
+  const tRoot = useTranslations("public.ownerApplication");
+  const paid = state.payment?.status === "PAID";
+  const plan = state.agreement?.plan.name ?? "";
   return (
     <div>
       <StepHeader
-        icon={ShieldCheck}
-        title={t("title")}
-        subtitle={free ? t("freeBody") : t("subtitle")}
+        icon={paid ? CheckCircle2 : ShieldCheck}
+        title={paid ? t("openTitle", { plan }) : t("title")}
+        subtitle={paid ? undefined : state.payment ? t("subtitle") : t("expiredBody")}
       />
-      {!free && state.payment && (
+      {state.payment && (
         <div data-rumi="apply-pay" className="mt-6">
           <PlatformPayPanel
             payment={state.payment}
@@ -689,17 +755,26 @@ function PayStep({
           />
         </div>
       )}
+      <div className="mt-6 flex flex-wrap items-center justify-end gap-3 border-t pt-5">
+        {state.payment && !paid && (
+          <p className="mr-auto max-w-xl text-sm leading-6 text-slate-600">{t("laterBody")}</p>
+        )}
+        {!state.payment && (
+          <Link href="/owner/subscription">
+            <Button className="rounded-full">{t("choosePlan")}</Button>
+          </Link>
+        )}
+        <Link href="/owner/dashboard">
+          <Button variant={paid ? "primary" : "outline"} className="rounded-full">
+            {tRoot("goOwnerDashboard")}
+          </Button>
+        </Link>
+      </div>
     </div>
   );
 }
 
-function ReviewStep({
-  state,
-  onReapply,
-}: {
-  state: OwnerOnboardingState;
-  onReapply: () => void;
-}) {
+function ReviewStep({ state }: { state: OwnerOnboardingState }) {
   const t = useTranslations("public.ownerApplication.review");
   const tRoot = useTranslations("public.ownerApplication");
   const fmt = useFormat();
@@ -726,25 +801,6 @@ function ReviewStep({
             </Button>
           </Link>
         </div>
-      </div>
-    );
-  }
-  if (app?.status === "REJECTED") {
-    return (
-      <div>
-        <StepHeader
-          icon={XCircle}
-          title={t("rejectedTitle")}
-          subtitle={app.review_note ? t("rejectedNote", { note: app.review_note }) : undefined}
-        />
-        {state.payment?.status === "REFUND_REQUIRED" && (
-          <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
-            {t("refundNote")}
-          </p>
-        )}
-        <Button className="mt-5 rounded-full" onClick={onReapply}>
-          {t("reapply")}
-        </Button>
       </div>
     );
   }

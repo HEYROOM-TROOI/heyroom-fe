@@ -52,6 +52,7 @@ export interface PlatformTransaction {
   match_reason: string | null;
   created_at: string;
   payment_code: string | null;
+  refund_code: string | null;
   receipt_number: string | null;
   purpose: string | null;
   plan_code: string | null;

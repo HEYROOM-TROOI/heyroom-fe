@@ -1,15 +1,20 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, MailCheck, MailWarning, RefreshCw } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useLocale, useTranslations } from "next-intl";
 import { useResendVerification, useVerifyEmail } from "@/api/endpoints/authentication";
+import {
+  AUTH_LINK,
+  AUTH_SUBMIT,
+  AuthHeading,
+  AuthNotice,
+  CodeInput,
+} from "@/components/auth/auth-ui";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { createVerifyEmailSchema, type VerifyEmailFormValues } from "@/lib/validations";
 import { safeReturnTo } from "@/lib/auth/safe-return-to";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -134,112 +139,65 @@ function VerifyEmailForm() {
     }
   };
 
-  const codeField = register("code");
-
   if (!email) {
     // Direct visit without the registration handoff cannot verify anything;
     // point the user back instead of rendering a dead OTP box.
     return (
-      <div className="mt-12">
-        <h1 className="text-4xl font-semibold tracking-[-0.04em] text-slate-900">
-          {t("noEmailTitle")}
-        </h1>
-        <p className="mt-3 text-base text-slate-600">{t("noEmailDescription")}</p>
-        <div className="mt-8 flex gap-3">
-          <Button
-            onClick={() => router.push("/register")}
-            size="lg"
-            className="h-12 rounded-full bg-[#123b70] px-6 hover:bg-[#0d2f5b]"
-          >
-            {t("registerLink")}
+      <>
+        <AuthHeading title={t("noEmailTitle")}>{t("noEmailDescription")}</AuthHeading>
+        <div className="mt-7 space-y-3">
+          <Button asChild size="lg" className={AUTH_SUBMIT}>
+            <Link href="/register">{t("registerLink")}</Link>
           </Button>
           <Button
-            onClick={() => router.push("/login")}
+            asChild
             size="lg"
             variant="outline"
-            className="h-12 rounded-full px-6"
+            className="h-12 w-full rounded-md text-base"
           >
-            {t("loginLink")}
+            <Link href="/login">{t("loginLink")}</Link>
           </Button>
         </div>
-      </div>
+      </>
     );
   }
 
   if (verified) {
     return (
-      <div className="mt-12 text-center">
-        <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-emerald-50">
-          <MailCheck className="size-7 text-emerald-600" />
-        </div>
-        <h1 className="mt-6 text-3xl font-semibold tracking-[-0.04em] text-slate-900">
-          {t("verifiedTitle")}
-        </h1>
-        <p className="mt-3 text-base text-slate-600">{t("redirectingToLogin")}</p>
+      <div role="status">
+        <CheckCircle2 className="mb-4 size-11 text-emerald-600" aria-hidden="true" />
+        <AuthHeading title={t("verifiedTitle")}>{t("redirectingToLogin")}</AuthHeading>
       </div>
     );
   }
 
   return (
     <>
-      <h1 className="mt-12 text-4xl font-semibold tracking-[-0.04em] text-slate-900">
-        {t("title")}
-      </h1>
-      <p className="mt-3 text-base text-slate-600">
-        {t("codeSentPrefix")} <span className="font-semibold text-slate-900">{email}</span>{" "}
+      <AuthHeading title={t("title")}>
+        {t("codeSentPrefix")} <strong className="break-all text-slate-900">{email}</strong>{" "}
         {t("codeSentSuffix")}
-      </p>
-      <form onSubmit={handleSubmit(onSubmit)} className="mt-9 space-y-5" noValidate>
-        <Input
-          {...codeField}
-          onChange={(event) => {
-            // Digits only, 6 max — pasted codes with spaces or dashes still work.
-            event.currentTarget.value = event.currentTarget.value
-              .replace(/\D/g, "")
-              .slice(0, 6);
-            codeField.onChange(event);
-          }}
+      </AuthHeading>
+      <form onSubmit={handleSubmit(onSubmit)} className="mt-7 space-y-5" noValidate>
+        <CodeInput
+          {...register("code")}
           label={t("codeLabel")}
-          inputMode="numeric"
-          autoComplete="one-time-code"
           data-rumi="verify-code"
           autoFocus
-          placeholder="000000"
           error={errors.code?.message}
-          className="h-14 text-center text-2xl font-semibold tracking-[0.5em]"
           disabled={isSubmitting || verified}
         />
-        {error && (
-          <p
-            role="alert"
-            className="border-error-200 bg-error-50 text-error-700 border px-4 py-3 text-sm"
-          >
-            {error}
-          </p>
-        )}
-        {notice && (
-          <p
-            role="status"
-            className="border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
-          >
-            <MailWarning className="mr-2 inline size-4" />
-            {notice}
-          </p>
-        )}
+        {error && <AuthNotice>{error}</AuthNotice>}
+        {notice && <AuthNotice tone="info">{notice}</AuthNotice>}
       </form>
-      <div className="mt-6 flex items-center justify-between text-sm">
-        <span className="text-slate-500">{t("resendPrompt")}</span>
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={handleResend}
-          disabled={cooldown > 0 || resendMutation.isPending}
-          className="h-auto p-0 font-semibold text-[#b85e15] hover:bg-transparent hover:underline"
-        >
-          <RefreshCw className="size-4" />
-          {cooldown > 0 ? t("resendIn", { seconds: cooldown }) : t("resend")}
-        </Button>
-      </div>
+      <p className="mt-6 text-sm text-slate-500">{t("resendPrompt")}</p>
+      <button
+        type="button"
+        onClick={() => void handleResend()}
+        disabled={cooldown > 0 || resendMutation.isPending}
+        className={`min-h-11 text-sm ${AUTH_LINK} disabled:text-slate-500 disabled:no-underline`}
+      >
+        {cooldown > 0 ? t("resendIn", { seconds: cooldown }) : t("resend")}
+      </button>
     </>
   );
 }
@@ -247,59 +205,8 @@ function VerifyEmailForm() {
 export default function VerifyEmailPage() {
   const t = useTranslations("auth.verify");
   return (
-    <main className="grid min-h-screen bg-[#f7f4ed] lg:grid-cols-[0.92fr_1.08fr]">
-      <section className="relative hidden overflow-hidden bg-[#123b70] lg:block">
-        <Image
-          src="/thumnail.png"
-          alt={t("heroImageAlt")}
-          fill
-          priority
-          sizes="50vw"
-          className="object-cover object-[58%_center]"
-        />
-        <div className="absolute inset-0 bg-[linear-gradient(145deg,rgba(8,35,69,0.92),rgba(18,59,112,0.5),rgba(18,59,112,0.12))]" />
-        <div className="relative flex h-full flex-col justify-between p-12 text-white">
-          <Link href="/" className="w-fit">
-            <Image
-              src="/ThumnailSeo.png"
-              alt="HeyRoom"
-              width={728}
-              height={355}
-              className="h-auto w-40 brightness-0 invert"
-            />
-          </Link>
-          <div className="max-w-sm">
-            <p className="text-sm font-semibold text-[#f6a12d]">{t("heroEyebrow")}</p>
-            <h2 className="mt-5 text-4xl leading-tight font-semibold tracking-[-0.04em]">
-              {t("heroTitle")}
-            </h2>
-            <p className="mt-5 text-base leading-7 text-white/80">{t("heroSubtitle")}</p>
-          </div>
-          <p className="text-sm text-white/70">{t("heroFooter")}</p>
-        </div>
-      </section>
-      <section className="flex items-center justify-center px-5 py-12 sm:px-8">
-        <div className="w-full max-w-md">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-[#b85e15]"
-          >
-            <ArrowLeft className="size-4" /> {t("backHome")}
-          </Link>
-          <div className="mt-10">
-            <Image
-              src="/ThumnailSeo.png"
-              alt="HeyRoom"
-              width={728}
-              height={355}
-              className="h-auto w-32 lg:hidden"
-            />
-          </div>
-          <Suspense fallback={<p className="mt-12 text-sm text-slate-500">{t("loading")}</p>}>
-            <VerifyEmailForm />
-          </Suspense>
-        </div>
-      </section>
-    </main>
+    <Suspense fallback={<p className="text-sm text-slate-500">{t("loading")}</p>}>
+      <VerifyEmailForm />
+    </Suspense>
   );
 }

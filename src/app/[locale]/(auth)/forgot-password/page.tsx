@@ -1,15 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, CheckCircle2, LockKeyhole, Mail } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useLocale, useTranslations } from "next-intl";
 import {
   useForgotPasswordConfirmReset,
   useForgotPasswordSendOtp,
 } from "@/api/endpoints/authentication";
+import { PasswordInput } from "@/components/account/PasswordInput";
+import {
+  AUTH_INPUT,
+  AUTH_LINK,
+  AUTH_SUBMIT,
+  AuthHeading,
+  AuthNotice,
+  CodeInput,
+} from "@/components/auth/auth-ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -21,7 +29,6 @@ import {
 import { Link } from "@/i18n/navigation";
 
 const RESEND_COOLDOWN_SECONDS = 60;
-const SUBMIT_CLASS = "h-12 w-full rounded-full bg-[#123b70] hover:bg-[#0d2f5b]";
 
 type ApiFailure = {
   status?: number;
@@ -34,53 +41,32 @@ export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [step, setStep] = useState<"email" | "reset" | "done">("email");
 
+  if (step === "email")
+    return (
+      <EmailStep
+        initialEmail={email}
+        onSent={(value) => {
+          setEmail(value);
+          setStep("reset");
+        }}
+      />
+    );
+  if (step === "reset")
+    return (
+      <ResetStep
+        email={email}
+        onChangeEmail={() => setStep("email")}
+        onDone={() => setStep("done")}
+      />
+    );
   return (
-    <main className="flex min-h-screen justify-center bg-[#f7f4ed] px-5 pt-[calc(3rem+env(safe-area-inset-top))] pb-12 sm:px-8">
-      <div className="w-full max-w-md">
-        <Link
-          href="/login"
-          className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-[#b85e15]"
-        >
-          <ArrowLeft className="size-4" /> {t("backLogin")}
-        </Link>
-        <Image
-          src="/ThumnailSeo.png"
-          alt="HeyRoom"
-          width={728}
-          height={355}
-          priority
-          className="mt-8 h-auto w-32"
-        />
-        {step === "email" ? (
-          <EmailStep
-            initialEmail={email}
-            onSent={(value) => {
-              setEmail(value);
-              setStep("reset");
-            }}
-          />
-        ) : step === "reset" ? (
-          <ResetStep
-            email={email}
-            onChangeEmail={() => setStep("email")}
-            onDone={() => setStep("done")}
-          />
-        ) : (
-          <div className="mt-10">
-            <CheckCircle2 className="size-12 text-emerald-600" aria-hidden="true" />
-            <h1 className="mt-5 text-3xl font-semibold tracking-[-0.03em] text-slate-900">
-              {t("doneTitle")}
-            </h1>
-            <p role="status" className="mt-3 text-base text-slate-600">
-              {t("doneDescription")}
-            </p>
-            <Button asChild size="lg" className={`mt-8 ${SUBMIT_CLASS}`}>
-              <Link href="/login">{t("doneAction")}</Link>
-            </Button>
-          </div>
-        )}
-      </div>
-    </main>
+    <div role="status">
+      <CheckCircle2 className="mb-4 size-11 text-emerald-600" aria-hidden="true" />
+      <AuthHeading title={t("doneTitle")}>{t("doneDescription")}</AuthHeading>
+      <Button asChild size="lg" className={`mt-7 ${AUTH_SUBMIT}`}>
+        <Link href="/login">{t("doneAction")}</Link>
+      </Button>
+    </div>
   );
 }
 
@@ -93,17 +79,6 @@ function useFailureMessage() {
     const messages = failure.data?.errors?.[0]?.messages;
     return messages?.[locale] ?? messages?.vi ?? t("errorGeneric");
   };
-}
-
-function Alert({ children }: { children: React.ReactNode }) {
-  return (
-    <p
-      role="alert"
-      className="border-error-200 bg-error-50 text-error-700 border px-4 py-3 text-sm"
-    >
-      {children}
-    </p>
-  );
 }
 
 function EmailStep({
@@ -138,27 +113,27 @@ function EmailStep({
 
   return (
     <>
-      <h1 className="mt-10 text-3xl font-semibold tracking-[-0.03em] text-slate-900 sm:text-4xl">
-        {t("title")}
-      </h1>
-      <p className="mt-3 text-base text-slate-600">{t("subtitle")}</p>
-      <form onSubmit={handleSubmit(onSubmit)} className="mt-9 space-y-5" noValidate>
+      <AuthHeading title={t("title")}>{t("subtitle")}</AuthHeading>
+      <form onSubmit={handleSubmit(onSubmit)} className="mt-7 space-y-5" noValidate>
         <Input
           data-rumi="forgot-email"
           label={t("emailLabel")}
           type="email"
           autoComplete="email"
           autoFocus
-          placeholder="ban@heyroom.vn"
+          placeholder="ban@email.com"
+          className={AUTH_INPUT}
           error={errors.email?.message}
-          leftElement={<Mail className="size-4" />}
           {...register("email")}
         />
-        {errors.root ? <Alert>{errors.root.message}</Alert> : null}
-        <Button type="submit" loading={isSubmitting} size="lg" className={SUBMIT_CLASS}>
+        {errors.root ? <AuthNotice>{errors.root.message}</AuthNotice> : null}
+        <Button type="submit" loading={isSubmitting} size="lg" className={AUTH_SUBMIT}>
           {t("sendCode")}
         </Button>
       </form>
+      <Link href="/login" className={`mt-4 inline-flex min-h-11 items-center ${AUTH_LINK}`}>
+        {t("backLogin")}
+      </Link>
     </>
   );
 }
@@ -220,65 +195,40 @@ function ResetStep({
     }
   };
 
-  const codeField = register("code");
   return (
     <>
-      <h1 className="mt-10 text-3xl font-semibold tracking-[-0.03em] text-slate-900 sm:text-4xl">
-        {t("resetTitle")}
-      </h1>
-      <p className="mt-3 text-base text-slate-600">
+      <AuthHeading title={t("resetTitle")}>
         {t.rich("resetSubtitle", {
           email,
           b: (chunks) => <strong className="break-all text-slate-900">{chunks}</strong>,
         })}
-      </p>
-      <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5" noValidate>
-        <Input
-          {...codeField}
-          onChange={(event) => {
-            event.currentTarget.value = event.currentTarget.value
-              .replace(/\D/g, "")
-              .slice(0, 6);
-            void codeField.onChange(event);
-          }}
+      </AuthHeading>
+      <form onSubmit={handleSubmit(onSubmit)} className="mt-7 space-y-5" noValidate>
+        <CodeInput
+          {...register("code")}
           data-rumi="forgot-code"
           label={t("codeLabel")}
-          inputMode="numeric"
-          autoComplete="one-time-code"
           autoFocus
-          placeholder="000000"
           error={errors.code?.message}
-          className="h-14 text-center text-2xl font-semibold tracking-[0.4em]"
         />
-        <Input
+        {/* Tells password managers which account the new password belongs to. */}
+        <input type="email" autoComplete="username" value={email} readOnly hidden />
+        <PasswordInput
           label={t("newPasswordLabel")}
-          type="password"
           autoComplete="new-password"
           placeholder={t("newPasswordPlaceholder")}
+          className={AUTH_INPUT}
           error={errors.password?.message}
-          leftElement={<LockKeyhole className="size-4" />}
           {...register("password")}
         />
-        <Input
-          label={t("confirmPasswordLabel")}
-          type="password"
-          autoComplete="new-password"
-          error={errors.confirmPassword?.message}
-          leftElement={<LockKeyhole className="size-4" />}
-          {...register("confirmPassword")}
-        />
-        {errors.root ? <Alert>{errors.root.message}</Alert> : null}
-        {notice ? (
-          <p role="status" className="text-sm text-emerald-700">
-            {notice}
-          </p>
-        ) : null}
+        {errors.root ? <AuthNotice>{errors.root.message}</AuthNotice> : null}
+        {notice ? <AuthNotice tone="success">{notice}</AuthNotice> : null}
         <Button
           type="submit"
           data-rumi="forgot-save"
           loading={isSubmitting}
           size="lg"
-          className={SUBMIT_CLASS}
+          className={AUTH_SUBMIT}
         >
           {t("resetSubmit")}
         </Button>
@@ -289,7 +239,7 @@ function ResetStep({
           type="button"
           onClick={() => void resend()}
           disabled={waiting || send.isPending}
-          className="min-h-11 text-sm font-semibold text-[#b85e15] hover:underline disabled:text-slate-400 disabled:no-underline"
+          className={`min-h-11 text-sm ${AUTH_LINK} disabled:text-slate-500 disabled:no-underline`}
         >
           {waiting ? t("resendIn", { seconds: cooldown }) : t("resend")}
         </button>

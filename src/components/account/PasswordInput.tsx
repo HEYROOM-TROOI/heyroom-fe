@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
 /** Password box with a show/hide button. */
 export function PasswordInput(props: React.ComponentProps<typeof Input>) {
@@ -14,7 +15,7 @@ export function PasswordInput(props: React.ComponentProps<typeof Input>) {
     <Input
       {...props}
       type={visible ? "text" : "password"}
-      className="h-11 pr-11"
+      className={cn("h-11 pr-11", props.className)}
       rightElement={
         <button
           type="button"

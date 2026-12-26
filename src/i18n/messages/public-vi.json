@@ -356,7 +356,7 @@
       "rows": [
         [
           "Tài khoản",
-          "Họ tên, email, số điện thoại, ảnh đại diện, mật khẩu đã mã hoá một chiều.",
+          "Họ tên, email, số điện thoại, ảnh đại diện, mật khẩu đã mã hoá một chiều. Nếu bạn đăng nhập bằng Google: họ tên, email và mã tài khoản Google.",
           "Đăng nhập, liên lạc và bảo vệ tài khoản."
         ],
         [
@@ -401,6 +401,10 @@
           "Số tiền, nội dung chuyển khoản và tài khoản nhận, để tạo mã QR và xác nhận tiền đã đến."
         ],
         [
+          "Google",
+          "Chỉ khi bạn bấm “Tiếp tục với Google”. Google biết bạn đang đăng nhập HeyRoom; chúng tôi không nhận mật khẩu Google và không đọc được thư hay tệp của bạn."
+        ],
+        [
           "OneSignal",
           "Mã thiết bị và nội dung thông báo, để gửi thông báo đẩy khi bạn đã đăng nhập."
         ],
@@ -426,6 +430,11 @@
           "access_token, refresh_token",
           "Giữ bạn đăng nhập. Chỉ có khi bạn đăng nhập.",
           "1 giờ và 30 ngày kể từ lần dùng cuối"
+        ],
+        [
+          "google_sign_in",
+          "Bảo đảm lượt đăng nhập Google là do chính bạn mở. Chỉ có khi bạn đăng nhập bằng Google.",
+          "10 phút"
         ],
         ["csrf_token", "Chặn trang khác giả mạo thao tác của bạn.", "1 giờ"],
         [

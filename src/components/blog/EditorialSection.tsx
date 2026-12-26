@@ -2,17 +2,9 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import baseConfig from "@/lib/configs/base";
 import type { PublicPostListItem } from "@/api/models/publicPostListItem";
 import { PostMeta } from "./PostMeta";
-
-function postCoverUrl(url: string): string {
-  return new URL(url, baseConfig.backendDomain).toString();
-}
-
-function postHref(slug: string): string {
-  return `/blog/${encodeURIComponent(slug)}`;
-}
+import { postCoverUrl, postHref } from "./post-links";
 
 /**
  * Zone 5 — a vertical category module: section heading with "view all", a
@@ -46,7 +38,7 @@ export async function EditorialSection({
       <div className="mt-6 grid gap-8 lg:grid-cols-2">
         <article className="group">
           <Link
-            href={postHref(lead.slug)}
+            href={postHref(lead)}
             className="relative block aspect-[16/9] overflow-hidden rounded-xl bg-[#e9e2d6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
             tabIndex={-1}
             aria-hidden="true"
@@ -67,7 +59,7 @@ export async function EditorialSection({
             )}
           </Link>
           <h3 className="mt-4 text-lg leading-snug font-semibold text-slate-950">
-            <Link href={postHref(lead.slug)} className="transition hover:text-[#123b70]">
+            <Link href={postHref(lead)} className="transition hover:text-[#123b70]">
               {lead.title}
             </Link>
           </h3>
@@ -90,7 +82,7 @@ export async function EditorialSection({
             {secondary.map((post) => (
               <article key={post.id} className="group py-4 first:pt-0 last:pb-0">
                 <h4 className="line-clamp-2 text-base leading-snug font-semibold text-slate-950">
-                  <Link href={postHref(post.slug)} className="transition hover:text-[#123b70]">
+                  <Link href={postHref(post)} className="transition hover:text-[#123b70]">
                     {post.title}
                   </Link>
                 </h4>

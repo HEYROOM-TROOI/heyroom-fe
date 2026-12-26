@@ -23,11 +23,12 @@ export function LegalProfileReminder() {
   const isAdmin = useAuthStore((state) => state.user?.roles?.includes("admin") ?? false);
   const legal = useLegalProfile(isHydrated && isAuthenticated && !isAdmin);
   const incomplete = legal.data?.data ? !legal.data.data.complete : false;
-  const onLegalPage = pathname.startsWith("/account/legal");
+  // The profile page opens with the same message as a card; the legal page is the form itself.
+  const alreadyShown = pathname === "/account" || pathname.startsWith("/account/legal");
 
   useEffect(() => {
-    if (onLegalPage) toast.dismiss("legal-profile-reminder");
-    if (!incomplete || onLegalPage) return;
+    if (alreadyShown) toast.dismiss("legal-profile-reminder");
+    if (!incomplete || alreadyShown) return;
     const show = () => {
       if (Date.now() - lastShownAt < INTERVAL_MS) return;
       lastShownAt = Date.now();
@@ -45,7 +46,7 @@ export function LegalProfileReminder() {
     show();
     const timer = window.setInterval(show, 30_000);
     return () => window.clearInterval(timer);
-  }, [incomplete, onLegalPage, pathname, router, t]);
+  }, [incomplete, alreadyShown, pathname, router, t]);
 
   return null;
 }

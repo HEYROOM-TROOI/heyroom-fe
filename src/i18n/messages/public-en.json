@@ -294,10 +294,6 @@
     "searchPlaceholder": "Search articles by keyword...",
     "searchSubmit": "Search",
     "sidebarAria": "Blog extras",
-    "sidebarTopicsAria": "Blog topics",
-    "sidebarTopicsTitle": "Topics",
-    "sidebarFindRoomTitle": "Start finding a room",
-    "sidebarFindRoomBody": "Browse rooms listed on HeyRoom and book a viewing directly.",
     "headerMenu": {
       "all": "All articles"
     },
@@ -308,7 +304,34 @@
     "searchResultsHeading": "Search results",
     "feedHeading": "Latest updates",
     "relatedHeading": "More in this topic",
-    "nextUpHeading": "Read next"
+    "nextUpHeading": "Read next",
+    "intro": {
+      "all": "News, know-how and real stories to help you rent at a fair price, with a sound contract and peace of mind.",
+      "NEWS": "Rent prices, new rules and HeyRoom updates.",
+      "RENTAL_SKILL": "What to check, ask and put in writing when you rent.",
+      "EXPERIENCE": "Real situations and how renters handled them."
+    },
+    "stages": {
+      "title": "Where are you in renting?",
+      "subtitle": "Pick your step to find what you need right now.",
+      "find": "Find and view rooms",
+      "sign": "Deposit and contract",
+      "moveIn": "Move in",
+      "live": "While you live there"
+    },
+    "rooms": {
+      "title": "Rooms for rent",
+      "perMonth": "{price}/month",
+      "all": "See all rooms",
+      "fallback": "Browse rooms on HeyRoom and book a viewing."
+    },
+    "otherLanguageNote": "Some articles here are available in Vietnamese only.",
+    "contentsHeading": "In this article",
+    "articleAsideAria": "Contents and related articles",
+    "share": "Share",
+    "linkCopied": "Article link copied.",
+    "linkCopyFailed": "The link could not be copied.",
+    "otherTopicsHeading": "From other topics"
   },
   "privacy": {
     "metaTitle": "Privacy Policy",

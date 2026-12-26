@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
+import { headingId } from "@/components/blog/article-headings";
 import baseConfig from "@/lib/configs/base";
 
 /**
@@ -142,7 +143,11 @@ function renderTextBlock(lines: string[], key: string): ReactNode {
   }
   if (lines.length === 1 && first.startsWith("## ")) {
     return (
-      <h2 key={`h2-${key}`} className="mt-2 text-2xl font-semibold text-slate-950">
+      <h2
+        key={`h2-${key}`}
+        id={headingId(first.slice(3))}
+        className="mt-4 scroll-mt-8 text-2xl font-semibold tracking-[-0.01em] text-slate-950"
+      >
         {renderInline(first.slice(3), `h2-${key}`)}
       </h2>
     );
@@ -211,5 +216,7 @@ export function PostContent({
     flush(`tail-${blockIndex}`);
   });
 
-  return <div className="flex flex-col gap-5 text-base leading-8 text-slate-700">{nodes}</div>;
+  return (
+    <div className="flex flex-col gap-5 text-[17px] leading-8 text-slate-700">{nodes}</div>
+  );
 }

@@ -4,6 +4,7 @@ import {
   Building2,
   CalendarDays,
   ChevronDown,
+  Download,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -20,6 +21,7 @@ import { NotificationBell } from "@/components/layout/notification-bell";
 import { SupportButton } from "@/components/messaging/SupportButton";
 import { MessagesHeaderLink } from "@/components/messaging/MessagesHeaderLink";
 import { LegalProfileReminder } from "@/components/account/LegalProfileReminder";
+import { useInstallSheet, useInstallWay } from "@/lib/pwa/install";
 import { useAuthStore } from "@/lib/stores";
 import { cn } from "@/lib/utils";
 import { useAiCapabilities } from "@/lib/api/assistant";
@@ -42,6 +44,9 @@ export function Header({
   const pathname = usePathname();
   const t = useTranslations("navigation.header");
   const tNavigation = useTranslations("navigation");
+  const tPwa = useTranslations("pwa.install");
+  const installWay = useInstallWay();
+  const openInstall = useInstallSheet((state) => state.setOpen);
   const { user, clearAuth } = useAuthStore();
   const locale = useLocale();
   const workspace = workspaceFromPath(pathname) ?? user?.primaryRole ?? user?.role;
@@ -293,6 +298,16 @@ export function Header({
                 >
                   <Sparkles className="h-4 w-4" style={{ color: "var(--text-muted)" }} />
                   {t("assistant")}
+                </DropdownMenu.Item>
+              )}
+              {installWay && (
+                <DropdownMenu.Item
+                  className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors outline-none"
+                  style={{ color: "var(--text-secondary)" }}
+                  onSelect={() => openInstall(true)}
+                >
+                  <Download className="h-4 w-4" style={{ color: "var(--text-muted)" }} />
+                  {tPwa("menu")}
                 </DropdownMenu.Item>
               )}
               <DropdownMenu.Item

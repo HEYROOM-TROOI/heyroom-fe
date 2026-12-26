@@ -66,6 +66,12 @@ async function refreshSession(): Promise<void> {
   return refreshPromise;
 }
 
+/** The server answered that this session is over. A dropped connection or a server fault says nothing about it. */
+export function isSignedOutError(error: unknown): boolean {
+  const status = (error as { status?: number } | null)?.status;
+  return status !== undefined && status >= 400 && status < 500 && status !== 408 && status !== 429;
+}
+
 function clearAuthSession(): void {
   useAuthStore.getState().clearAuth();
 }
@@ -109,11 +115,10 @@ mainAxiosInstance.interceptors.response.use(
 
       // Clear auth data and redirect to login
       if (typeof window !== "undefined") {
-        const isAuthPage =
-          window.location.pathname.startsWith("/login") ||
-          window.location.pathname.startsWith("/register") ||
-          window.location.pathname.startsWith("/forgot-password") ||
-          window.location.pathname.startsWith("/delete-account");
+        // The address always starts with the language: /vi/login.
+        const isAuthPage = /^\/(vi|en)?\/?(login|register|forgot-password|delete-account)(\/|$)/.test(
+          window.location.pathname,
+        );
 
         if (!isAuthPage) {
           try {
@@ -123,7 +128,8 @@ mainAxiosInstance.interceptors.response.use(
               originalRequest.headers["X-CSRF-Token"] = csrfToken;
             }
             return mainAxiosInstance(originalRequest);
-          } catch {
+          } catch (refreshError) {
+            if (!isSignedOutError(refreshError)) return Promise.reject(refreshError);
             clearAuthSession();
             window.location.assign("/login");
           }

@@ -53,9 +53,10 @@ export function CookieNotice() {
   return (
     <section
       aria-label={t("title")}
+      data-holds-invite
       // Rumi keeps the bottom-right corner, so on phones this stops short of it; it also waits there while a
       // toast is up, because both would sit at the bottom.
-      className="animate-in fade-in slide-in-from-bottom-4 fixed right-[4.5rem] bottom-3 left-3 z-30 rounded-2xl border border-[#e8e2d8] bg-white p-4 text-slate-700 shadow-[0_18px_44px_-18px_rgba(11,37,69,0.45)] duration-300 motion-reduce:animate-none sm:right-auto sm:bottom-5 sm:left-5 sm:w-[23rem] sm:p-5 max-sm:[body:has([data-sonner-toast])_&]:hidden"
+      className="animate-in fade-in slide-in-from-bottom-4 fixed right-[4.5rem] bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-3 z-30 rounded-2xl border border-[#e8e2d8] bg-white p-4 text-slate-700 shadow-[0_18px_44px_-18px_rgba(11,37,69,0.45)] duration-300 motion-reduce:animate-none sm:right-auto sm:bottom-5 sm:left-5 sm:w-[23rem] sm:p-5 max-sm:[body:has([data-sonner-toast])_&]:hidden"
     >
       <h2 className="flex items-center gap-2.5 text-base font-semibold text-[#152b43]">
         <Cookie className="size-5 shrink-0 text-[#b85e15]" aria-hidden="true" />

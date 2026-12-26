@@ -5,6 +5,7 @@ import { PublicMegaMenu, PublicMegaMenuMobile } from "./PublicMegaMenu";
 import { useTranslations } from "next-intl";
 import {
   ChevronDown,
+  Download,
   Heart,
   LayoutDashboard,
   LogOut,
@@ -24,6 +25,7 @@ import { FloatingAssistant } from "@/components/assistant/FloatingAssistant";
 import { LegalProfileReminder } from "@/components/account/LegalProfileReminder";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { useLogout } from "@/api/endpoints/authentication";
+import { useInstallSheet, useInstallWay } from "@/lib/pwa/install";
 import { useAuthStore } from "@/lib/stores";
 import { cn } from "@/lib/utils";
 import { ROLE_DASHBOARD_ROUTES, type UserRole } from "@/lib/types/user";
@@ -37,6 +39,9 @@ function AccountMenu({
   tone?: "light" | "dark";
 }) {
   const t = useTranslations("public.header.account");
+  const tPwa = useTranslations("pwa.install");
+  const installWay = useInstallWay();
+  const openInstall = useInstallSheet((state) => state.setOpen);
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const clearAuth = useAuthStore((state) => state.clearAuth);
@@ -137,6 +142,17 @@ function AccountMenu({
               </Link>
             </DropdownMenu.Item>
           )}
+          {installWay && (
+            <DropdownMenu.Item
+              onSelect={() => {
+                onNavigate?.();
+                openInstall(true);
+              }}
+              className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition outline-none hover:bg-[#f5f1e9] focus:bg-[#f5f1e9]"
+            >
+              <Download className="size-4 text-slate-500" /> {tPwa("menu")}
+            </DropdownMenu.Item>
+          )}
           {capabilities.length > 0 && (
             <DropdownMenu.Separator className="my-1 h-px bg-[#eee8de]" />
           )}
@@ -196,6 +212,9 @@ function SignUpLink({
 
 export function PublicSiteHeader({ overlay = false }: { overlay?: boolean }) {
   const t = useTranslations("public.header");
+  const tPwa = useTranslations("pwa.install");
+  const installWay = useInstallWay();
+  const openInstall = useInstallSheet((state) => state.setOpen);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
@@ -355,6 +374,18 @@ export function PublicSiteHeader({ overlay = false }: { overlay?: boolean }) {
                   className="rounded-md px-3 py-3 text-left text-base font-semibold text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
                 >
                   {t("login")}
+                </button>
+              )}
+              {installWay && !(isHydrated && isAuthenticated) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    openInstall(true);
+                  }}
+                  className="flex items-center gap-2 rounded-md px-3 py-3 text-left text-base font-semibold text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
+                >
+                  <Download className="size-5 text-[#b85e15]" aria-hidden /> {tPwa("menu")}
                 </button>
               )}
               {overlay && !(isHydrated && isAuthenticated) && (

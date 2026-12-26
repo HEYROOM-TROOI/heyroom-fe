@@ -1,0 +1,63 @@
+{
+  "manifest": {
+    "name": "HeyRoom - Trọ ơi!",
+    "description": "Tìm phòng trọ, ký hợp đồng, xem hoá đơn và nhắn tin với chủ trọ. Chủ trọ quản lý phòng và thu tiền ngay trên điện thoại.",
+    "screenshots": {
+      "home": "Tìm phòng theo khu vực và ngân sách",
+      "search": "Xem phòng còn trống, lọc theo giá",
+      "listing": "Xem ảnh, giá và liên hệ chủ trọ"
+    },
+    "shortcuts": {
+      "search": "Tìm phòng",
+      "messages": "Tin nhắn"
+    }
+  },
+  "install": {
+    "menu": "Cài ứng dụng",
+    "later": "Để sau",
+    "installed": "Đang cài HeyRoom, biểu tượng sẽ hiện trên điện thoại sau ít phút.",
+    "copied": "Đã chép liên kết",
+    "reasons": {
+      "home": "Mở ngay từ màn hình chính",
+      "full": "Xem toàn màn hình, dễ đọc hơn",
+      "push": "Báo khi có tin nhắn, hoá đơn mới"
+    },
+    "dialog": {
+      "title": "Cài HeyRoom lên điện thoại",
+      "subtitle": "Miễn phí, không cần vào CH Play",
+      "action": "Cài ứng dụng"
+    },
+    "ios": {
+      "title": "Thêm HeyRoom vào màn hình chính",
+      "subtitle": "Mở nhanh hơn và nhận được thông báo",
+      "steps": {
+        "1": "Bấm <button>•••</button> hoặc nút <button>Chia sẻ</button> cạnh thanh địa chỉ",
+        "2": "Kéo xuống, chọn <button>Thêm vào MH chính</button>",
+        "3": "Bấm <button>Thêm</button>"
+      },
+      "note": "Lần đầu mở từ màn hình chính, bạn cần đăng nhập lại một lần.",
+      "done": "Tôi đã thêm"
+    },
+    "inApp": {
+      "title": "Mở bằng trình duyệt để dùng dễ hơn",
+      "subtitle": "Bạn đang xem bên trong một ứng dụng khác nên chưa cài được HeyRoom",
+      "open": "Mở bằng trình duyệt",
+      "ifNotOpen": "Nếu không mở được:",
+      "steps": {
+        "1": "Bấm dấu <button>⋮</button> hoặc <button>•••</button> ở góc màn hình",
+        "2": "Chọn <button>Mở bằng trình duyệt</button>"
+      },
+      "copy": "Chép liên kết",
+      "stay": "Ở lại đây"
+    }
+  },
+  "iosPush": {
+    "body": "iPhone chỉ nhận thông báo khi HeyRoom đã có trên màn hình chính.",
+    "action": "Xem cách thêm"
+  },
+  "connection": {
+    "title": "Chưa kết nối được HeyRoom",
+    "body": "Kiểm tra Wi-Fi hoặc 4G rồi thử lại. Bạn vẫn đang đăng nhập.",
+    "retry": "Thử lại"
+  }
+}

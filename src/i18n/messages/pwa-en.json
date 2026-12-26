@@ -1,0 +1,63 @@
+{
+  "manifest": {
+    "name": "HeyRoom",
+    "description": "Find a room, sign the contract, see your bills and message the landlord. Landlords run their rooms and collect rent from their phone.",
+    "screenshots": {
+      "home": "Find rooms by area and budget",
+      "search": "See available rooms and filter by price",
+      "listing": "See photos, prices and contact the landlord"
+    },
+    "shortcuts": {
+      "search": "Find a room",
+      "messages": "Messages"
+    }
+  },
+  "install": {
+    "menu": "Install the app",
+    "later": "Later",
+    "installed": "Installing HeyRoom. The icon appears on your phone in a moment.",
+    "copied": "Link copied",
+    "reasons": {
+      "home": "Open it from your home screen",
+      "full": "Full screen, easier to read",
+      "push": "Know when a message or bill arrives"
+    },
+    "dialog": {
+      "title": "Install HeyRoom on your phone",
+      "subtitle": "Free, no app store needed",
+      "action": "Install"
+    },
+    "ios": {
+      "title": "Add HeyRoom to your Home Screen",
+      "subtitle": "Opens faster and can send notifications",
+      "steps": {
+        "1": "Tap <button>•••</button> or <button>Share</button> next to the address bar",
+        "2": "Scroll down and choose <button>Add to Home Screen</button>",
+        "3": "Tap <button>Add</button>"
+      },
+      "note": "The first time you open it from the Home Screen, you need to sign in once more.",
+      "done": "I have added it"
+    },
+    "inApp": {
+      "title": "Open in your browser for the full site",
+      "subtitle": "You are inside another app, so HeyRoom cannot be installed here",
+      "open": "Open in browser",
+      "ifNotOpen": "If that does not open:",
+      "steps": {
+        "1": "Tap <button>⋮</button> or <button>•••</button> in the corner of the screen",
+        "2": "Choose <button>Open in browser</button>"
+      },
+      "copy": "Copy link",
+      "stay": "Stay here"
+    }
+  },
+  "iosPush": {
+    "body": "iPhone only shows notifications once HeyRoom is on the Home Screen.",
+    "action": "Show me how"
+  },
+  "connection": {
+    "title": "Cannot reach HeyRoom",
+    "body": "Check your Wi-Fi or mobile data and try again. You are still signed in.",
+    "retry": "Try again"
+  }
+}

@@ -151,7 +151,7 @@ export default function SignContractPage({ params }: { params: Promise<{ id: str
         documentSha256={doc.signatures.right_signed_at ? doc.document_sha256 : null}
       />
 
-      <div className="fixed inset-x-0 bottom-0 z-30 rounded-t-3xl border-t border-slate-200 bg-white shadow-[0_-8px_30px_rgba(15,42,85,0.12)] print:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 rounded-t-3xl border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_rgba(15,42,85,0.12)] print:hidden">
         <div className="mx-auto max-w-[210mm] px-5 py-4 sm:py-5">
           {!awaitingMe ? (
             <div className="flex flex-wrap items-center justify-between gap-3">

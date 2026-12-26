@@ -120,3 +120,30 @@ export function updateLegalProfile(data: LegalProfileInput) {
     data,
   });
 }
+
+/** What the server really returns; the generated session model still has older field names. */
+export interface AccountSession {
+  id: string;
+  platform: string | null;
+  device_name: string | null;
+  ip_address: string | null;
+  user_agent: string | null;
+  is_current: boolean;
+  last_used_at: string | null;
+  refresh_expires_at: string | null;
+}
+
+export const ACCOUNT_SESSIONS_QUERY_KEY = ["/api/v1/auth/sessions"];
+
+export function useAccountSessions(enabled: boolean) {
+  return useQuery({
+    queryKey: ACCOUNT_SESSIONS_QUERY_KEY,
+    queryFn: () =>
+      mainInstance<ApiEnvelope<{ rows: AccountSession[] }>>({
+        url: "/api/v1/auth/sessions",
+        method: "GET",
+        params: { page: 1, pageSize: 50 },
+      }),
+    enabled,
+  });
+}

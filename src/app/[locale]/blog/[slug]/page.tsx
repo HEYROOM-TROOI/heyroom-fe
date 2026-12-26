@@ -12,13 +12,17 @@ import type { PublicPostDetailResponse } from "@/api/models/publicPostDetailResp
 import type { PublicPostDetail } from "@/api/models/publicPostDetail";
 import type { PublicPostListResponse } from "@/api/models/publicPostListResponse";
 import type { PublicPostListItem } from "@/api/models/publicPostListItem";
+import { ArticleContents, ReadingProgress, ShareButton } from "@/components/blog/ArticleTools";
+import { headingsOf } from "@/components/blog/article-headings";
+import { postCoverUrl, postHref } from "@/components/blog/post-links";
+import { TopicLabel } from "@/components/blog/TopicLabel";
 import { getPublicSiteSettings, indexingAllowed } from "@/lib/site-settings/server";
 
 /**
- * Related posts of the same category AND locale (Task 47 §6 — never suggest a
- * post in the wrong language). Seven candidates are fetched so the sidebar can
- * take three and the bottom "read next" row can take up to three more without
- * repeating a post id.
+ * Other posts in the same language (Task 47 §6 — never suggest a post in the
+ * wrong language), those of the same category first. The sidebar takes three of
+ * the same category; the "read next" row takes the three after that, so a small
+ * category is topped up with other topics instead of leaving the row out.
  */
 async function fetchRelatedPosts(
   category: string,
@@ -28,8 +32,7 @@ async function fetchRelatedPosts(
   try {
     const params = new URLSearchParams({
       page: "1",
-      pageSize: "7",
-      category,
+      pageSize: "50",
       locale,
     });
     const response = await fetch(`${baseConfig.backendDomain}/api/v1/public/posts?${params}`, {
@@ -38,14 +41,14 @@ async function fetchRelatedPosts(
     if (!response.ok) return [];
     const payload = (await response.json()) as PublicPostListResponse;
     if (!payload.success || !payload.data) return [];
-    return payload.data.rows.filter((row) => row.slug !== excludeSlug);
+    const others = payload.data.rows.filter((row) => row.slug !== excludeSlug);
+    return [
+      ...others.filter((row) => row.editorial_category === category),
+      ...others.filter((row) => row.editorial_category !== category),
+    ];
   } catch {
     return [];
   }
-}
-
-function postCoverUrl(url: string): string {
-  return new URL(url, baseConfig.backendDomain).toString();
 }
 
 async function fetchPost(slug: string): Promise<PublicPostDetail | null> {
@@ -148,16 +151,14 @@ function ArticleJsonLd({ post }: { post: PublicPostDetail }) {
 function RelatedPostCard({
   post,
   dateLocale,
-  categoryLabel,
 }: {
   post: PublicPostListItem;
   dateLocale: string;
-  categoryLabel: string;
 }) {
   return (
     <li>
       <Link
-        href={`/blog/${encodeURIComponent(post.slug)}`}
+        href={postHref(post)}
         className="group flex gap-3 rounded-xl p-2 transition hover:bg-[#f4f0e8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
       >
         <span className="relative block aspect-video w-24 shrink-0 overflow-hidden rounded-lg bg-[#e9e2d6]">
@@ -173,9 +174,7 @@ function RelatedPostCard({
           ) : null}
         </span>
         <span className="flex min-w-0 flex-col gap-1">
-          <span className="text-[11px] font-semibold tracking-wide text-[#b85e15] uppercase">
-            {categoryLabel}
-          </span>
+          <TopicLabel category={post.editorial_category} />
           <span className="line-clamp-2 text-sm leading-snug font-semibold text-slate-950 transition group-hover:text-[#123b70]">
             {post.title}
           </span>
@@ -201,8 +200,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     post.slug,
     post.locale,
   );
-  const sidebarPosts = relatedPosts.slice(0, 3);
-  const nextUpPosts = relatedPosts.slice(3, 6);
+  const sidebarPosts = relatedPosts
+    .filter((related) => related.editorial_category === post.editorial_category)
+    .slice(0, 3);
+  const nextUpPosts = relatedPosts.filter((row) => !sidebarPosts.includes(row)).slice(0, 3);
+  const headings = headingsOf(post.content);
+  const showContents = headings.length > 1;
 
   const published = new Date(post.published_at);
   const contentModified = new Date(post.content_modified_at || post.updated_at);
@@ -219,6 +222,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   return (
     <main className="min-h-screen bg-[#fbfaf7] text-slate-900">
       <ArticleJsonLd post={post} />
+      <ReadingProgress targetId="article-body" />
       <PublicSiteHeader />
       <article className="mx-auto max-w-6xl px-5 py-10 sm:px-8 lg:py-14">
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-12">
@@ -235,32 +239,42 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 {t("navLabel")}
               </Link>
               <ChevronRight className="size-4" aria-hidden="true" />
-              <span aria-current="page" className="max-w-[50vw] truncate text-slate-700">
-                {post.title}
-              </span>
+              <Link
+                href={`/blog?category=${post.editorial_category}`}
+                className="underline-offset-4 hover:underline"
+              >
+                <TopicLabel category={post.editorial_category} className="text-sm" />
+              </Link>
             </nav>
 
-            <p className="mt-6 text-xs font-semibold tracking-wide text-[#b85e15] uppercase">
-              {t(`category.${post.editorial_category}`)}
-            </p>
-            <h1 className="mt-3 text-3xl leading-tight font-semibold tracking-[-0.03em] text-slate-950 sm:text-4xl">
+            <h1 className="mt-5 text-3xl leading-tight font-semibold tracking-[-0.02em] text-balance text-slate-950 sm:text-4xl sm:leading-[1.2]">
               {post.title}
             </h1>
-            <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500">
-              {post.author_display_name && <span>{post.author_display_name}</span>}
-              <time dateTime={post.published_at}>
-                {published.toLocaleDateString(dateLocale)}
-              </time>
-              {showUpdated && (
-                <time dateTime={post.content_modified_at || post.updated_at}>
-                  ({t("updatedAt")} {contentModified.toLocaleDateString(dateLocale)})
+            {post.excerpt && (
+              <p className="mt-4 text-lg leading-8 text-slate-700">{post.excerpt}</p>
+            )}
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-y border-[#e8e2d8] py-3">
+              <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500">
+                {post.author_display_name && (
+                  <span className="font-semibold text-slate-900">
+                    {post.author_display_name}
+                  </span>
+                )}
+                <time dateTime={post.published_at}>
+                  {published.toLocaleDateString(dateLocale)}
                 </time>
-              )}
-              <span className="inline-flex items-center gap-1">
-                <Clock className="size-3.5" aria-hidden="true" /> {post.reading_minutes}{" "}
-                {t("minutes")}
-              </span>
-            </p>
+                {showUpdated && (
+                  <time dateTime={post.content_modified_at || post.updated_at}>
+                    ({t("updatedAt")} {contentModified.toLocaleDateString(dateLocale)})
+                  </time>
+                )}
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="size-3.5" aria-hidden="true" /> {post.reading_minutes}{" "}
+                  {t("minutes")}
+                </span>
+              </p>
+              <ShareButton title={post.title} />
+            </div>
 
             {post.cover && (
               <figure className="mt-8">
@@ -284,12 +298,37 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               </figure>
             )}
 
-            <div className="mt-8">
+            {showContents && (
+              <details className="mt-8 rounded-md border border-[#e8e2d8] bg-white p-4 lg:hidden">
+                <summary className="cursor-pointer font-semibold text-slate-950">
+                  {t("contentsHeading")}
+                </summary>
+                <div className="mt-3">
+                  <ArticleContents headings={headings} />
+                </div>
+              </details>
+            )}
+
+            <div id="article-body" className="mt-8">
               <PostContent content={post.content} media={bodyMedia} />
             </div>
           </div>
 
-          <aside className="mt-12 lg:mt-0" aria-label={t("sidebarTopicsTitle")}>
+          <aside
+            className="mt-12 flex flex-col gap-8 lg:sticky lg:top-8 lg:mt-0 lg:self-start"
+            aria-label={t("articleAsideAria")}
+          >
+            {showContents && (
+              <nav aria-labelledby="contents-heading" className="hidden lg:block">
+                <h2
+                  id="contents-heading"
+                  className="mb-3 text-base font-semibold text-slate-950"
+                >
+                  {t("contentsHeading")}
+                </h2>
+                <ArticleContents headings={headings} />
+              </nav>
+            )}
             {sidebarPosts.length > 0 && (
               <section aria-labelledby="related-heading">
                 <h2 id="related-heading" className="text-base font-semibold text-slate-950">
@@ -297,12 +336,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 </h2>
                 <ul className="mt-3 flex flex-col gap-1">
                   {sidebarPosts.map((related) => (
-                    <RelatedPostCard
-                      key={related.id}
-                      post={related}
-                      dateLocale={dateLocale}
-                      categoryLabel={t(`category.${related.editorial_category}`)}
-                    />
+                    <RelatedPostCard key={related.id} post={related} dateLocale={dateLocale} />
                   ))}
                 </ul>
               </section>
@@ -322,7 +356,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               {nextUpPosts.map((related) => (
                 <li key={related.id}>
                   <Link
-                    href={`/blog/${encodeURIComponent(related.slug)}`}
+                    href={postHref(related)}
                     className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#e8e2d8] bg-white transition hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
                   >
                     <span className="relative block aspect-video w-full overflow-hidden bg-[#e9e2d6]">
@@ -338,9 +372,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                       ) : null}
                     </span>
                     <span className="flex flex-1 flex-col gap-2 p-4">
-                      <span className="text-[11px] font-semibold tracking-wide text-[#b85e15] uppercase">
-                        {t(`category.${related.editorial_category}`)}
-                      </span>
+                      <TopicLabel category={related.editorial_category} />
                       <span className="line-clamp-2 text-base leading-snug font-semibold text-slate-950 transition group-hover:text-[#123b70]">
                         {related.title}
                       </span>
@@ -359,11 +391,13 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             </ul>
           </section>
         )}
-        <div className="mt-12 rounded-2xl border border-[#e8e2d8] bg-white p-6">
-          <p className="text-sm leading-6 text-slate-600">{t("readyCta")}</p>
+        <div className="bg-brand-navy mt-12 flex flex-col gap-5 rounded-2xl p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <p className="max-w-xl text-xl leading-8 font-semibold text-balance">
+            {t("readyCta")}
+          </p>
           <Link
             href="/find-room"
-            className="mt-4 inline-flex items-center justify-center rounded-full bg-[#123b70] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0d2f5b]"
+            className="text-brand-navy hover:bg-brand-orange-soft inline-flex min-h-11 shrink-0 items-center justify-center self-start rounded-md bg-white px-5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:self-auto"
           >
             {t("viewListings")}
           </Link>

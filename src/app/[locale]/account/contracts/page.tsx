@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
-import { ArrowLeft, CalendarDays, FileSignature, FileText, MapPin } from "lucide-react";
+import { CalendarDays, FileSignature, FileText, MapPin } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { PublicSiteFooter } from "@/components/public-site/PublicSiteFooter";
-import { PublicSiteHeader } from "@/components/public-site/PublicSiteHeader";
+import { AccountShell } from "@/components/account/AccountShell";
 import { useAuthStore } from "@/lib/stores";
 import {
   contractFileUrl,
@@ -341,65 +340,50 @@ export default function MyContractsPage() {
   }, [rows.length]);
 
   return (
-    <main className="min-h-screen bg-[#fbfaf7] text-slate-900">
-      <PublicSiteHeader />
-      <div className="mx-auto max-w-5xl px-5 py-12 sm:px-8 sm:py-16">
-        <Link
-          href="/account"
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-[#b85e15]"
-        >
-          <ArrowLeft className="size-4" /> {t("backToAccount")}
-        </Link>
-        <p className="mt-9 text-sm font-semibold tracking-wide text-[#b85e15]">
-          {t("eyebrow")}
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-          {t("title")}
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">{t("subtitle")}</p>
+    <AccountShell>
+      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("title")}</h1>
+      <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">{t("subtitle")}</p>
 
-        {contracts.isLoading ? (
-          <div
-            className="mt-8 h-40 animate-pulse rounded-2xl bg-[#eee8de]"
-            aria-label={t("loadingAriaLabel")}
-          />
-        ) : contracts.isError ? (
-          <div
-            role="alert"
-            className="mt-8 rounded-2xl border border-[#efd5ce] bg-white p-6 text-sm text-[#9b3f31]"
+      {contracts.isLoading ? (
+        <div
+          className="mt-8 h-40 animate-pulse rounded-2xl bg-[#eee8de]"
+          aria-label={t("loadingAriaLabel")}
+        />
+      ) : contracts.isError ? (
+        <div
+          role="alert"
+          className="mt-8 rounded-2xl border border-[#efd5ce] bg-white p-6 text-sm text-[#9b3f31]"
+        >
+          {t("loadError")}
+        </div>
+      ) : rows.length === 0 ? (
+        <section className="mt-8 rounded-2xl border border-dashed border-[#d7cdbd] bg-white p-8 text-center">
+          <FileText className="mx-auto size-8 text-[#b85e15]" />
+          <h2 className="mt-4 text-lg font-semibold">{t("emptyTitle")}</h2>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">
+            {t("emptyDescription")}
+          </p>
+          <Link
+            href="/find-room"
+            className="mt-5 inline-flex rounded-full bg-[#123b70] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0d2f5b]"
           >
-            {t("loadError")}
-          </div>
-        ) : rows.length === 0 ? (
-          <section className="mt-8 rounded-2xl border border-dashed border-[#d7cdbd] bg-white p-8 text-center">
-            <FileText className="mx-auto size-8 text-[#b85e15]" />
-            <h2 className="mt-4 text-lg font-semibold">{t("emptyTitle")}</h2>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">
-              {t("emptyDescription")}
-            </p>
-            <Link
-              href="/find-room"
-              className="mt-5 inline-flex rounded-full bg-[#123b70] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0d2f5b]"
-            >
-              {t("continueBrowsing")}
-            </Link>
-          </section>
-        ) : (
-          <div className="mt-8 space-y-4">
-            {rows.map((contract) => (
-              <ContractCard
-                key={contract.id}
-                contract={contract}
-                reviewing={reviewMutation.isPending}
-                onReview={(decision, version) =>
-                  reviewMutation.mutate({ id: contract.id, decision, version })
-                }
-              />
-            ))}
-          </div>
-        )}
-      </div>
-      <PublicSiteFooter />
-    </main>
+            {t("continueBrowsing")}
+          </Link>
+        </section>
+      ) : (
+        <div className="mt-8 space-y-4">
+          {rows.map((contract) => (
+            <ContractCard
+              key={contract.id}
+              contract={contract}
+              reviewing={reviewMutation.isPending}
+              onReview={(decision, version) =>
+                reviewMutation.mutate({ id: contract.id, decision, version })
+              }
+            />
+          ))}
+        </div>
+      )}
+    </AccountShell>
   );
 }

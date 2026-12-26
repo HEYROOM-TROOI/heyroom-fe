@@ -1,17 +1,12 @@
+import { Fragment } from "react";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import baseConfig from "@/lib/configs/base";
 import type { PublicPostListItem } from "@/api/models/publicPostListItem";
+import { cn } from "@/lib/utils";
 import { PostMeta } from "./PostMeta";
-
-function postCoverUrl(url: string): string {
-  return new URL(url, baseConfig.backendDomain).toString();
-}
-
-function postHref(slug: string): string {
-  return `/blog/${encodeURIComponent(slug)}`;
-}
+import { postCoverUrl, postHref } from "./post-links";
+import { TopicLabel } from "./TopicLabel";
 
 /**
  * Zone 2 — lead story plus compact secondary stories. The lead is the newest
@@ -22,11 +17,9 @@ function postHref(slug: string): string {
 export async function BlogFeaturedCluster({
   lead,
   secondary,
-  categoryLabel,
 }: {
   lead: PublicPostListItem;
   secondary: PublicPostListItem[];
-  categoryLabel: (category: string) => string;
 }) {
   const t = await getTranslations("public.blog");
   return (
@@ -38,7 +31,7 @@ export async function BlogFeaturedCluster({
         {/* Lead story — about 7 columns on desktop */}
         <article className="group lg:col-span-7">
           <Link
-            href={postHref(lead.slug)}
+            href={postHref(lead)}
             className="relative block aspect-[16/9] overflow-hidden rounded-2xl bg-[#e9e2d6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70]"
           >
             {lead.cover ? (
@@ -57,11 +50,9 @@ export async function BlogFeaturedCluster({
               </span>
             )}
           </Link>
-          <p className="mt-5 text-xs font-semibold tracking-wide text-[#b85e15] uppercase">
-            {categoryLabel(lead.editorial_category)}
-          </p>
+          <TopicLabel category={lead.editorial_category} className="mt-5 text-sm" />
           <h3 className="mt-2 text-2xl leading-tight font-semibold tracking-[-0.02em] text-slate-950 sm:text-3xl">
-            <Link href={postHref(lead.slug)} className="transition hover:text-[#123b70]">
+            <Link href={postHref(lead)} className="transition hover:text-[#123b70]">
               {lead.title}
             </Link>
           </h3>
@@ -81,52 +72,56 @@ export async function BlogFeaturedCluster({
 
         {/* Secondary stories — about 5 columns */}
         {secondary.length > 0 && (
-          <div className="flex flex-col divide-y divide-[#e8e2d8] lg:col-span-5">
-            {secondary.map((post) => (
-              <article key={post.id} className="group flex gap-4 py-4 first:pt-0 last:pb-0">
-                <Link
-                  href={postHref(post.slug)}
-                  className="relative hidden h-20 w-28 shrink-0 overflow-hidden rounded-lg bg-[#e9e2d6] sm:block"
-                  tabIndex={-1}
-                  aria-hidden="true"
-                >
-                  {post.cover ? (
-                    <Image
-                      src={postCoverUrl(post.cover.url)}
-                      alt=""
-                      fill
-                      unoptimized
-                      sizes="112px"
-                      className="object-cover transition duration-500 group-hover:scale-[1.04]"
-                    />
-                  ) : (
-                    <span className="flex h-full items-center justify-center text-[10px] text-slate-400">
-                      {t("noCover")}
-                    </span>
-                  )}
-                </Link>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-semibold tracking-wide text-[#b85e15] uppercase">
-                    {categoryLabel(post.editorial_category)}
-                  </p>
-                  <h4 className="mt-1 line-clamp-2 text-base leading-snug font-semibold text-slate-950">
-                    <Link
-                      href={postHref(post.slug)}
-                      className="transition hover:text-[#123b70]"
-                    >
-                      {post.title}
-                    </Link>
-                  </h4>
-                  <div className="mt-2">
-                    <PostMeta
-                      author={post.author_display_name}
-                      publishedAt={post.published_at}
-                      readingMinutes={post.reading_minutes}
-                      size="xs"
-                    />
+          <div
+            className={cn(
+              "flex flex-col gap-4 lg:col-span-5",
+              // A full column ends level with the lead story; a short one stays at the top.
+              secondary.length > 3 && "lg:justify-between",
+            )}
+          >
+            {secondary.map((post, index) => (
+              <Fragment key={post.id}>
+                {index > 0 && <hr className="border-[#e8e2d8]" />}
+                <article className="group flex gap-4">
+                  <Link
+                    href={postHref(post)}
+                    className="relative hidden h-20 w-28 shrink-0 overflow-hidden rounded-lg bg-[#e9e2d6] sm:block"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                  >
+                    {post.cover ? (
+                      <Image
+                        src={postCoverUrl(post.cover.url)}
+                        alt=""
+                        fill
+                        unoptimized
+                        sizes="112px"
+                        className="object-cover transition duration-500 group-hover:scale-[1.04]"
+                      />
+                    ) : (
+                      <span className="flex h-full items-center justify-center text-[10px] text-slate-400">
+                        {t("noCover")}
+                      </span>
+                    )}
+                  </Link>
+                  <div className="min-w-0 flex-1">
+                    <TopicLabel category={post.editorial_category} />
+                    <h4 className="mt-1 line-clamp-2 text-base leading-snug font-semibold text-slate-950">
+                      <Link href={postHref(post)} className="transition hover:text-[#123b70]">
+                        {post.title}
+                      </Link>
+                    </h4>
+                    <div className="mt-2">
+                      <PostMeta
+                        author={post.author_display_name}
+                        publishedAt={post.published_at}
+                        readingMinutes={post.reading_minutes}
+                        size="xs"
+                      />
+                    </div>
                   </div>
-                </div>
-              </article>
+                </article>
+              </Fragment>
             ))}
           </div>
         )}

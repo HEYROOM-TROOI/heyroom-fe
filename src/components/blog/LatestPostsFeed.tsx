@@ -1,17 +1,10 @@
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import baseConfig from "@/lib/configs/base";
 import type { PublicPostListItem } from "@/api/models/publicPostListItem";
 import { PostMeta } from "./PostMeta";
-
-function postCoverUrl(url: string): string {
-  return new URL(url, baseConfig.backendDomain).toString();
-}
-
-function postHref(slug: string): string {
-  return `/blog/${encodeURIComponent(slug)}`;
-}
+import { postCoverUrl, postHref } from "./post-links";
+import { TopicLabel } from "./TopicLabel";
 
 /**
  * Zone 4 — "Mới cập nhật" feed, newest first. Rows use a consistent thumbnail
@@ -21,11 +14,9 @@ function postHref(slug: string): string {
  */
 export async function LatestPostsFeed({
   posts,
-  categoryLabel,
   headingId,
 }: {
   posts: PublicPostListItem[];
-  categoryLabel: (category: string) => string;
   headingId?: string;
 }) {
   const t = await getTranslations("public.blog");
@@ -41,7 +32,7 @@ export async function LatestPostsFeed({
       {posts.map((post) => (
         <article key={post.id} className="group flex gap-4 py-6 first:pt-0 last:pb-0">
           <Link
-            href={postHref(post.slug)}
+            href={postHref(post)}
             className="relative block aspect-[4/3] w-32 shrink-0 overflow-hidden rounded-xl bg-[#e9e2d6] sm:w-40"
             tabIndex={-1}
             aria-hidden="true"
@@ -62,14 +53,12 @@ export async function LatestPostsFeed({
             )}
           </Link>
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-semibold tracking-wide text-[#b85e15] uppercase">
-              {categoryLabel(post.editorial_category)}
-            </p>
+            <TopicLabel category={post.editorial_category} />
             <h3
               id={headingId}
               className="mt-1 text-lg leading-snug font-semibold text-slate-950"
             >
-              <Link href={postHref(post.slug)} className="transition hover:text-[#123b70]">
+              <Link href={postHref(post)} className="transition hover:text-[#123b70]">
                 {post.title}
               </Link>
             </h3>

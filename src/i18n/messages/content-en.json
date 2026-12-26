@@ -275,6 +275,9 @@
       "ROOM_UPDATED": "Room updated",
       "PROPERTY_LISTING_CREATED": "Listing created",
       "PROPERTY_LISTING_UPDATED": "Listing updated",
+      "PROPERTY_LISTING_MEDIA_ADDED": "Listing photo or video added",
+      "PROPERTY_LISTING_MEDIA_ORDERED": "Listing photos reordered",
+      "PROPERTY_LISTING_MEDIA_REMOVED": "Listing photo or video removed",
       "LISTING_CONTACT_REVEALED": "Owner phone revealed",
       "PROPERTY_INQUIRY_CREATED": "Rental request sent",
       "PROPERTY_INQUIRY_ACCEPTED": "Rental request accepted",
@@ -363,7 +366,13 @@
       "CONTRACT_OCCUPANCY_UPDATED": "People / vehicles updated",
       "SERVICE_PLAN_CREATED": "Plan created",
       "SERVICE_PLAN_REORDERED": "Plans reordered",
-      "SERVICE_PLAN_DELETED": "Plan deleted"
+      "SERVICE_PLAN_DELETED": "Plan deleted",
+      "OWNER_APPLICATION_CHANGES_REQUESTED": "Landlord application sent back",
+      "PLATFORM_REFUND_OPENED": "Refund opened",
+      "PLATFORM_REFUND_ACCOUNT_DECLARED": "Refund account declared",
+      "PLATFORM_REFUND_SENT": "Refund transferred",
+      "PLATFORM_REFUND_NOT_RECEIVED": "Refund not received",
+      "PLATFORM_REFUND_COMPLETED": "Refund completed"
     },
     "severityNames": {
       "LOW": "Low",

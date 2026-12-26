@@ -9,7 +9,8 @@ import type { PublicProperty } from "@/lib/api/public-marketplace";
 async function fetchListing(slug: string): Promise<PublicProperty | null> {
   const response = await fetch(
     `${baseConfig.backendDomain}/api/v1/public/listings/${encodeURIComponent(slug)}`,
-    { next: { revalidate: 30 } },
+    // The API caches this and refreshes it on every edit; a second cache here would show the landlord the old photos.
+    { cache: "no-store" },
   );
 
   if (response.status === 404) return null;
@@ -46,7 +47,7 @@ export async function generateMetadata({
     listing.description?.slice(0, 160) ||
     t("metaDescriptionFallback", { city: listing.city });
   // Layout title.template already appends the brand — do not append it here.
-  const coverMedia = listing.media?.find((item) => item.is_cover) ?? listing.media?.[0];
+  const coverMedia = listing.media?.find((item) => item.mime_type.startsWith("image/"));
   // Media URLs are BE-relative; absolute crawler URLs use the public BE origin
   // (same rule as site-settings og-image — no /api proxy on the FE origin).
   const ogImageUrl = coverMedia ? `${baseConfig.backendDomain}${coverMedia.url}` : null;

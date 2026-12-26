@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Expand, Play, X } from "lucide-react";
 import { publicListingMediaUrl, type PublicListingMedia } from "@/lib/api/public-marketplace";
 import { cn } from "@/lib/utils";
 
@@ -25,6 +25,7 @@ export function ListingGallery({
   const ordered = [...media].sort((a, b) => Number(b.is_cover) - Number(a.is_cover));
   const tiles = ordered.slice(0, TILES);
   const hidden = ordered.length - tiles.length;
+  const firstVideo = ordered.findIndex(isVideo);
   const alt = (index: number) =>
     index === 0 ? t("coverAlt", { title }) : t("imageIndexAlt", { index: index + 1, title });
   const videoAlt = (index: number) =>
@@ -84,6 +85,17 @@ export function ListingGallery({
                 className="absolute right-3 bottom-3 size-8 rounded-full bg-black/50 p-2 text-white opacity-80 group-hover:opacity-100"
               />
             )}
+          </button>
+        )}
+        {/* Videos come after the photos, often behind "+N": the cover says there is one. */}
+        {index === 0 && firstVideo > 0 && (
+          <button
+            type="button"
+            onClick={() => setOpenAt(firstVideo)}
+            className="absolute bottom-3 left-3 inline-flex min-h-11 items-center gap-2 rounded-md bg-white px-4 text-sm font-semibold text-slate-900 shadow-md hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            <Play className="size-4 fill-current" aria-hidden />
+            {t("watchVideo")}
           </button>
         )}
       </div>

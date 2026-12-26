@@ -58,7 +58,7 @@ export function ListingCreateForm() {
     }
 
     try {
-      await createListing.mutateAsync({
+      const { data: listing } = await createListing.mutateAsync({
         property_id: form.property_id,
         title: form.title.trim(),
         description: form.description.trim() || null,
@@ -73,9 +73,10 @@ export function ListingCreateForm() {
         status,
       });
       toast.success(status === "PUBLISHED" ? t("form.publishedToast") : t("form.draftToast"));
-      router.push("/property-listings");
+      // Photos and videos need the listing to exist, so they are the next screen.
+      router.push(listing ? `/property-listings/${listing.id}/edit` : "/property-listings");
     } catch (error) {
-      toast.apiError(error, "Không thể tạo quảng bá.");
+      toast.apiError(error, t("form.createFailed"));
     }
   }
 

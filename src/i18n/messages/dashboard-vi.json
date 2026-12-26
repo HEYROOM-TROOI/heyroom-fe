@@ -754,15 +754,15 @@
   },
   "ownerApplications": {
     "title": "Hồ sơ đăng ký chủ trọ",
-    "description": "Kiểm tra Thông tin pháp lý, gói, thanh toán và hợp đồng dịch vụ chủ trọ đã ký. Duyệt = HeyRoom ký đối ứng (Bên A), mở quyền chủ trọ và kích hoạt gói.",
+    "description": "Kiểm tra Thông tin pháp lý, gói và hợp đồng dịch vụ chủ trọ đã ký. Duyệt = HeyRoom ký đối ứng (Bên A) và mở quyền chủ trọ; phí gói được trả sau khi duyệt.",
     "refresh": "Làm mới",
     "statuses": {
       "DRAFT": "Đang soạn",
-      "AWAITING_PAYMENT": "Chờ thanh toán",
       "PENDING": "Chờ duyệt",
       "APPROVED": "Đã duyệt",
       "REJECTED": "Từ chối",
-      "WITHDRAWN": "Đã huỷ"
+      "WITHDRAWN": "Đã huỷ",
+      "NEEDS_CHANGES": "Chờ bổ sung"
     },
     "agreementStatus": {
       "PENDING_OWNER": "Chờ chủ trọ ký",
@@ -793,12 +793,12 @@
     "review": "Xét duyệt",
     "view": "Xem",
     "expectedProperties": "{count} nơi cho thuê dự kiến",
-    "notePlaceholder": "Ghi chú cho chủ trọ; bắt buộc khi từ chối",
+    "notePlaceholder": "Ghi rõ cần sửa gì, hoặc lý do từ chối",
     "approve": "Duyệt & ký",
     "reject": "Từ chối",
-    "approveHint": "Từ chối hồ sơ đã thanh toán sẽ chuyển khoản phí sang trạng thái “Cần hoàn tiền” trong Gói & doanh thu.",
-    "rejectRequiresNote": "Nhập lý do trước khi từ chối.",
-    "approveSuccess": "Đã ký hợp đồng, mở quyền chủ trọ và kích hoạt gói.",
+    "approveHint": "Hồ sơ sai hoặc thiếu thì chọn Yêu cầu bổ sung: chủ trọ sửa, ký lại rồi gửi lại. Chỉ từ chối khi không thể duyệt; nếu đã trả phí, HeyRoom phải hoàn tiền.",
+    "rejectRequiresNote": "Nhập ghi chú cho chủ trọ trước.",
+    "approveSuccess": "Đã ký hợp đồng, mở quyền chủ trọ và mở gói.",
     "rejectSuccess": "Đã từ chối hồ sơ.",
     "reviewError": "Không xử lý được hồ sơ",
     "loadingAgreement": "Đang tải hợp đồng…",
@@ -816,6 +816,12 @@
       "plan": "Gói",
       "payment": "Thanh toán",
       "message": "Ghi chú của người đăng ký"
-    }
+    },
+    "requestChanges": "Yêu cầu bổ sung",
+    "approvePaySuccess": "Đã ký hợp đồng và mở quyền chủ trọ. Mã thanh toán phí gói đã gửi cho chủ trọ.",
+    "changesSuccess": "Đã gửi yêu cầu bổ sung cho chủ trọ.",
+    "payAfterApproval": "Trả sau khi duyệt",
+    "changesAsked": "Yêu cầu bổ sung lúc {time}",
+    "chat": "Nhắn tin"
   }
 }

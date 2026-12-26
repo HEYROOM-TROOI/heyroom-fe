@@ -23,6 +23,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { MyRefunds } from "@/components/payments/MyRefunds";
 import { PlatformPayPanel } from "@/components/payments/PlatformPayPanel";
 import { VoucherField, useVoucherPrice } from "@/components/payments/VoucherField";
 import { Link } from "@/i18n/navigation";
@@ -101,6 +102,24 @@ export default function SubscriptionPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={t("title")} description={t("description")} />
+
+      {/* The order closing is when money may start being owed: load again. */}
+      <MyRefunds key={data.pending?.id} />
+
+      {data.pending && (
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-5">
+          <p className="text-amber-950">
+            {t("pendingBanner", {
+              amount: fmt.vnd(data.pending.amount),
+              plan:
+                data.plans.find((item) => item.code === data.pending?.plan_code)?.name ??
+                data.pending.plan_code,
+              date: fmt.date(data.pending.expires_at),
+            })}
+          </p>
+          <Button onClick={() => setPayment(data.pending)}>{t("payNow")}</Button>
+        </section>
+      )}
 
       <section className="grid gap-4 lg:grid-cols-3">
         <div className="rounded-2xl border bg-white p-5 lg:col-span-2">

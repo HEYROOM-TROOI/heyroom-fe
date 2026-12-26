@@ -205,6 +205,30 @@ export const ACTION_CONFIG: Record<string, { labelKey: string; variant: BadgeVar
     labelKey: "auditLogs.actionNames.PLATFORM_PAYMENT_RECEIVED",
     variant: "success",
   },
+  OWNER_APPLICATION_CHANGES_REQUESTED: {
+    labelKey: "auditLogs.actionNames.OWNER_APPLICATION_CHANGES_REQUESTED",
+    variant: "warning",
+  },
+  PLATFORM_REFUND_OPENED: {
+    labelKey: "auditLogs.actionNames.PLATFORM_REFUND_OPENED",
+    variant: "warning",
+  },
+  PLATFORM_REFUND_ACCOUNT_DECLARED: {
+    labelKey: "auditLogs.actionNames.PLATFORM_REFUND_ACCOUNT_DECLARED",
+    variant: "info",
+  },
+  PLATFORM_REFUND_SENT: {
+    labelKey: "auditLogs.actionNames.PLATFORM_REFUND_SENT",
+    variant: "success",
+  },
+  PLATFORM_REFUND_NOT_RECEIVED: {
+    labelKey: "auditLogs.actionNames.PLATFORM_REFUND_NOT_RECEIVED",
+    variant: "danger",
+  },
+  PLATFORM_REFUND_COMPLETED: {
+    labelKey: "auditLogs.actionNames.PLATFORM_REFUND_COMPLETED",
+    variant: "success",
+  },
   PLATFORM_PAYMENT_REFUNDED: {
     labelKey: "auditLogs.actionNames.PLATFORM_PAYMENT_REFUNDED",
     variant: "danger",
@@ -278,6 +302,18 @@ export const ACTION_CONFIG: Record<string, { labelKey: string; variant: BadgeVar
   PROPERTY_LISTING_UPDATED: {
     labelKey: "auditLogs.actionNames.PROPERTY_LISTING_UPDATED",
     variant: "info",
+  },
+  PROPERTY_LISTING_MEDIA_ADDED: {
+    labelKey: "auditLogs.actionNames.PROPERTY_LISTING_MEDIA_ADDED",
+    variant: "success",
+  },
+  PROPERTY_LISTING_MEDIA_ORDERED: {
+    labelKey: "auditLogs.actionNames.PROPERTY_LISTING_MEDIA_ORDERED",
+    variant: "info",
+  },
+  PROPERTY_LISTING_MEDIA_REMOVED: {
+    labelKey: "auditLogs.actionNames.PROPERTY_LISTING_MEDIA_REMOVED",
+    variant: "danger",
   },
   LISTING_CONTACT_REVEALED: {
     labelKey: "auditLogs.actionNames.LISTING_CONTACT_REVEALED",
@@ -483,6 +519,18 @@ export const ACTION_OPTIONS = [
   {
     value: "PROPERTY_LISTING_UPDATED",
     labelKey: "auditLogs.actionNames.PROPERTY_LISTING_UPDATED",
+  },
+  {
+    value: "PROPERTY_LISTING_MEDIA_ADDED",
+    labelKey: "auditLogs.actionNames.PROPERTY_LISTING_MEDIA_ADDED",
+  },
+  {
+    value: "PROPERTY_LISTING_MEDIA_ORDERED",
+    labelKey: "auditLogs.actionNames.PROPERTY_LISTING_MEDIA_ORDERED",
+  },
+  {
+    value: "PROPERTY_LISTING_MEDIA_REMOVED",
+    labelKey: "auditLogs.actionNames.PROPERTY_LISTING_MEDIA_REMOVED",
   },
   {
     value: "LISTING_CONTACT_REVEALED",

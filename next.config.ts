@@ -46,6 +46,15 @@ function buildRewrites() {
 }
 
 const nextConfig: NextConfig = {
+  async headers() {
+    // A stale service worker would keep serving an old offline page.
+    return [
+      {
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache, must-revalidate" }],
+      },
+    ];
+  },
   async rewrites() {
     return buildRewrites();
   },

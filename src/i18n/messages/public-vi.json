@@ -338,7 +338,7 @@
     "metaDescription": "HeyRoom thu thập dữ liệu gì, dùng vào việc gì, chia sẻ với ai, lưu bao lâu, dùng cookie nào và bạn có những quyền gì.",
     "pageTitle": "Dữ liệu của bạn, HeyRoom dùng thế nào?",
     "intro": "Đây là Chính sách quyền riêng tư của HeyRoom. Trang này giải thích chúng tôi giữ thông tin gì khi bạn tìm phòng, thuê phòng hoặc cho thuê, và bạn có thể làm gì với thông tin đó.",
-    "updated": "Cập nhật lần cuối: 26/12/2026",
+    "updated": "Cập nhật lần cuối: 27/12/2026",
     "toc": "Trong trang này",
     "summary": {
       "title": "Tóm tắt nhanh",
@@ -425,7 +425,7 @@
         [
           "access_token, refresh_token",
           "Giữ bạn đăng nhập. Chỉ có khi bạn đăng nhập.",
-          "1 giờ và 7 ngày"
+          "1 giờ và 30 ngày kể từ lần dùng cuối"
         ],
         ["csrf_token", "Chặn trang khác giả mạo thao tác của bạn.", "1 giờ"],
         [

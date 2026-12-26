@@ -50,6 +50,10 @@ function loadSdk(): Promise<OneSignalClient | null> {
       if (!APP_ID) return;
       await OneSignal.init({
         appId: APP_ID,
+        // "/" belongs to our own worker (public/sw.js, offline page) and a scope holds one worker, so push gets a
+        // path that has no pages. The file stays where it was: existing subscriptions keep updating from it.
+        serviceWorkerPath: "OneSignalSDKWorker.js",
+        serviceWorkerParam: { scope: "/push/onesignal/" },
         ...(SAFARI_WEB_ID ? { safari_web_id: SAFARI_WEB_ID } : {}),
         // Local dev runs on http://localhost:3000 — the official dev flag from
         // the OneSignal snippet. Production HTTPS origins are unaffected.

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useAuthStore } from "@/lib/stores";
 import { FloatingAssistant } from "@/components/assistant/FloatingAssistant";
@@ -9,6 +9,8 @@ import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { TenantBottomNav } from "@/components/layout/tenant-bottom-nav";
 import { getProfile } from "@/api/endpoints/authentication";
+import { isSignedOutError } from "@/api/mutator/custom-instance";
+import { ConnectionLost } from "@/components/pwa/ConnectionLost";
 import { mapPublicUser } from "@/lib/auth/user-mapper";
 import type { UserRole } from "@/lib/types/user";
 import { workspaceFallbackPath, workspaceFromPath } from "@/lib/auth/workspace-routes";
@@ -44,8 +46,13 @@ export default function DashboardLayoutClient({
   const clearAuth = useAuthStore((s) => s.clearAuth);
   const queryClient = useQueryClient();
   const [sessionState, setSessionState] = useState<
-    "checking" | "authenticated" | "unauthenticated"
+    "checking" | "authenticated" | "unauthenticated" | "unreachable"
   >("checking");
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => {
+    setSessionState("checking");
+    setAttempt((count) => count + 1);
+  }, []);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   // Safe to read here: nothing renders until the session check has run in the browser.
   const [sidebarCollapsed, setSidebarCollapsed] = useState(readSidebarCollapsed);
@@ -65,8 +72,13 @@ export default function DashboardLayoutClient({
         setVerifiedRoles(profileUser.roles ?? []);
         setSessionState("authenticated");
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         if (!active) return;
+        // On a phone the connection often drops: keep the session and offer to try again.
+        if (!(error instanceof Error) && !isSignedOutError(error)) {
+          setSessionState("unreachable");
+          return;
+        }
         // Session expired/revoked: cached private queries must not survive.
         queryClient.clear();
         clearAuth();
@@ -80,7 +92,7 @@ export default function DashboardLayoutClient({
     return () => {
       active = false;
     };
-  }, [clearAuth, isHydrated, queryClient, router, setAuth]);
+  }, [attempt, clearAuth, isHydrated, queryClient, router, setAuth]);
 
   // A tenant role may enter tenant-scoped pages to complete onboarding even
   // before a current rental grants dashboard capability. The APIs still scope
@@ -111,6 +123,7 @@ export default function DashboardLayoutClient({
   };
 
   if (!isHydrated || sessionState === "checking") return null;
+  if (sessionState === "unreachable") return <ConnectionLost onRetry={retry} />;
   if (sessionState === "unauthenticated" || workspaceForbidden || !isAuthenticated)
     return null;
 

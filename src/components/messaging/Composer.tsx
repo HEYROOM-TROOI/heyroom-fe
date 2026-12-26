@@ -7,6 +7,7 @@ import { uploadMultipleFiles } from "@/api/endpoints/files";
 import { toast } from "@/lib/utils/toast";
 import { useRealtime } from "@/lib/realtime/use-realtime";
 import { apiErrorOf, useSendMessage } from "@/lib/api/messaging";
+import { noteGoodMoment } from "@/lib/pwa/install";
 import { QuickReplyPicker, type QuickReplyRole } from "./QuickReplyPicker";
 
 const MAX_LENGTH = 2000;
@@ -93,7 +94,10 @@ export function Composer({
         file_ids: fileIds.length ? fileIds : undefined,
       },
       {
-        onSuccess: () => setFailed(null),
+        onSuccess: () => {
+          setFailed(null);
+          noteGoodMoment();
+        },
         onError: (error) => {
           setText(body);
           setFiles(sentFiles);

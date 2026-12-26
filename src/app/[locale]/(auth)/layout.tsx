@@ -45,22 +45,6 @@ export async function generateMetadata({
       description,
       images: [SEO_IMAGE],
     },
-    icons: {
-      icon: [
-        {
-          url: "/favicon-for-public/web-app-manifest-192x192.png",
-          type: "image/png",
-          sizes: "192x192",
-        },
-        {
-          url: "/favicon-for-public/web-app-manifest-512x512.png",
-          type: "image/png",
-          sizes: "512x512",
-        },
-      ],
-      apple: [{ url: "/favicon-for-public/web-app-manifest-192x192.png" }],
-    },
-    manifest: "/favicon-for-app/manifest.json",
   };
 }
 

@@ -338,7 +338,7 @@
     "metaDescription": "What data HeyRoom collects, what it is for, who receives it, how long it is kept, which cookies we use and the rights you have.",
     "pageTitle": "How does HeyRoom use your data?",
     "intro": "This is the HeyRoom Privacy Policy. It explains what we keep when you look for a room, rent one or let one out, and what you can do about it.",
-    "updated": "Last updated: 26 December 2026",
+    "updated": "Last updated: 27 December 2026",
     "toc": "On this page",
     "summary": {
       "title": "In short",
@@ -425,7 +425,7 @@
         [
           "access_token, refresh_token",
           "Keep you signed in. Only set when you sign in.",
-          "1 hour and 7 days"
+          "1 hour and 30 days after you last used HeyRoom"
         ],
         ["csrf_token", "Stops other sites from faking your actions.", "1 hour"],
         ["NEXT_LOCALE", "Remembers Vietnamese or English.", "Until you close the browser"],

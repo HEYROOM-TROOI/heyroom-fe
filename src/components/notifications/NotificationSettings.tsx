@@ -13,6 +13,7 @@ import type { NotificationCategory } from "@/api/models";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { currentSubscriptionId } from "@/lib/onesignal";
+import { useInstallSheet, useInstallWay } from "@/lib/pwa/install";
 import { useAuthStore } from "@/lib/stores";
 import { toast } from "@/lib/utils/toast";
 import { cn } from "@/lib/utils";
@@ -22,6 +23,9 @@ import { useWebPush } from "./use-web-push";
 /** Push on this browser + push on/off per group (in-app always stays on; account & security is locked on). */
 export function NotificationSettings({ id }: { id?: string }) {
   const t = useTranslations("notifications.center");
+  const tPwa = useTranslations("pwa.iosPush");
+  const onIphoneBrowser = useInstallWay() === "ios";
+  const openInstall = useInstallSheet((state) => state.setOpen);
   const queryClient = useQueryClient();
   const userId = useAuthStore((state) => state.user?.id);
   const push = useWebPush();
@@ -79,9 +83,13 @@ export function NotificationSettings({ id }: { id?: string }) {
       <div className="border-brand-line mb-2 flex flex-wrap items-center gap-3 rounded-xl border bg-white px-4 py-3">
         <MonitorSmartphone className="text-brand-navy size-5 shrink-0" aria-hidden />
         <span className="min-w-0 flex-1 text-sm font-medium text-slate-800">
-          {deviceLabel}
+          {onIphoneBrowser ? tPwa("body") : deviceLabel}
         </span>
-        {!deviceOn && push.permission === "default" ? (
+        {onIphoneBrowser ? (
+          <Button size="sm" onClick={() => openInstall(true)}>
+            {tPwa("action")}
+          </Button>
+        ) : !deviceOn && push.permission === "default" ? (
           <Button size="sm" onClick={() => void push.enable()} disabled={push.busy}>
             {push.busy ? t("settings.enabling") : t("settings.enable")}
           </Button>

@@ -53,7 +53,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   // keep the language reachable on login/register (FE-I18N-01 §5.4).
   return (
     <div className="relative">
-      <div className="absolute top-4 right-4 z-50">
+      <div className="absolute top-[calc(1rem+env(safe-area-inset-top))] right-4 z-50">
         <LanguageSwitcher variant="light" />
       </div>
       {children}

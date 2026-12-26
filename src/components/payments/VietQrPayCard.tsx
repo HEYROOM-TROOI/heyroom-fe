@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useMutation } from "@tanstack/react-query";
-import { Check, Copy, Download, ImagePlus, Loader2, ScanLine, Send } from "lucide-react";
+import { Check, Copy, ImagePlus, Loader2, ScanLine, Send } from "lucide-react";
 import { uploadMultipleFiles } from "@/api/endpoints/files";
+import { QrFrame } from "./QrFrame";
 import { Button } from "@/components/ui/button";
 import { FormattedNumberInput } from "@/components/ui/formatted-number-input";
 import { bankName } from "@/lib/banks";
@@ -105,31 +106,23 @@ export function VietQrPayCard({
   const qr = vietQrUrl(transfer, qrAmount);
 
   return (
-    <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:grid-cols-[minmax(240px,320px)_1fr]">
-      <div className="flex flex-col items-center gap-3 bg-gradient-to-b from-[#f2f6fc] to-white p-5">
+    <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:grid-cols-[minmax(300px,392px)_1fr]">
+      <div className="flex flex-col items-center gap-3 bg-gradient-to-b from-[#f2f6fc] to-white p-3 sm:p-5">
         <p className="inline-flex items-center gap-1.5 text-xs font-bold tracking-[.14em] text-[#123b70] uppercase">
           <ScanLine className="size-4" aria-hidden /> {t("scanTitle")}
         </p>
-        <div
-          data-rumi="pay-qr"
-          className="rounded-2xl bg-white p-3 shadow-[0_10px_30px_-12px_rgba(18,59,112,0.35)] ring-1 ring-slate-100"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element -- remote VietQR image, sized by the API */}
-          <img
+        <div data-rumi="pay-qr" className="w-full">
+          <QrFrame
             src={qr}
             alt={t("qrAlt", { amount: fmt.vnd(qrAmount) })}
-            className="size-56 object-contain"
+            fileName={`VietQR-${transfer.reference}`}
+            headline={fmt.vnd(qrAmount)}
+            lines={[
+              transfer.bank_account_name,
+              `${bankName(transfer.bank_bin)} · ${transfer.bank_account_number}`,
+            ]}
           />
         </div>
-        <a
-          href={qr}
-          download={`VietQR-${transfer.reference}.png`}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#123b70] hover:text-[#b85e15]"
-        >
-          <Download className="size-4" aria-hidden /> {t("downloadQr")}
-        </a>
         <p className="text-center text-xs leading-5 text-slate-500">{t("scanHint")}</p>
       </div>
 

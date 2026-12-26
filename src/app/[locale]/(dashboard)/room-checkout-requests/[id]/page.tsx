@@ -3,7 +3,8 @@
 import { use, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Camera, Check, DoorOpen, Download, Plus, Trash2, X } from "lucide-react";
+import { ArrowLeft, Camera, Check, DoorOpen, Plus, Trash2, X } from "lucide-react";
+import { QrFrame } from "@/components/payments/QrFrame";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FormattedNumberInput } from "@/components/ui/formatted-number-input";
@@ -868,24 +869,18 @@ function RefundPanel({ row }: { row: CheckoutDetail }) {
       {row.viewer === "owner" &&
         row.status === "REFUND_DUE" &&
         (transfer && qr ? (
-          <div className="grid gap-5 md:grid-cols-[240px_1fr]">
-            <div className="flex flex-col items-center rounded-2xl bg-slate-50 p-4">
-              {/* eslint-disable-next-line @next/next/no-img-element -- remote VietQR image */}
-              <img
-                src={qr}
-                alt={t("refund.qrAlt")}
-                className="size-52 rounded-xl bg-white object-contain p-2"
-              />
-              <a
-                href={qr}
-                target="_blank"
-                rel="noreferrer"
-                download
-                className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-[#123b70]"
-              >
-                <Download className="size-4" /> {t("refund.downloadQr")}
-              </a>
-            </div>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-[minmax(290px,352px)_1fr]">
+            <QrFrame
+              src={qr}
+              alt={t("refund.qrAlt")}
+              fileName={`VietQR-${transfer.content}`}
+              headline={fmt.vnd(transfer.amount)}
+              lines={[
+                transfer.account_name,
+                `${bankName(transfer.bank_bin)} · ${transfer.account_number}`,
+              ]}
+              className="self-start"
+            />
             <div className="space-y-3 text-sm">
               <p>
                 <span className="text-slate-500">{t("refund.bank")}: </span>

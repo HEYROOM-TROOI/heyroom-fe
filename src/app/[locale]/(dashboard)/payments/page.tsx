@@ -231,7 +231,10 @@ export default function PaymentLedgerPage() {
         <UnmatchedTransactions />
       ) : (
         <>
-          <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div
+            data-filters=""
+            className="flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+          >
             <label className="relative min-w-60 flex-1">
               <span className="sr-only">{t("filters.search")}</span>
               <Search

@@ -107,7 +107,12 @@ export function ListingGallery({
       <div className={cn("grid gap-2", tiles.length > 1 && "md:grid-cols-[1.6fr_1fr]")}>
         {tile(tiles[0], 0)}
         {tiles.length > 1 && (
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:auto-rows-fr md:grid-cols-1">
+          <div
+            className={cn(
+              "grid gap-2 sm:grid-cols-3 md:auto-rows-fr md:grid-cols-1",
+              tiles.length === 4 ? "grid-cols-3" : "grid-cols-2",
+            )}
+          >
             {tiles.slice(1).map((item, index) => tile(item, index + 1))}
           </div>
         )}
@@ -201,11 +206,13 @@ function Lightbox({
           </div>
           <p
             aria-live="polite"
-            className="absolute top-5 left-5 text-sm font-medium text-white tabular-nums"
+            className="absolute top-[calc(1.25rem+env(safe-area-inset-top))] left-5 text-sm font-medium text-white tabular-nums"
           >
             {index + 1} / {media.length}
           </p>
-          <DialogPrimitive.Close className={cn(CONTROL, "top-3 right-3")}>
+          <DialogPrimitive.Close
+            className={cn(CONTROL, "top-[calc(0.75rem+env(safe-area-inset-top))] right-3")}
+          >
             <X className="size-5" aria-hidden />
             <span className="sr-only">{t("closeMedia")}</span>
           </DialogPrimitive.Close>

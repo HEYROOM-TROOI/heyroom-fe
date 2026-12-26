@@ -185,7 +185,7 @@ function BillsPageInner({
         </div>
       )}
 
-      <div className="flex flex-wrap gap-3 rounded-xl border bg-white p-4">
+      <div data-filters="" className="flex flex-wrap gap-3 rounded-xl border bg-white p-4">
         {canManage && (
           <Select
             options={[

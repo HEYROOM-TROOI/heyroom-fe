@@ -539,6 +539,7 @@
   "rentals": {
     "progress": "Đã hoàn thành {done}/{total} bước",
     "stepperAria": "Các bước thuê phòng",
+    "nextStep": "Tiếp theo: {step}",
     "steps": {
       "REQUEST": {
         "label": "Yêu cầu",

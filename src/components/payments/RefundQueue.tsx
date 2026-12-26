@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Copy, MessageCircle, Undo2 } from "lucide-react";
+import { QrFrame } from "@/components/payments/QrFrame";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -223,13 +224,18 @@ function TransferDialog({ row, onClose }: { row: PlatformRefundAdmin; onClose: (
           </DialogDescription>
         </DialogHeader>
         <div className="mt-4 space-y-4">
-          <div className={cn("grid gap-5", transfer && "sm:grid-cols-[220px_1fr]")}>
+          <div className={cn("grid gap-5", transfer && "sm:grid-cols-[300px_1fr]")}>
             {transfer && (
-              // eslint-disable-next-line @next/next/no-img-element -- remote VietQR image
-              <img
+              <QrFrame
                 src={`https://img.vietqr.io/image/${encodeURIComponent(transfer.bank_bin)}-${encodeURIComponent(transfer.account_number)}-compact2.png?${new URLSearchParams({ amount: String(transfer.amount), addInfo: transfer.content, accountName: transfer.account_name })}`}
                 alt={t("qrAlt")}
-                className="size-[220px] rounded-xl border bg-white object-contain p-2"
+                fileName={`VietQR-${transfer.content}`}
+                headline={fmt.vnd(transfer.amount)}
+                lines={[
+                  transfer.account_name,
+                  `${bankName(transfer.bank_bin)} · ${transfer.account_number}`,
+                ]}
+                className="self-start"
               />
             )}
             <dl className="space-y-2.5 text-sm">

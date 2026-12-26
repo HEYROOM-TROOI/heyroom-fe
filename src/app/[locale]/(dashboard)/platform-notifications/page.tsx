@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { CardTable } from "@/components/ui/card-table";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/utils/toast";
@@ -210,7 +211,7 @@ export default function PlatformNotificationsPage() {
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
             <div>
               <label className="mb-1.5 block text-sm font-medium" htmlFor="platform-title">
-                {t("create.titleLabel")} *
+                {t("create.titleLabel")}
               </label>
               <Input
                 id="platform-title"
@@ -221,7 +222,7 @@ export default function PlatformNotificationsPage() {
             </div>
             <div>
               <label className="mb-1.5 block text-sm font-medium" htmlFor="platform-body">
-                {t("create.bodyLabel")} *
+                {t("create.bodyLabel")}
               </label>
               <Textarea
                 id="platform-body"
@@ -461,7 +462,7 @@ export default function PlatformNotificationsPage() {
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <CardTable className="w-full text-sm">
                 <thead>
                   <tr className="border-b text-left" style={{ borderColor: "var(--border)" }}>
                     <th className="py-2 pr-3 font-medium">{t("history.table.title")}</th>
@@ -505,7 +506,7 @@ export default function PlatformNotificationsPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </CardTable>
             </div>
           )}
         </CardContent>

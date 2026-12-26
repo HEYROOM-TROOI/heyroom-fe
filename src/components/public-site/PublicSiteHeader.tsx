@@ -258,12 +258,12 @@ export function PublicSiteHeader({ overlay = false }: { overlay?: boolean }) {
       className={
         overlay
           ? cn(
-              "fixed inset-x-0 top-0 z-40 transition-[background-color,box-shadow,border-color] duration-300 motion-reduce:transition-none",
+              "fixed inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] transition-[background-color,box-shadow,border-color] duration-300 motion-reduce:transition-none",
               solid
                 ? "border-b border-slate-100 bg-white shadow-[0_2px_20px_0_rgba(0,0,0,0.1)]"
                 : "border-b border-transparent bg-transparent",
             )
-          : "relative z-30 border-b border-slate-100 bg-white/95 backdrop-blur-sm"
+          : "relative z-30 border-b border-slate-100 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur-sm"
       }
     >
       <div className="mx-auto flex max-w-[1300px] items-center justify-between gap-4 px-5 py-1.5 sm:px-8 lg:pr-8 lg:pl-0 xl:gap-6">

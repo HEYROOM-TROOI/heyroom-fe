@@ -102,7 +102,7 @@ function EmptyState({
       initial={{ opacity: 0, y: 8, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className="flex flex-col items-center justify-center gap-4 py-20"
+      className="flex flex-col items-center justify-center gap-4 px-4 py-20"
     >
       <motion.div
         animate={{ y: [0, -5, 0] }}
@@ -259,7 +259,7 @@ export function DataTablePage({
         initial={{ opacity: 0, y: -6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-5 shadow-sm md:p-6"
+        className="relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5 md:p-6"
       >
         <div
           className="pointer-events-none absolute inset-0"
@@ -302,7 +302,9 @@ export function DataTablePage({
             )}
           </div>
 
-          {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+          {actions && (
+            <div className="flex shrink-0 items-center gap-2 max-sm:flex-wrap">{actions}</div>
+          )}
         </div>
       </motion.div>
 
@@ -354,6 +356,7 @@ export function DataTablePage({
           initial={{ opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25, delay: 0.07 }}
+          data-filters=""
           className="rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-xs"
         >
           {filters}

@@ -194,7 +194,7 @@ export default function SubscriptionPage() {
             <h2 className="text-lg font-semibold">{t("choose")}</h2>
             <p className="text-sm text-slate-600">{t("chooseHint")}</p>
           </div>
-          <div className="flex gap-2" role="radiogroup">
+          <div className="flex gap-2 max-sm:flex-wrap" role="radiogroup">
             {[1, 6, 12].map((count) => (
               <button
                 key={count}
@@ -203,7 +203,7 @@ export default function SubscriptionPage() {
                 aria-checked={period === count}
                 onClick={() => setPeriod(count)}
                 className={cn(
-                  "rounded-full border px-4 py-1.5 text-sm font-medium",
+                  "rounded-full border px-4 py-1.5 text-sm font-medium max-sm:whitespace-nowrap",
                   period === count
                     ? "border-[#123b70] bg-[#123b70] text-white"
                     : "border-slate-200 text-slate-700 hover:border-[#123b70]/40",
@@ -381,8 +381,8 @@ export default function SubscriptionPage() {
       </section>
 
       <Dialog open={live !== null} onOpenChange={(open) => !open && setPayment(null)}>
-        <DialogContent className="max-w-3xl">
-          <DialogHeader>
+        <DialogContent className="max-w-3xl sm:max-h-[94dvh] sm:overflow-y-auto">
+          <DialogHeader className="mb-4">
             <DialogTitle>{t("payTitle")}</DialogTitle>
             <DialogDescription>{t("payBody")}</DialogDescription>
           </DialogHeader>

@@ -35,7 +35,7 @@ export default function ForgotPasswordPage() {
   const [step, setStep] = useState<"email" | "reset" | "done">("email");
 
   return (
-    <main className="flex min-h-screen justify-center bg-[#f7f4ed] px-5 py-12 sm:px-8">
+    <main className="flex min-h-screen justify-center bg-[#f7f4ed] px-5 pt-[calc(3rem+env(safe-area-inset-top))] pb-12 sm:px-8">
       <div className="w-full max-w-md">
         <Link
           href="/login"

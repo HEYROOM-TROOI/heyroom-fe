@@ -415,6 +415,13 @@
       }
     }
   },
+  "qr": {
+    "enlarge": "Enlarge the QR code",
+    "enlargeShort": "Enlarge",
+    "save": "Save QR image",
+    "saveError": "The QR image could not be saved. Please try again.",
+    "close": "Close"
+  },
   "pay": {
     "copy": "Copy {label}",
     "copied": "Copied",

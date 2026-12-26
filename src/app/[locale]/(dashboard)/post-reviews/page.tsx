@@ -256,7 +256,7 @@ export default function PostReviewsPage() {
           </h1>
           <p className="mt-1 text-sm text-gray-600">{t("list.description")}</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 max-sm:flex-wrap">
           <Select
             value={category}
             onChange={(event) => setCategory(event.target.value as CategoryFilter)}
@@ -286,7 +286,7 @@ export default function PostReviewsPage() {
           {rows.map((row) => (
             <Card key={row.id}>
               <CardContent className="flex flex-wrap items-center justify-between gap-4 py-4">
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 max-sm:basis-full">
                   <p className="truncate font-medium text-gray-900">{row.title}</p>
                   <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
                     <span>{row.authorName ?? row.authorEmail}</span>
@@ -297,7 +297,7 @@ export default function PostReviewsPage() {
                     {row.submitted_at && <span>{dateTime(row.submitted_at)}</span>}
                   </p>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 max-sm:flex-wrap">
                   <Badge variant={row.isRevision ? "warning" : "secondary"}>
                     {row.isRevision ? t("table.kind_revision") : t("table.kind_new")}
                   </Badge>

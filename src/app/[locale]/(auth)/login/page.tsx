@@ -10,6 +10,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useLoginWeb } from "@/api/endpoints/authentication";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { noteGoodMoment } from "@/lib/pwa/install";
 import { useAuthStore } from "@/lib/stores";
 import { createLoginSchema, type LoginFormValues } from "@/lib/validations";
 import { mapPublicUser } from "@/lib/auth/user-mapper";
@@ -58,6 +59,7 @@ export default function LoginPage() {
       } catch {
         // The successful login session remains usable if profile enrichment is temporarily unavailable.
       }
+      noteGoodMoment();
       const returnTo = safeReturnTo(
         new URLSearchParams(window.location.search).get("returnTo"),
       );

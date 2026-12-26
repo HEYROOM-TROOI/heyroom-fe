@@ -104,7 +104,7 @@ export function FloatingAssistant({
         <DialogPrimitive.Content
           aria-label={t("fab.panelAria")}
           aria-describedby={undefined}
-          className="fixed inset-x-0 bottom-0 z-50 flex max-h-[80dvh] min-h-0 flex-col overflow-hidden rounded-t-3xl bg-[#fffefa] shadow-[0_30px_60px_-24px_rgba(15,23,42,0.45),0_0_0_1px_rgba(15,23,42,0.06)] focus:outline-none sm:inset-x-auto sm:right-6 sm:bottom-6 sm:h-[min(41rem,82dvh)] sm:w-[25rem] sm:rounded-3xl"
+          className="fixed inset-x-0 bottom-0 z-50 flex max-h-[80dvh] min-h-0 flex-col overflow-hidden rounded-t-3xl bg-[#fffefa] pb-[env(safe-area-inset-bottom)] shadow-[0_30px_60px_-24px_rgba(15,23,42,0.45),0_0_0_1px_rgba(15,23,42,0.06)] focus:outline-none sm:inset-x-auto sm:right-6 sm:bottom-6 sm:h-[min(41rem,82dvh)] sm:w-[25rem] sm:rounded-3xl sm:pb-0"
         >
           <div className="shrink-0 bg-gradient-to-br from-[#123b70] to-[#1d528f] px-3.5 pt-3 pb-3 text-white">
             <div className="flex items-center gap-2.5">

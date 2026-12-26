@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Heart, Loader2 } from "lucide-react";
 import { useAuthStore } from "@/lib/stores";
 import { useAddFavorite, useRemoveFavorite } from "@/lib/api/favorites";
+import { noteGoodMoment } from "@/lib/pwa/install";
 import { toast } from "@/lib/utils/toast";
 import { usePathname, useRouter } from "@/i18n/navigation";
 
@@ -57,6 +58,7 @@ export function FavoriteHeartButton({
     mutation.mutate(listingId, {
       onSuccess: () => {
         setPendingSaved(null);
+        if (next) noteGoodMoment();
         toast.success(
           next
             ? listingTitle

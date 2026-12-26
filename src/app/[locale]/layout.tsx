@@ -7,6 +7,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing, isAppLocale, type AppLocale } from "@/i18n/routing";
 import { RumiGuide } from "@/components/guide/RumiGuide";
 import { CookieNotice } from "@/components/public-site/CookieNotice";
+import { PwaSetup } from "@/components/pwa/PwaSetup";
 import { ToastLocaleSync } from "@/components/i18n/toast-locale-sync";
 import siteUrl from "@/lib/configs/site-url";
 import baseConfig from "@/lib/configs/base";
@@ -14,6 +15,7 @@ import "@/lib/styles/globals.css";
 import { Providers } from "@/providers";
 import { getPublicSiteSettings } from "@/lib/site-settings/server";
 import { SiteSettingsProvider } from "@/lib/site-settings/context";
+import { CAPTURE_INSTALL_DIALOG } from "@/lib/pwa/capture-script";
 import { pickLocalized } from "@/lib/site-settings/render-template";
 
 const SITE_URL = siteUrl;
@@ -116,9 +118,10 @@ export async function generateMetadata({
         { url: "/favicon-for-app/icon1.png", type: "image/png" },
         { url: "/favicon-for-app/icon0.svg", type: "image/svg+xml" },
       ],
-      apple: [{ url: "/favicon-for-app/apple-icon.png" }],
+      apple: [{ url: "/pwa/apple-touch-icon.png", sizes: "180x180" }],
     },
-    manifest: "/favicon-for-app/manifest.json",
+    manifest: `/${locale}/manifest.webmanifest`,
+    appleWebApp: { capable: true, title: "HeyRoom", statusBarStyle: "default" },
     robots: noindex
       ? {
           index: false,
@@ -142,12 +145,12 @@ export async function generateMetadata({
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
-  ],
+  // HeyRoom has no dark theme, so a phone in dark mode keeps the white bar above the white header.
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
+  // Without it env(safe-area-inset-*) is 0 and bottom bars sit under the iPhone home indicator.
+  viewportFit: "cover",
 };
 
 export default async function LocaleLayout({
@@ -165,12 +168,14 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body className="font-sans antialiased">
+        <script dangerouslySetInnerHTML={{ __html: CAPTURE_INSTALL_DIALOG }} />
         <NextIntlClientProvider>
           <ToastLocaleSync />
           <Providers>
             <SiteSettingsProvider value={settings}>{children}</SiteSettingsProvider>
             <RumiGuide />
             <CookieNotice />
+            <PwaSetup />
           </Providers>
         </NextIntlClientProvider>
       </body>

@@ -91,6 +91,10 @@ const catalogs = {
     vi: () => import("./messages/content-vi.json"),
     en: () => import("./messages/content-en.json"),
   },
+  pwa: {
+    vi: () => import("./messages/pwa-vi.json"),
+    en: () => import("./messages/pwa-en.json"),
+  },
   errors: {
     vi: () => import("./messages/errors-vi.json"),
     en: () => import("./messages/errors-en.json"),

@@ -511,7 +511,7 @@
     "backToAccount": "Account",
     "eyebrow": "HEYROOM PARTNER",
     "title": "Become a landlord",
-    "intro": "Five steps: legal profile → plan → sign the HeyRoom service agreement → pay → HeyRoom review. Progress is saved; come back any time.",
+    "intro": "Enter your legal details, choose a plan, sign the service agreement and wait for HeyRoom to approve. You pay the plan fee only after approval; the free plan has none. Progress is saved; come back any time.",
     "steps": {
       "LEGAL": "Legal profile",
       "PLAN": "Plan",
@@ -562,14 +562,13 @@
       "signNow": "Sign agreement",
       "confirm": "Finish signing",
       "signed": "Signed at {time}",
-      "signedToast": "You signed the service agreement.",
+      "signedToast": "Agreement signed. Your application is on its way to HeyRoom.",
       "signError": "Could not sign the agreement",
       "openPrint": "View / print"
     },
     "pay": {
       "title": "Pay the plan fee",
-      "subtitle": "Transfer to HeyRoom's account. Keep the transfer note unchanged so it is confirmed automatically within about a minute.",
-      "freeBody": "The free plan needs no payment.",
+      "subtitle": "HeyRoom approved your application and countersigned. Transfer the fee to open all the rooms of your plan; keep the transfer note unchanged so it is confirmed automatically within about a minute.",
       "bank": "Bank",
       "account": "Account number",
       "holder": "Account holder",
@@ -582,26 +581,31 @@
       "check": "I have transferred",
       "checking": "Checking…",
       "waiting": "Waiting for the transfer. This page updates when HeyRoom receives it.",
-      "expires": "This payment code expires at {time}. If it expires, choose the plan again for a new code.",
+      "expires": "This payment code expires at {time}.",
       "paid": "Received {amount} at {time}",
       "receipt": "Receipt {number}",
       "notFoundYet": "No transfer found yet. Banks can take a few minutes; the page keeps checking.",
-      "receiptNote": "This is a HeyRoom payment receipt, not a VAT invoice."
+      "receiptNote": "This is a HeyRoom payment receipt, not a VAT invoice.",
+      "expiredBody": "The payment code has expired. You are still a landlord on the free limits; to open a bigger plan, choose it again for a new code.",
+      "openTitle": "Your {plan} plan is open",
+      "laterBody": "You can pay later: the dashboard already works within the free limits.",
+      "choosePlan": "Choose a plan again"
     },
     "review": {
       "title": "HeyRoom review",
-      "waitingBody": "Submitted at {time}. HeyRoom checks your legal details, countersigns and opens landlord access — usually within one business day. You will get a notification and an email.",
+      "waitingBody": "Submitted at {time}. HeyRoom checks your legal details and countersigns, usually within one business day. There is nothing to pay yet; you will get a notification and an email with the result.",
       "approvedTitle": "Welcome to HeyRoom as a landlord",
       "approvedBody": "The service agreement is in effect since {time}.",
       "rejectedTitle": "Application not approved",
-      "rejectedNote": "Reason: {note}",
-      "refundNote": "HeyRoom will refund the fee to the account you paid from.",
-      "reapply": "Apply again",
-      "upcoming": "Finish the previous steps to submit."
+      "upcoming": "Finish the previous steps to submit.",
+      "changesTitle": "HeyRoom needs a change",
+      "changesHow": "Fix what the note says, press Continue and sign the agreement again. Signing sends the application straight back.",
+      "rejectedHow": "To try again, choose a plan below and send a new application.",
+      "editLegal": "Edit legal details"
     },
     "withdraw": "Cancel application",
     "withdrawConfirmTitle": "Cancel the landlord application?",
-    "withdrawConfirmBody": "The agreement that is not in effect yet will be cancelled. You can apply again later."
+    "withdrawConfirmBody": "The agreement that is not in effect yet will be cancelled. If you already paid, HeyRoom returns the full amount. You can apply again later."
   },
   "tenantInvitation": {
     "validationError": "Enter your full name and confirm consent to continue.",
@@ -1038,7 +1042,7 @@
       },
       "payment": {
         "q": "How do I pay for a plan?",
-        "a": "Transfer with the VietQR code shown during sign-up or on the plan page. HeyRoom confirms automatically when the money arrives, usually within minutes, and sends a receipt."
+        "a": "HeyRoom approves your application first, you pay afterwards. Once approved, transfer with the VietQR code shown on the sign-up page or on the plan page. HeyRoom confirms automatically when the money arrives, usually within minutes, and sends a receipt."
       },
       "expire": {
         "q": "What happens when a plan ends?",
@@ -1062,7 +1066,7 @@
       },
       "refund": {
         "q": "What is the refund policy?",
-        "a": "If your landlord application is not approved after you paid, HeyRoom refunds the full amount to the account you paid from."
+        "a": "You pay only after your application is approved, so a declined application costs nothing. If you transfer too much, twice, too little, or after the code has expired, HeyRoom returns that amount in full within 7 days of you giving us a bank account. The fee for a period that has started is not refunded unless HeyRoom breaches the agreement."
       }
     },
     "ctaTitle": "Ready to run your rooms online?",

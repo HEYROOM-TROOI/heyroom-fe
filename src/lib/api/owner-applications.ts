@@ -1,9 +1,9 @@
 import { mainInstance } from "@/api/mutator/custom-instance";
 
-/** DRAFT (plan chosen, agreement unsigned) → AWAITING_PAYMENT → PENDING (review) → APPROVED / REJECTED; WITHDRAWN. */
+/** DRAFT (plan chosen, agreement unsigned) → PENDING (review) ⇄ NEEDS_CHANGES → APPROVED / REJECTED; WITHDRAWN. */
 export type OwnerApplicationStatus =
   | "DRAFT"
-  | "AWAITING_PAYMENT"
+  | "NEEDS_CHANGES"
   | "PENDING"
   | "APPROVED"
   | "REJECTED"
@@ -27,6 +27,7 @@ export interface OwnerApplication {
   period_months?: number | null;
   amount?: string | number | null;
   submitted_at?: string | null;
+  changes_requested_at?: string | null;
 }
 
 export interface OwnerApplicationAdminRow extends OwnerApplication {
@@ -262,7 +263,7 @@ export function listOwnerApplications(params?: {
 export function reviewOwnerApplication(
   id: string,
   data: {
-    decision: "APPROVED" | "REJECTED";
+    decision: "APPROVED" | "CHANGES_REQUESTED" | "REJECTED";
     review_note?: string | null;
     document_sha256?: string;
     signature_image?: string | null;
@@ -400,14 +401,6 @@ export function getPlatformPayments(params: {
     url: "/api/v1/platform-payments",
     method: "GET",
     params,
-  });
-}
-
-export function refundPlatformPayment(id: string, note: string) {
-  return mainInstance<OwnerApplicationEnvelope<PlatformPayment>>({
-    url: `/api/v1/platform-payments/${id}/refund`,
-    method: "POST",
-    data: { note },
   });
 }
 

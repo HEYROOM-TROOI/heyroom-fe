@@ -509,7 +509,7 @@
     "backToAccount": "Tài khoản",
     "eyebrow": "HEYROOM PARTNER",
     "title": "Đăng ký làm chủ trọ",
-    "intro": "Năm bước: Thông tin pháp lý → chọn gói → ký hợp đồng dịch vụ với HeyRoom → thanh toán → HeyRoom duyệt. Tiến độ được lưu, bạn có thể quay lại làm tiếp bất cứ lúc nào.",
+    "intro": "Khai thông tin pháp lý, chọn gói, ký hợp đồng dịch vụ rồi chờ HeyRoom duyệt. Được duyệt rồi bạn mới trả phí gói; gói Miễn phí thì không cần. Tiến độ được lưu, bạn có thể quay lại làm tiếp bất cứ lúc nào.",
     "steps": {
       "LEGAL": "Thông tin pháp lý",
       "PLAN": "Chọn gói",
@@ -560,14 +560,13 @@
       "signNow": "Ký hợp đồng",
       "confirm": "Hoàn tất ký",
       "signed": "Đã ký lúc {time}",
-      "signedToast": "Bạn đã ký hợp đồng dịch vụ.",
+      "signedToast": "Bạn đã ký hợp đồng. Hồ sơ đã gửi tới HeyRoom.",
       "signError": "Không ký được hợp đồng",
       "openPrint": "Xem / in hợp đồng"
     },
     "pay": {
       "title": "Thanh toán phí gói",
-      "subtitle": "Chuyển khoản vào tài khoản của HeyRoom. Giữ nguyên nội dung chuyển khoản để hệ thống tự xác nhận trong khoảng 1 phút.",
-      "freeBody": "Gói Miễn phí không cần thanh toán.",
+      "subtitle": "HeyRoom đã duyệt hồ sơ và ký hợp đồng. Chuyển khoản để mở đủ số phòng của gói; giữ nguyên nội dung chuyển khoản để hệ thống tự xác nhận trong khoảng 1 phút.",
       "bank": "Ngân hàng",
       "account": "Số tài khoản",
       "holder": "Chủ tài khoản",
@@ -580,26 +579,31 @@
       "check": "Tôi đã chuyển khoản",
       "checking": "Đang kiểm tra…",
       "waiting": "Đang chờ tiền về. Trang tự cập nhật khi HeyRoom nhận được khoản chuyển.",
-      "expires": "Mã thanh toán hết hạn lúc {time}. Nếu hết hạn, chọn lại gói để nhận mã mới.",
+      "expires": "Mã thanh toán hết hạn lúc {time}.",
       "paid": "Đã nhận {amount} lúc {time}",
       "receipt": "Biên nhận {number}",
       "notFoundYet": "Chưa thấy khoản chuyển. Ngân hàng có thể chậm vài phút; trang vẫn tự kiểm tra.",
-      "receiptNote": "Đây là biên nhận thanh toán của HeyRoom, không phải hóa đơn giá trị gia tăng."
+      "receiptNote": "Đây là biên nhận thanh toán của HeyRoom, không phải hóa đơn giá trị gia tăng.",
+      "expiredBody": "Mã thanh toán đã hết hạn. Bạn vẫn là chủ trọ và đang dùng hạn mức của gói Miễn phí; muốn mở gói lớn hơn thì chọn lại gói để nhận mã mới.",
+      "openTitle": "Gói {plan} đã mở",
+      "laterBody": "Chưa muốn trả ngay thì để sau cũng được: bạn vẫn vào dashboard và dùng hạn mức của gói Miễn phí.",
+      "choosePlan": "Chọn lại gói"
     },
     "review": {
       "title": "HeyRoom duyệt hồ sơ",
-      "waitingBody": "Hồ sơ đã gửi lúc {time}. HeyRoom kiểm tra thông tin pháp lý, ký hợp đồng và mở quyền chủ trọ — thường trong 1 ngày làm việc. Bạn sẽ nhận thông báo và email.",
+      "waitingBody": "Hồ sơ đã gửi lúc {time}. HeyRoom kiểm tra thông tin pháp lý rồi ký hợp đồng, thường trong 1 ngày làm việc. Bạn chưa phải trả tiền lúc này; có kết quả HeyRoom sẽ gửi thông báo và email.",
       "approvedTitle": "Chào mừng bạn trở thành chủ trọ HeyRoom",
       "approvedBody": "Hợp đồng dịch vụ đã có hiệu lực từ {time}.",
       "rejectedTitle": "Hồ sơ chưa được duyệt",
-      "rejectedNote": "Lý do: {note}",
-      "refundNote": "Phí đã thanh toán sẽ được HeyRoom hoàn lại vào tài khoản bạn đã chuyển.",
-      "reapply": "Đăng ký lại",
-      "upcoming": "Hoàn tất các bước trước để gửi hồ sơ."
+      "upcoming": "Hoàn tất các bước trước để gửi hồ sơ.",
+      "changesTitle": "HeyRoom cần bạn bổ sung",
+      "changesHow": "Sửa theo ghi chú trên, bấm Tiếp tục rồi ký lại hợp đồng. Ký xong là hồ sơ được gửi lại ngay.",
+      "rejectedHow": "Muốn thử lại, bạn chọn gói bên dưới để gửi hồ sơ mới.",
+      "editLegal": "Sửa Thông tin pháp lý"
     },
     "withdraw": "Huỷ đăng ký",
     "withdrawConfirmTitle": "Huỷ hồ sơ đăng ký chủ trọ?",
-    "withdrawConfirmBody": "Hợp đồng chưa có hiệu lực sẽ bị huỷ. Bạn có thể đăng ký lại sau."
+    "withdrawConfirmBody": "Hợp đồng chưa có hiệu lực sẽ bị huỷ. Nếu bạn đã trả phí, HeyRoom hoàn lại đủ. Bạn có thể đăng ký lại sau."
   },
   "tenantInvitation": {
     "validationError": "Nhập họ tên và xác nhận đồng ý để tiếp tục.",
@@ -1036,7 +1040,7 @@
       },
       "payment": {
         "q": "Tôi thanh toán phí gói bằng cách nào?",
-        "a": "Bạn chuyển khoản bằng mã VietQR hiện trên màn hình đăng ký hoặc trang Gói dịch vụ. HeyRoom tự xác nhận khi tiền về, thường chỉ sau vài phút, và gửi biên nhận cho bạn."
+        "a": "HeyRoom duyệt hồ sơ trước, bạn trả phí sau. Khi đã được duyệt, bạn chuyển khoản bằng mã VietQR hiện trên màn hình đăng ký hoặc trang Gói dịch vụ. HeyRoom tự xác nhận khi tiền về, thường chỉ sau vài phút, và gửi biên nhận cho bạn."
       },
       "expire": {
         "q": "Hết hạn gói thì sao?",
@@ -1060,7 +1064,7 @@
       },
       "refund": {
         "q": "Chính sách hoàn tiền thế nào?",
-        "a": "Nếu hồ sơ đăng ký chủ trọ không được duyệt sau khi bạn đã trả phí, HeyRoom hoàn lại toàn bộ số tiền vào tài khoản bạn đã chuyển."
+        "a": "Bạn chỉ trả phí sau khi hồ sơ được duyệt, nên hồ sơ không được duyệt thì không mất tiền. Nếu bạn chuyển thừa, chuyển trùng, chuyển thiếu hoặc chuyển khi mã đã hết hạn, HeyRoom hoàn lại đủ khoản đó trong 7 ngày kể từ khi bạn khai tài khoản nhận tiền. Phí của kỳ đã bắt đầu dùng thì không hoàn, trừ khi HeyRoom vi phạm hợp đồng."
       }
     },
     "ctaTitle": "Sẵn sàng số hoá nhà trọ của bạn?",

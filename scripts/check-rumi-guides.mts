@@ -132,7 +132,7 @@ test("registering as a landlord: five numbered steps, from wherever the person h
   const page = "/owner-application";
   assert.deepEqual(
     numberedSteps(steps).map((step) => step.anchor),
-    ["apply-legal", "apply-plan", "apply-sign", "apply-pay", "apply-review"],
+    ["apply-legal", "apply-plan", "apply-sign", "apply-review", "apply-pay"],
   );
   const step = (anchor: string) => steps.findIndex((item) => item.anchor === anchor);
   assert.equal(findStep(steps, 0, "/account/legal", at("legal-scan")), step("legal-scan"));
@@ -141,7 +141,7 @@ test("registering as a landlord: five numbered steps, from wherever the person h
     findStep(steps, step("apply-save"), page, at("apply-sign")),
     step("apply-sign"),
   );
-  // The free plan has nothing to pay.
+  // Signing leads to HeyRoom's review; the fee comes after it.
   assert.equal(
     findStep(steps, step("apply-sign"), page, at("apply-review")),
     step("apply-review"),

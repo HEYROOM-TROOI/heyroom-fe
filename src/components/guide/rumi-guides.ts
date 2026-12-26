@@ -148,9 +148,9 @@ const GUIDES: Record<GuideId, GuideStep[]> = {
     { anchor: "apply-phone", page: "apply", optional: true, part: true },
     { anchor: "apply-save", page: "apply", optional: true, part: true },
     { anchor: "apply-sign", page: "apply", optional: true },
-    // Missing with the free plan.
-    { anchor: "apply-pay", page: "apply", optional: true },
     { anchor: "apply-review", page: "apply", optional: true },
+    // After approval; missing with the free plan.
+    { anchor: "apply-pay", page: "apply", optional: true },
   ],
   add_property: [
     { anchor: "property-model", page: "newProperty", onClick: "next" },

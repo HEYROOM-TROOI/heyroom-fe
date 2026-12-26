@@ -683,7 +683,8 @@
       "REFUNDED": "Refunded"
     },
     "payTitle": "Pay the plan fee",
-    "payBody": "Scan with your banking app. Keep the transfer note so HeyRoom confirms it automatically."
+    "payBody": "Scan with your banking app. Keep the transfer note so HeyRoom confirms it automatically.",
+    "pendingBanner": "{amount} for the {plan} plan is still to pay. Pay before {date} to open all its rooms."
   },
   "platform": {
     "title": "HeyRoom plans & revenue",
@@ -722,11 +723,6 @@
     "colCode": "Code / receipt",
     "months": "{count, plural, one {# month} other {# months}}",
     "empty": "No fees yet.",
-    "markRefunded": "Mark refunded",
-    "refundPlaceholder": "Transfer date, refund reference…",
-    "confirmRefund": "Confirm refund",
-    "refunded": "Refund recorded.",
-    "refundError": "Could not record the refund",
     "editTitle": "Edit plan {name}",
     "name": "Plan name",
     "features": "Benefits (one per line)",
@@ -751,7 +747,8 @@
     "featuredCheckbox": "Feature this plan on the pricing page (one plan only)",
     "planDeleted": "Plan deleted.",
     "deletePlan": "Delete plan",
-    "deleteConfirm": "Delete {name}? Only never-used plans can be deleted; hide used plans instead."
+    "deleteConfirm": "Delete {name}? Only never-used plans can be deleted; hide used plans instead.",
+    "openRefund": "View refund"
   },
   "platformFinance": {
     "title": "HeyRoom cash flow & SePay",
@@ -829,7 +826,8 @@
         "WRONG_ACCOUNT": "Wrong account",
         "DUPLICATE": "Duplicate",
         "OUTGOING": "Money out",
-        "MANUAL": "Manual"
+        "MANUAL": "Manual",
+        "REFUND": "Returned"
       },
       "match": "Match order",
       "matchTitle": "Match transfer to a fee order",
@@ -839,7 +837,14 @@
       "matchError": "Could not match",
       "pageInfo": "Page {page}/{pages} · {total} transfers",
       "prev": "Previous",
-      "next": "Next"
+      "next": "Next",
+      "refund": "Refund",
+      "refundTitle": "Refund {amount}",
+      "refundKnown": "The payer is {email}. HeyRoom will ask them for a bank account.",
+      "refundHint": "This transfer has no order code. Enter the email of the payer’s HeyRoom account and HeyRoom will ask them for a bank account.",
+      "refundEmail": "Payer’s email",
+      "refundDone": "Refund opened and the payee was told.",
+      "refundError": "Could not open the refund"
     }
   },
   "auto": {
@@ -934,5 +939,77 @@
     "send": "Send reading",
     "addStart": "Add start reading",
     "startPlaceholder": "Reading at move-in"
+  },
+  "refunds": {
+    "title": "HeyRoom is returning {amount} to you",
+    "reasons": {
+      "REJECTED": "Your landlord application was not approved, so the fee is returned in full.",
+      "WITHDRAWN": "You withdrew your application, so the fee is returned in full.",
+      "OVERPAID": "You transferred more than the plan fee. Your plan is open as usual.",
+      "LATE": "The money arrived after the payment code expired or was cancelled.",
+      "DUPLICATE": "This order had already been paid.",
+      "SHORT": "The transfer was less than the plan fee, so it did not count. Please transfer the full amount in one go with the QR code.",
+      "OTHER": "HeyRoom received a transfer that matches no order."
+    },
+    "accountPrompt": "Which account should HeyRoom send it to?",
+    "nameHint": "An account in the name of {name} is quickest. With another name HeyRoom checks with you first.",
+    "saveAccount": "Send account",
+    "changeAccount": "Change account",
+    "cancel": "Cancel",
+    "accountSaved": "Account sent.",
+    "confirmed": "Thank you, the refund is complete.",
+    "disputed": "HeyRoom will check the transfer.",
+    "error": "Could not save, please try again",
+    "willTransfer": "HeyRoom will transfer by {date}.",
+    "checking": "HeyRoom is checking the transfer and will let you know.",
+    "sent": "HeyRoom sent it at {time} to {account}. Transfer reference: {reference}.",
+    "autoClose": "Nothing to do if it arrived: this closes by itself on {date}.",
+    "received": "I received it",
+    "notReceived": "Not received",
+    "sendIssue": "Tell HeyRoom",
+    "issuePlaceholder": "For example: nothing arrived, the amount is wrong…",
+    "done": "HeyRoom returned {amount} on {date}.",
+    "queueTitle": "Money to return",
+    "queueSummary": "{ready} to transfer · {waiting} waiting for an account · {amount} in total",
+    "tabOpen": "In progress",
+    "tabDone": "Done",
+    "emptyOpen": "Nothing to return.",
+    "emptyDone": "Nothing returned yet.",
+    "adminReasons": {
+      "REJECTED": "Application rejected",
+      "WITHDRAWN": "Application withdrawn",
+      "OVERPAID": "Paid too much",
+      "LATE": "Paid after the code expired or was cancelled",
+      "DUPLICATE": "Paid twice",
+      "SHORT": "Paid too little",
+      "OTHER": "Transfer without a code"
+    },
+    "statuses": {
+      "AWAITING_ACCOUNT": "Waiting for account",
+      "READY": "To transfer",
+      "SENT": "Waiting for confirmation",
+      "DONE": "Returned"
+    },
+    "issue": "Payee says: {note}",
+    "due": "Due {date}",
+    "overdue": "Overdue since {date}",
+    "chat": "Message",
+    "transfer": "Transfer",
+    "view": "View",
+    "transferTitle": "Return {amount} to {name}",
+    "transferBody": "Scan with your banking app, then enter the transfer reference here.",
+    "qrAlt": "VietQR refund code",
+    "bank": "Bank",
+    "accountNumber": "Account number",
+    "accountName": "Account holder",
+    "content": "Transfer note",
+    "reference": "Transfer reference",
+    "referenceInput": "Bank transfer reference",
+    "proof": "Receipt photo (optional)",
+    "nameMismatch": "The account holder differs from the legal profile ({name}). I checked with the payee and this account is right.",
+    "markSent": "Transferred",
+    "transferSaved": "Saved, and the payee was told.",
+    "copy": "Copy {label}",
+    "copied": "Copied"
   }
 }

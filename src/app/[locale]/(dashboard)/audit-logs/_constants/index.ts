@@ -205,6 +205,30 @@ export const ACTION_CONFIG: Record<string, { labelKey: string; variant: BadgeVar
     labelKey: "auditLogs.actionNames.PLATFORM_PAYMENT_RECEIVED",
     variant: "success",
   },
+  OWNER_APPLICATION_CHANGES_REQUESTED: {
+    labelKey: "auditLogs.actionNames.OWNER_APPLICATION_CHANGES_REQUESTED",
+    variant: "warning",
+  },
+  PLATFORM_REFUND_OPENED: {
+    labelKey: "auditLogs.actionNames.PLATFORM_REFUND_OPENED",
+    variant: "warning",
+  },
+  PLATFORM_REFUND_ACCOUNT_DECLARED: {
+    labelKey: "auditLogs.actionNames.PLATFORM_REFUND_ACCOUNT_DECLARED",
+    variant: "info",
+  },
+  PLATFORM_REFUND_SENT: {
+    labelKey: "auditLogs.actionNames.PLATFORM_REFUND_SENT",
+    variant: "success",
+  },
+  PLATFORM_REFUND_NOT_RECEIVED: {
+    labelKey: "auditLogs.actionNames.PLATFORM_REFUND_NOT_RECEIVED",
+    variant: "danger",
+  },
+  PLATFORM_REFUND_COMPLETED: {
+    labelKey: "auditLogs.actionNames.PLATFORM_REFUND_COMPLETED",
+    variant: "success",
+  },
   PLATFORM_PAYMENT_REFUNDED: {
     labelKey: "auditLogs.actionNames.PLATFORM_PAYMENT_REFUNDED",
     variant: "danger",

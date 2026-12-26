@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { bankName } from "@/lib/banks";
+import { workspaceHref } from "@/lib/auth/workspace-routes";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/utils/toast";
 import { useFormat } from "@/lib/i18n/use-format";
@@ -35,7 +36,6 @@ import {
   createServicePlan,
   deleteServicePlan,
   getServicePlans,
-  refundPlatformPayment,
   reorderServicePlans,
   updateServicePlan,
   type PlatformPaymentStatus,
@@ -57,8 +57,6 @@ export default function ServicePlansPage() {
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<PlatformPaymentStatus | "">("");
   const [editing, setEditing] = useState<(ServicePlan & { isNew?: boolean }) | null>(null);
-  const [refunding, setRefunding] = useState<string | null>(null);
-  const [refundNote, setRefundNote] = useState("");
   const plans = useQuery({
     queryKey: ["/api/v1/service-plans", "admin"],
     queryFn: () => getServicePlans(true),
@@ -114,16 +112,6 @@ export default function ServicePlansPage() {
       await queryClient.invalidateQueries({ queryKey: ["/api/v1/service-plans"] });
     },
     onError: (error) => toast.apiError(error, t("planError")),
-  });
-  const refund = useMutation({
-    mutationFn: () => refundPlatformPayment(refunding!, refundNote.trim()),
-    onSuccess: async () => {
-      toast.success(t("refunded"));
-      setRefunding(null);
-      setRefundNote("");
-      await queryClient.invalidateQueries({ queryKey: ["/api/v1/platform-payments"] });
-    },
-    onError: (error) => toast.apiError(error, t("refundError")),
   });
   const data = ledger.data?.data;
 
@@ -353,9 +341,11 @@ export default function ServicePlansPage() {
                   </TableCell>
                   <TableCell className="text-right">
                     {row.status === "REFUND_REQUIRED" && (
-                      <Button size="sm" variant="outline" onClick={() => setRefunding(row.id)}>
-                        {t("markRefunded")}
-                      </Button>
+                      <Link href={workspaceHref("admin", "/platform-finance")}>
+                        <Button size="sm" variant="outline">
+                          {t("openRefund")}
+                        </Button>
+                      </Link>
                     )}
                   </TableCell>
                 </TableRow>
@@ -507,32 +497,6 @@ export default function ServicePlansPage() {
               onClick={() => editing && save.mutate(editing)}
             >
               {t("save")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={refunding !== null} onOpenChange={(open) => !open && setRefunding(null)}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>{t("markRefunded")}</DialogTitle>
-          </DialogHeader>
-          <Textarea
-            rows={3}
-            value={refundNote}
-            onChange={(event) => setRefundNote(event.target.value)}
-            placeholder={t("refundPlaceholder")}
-          />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setRefunding(null)}>
-              {t("cancel")}
-            </Button>
-            <Button
-              loading={refund.isPending}
-              disabled={refundNote.trim().length < 5}
-              onClick={() => refund.mutate()}
-            >
-              {t("confirmRefund")}
             </Button>
           </DialogFooter>
         </DialogContent>

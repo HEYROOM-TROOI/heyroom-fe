@@ -296,11 +296,11 @@
       },
       "apply-pay": {
         "name": "Trả phí gói (gói Miễn phí không cần)",
-        "say": "Bạn quét mã bằng ứng dụng ngân hàng, giữ nguyên nội dung chuyển khoản. Tiền vào là web tự nhận. Gói Miễn phí thì không có bước này."
+        "say": "HeyRoom duyệt rồi bạn mới trả phí. Bạn quét mã bằng ứng dụng ngân hàng, giữ nguyên nội dung chuyển khoản, tiền vào là web tự nhận. Gói Miễn phí thì không có bước này."
       },
       "apply-review": {
         "name": "Chờ HeyRoom duyệt",
-        "say": "Phần của bạn xong rồi. HeyRoom xem hồ sơ và ký lại, có kết quả là báo cho bạn ngay."
+        "say": "Bạn ký xong rồi, giờ chờ HeyRoom xem hồ sơ và ký lại. Lúc này chưa phải trả tiền, có kết quả là báo cho bạn ngay."
       },
       "property-model": {
         "name": "Chọn kiểu nhà",

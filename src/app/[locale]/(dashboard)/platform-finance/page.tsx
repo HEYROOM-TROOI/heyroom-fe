@@ -11,6 +11,7 @@ import {
   Download,
   Landmark,
   Link2,
+  Undo2,
   RefreshCw,
   ShieldCheck,
   Webhook,
@@ -29,7 +30,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { RefundQueue } from "@/components/payments/RefundQueue";
 import { bankName } from "@/lib/banks";
+import { createRefund, refundKeys } from "@/lib/api/platform-refunds";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/utils/toast";
 import { useFormat } from "@/lib/i18n/use-format";
@@ -60,6 +63,7 @@ export default function PlatformFinancePage() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("");
   const [page, setPage] = useState(1);
   const [matching, setMatching] = useState<PlatformTransaction | null>(null);
+  const [refunding, setRefunding] = useState<PlatformTransaction | null>(null);
   const overview = useQuery({
     queryKey: platformFinanceKeys.overview,
     queryFn: getPlatformFinance,
@@ -103,6 +107,8 @@ export default function PlatformFinancePage() {
           </Button>
         }
       />
+
+      <RefundQueue />
 
       {!data ? (
         <div className="h-40 animate-pulse rounded-2xl bg-slate-100" />
@@ -350,7 +356,8 @@ export default function PlatformFinancePage() {
                           row.processing_status === "MATCHED"
                             ? "success"
                             : row.match_reason === "DUPLICATE" ||
-                                row.match_reason === "OUTGOING"
+                                row.match_reason === "OUTGOING" ||
+                                row.match_reason === "REFUND"
                               ? "default"
                               : "warning"
                         }
@@ -361,6 +368,11 @@ export default function PlatformFinancePage() {
                             : t("ledger.matched")
                           : t(`ledger.reasons.${row.match_reason ?? "NO_CODE"}`)}
                       </Badge>
+                      {row.refund_code && (
+                        <p className="mt-1 font-mono text-xs text-slate-500">
+                          {row.refund_code}
+                        </p>
+                      )}
                     </td>
                     <td className="px-3 py-3">
                       {row.payment_code ? (
@@ -380,15 +392,28 @@ export default function PlatformFinancePage() {
                     <td className="px-5 py-3 text-right">
                       {row.processing_status !== "MATCHED" &&
                         row.transfer_type !== "OUT" &&
-                        row.match_reason !== "DUPLICATE" && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            leftIcon={<Link2 className="size-4" />}
-                            onClick={() => setMatching(row)}
-                          >
-                            {t("ledger.match")}
-                          </Button>
+                        row.match_reason !== "DUPLICATE" &&
+                        row.match_reason !== "REFUND" && (
+                          <div className="flex flex-wrap justify-end gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              leftIcon={<Link2 className="size-4" />}
+                              onClick={() => setMatching(row)}
+                            >
+                              {t("ledger.match")}
+                            </Button>
+                            {row.match_reason !== "WRONG_ACCOUNT" && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                leftIcon={<Undo2 className="size-4" />}
+                                onClick={() => setRefunding(row)}
+                              >
+                                {t("ledger.refund")}
+                              </Button>
+                            )}
+                          </div>
                         )}
                     </td>
                   </tr>
@@ -425,6 +450,7 @@ export default function PlatformFinancePage() {
       </section>
 
       {matching && <MatchDialog row={matching} onClose={() => setMatching(null)} />}
+      {refunding && <RefundDialog row={refunding} onClose={() => setRefunding(null)} />}
     </div>
   );
 }
@@ -566,6 +592,67 @@ function MatchDialog({ row, onClose }: { row: PlatformTransaction; onClose: () =
             onClick={() => match.mutate()}
           >
             {t("ledger.match")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** A transfer that pays for nothing goes back: the code names the payer, otherwise the admin does. */
+function RefundDialog({ row, onClose }: { row: PlatformTransaction; onClose: () => void }) {
+  const t = useTranslations("billing.platformFinance");
+  const fmt = useFormat();
+  const queryClient = useQueryClient();
+  const [email, setEmail] = useState("");
+  const known = row.payer_email;
+  const open = useMutation({
+    mutationFn: () =>
+      createRefund({
+        transaction_id: row.id,
+        ...(known ? {} : { payer_email: email.trim() }),
+      }),
+    onSuccess: async () => {
+      toast.success(t("ledger.refundDone"));
+      await queryClient.invalidateQueries({ queryKey: refundKeys.all });
+      await queryClient.invalidateQueries({ queryKey: ["/api/v1/platform-finance"] });
+      await queryClient.invalidateQueries({
+        queryKey: ["/api/v1/platform-finance/transactions"],
+      });
+      onClose();
+    },
+    onError: (error) => toast.apiError(error, t("ledger.refundError")),
+  });
+  return (
+    <Dialog open onOpenChange={(value) => !value && onClose()}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>{t("ledger.refundTitle", { amount: fmt.vnd(row.amount) })}</DialogTitle>
+          <DialogDescription>
+            {known ? t("ledger.refundKnown", { email: known }) : t("ledger.refundHint")}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="my-4 space-y-4">
+          <p className="rounded-xl bg-slate-50 p-3 text-sm text-slate-700">{row.content}</p>
+          {!known && (
+            <Input
+              type="email"
+              label={t("ledger.refundEmail")}
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          )}
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            {t("cancel")}
+          </Button>
+          <Button
+            loading={open.isPending}
+            disabled={!known && !/^\S+@\S+\.\S+$/.test(email.trim())}
+            onClick={() => open.mutate()}
+          >
+            {t("ledger.refund")}
           </Button>
         </DialogFooter>
       </DialogContent>

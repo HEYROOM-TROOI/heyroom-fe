@@ -754,15 +754,15 @@
   },
   "ownerApplications": {
     "title": "Landlord applications",
-    "description": "Check the legal profile, plan, payment and the agreement the applicant signed. Approving countersigns for HeyRoom (Party A), grants landlord access and starts the plan.",
+    "description": "Check the legal profile, plan and the agreement the applicant signed. Approving countersigns for HeyRoom (Party A) and grants landlord access; the plan fee is paid after approval.",
     "refresh": "Refresh",
     "statuses": {
       "DRAFT": "Drafting",
-      "AWAITING_PAYMENT": "Awaiting payment",
       "PENDING": "To review",
       "APPROVED": "Approved",
       "REJECTED": "Rejected",
-      "WITHDRAWN": "Withdrawn"
+      "WITHDRAWN": "Withdrawn",
+      "NEEDS_CHANGES": "Changes requested"
     },
     "agreementStatus": {
       "PENDING_OWNER": "Awaiting applicant",
@@ -793,12 +793,12 @@
     "review": "Review",
     "view": "View",
     "expectedProperties": "{count} expected properties",
-    "notePlaceholder": "Note to the applicant; required when rejecting",
+    "notePlaceholder": "Say what to fix, or why it is rejected",
     "approve": "Approve & sign",
     "reject": "Reject",
-    "approveHint": "Rejecting a paid application moves the fee to “Refund due” under Plans & revenue.",
-    "rejectRequiresNote": "Enter a reason before rejecting.",
-    "approveSuccess": "Agreement signed, landlord access granted and plan started.",
+    "approveHint": "If something is wrong or missing, ask for changes: the applicant fixes it, signs again and resends. Reject only when approval is impossible; a fee already paid must be refunded.",
+    "rejectRequiresNote": "Write a note to the applicant first.",
+    "approveSuccess": "Agreement signed, landlord access granted and plan opened.",
     "rejectSuccess": "Application rejected.",
     "reviewError": "Could not process the application",
     "loadingAgreement": "Loading the agreement…",
@@ -816,6 +816,12 @@
       "plan": "Plan",
       "payment": "Payment",
       "message": "Applicant note"
-    }
+    },
+    "requestChanges": "Ask for changes",
+    "approvePaySuccess": "Agreement signed and landlord access granted. The applicant has the payment code for the plan fee.",
+    "changesSuccess": "The applicant was asked for changes.",
+    "payAfterApproval": "Paid after approval",
+    "changesAsked": "Changes requested at {time}",
+    "chat": "Message"
   }
 }

@@ -296,11 +296,11 @@
       },
       "apply-pay": {
         "name": "Pay the plan's fee (not for the free plan)",
-        "say": "Scan the code with your banking app and keep the transfer note as it is. The page notices the money by itself. The free plan has no such step."
+        "say": "You pay only after HeyRoom approves. Scan the code with your banking app and keep the transfer note as it is; the page notices the money by itself. The free plan has no such step."
       },
       "apply-review": {
         "name": "Wait for HeyRoom to approve",
-        "say": "Your part is done. HeyRoom checks your file and signs, then lets you know right away."
+        "say": "You have signed, now HeyRoom checks your file and signs too. There is nothing to pay yet, and we let you know right away."
       },
       "property-model": {
         "name": "Choose the kind of house",

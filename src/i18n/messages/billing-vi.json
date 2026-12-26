@@ -683,7 +683,8 @@
       "REFUNDED": "Đã hoàn tiền"
     },
     "payTitle": "Thanh toán phí gói",
-    "payBody": "Quét mã bằng app ngân hàng. Giữ nguyên nội dung chuyển khoản để HeyRoom xác nhận tự động."
+    "payBody": "Quét mã bằng app ngân hàng. Giữ nguyên nội dung chuyển khoản để HeyRoom xác nhận tự động.",
+    "pendingBanner": "Còn {amount} phí gói {plan} chưa trả. Trả trước ngày {date} để mở đủ số phòng của gói."
   },
   "platform": {
     "title": "Gói & doanh thu HeyRoom",
@@ -722,11 +723,6 @@
     "colCode": "Mã / biên nhận",
     "months": "{count, plural, other {# tháng}}",
     "empty": "Chưa có khoản phí nào.",
-    "markRefunded": "Đã hoàn tiền",
-    "refundPlaceholder": "Ngày chuyển, số tham chiếu giao dịch hoàn tiền…",
-    "confirmRefund": "Xác nhận đã hoàn",
-    "refunded": "Đã ghi nhận hoàn tiền.",
-    "refundError": "Không ghi nhận được hoàn tiền",
     "editTitle": "Sửa gói {name}",
     "name": "Tên gói",
     "features": "Quyền lợi (mỗi dòng một ý)",
@@ -751,7 +747,8 @@
     "featuredCheckbox": "Làm gói nổi bật trên trang Bảng giá (chỉ một gói)",
     "planDeleted": "Đã xoá gói.",
     "deletePlan": "Xoá gói",
-    "deleteConfirm": "Xoá gói {name}? Chỉ xoá được gói chưa từng có người đăng ký; gói đã dùng hãy tắt thay vì xoá."
+    "deleteConfirm": "Xoá gói {name}? Chỉ xoá được gói chưa từng có người đăng ký; gói đã dùng hãy tắt thay vì xoá.",
+    "openRefund": "Xem khoản hoàn"
   },
   "platformFinance": {
     "title": "Dòng tiền HeyRoom & SePay",
@@ -829,7 +826,8 @@
         "WRONG_ACCOUNT": "Sai tài khoản",
         "DUPLICATE": "Trùng",
         "OUTGOING": "Tiền ra",
-        "MANUAL": "Thủ công"
+        "MANUAL": "Thủ công",
+        "REFUND": "Hoàn lại"
       },
       "match": "Khớp đơn",
       "matchTitle": "Khớp giao dịch với đơn phí",
@@ -839,7 +837,14 @@
       "matchError": "Không khớp được",
       "pageInfo": "Trang {page}/{pages} · {total} giao dịch",
       "prev": "Trước",
-      "next": "Sau"
+      "next": "Sau",
+      "refund": "Hoàn lại",
+      "refundTitle": "Hoàn lại {amount}",
+      "refundKnown": "Người chuyển là {email}. HeyRoom sẽ nhờ họ khai tài khoản nhận tiền.",
+      "refundHint": "Khoản này không ghi mã đơn. Nhập email tài khoản HeyRoom của người đã chuyển, HeyRoom sẽ nhờ họ khai tài khoản nhận tiền.",
+      "refundEmail": "Email người đã chuyển",
+      "refundDone": "Đã tạo khoản hoàn và báo cho người nhận.",
+      "refundError": "Không tạo được khoản hoàn"
     }
   },
   "auto": {
@@ -934,5 +939,77 @@
     "send": "Gửi chỉ số",
     "addStart": "Nhập chỉ số đầu kỳ",
     "startPlaceholder": "Chỉ số lúc nhận phòng"
+  },
+  "refunds": {
+    "title": "HeyRoom hoàn lại bạn {amount}",
+    "reasons": {
+      "REJECTED": "Hồ sơ chủ trọ không được duyệt nên phí được hoàn đủ.",
+      "WITHDRAWN": "Bạn đã huỷ đăng ký nên phí được hoàn đủ.",
+      "OVERPAID": "Bạn đã chuyển nhiều hơn phí gói. Gói vẫn được mở bình thường.",
+      "LATE": "Tiền đến sau khi mã thanh toán hết hạn hoặc đã huỷ.",
+      "DUPLICATE": "Đơn này đã được thanh toán trước đó.",
+      "SHORT": "Số tiền chuyển ít hơn phí gói nên chưa được tính. Hãy chuyển lại đủ một lần theo mã QR.",
+      "OTHER": "HeyRoom nhận được khoản chuyển không gắn với đơn nào."
+    },
+    "accountPrompt": "HeyRoom chuyển tiền vào tài khoản nào?",
+    "nameHint": "Dùng tài khoản đứng tên {name} thì HeyRoom chuyển nhanh hơn. Tên khác thì HeyRoom sẽ hỏi lại bạn trước.",
+    "saveAccount": "Gửi tài khoản",
+    "changeAccount": "Đổi tài khoản",
+    "cancel": "Huỷ",
+    "accountSaved": "Đã gửi tài khoản nhận tiền.",
+    "confirmed": "Cảm ơn bạn, khoản hoàn đã hoàn tất.",
+    "disputed": "Đã báo HeyRoom kiểm tra lại.",
+    "error": "Không lưu được, vui lòng thử lại",
+    "willTransfer": "HeyRoom sẽ chuyển trước ngày {date}.",
+    "checking": "HeyRoom đang kiểm tra lại khoản chuyển và sẽ báo bạn.",
+    "sent": "HeyRoom đã chuyển lúc {time} vào {account}. Mã giao dịch: {reference}.",
+    "autoClose": "Không cần làm gì nếu đã nhận: khoản hoàn tự đóng ngày {date}.",
+    "received": "Đã nhận tiền",
+    "notReceived": "Chưa nhận được",
+    "sendIssue": "Gửi HeyRoom",
+    "issuePlaceholder": "Ví dụ: tài khoản chưa có tiền, số tiền không đúng…",
+    "done": "HeyRoom đã hoàn {amount} ngày {date}.",
+    "queueTitle": "Tiền cần hoàn",
+    "queueSummary": "{ready} khoản cần chuyển · {waiting} khoản chờ khai tài khoản · tổng {amount}",
+    "tabOpen": "Đang xử lý",
+    "tabDone": "Đã xong",
+    "emptyOpen": "Không có khoản nào cần hoàn.",
+    "emptyDone": "Chưa hoàn khoản nào.",
+    "adminReasons": {
+      "REJECTED": "Hồ sơ bị từ chối",
+      "WITHDRAWN": "Người dùng huỷ đăng ký",
+      "OVERPAID": "Chuyển thừa",
+      "LATE": "Chuyển khi mã đã hết hạn hoặc huỷ",
+      "DUPLICATE": "Chuyển trùng",
+      "SHORT": "Chuyển thiếu",
+      "OTHER": "Khoản chuyển không có mã"
+    },
+    "statuses": {
+      "AWAITING_ACCOUNT": "Chờ khai tài khoản",
+      "READY": "Cần chuyển",
+      "SENT": "Chờ xác nhận",
+      "DONE": "Đã hoàn"
+    },
+    "issue": "Người nhận báo: {note}",
+    "due": "Hạn {date}",
+    "overdue": "Quá hạn từ {date}",
+    "chat": "Nhắn tin",
+    "transfer": "Chuyển tiền",
+    "view": "Xem",
+    "transferTitle": "Hoàn {amount} cho {name}",
+    "transferBody": "Quét mã bằng ứng dụng ngân hàng, chuyển xong thì ghi mã giao dịch vào đây.",
+    "qrAlt": "Mã VietQR hoàn tiền",
+    "bank": "Ngân hàng",
+    "accountNumber": "Số tài khoản",
+    "accountName": "Chủ tài khoản",
+    "content": "Nội dung chuyển khoản",
+    "reference": "Mã giao dịch",
+    "referenceInput": "Mã giao dịch ngân hàng",
+    "proof": "Ảnh biên lai (không bắt buộc)",
+    "nameMismatch": "Tên chủ tài khoản khác tên trong Thông tin pháp lý ({name}). Tôi đã hỏi lại người nhận và tài khoản này đúng.",
+    "markSent": "Đã chuyển",
+    "transferSaved": "Đã ghi nhận và báo cho người nhận.",
+    "copy": "Chép {label}",
+    "copied": "Đã chép"
   }
 }

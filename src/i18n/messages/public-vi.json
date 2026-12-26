@@ -294,10 +294,6 @@
     "searchPlaceholder": "Tìm bài viết theo từ khóa...",
     "searchSubmit": "Tìm",
     "sidebarAria": "Tiện ích blog",
-    "sidebarTopicsAria": "Chuyên mục blog",
-    "sidebarTopicsTitle": "Chuyên mục",
-    "sidebarFindRoomTitle": "Bắt đầu tìm trọ",
-    "sidebarFindRoomBody": "Xem các phòng đang rao trên HeyRoom và đặt lịch xem trực tiếp.",
     "headerMenu": {
       "all": "Tất cả bài viết"
     },
@@ -308,7 +304,34 @@
     "searchResultsHeading": "Kết quả tìm kiếm",
     "feedHeading": "Mới cập nhật",
     "relatedHeading": "Bài cùng chủ đề",
-    "nextUpHeading": "Gợi ý đọc tiếp"
+    "nextUpHeading": "Gợi ý đọc tiếp",
+    "intro": {
+      "all": "Tin tức, kỹ năng và kinh nghiệm để thuê trọ đúng giá, đúng hợp đồng và ở yên tâm.",
+      "NEWS": "Giá thuê, quy định mới và tin từ HeyRoom.",
+      "RENTAL_SKILL": "Việc cần kiểm tra, cần hỏi và cần ghi rõ khi thuê phòng.",
+      "EXPERIENCE": "Chuyện thật và cách xử lý từ người đã đi thuê."
+    },
+    "stages": {
+      "title": "Bạn đang ở bước nào?",
+      "subtitle": "Chọn đúng bước để tìm bài bạn cần lúc này.",
+      "find": "Tìm và xem phòng",
+      "sign": "Đặt cọc, ký hợp đồng",
+      "moveIn": "Dọn vào",
+      "live": "Trong lúc ở"
+    },
+    "rooms": {
+      "title": "Phòng đang cho thuê",
+      "perMonth": "{price}/tháng",
+      "all": "Xem tất cả phòng",
+      "fallback": "Xem các phòng đang rao trên HeyRoom và đặt lịch xem trực tiếp."
+    },
+    "otherLanguageNote": "Một số bài viết ở đây dùng ngôn ngữ khác.",
+    "contentsHeading": "Trong bài này",
+    "articleAsideAria": "Mục lục và bài liên quan",
+    "share": "Chia sẻ",
+    "linkCopied": "Đã sao chép liên kết bài viết.",
+    "linkCopyFailed": "Không sao chép được liên kết.",
+    "otherTopicsHeading": "Từ chuyên mục khác"
   },
   "privacy": {
     "metaTitle": "Chính sách quyền riêng tư",

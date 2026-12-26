@@ -10,8 +10,7 @@ import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PublicSiteFooter } from "@/components/public-site/PublicSiteFooter";
-import { PublicSiteHeader } from "@/components/public-site/PublicSiteHeader";
+import { AccountShell } from "@/components/account/AccountShell";
 import { SignaturePad } from "@/components/contracts/SignaturePad";
 import { IdCardScanner } from "@/components/account/IdCardScanner";
 import { uploadMultipleFiles } from "@/api/endpoints/files";
@@ -195,27 +194,28 @@ function LegalProfileContent() {
   const savedSignature =
     !redraw && signature === undefined ? (profile?.signature_image ?? null) : null;
   return (
-    <main className="min-h-screen bg-[#fbfaf7] text-slate-900">
-      <PublicSiteHeader />
-      <div className="mx-auto max-w-3xl px-5 py-12 sm:px-8 sm:py-16">
-        <Link
-          href={returnTo ?? "/account"}
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-[#b85e15]"
-        >
-          <ArrowLeft className="size-4" /> {returnTo ? t("back") : t("backToAccount")}
-        </Link>
-        <h1 className="mt-8 text-3xl font-semibold tracking-tight">{t("title")}</h1>
+    <AccountShell>
+      <div className="max-w-3xl">
+        {returnTo ? (
+          <Link
+            href={returnTo}
+            className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-[#b85e15]"
+          >
+            <ArrowLeft className="size-4" /> {t("back")}
+          </Link>
+        ) : null}
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("title")}</h1>
         <p className="mt-3 text-sm leading-6 text-slate-600">{t("subtitle")}</p>
         <p className="mt-4 flex items-start gap-2 rounded-xl bg-[#edf3fb] p-4 text-sm leading-6 text-[#123b70]">
           <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden /> {t("privacyNote")}
         </p>
 
         {legal.isLoading ? (
-          <div className="mt-8 h-96 animate-pulse rounded-3xl bg-[#eee8de]" />
+          <div className="mt-8 h-96 animate-pulse rounded-2xl bg-[#eee8de]" />
         ) : (
           <form
             onSubmit={(event) => void onSubmit(event)}
-            className="mt-8 space-y-6 rounded-3xl border border-[#e8e2d8] bg-white p-6 shadow-sm sm:p-8"
+            className="mt-8 space-y-6 rounded-2xl border border-[#e8e2d8] bg-white p-6 shadow-sm sm:p-8"
             noValidate
           >
             <section data-rumi="legal-scan" aria-labelledby="scan-title" className="space-y-3">
@@ -398,7 +398,6 @@ function LegalProfileContent() {
           </form>
         )}
       </div>
-      <PublicSiteFooter />
-    </main>
+    </AccountShell>
   );
 }

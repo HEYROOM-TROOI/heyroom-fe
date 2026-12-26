@@ -2,9 +2,8 @@
 
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, ArrowRight, Home, Search } from "lucide-react";
-import { PublicSiteFooter } from "@/components/public-site/PublicSiteFooter";
-import { PublicSiteHeader } from "@/components/public-site/PublicSiteHeader";
+import { ArrowRight, Home, Search } from "lucide-react";
+import { AccountShell } from "@/components/account/AccountShell";
 import { RentedRoomReviews } from "@/components/reviews/RentedRoomReviews";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useRentals, type RentalProcess } from "@/lib/api/rentals";
@@ -27,52 +26,39 @@ export default function MyRentalsPage() {
   }, [isAuthenticated, isHydrated, router]);
 
   return (
-    <main className="min-h-screen bg-[#fbfaf7] text-slate-900">
-      <PublicSiteHeader />
-      <div className="mx-auto max-w-5xl px-5 py-12 sm:px-8 sm:py-16">
-        <Link
-          href="/account"
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-[#b85e15]"
-        >
-          <ArrowLeft className="size-4" /> {t("tenant.backToAccount")}
-        </Link>
-        <p className="mt-9 text-sm font-semibold tracking-wide text-[#b85e15] uppercase">
-          {t("tenant.eyebrow")}
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-          {t("tenant.listTitle")}
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">
-          {t("tenant.listSubtitle")}
-        </p>
+    <AccountShell>
+      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+        {t("tenant.listTitle")}
+      </h1>
+      <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">
+        {t("tenant.listSubtitle")}
+      </p>
 
-        {query.isLoading ? (
-          <div className="mt-8 h-40 animate-pulse rounded-2xl bg-[#eee8de]" />
-        ) : rows.length === 0 ? (
-          <section className="mt-8 rounded-2xl border border-dashed border-[#d7cdbd] bg-white p-10 text-center">
-            <Home className="mx-auto size-8 text-[#b85e15]" aria-hidden />
-            <h2 className="mt-4 text-lg font-semibold">{t("tenant.emptyTitle")}</h2>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">
-              {t("tenant.emptyDescription")}
-            </p>
-            <Link
-              href="/find-room"
-              className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#123b70] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0d2f5b]"
-            >
-              <Search className="size-4" aria-hidden /> {t("tenant.findRoom")}
-            </Link>
-          </section>
-        ) : (
-          <ul className="mt-8 space-y-4">
-            {rows.map((row) => (
-              <TenantRentalCard key={row.id} rental={row} />
-            ))}
-          </ul>
-        )}
-        <RentedRoomReviews enabled={isHydrated && isAuthenticated} />
-      </div>
-      <PublicSiteFooter />
-    </main>
+      {query.isLoading ? (
+        <div className="mt-8 h-40 animate-pulse rounded-2xl bg-[#eee8de]" />
+      ) : rows.length === 0 ? (
+        <section className="mt-8 rounded-2xl border border-dashed border-[#d7cdbd] bg-white p-10 text-center">
+          <Home className="mx-auto size-8 text-[#b85e15]" aria-hidden />
+          <h2 className="mt-4 text-lg font-semibold">{t("tenant.emptyTitle")}</h2>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">
+            {t("tenant.emptyDescription")}
+          </p>
+          <Link
+            href="/find-room"
+            className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#123b70] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0d2f5b]"
+          >
+            <Search className="size-4" aria-hidden /> {t("tenant.findRoom")}
+          </Link>
+        </section>
+      ) : (
+        <ul className="mt-8 space-y-4">
+          {rows.map((row) => (
+            <TenantRentalCard key={row.id} rental={row} />
+          ))}
+        </ul>
+      )}
+      <RentedRoomReviews enabled={isHydrated && isAuthenticated} />
+    </AccountShell>
   );
 }
 

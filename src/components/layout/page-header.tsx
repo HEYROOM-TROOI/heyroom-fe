@@ -19,8 +19,8 @@ export function PageHeader({
   return (
     <div className={cn("space-y-3", className)}>
       {breadcrumbs?.length ? <Breadcrumbs items={breadcrumbs} /> : null}
-      <div className="flex items-start justify-between gap-4">
-        <div>
+      <div className="flex items-start justify-between gap-4 max-sm:flex-wrap max-sm:gap-y-3">
+        <div className="max-sm:min-w-0 max-sm:flex-[1_1_13rem]">
           <h1 className="text-xl font-semibold" style={{ color: "var(--text-primary)" }}>
             {title}
           </h1>
@@ -30,7 +30,11 @@ export function PageHeader({
             </p>
           ) : null}
         </div>
-        {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
+        {actions ? (
+          <div className="flex shrink-0 items-center gap-2 max-sm:min-w-0 max-sm:shrink max-sm:flex-wrap">
+            {actions}
+          </div>
+        ) : null}
       </div>
     </div>
   );

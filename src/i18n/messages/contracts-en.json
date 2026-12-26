@@ -539,6 +539,7 @@
   "rentals": {
     "progress": "{done}/{total} steps completed",
     "stepperAria": "Rental steps",
+    "nextStep": "Next: {step}",
     "steps": {
       "REQUEST": {
         "label": "Request",

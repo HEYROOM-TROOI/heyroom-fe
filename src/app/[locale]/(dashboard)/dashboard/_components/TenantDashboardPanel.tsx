@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Link } from "@/i18n/navigation";
+import { QrFrame } from "@/components/payments/QrFrame";
 import { TenantWelcomeCard } from "@/components/messaging/TenantWelcomeCard";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -802,6 +803,7 @@ export function TenantDashboardPanel() {
         <DialogContent
           title={t("overview.tenantPanel.transferTitle")}
           description={t("overview.tenantPanel.transferDescription")}
+          className="max-w-3xl sm:max-h-[94dvh] sm:overflow-y-auto"
         >
           {transfer && qr ? (
             <div className="flex flex-col gap-4">
@@ -813,59 +815,64 @@ export function TenantDashboardPanel() {
                   })}
                 </p>
               ) : null}
-              <img
-                src={qr}
-                alt={tBilling("billDetail.qrAlt")}
-                className="mx-auto h-auto w-52 rounded-lg border border-slate-200"
-              />
-              <ul className="flex flex-col gap-2">
-                {[
-                  {
-                    key: "accountNumber",
-                    label: t("overview.tenantPanel.transferAccountNumber"),
-                    display: transfer.bank_account_number,
-                    copy: transfer.bank_account_number,
-                  },
-                  {
-                    key: "accountName",
-                    label: t("overview.tenantPanel.transferAccountName"),
-                    display: transfer.bank_account_name,
-                    copy: transfer.bank_account_name,
-                  },
-                  {
-                    key: "amount",
-                    label: t("overview.tenantPanel.transferAmount"),
-                    display: fmt.vnd(reportable),
-                    copy: String(reportable),
-                  },
-                  {
-                    key: "content",
-                    label: t("overview.tenantPanel.transferContent"),
-                    display: transfer.reference,
-                    copy: transfer.reference,
-                  },
-                ].map((row) => (
-                  <li
-                    key={row.key}
-                    className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-xs text-slate-500">{row.label}</p>
-                      <p className="truncate text-sm font-semibold text-slate-900">
-                        {row.display}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => void copyText(row.copy)}
-                      aria-label={tCommon("actions.copyItem", { label: row.label })}
-                      className="flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors outline-none hover:bg-slate-100 hover:text-slate-800 focus-visible:ring-2 focus-visible:ring-[#2563eb]/40"
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-[minmax(300px,352px)_1fr]">
+                <QrFrame
+                  src={qr}
+                  alt={tBilling("billDetail.qrAlt")}
+                  fileName={`VietQR-${transfer.reference}`}
+                  headline={fmt.vnd(reportable)}
+                  lines={[transfer.bank_account_name, transfer.bank_account_number]}
+                  className="self-start"
+                />
+                <ul className="flex flex-col gap-2">
+                  {[
+                    {
+                      key: "accountNumber",
+                      label: t("overview.tenantPanel.transferAccountNumber"),
+                      display: transfer.bank_account_number,
+                      copy: transfer.bank_account_number,
+                    },
+                    {
+                      key: "accountName",
+                      label: t("overview.tenantPanel.transferAccountName"),
+                      display: transfer.bank_account_name,
+                      copy: transfer.bank_account_name,
+                    },
+                    {
+                      key: "amount",
+                      label: t("overview.tenantPanel.transferAmount"),
+                      display: fmt.vnd(reportable),
+                      copy: String(reportable),
+                    },
+                    {
+                      key: "content",
+                      label: t("overview.tenantPanel.transferContent"),
+                      display: transfer.reference,
+                      copy: transfer.reference,
+                    },
+                  ].map((row) => (
+                    <li
+                      key={row.key}
+                      className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2"
                     >
-                      <Copy aria-hidden="true" className="size-4" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
+                      <div className="min-w-0">
+                        <p className="text-xs text-slate-500">{row.label}</p>
+                        <p className="truncate text-sm font-semibold text-slate-900">
+                          {row.display}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void copyText(row.copy)}
+                        aria-label={tCommon("actions.copyItem", { label: row.label })}
+                        className="flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors outline-none hover:bg-slate-100 hover:text-slate-800 focus-visible:ring-2 focus-visible:ring-[#2563eb]/40"
+                      >
+                        <Copy aria-hidden="true" className="size-4" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
               <p className="text-xs leading-5 text-slate-500">
                 {tBilling("billDetail.qrNote")}
               </p>

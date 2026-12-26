@@ -144,7 +144,7 @@ export function ListingOwnerCard({
             >
               <span
                 aria-hidden
-                className="flex size-6 items-center justify-center rounded-full bg-white text-[10px] font-extrabold text-[#0068ff]"
+                className="flex size-6 shrink-0 items-center justify-center rounded-full bg-white text-[10px] font-extrabold text-[#0068ff]"
               >
                 Zalo
               </span>

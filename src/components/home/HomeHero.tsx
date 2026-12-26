@@ -42,7 +42,7 @@ export function HomeHero({
       </div>
 
       {/* Desktop: exactly one screen tall (header included), so the figures below show on arrival. */}
-      <div className="mx-auto flex min-h-[640px] max-w-7xl flex-col px-5 pt-32 pb-8 sm:px-8 lg:h-svh lg:min-h-[600px] lg:px-10 lg:pt-24 lg:pb-[clamp(1.25rem,3.5svh,2rem)]">
+      <div className="mx-auto flex min-h-[640px] max-w-7xl flex-col px-5 pt-[calc(8rem+env(safe-area-inset-top))] pb-8 sm:px-8 lg:h-svh lg:min-h-[600px] lg:px-10 lg:pt-24 lg:pb-[clamp(1.25rem,3.5svh,2rem)]">
         {/* Desktop: the message and search sit centred in the space above the figures. */}
         <div className="lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:pb-[clamp(1.5rem,5svh,3.5rem)]">
           <p className="text-sm font-semibold text-white/90">{t("heroEyebrow")}</p>

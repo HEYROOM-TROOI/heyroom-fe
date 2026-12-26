@@ -8,6 +8,7 @@ import {
   PaymentStatusBadge,
   TenantAckBadge,
 } from "@/components/payments/PaymentBadges";
+import { CardTable } from "@/components/ui/card-table";
 import { billingNumber, type PaymentListItem } from "@/lib/api/billing";
 import { useFormat } from "@/lib/i18n/use-format";
 import { cn } from "@/lib/utils";
@@ -43,7 +44,7 @@ export function LedgerTable({
     );
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[960px] text-sm">
+      <CardTable className="w-full min-w-[960px] text-sm">
         <thead className="bg-slate-50 text-left text-xs font-semibold tracking-wide text-slate-500 uppercase">
           <tr>
             <th className="px-4 py-3">{t("col.time")}</th>
@@ -133,7 +134,7 @@ export function LedgerTable({
             </tr>
           ))}
         </tbody>
-      </table>
+      </CardTable>
     </div>
   );
 }

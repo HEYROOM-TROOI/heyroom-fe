@@ -8,7 +8,6 @@
     "emailInvalid": "Email address is not valid",
     "passwordMin": "Password must be at least 6 characters",
     "passwordMin8": "Password must be at least 8 characters",
-    "confirmPasswordMismatch": "Password confirmation does not match",
     "nameRequired": "Please enter your name",
     "phoneInvalid": "Phone number is not valid",
     "otpInvalid": "The verification code has 6 digits"

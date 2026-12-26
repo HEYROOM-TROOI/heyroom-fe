@@ -32,7 +32,7 @@ const PAGES = {
   reminders: /^(\/owner)?\/payment-reminders$/,
 };
 /** Rumi waits here and goes on once the person has signed in. */
-const SIGN_IN_PAGES = /^\/(login|register|register\/verify|forgot-password)$/;
+const SIGN_IN_PAGES = /^\/(login|login\/google|register|register\/verify|forgot-password)$/;
 
 export interface GuideParams {
   listingSlug?: string | null | undefined;

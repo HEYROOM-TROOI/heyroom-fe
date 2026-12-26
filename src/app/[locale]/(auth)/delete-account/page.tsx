@@ -1,297 +1,191 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { BedDouble, Mail, KeyRound, Trash2, Check, ArrowLeft } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { CheckCircle2 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import {
+  useDeleteAccountByOtp,
+  useDeleteAccountSendOtp,
+} from "@/api/endpoints/authentication";
+import {
+  AUTH_INPUT,
+  AUTH_LINK,
+  AUTH_SUBMIT,
+  AuthHeading,
+  AuthNotice,
+  CodeInput,
+} from "@/components/auth/auth-ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { toast } from "@/lib/utils/toast";
-import {
-  useDeleteAccountSendOtp,
-  useDeleteAccountByOtp,
-} from "@/api/endpoints/authentication";
+import { Link } from "@/i18n/navigation";
 import { useAuthStore } from "@/lib/stores";
-import { useRouter } from "@/i18n/navigation";
+import { parseApiError } from "@/lib/utils/api-error";
 
-type Step = "email" | "otp" | "success";
+const RESEND_COOLDOWN_SECONDS = 60;
 
+/** Email → six-digit code → the account is gone. Red is kept for the last button only. */
 export default function DeleteAccountPage() {
   const t = useTranslations("auth.deleteAccount");
-  const router = useRouter();
-  const { clearAuth } = useAuthStore();
+  const locale = useLocale() as "vi" | "en";
   const queryClient = useQueryClient();
-  const [step, setStep] = useState<Step>("email");
-  const [email, setEmail] = useState("");
-  const [otp, setOtp] = useState("");
+  const clearAuth = useAuthStore((state) => state.clearAuth);
+  const signedInEmail = useAuthStore((state) => state.user?.email ?? "");
+  const [step, setStep] = useState<"email" | "code" | "done">("email");
+  const [typedEmail, setTypedEmail] = useState<string | null>(null);
+  const [code, setCode] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [cooldown, setCooldown] = useState(0);
+  const sendCode = useDeleteAccountSendOtp();
+  const remove = useDeleteAccountByOtp();
+  const email = (typedEmail ?? signedInEmail).trim().toLowerCase();
 
-  const sendOtpMutation = useDeleteAccountSendOtp({
-    mutation: {
-      onError: (error: unknown) => {
-        toast.apiError(error, "Không thể gửi mã xác thực");
-      },
-    },
-  });
+  const waiting = cooldown > 0;
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setInterval(() => setCooldown((value) => Math.max(0, value - 1)), 1000);
+    return () => clearInterval(timer);
+  }, [waiting]);
 
-  const deleteMutation = useDeleteAccountByOtp({
-    mutation: {
-      onSuccess: (res) => {
-        if (res?.success) {
-          queryClient.clear();
-          clearAuth();
-          setStep("success");
-        } else {
-          toast.error(t("deleteFailedToast"));
-        }
-      },
-      onError: (error: unknown) => {
-        toast.apiError(error, "Không thể xóa tài khoản");
-      },
-    },
-  });
+  const explain = (problem: unknown, fallback: string) => {
+    if ((problem as { status?: number }).status === 429) return t("rateLimited");
+    return parseApiError(problem, locale).message || fallback;
+  };
 
-  // Step 1: Send OTP to email
-  const handleSendOtp = () => {
-    const trimmed = email.trim();
-    if (!trimmed) {
-      toast.error(t("enterEmail"));
-      return;
+  const send = async (again: boolean) => {
+    setError(null);
+    setNotice(null);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError(t("emailInvalid"));
+    try {
+      await sendCode.mutateAsync({ data: { email } });
+      setStep("code");
+      setCooldown(RESEND_COOLDOWN_SECONDS);
+      if (again) setNotice(t("resent"));
+    } catch (problem) {
+      setError(explain(problem, t("sendFailed")));
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      toast.error(t("emailInvalid"));
-      return;
-    }
+  };
 
-    sendOtpMutation.mutate(
-      { data: { email: trimmed.toLowerCase() } },
-      {
-        onSuccess: () => {
-          toast.success(t("otpSentToast"));
-          setStep("otp");
-        },
-      },
+  const confirm = async () => {
+    setError(null);
+    setNotice(null);
+    if (!/^\d{6}$/.test(code)) return setError(t("otpInvalid"));
+    try {
+      await remove.mutateAsync({ data: { email, code } });
+      queryClient.clear();
+      clearAuth();
+      // The signed-in email is gone from the store now; the last screen still names it.
+      setTypedEmail(email);
+      setStep("done");
+    } catch (problem) {
+      setError(explain(problem, t("deleteFailed")));
+    }
+  };
+
+  if (step === "done")
+    return (
+      <div role="status">
+        <CheckCircle2 className="mb-4 size-11 text-emerald-600" aria-hidden="true" />
+        <AuthHeading title={t("successTitle")}>
+          {t.rich("successDescription", {
+            email,
+            b: (chunks) => <strong className="break-all text-slate-900">{chunks}</strong>,
+          })}
+        </AuthHeading>
+        <Button asChild size="lg" className={`mt-7 ${AUTH_SUBMIT}`}>
+          <Link href="/">{t("goHome")}</Link>
+        </Button>
+      </div>
     );
-  };
 
-  // Step 2: Verify OTP and delete account
-  const handleDelete = () => {
-    const trimmedOtp = otp.trim();
-    if (!/^\d{6}$/.test(trimmedOtp)) {
-      toast.error(t("otpInvalid"));
-      return;
-    }
-
-    deleteMutation.mutate({
-      data: { email: email.trim().toLowerCase(), code: trimmedOtp },
-    });
-  };
-
-  // Resend OTP
-  const handleResendOtp = () => {
-    sendOtpMutation.mutate(
-      { data: { email: email.trim().toLowerCase() } },
-      {
-        onSuccess: () => {
-          toast.success(t("otpSentToast"));
-        },
-      },
+  if (step === "email")
+    return (
+      <>
+        <AuthHeading title={t("emailStepTitle")}>{t("emailStepSubtitle")}</AuthHeading>
+        <form
+          noValidate
+          className="mt-7 space-y-5"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void send(false);
+          }}
+        >
+          <Input
+            label={t("emailLabel")}
+            type="email"
+            autoComplete="email"
+            placeholder="ban@email.com"
+            className={AUTH_INPUT}
+            value={typedEmail ?? signedInEmail}
+            onChange={(event) => setTypedEmail(event.target.value)}
+          />
+          <AuthNotice tone="info">{t("emailWarning")}</AuthNotice>
+          {error ? <AuthNotice>{error}</AuthNotice> : null}
+          <Button type="submit" size="lg" loading={sendCode.isPending} className={AUTH_SUBMIT}>
+            {t("sendOtp")}
+          </Button>
+        </form>
+        <Link href="/" className={`mt-4 inline-flex min-h-11 items-center ${AUTH_LINK}`}>
+          {t("keepAccount")}
+        </Link>
+      </>
     );
-  };
-
-  const stepNumber = step === "email" ? 1 : step === "otp" ? 2 : 3;
 
   return (
-    <div className="flex min-h-screen">
-      {/* Left — Image Panel */}
-      <div className="relative hidden w-1/2 overflow-hidden lg:block">
-        <img
-          src="/thumnail.png"
-          alt={t("heroImageAlt")}
-          className="absolute inset-0 h-full w-full object-cover"
+    <>
+      <AuthHeading title={t("otpStepTitle")}>
+        {t.rich("otpStepSubtitle", {
+          email,
+          b: (chunks) => <strong className="break-all text-slate-900">{chunks}</strong>,
+        })}
+      </AuthHeading>
+      <form
+        noValidate
+        className="mt-7 space-y-5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void confirm();
+        }}
+      >
+        <CodeInput
+          label={t("otpLabel")}
+          autoFocus
+          value={code}
+          onChange={(event) => setCode(event.target.value)}
         />
-        <div className="from-error-600/80 via-error-700/60 absolute inset-0 bg-gradient-to-br to-gray-900/70" />
-        <div className="relative z-10 flex h-full flex-col justify-between p-12">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 backdrop-blur-sm">
-              <BedDouble className="h-6 w-6 text-white" />
-            </div>
-            <span className="text-lg font-bold text-white">HeyRoom</span>
-          </div>
-
-          <div className="max-w-md">
-            <h2 className="text-3xl leading-tight font-bold text-white">{t("heroTitle")}</h2>
-            <p className="mt-3 text-base text-white/80">{t("heroDescription")}</p>
-          </div>
-
-          <div className="flex items-center gap-6 text-sm text-white/70">
-            <span>{t("heroFooterCopyright")}</span>
-            <span>·</span>
-            <span>{t("heroFooterPlatform")}</span>
-          </div>
-        </div>
+        {error ? <AuthNotice>{error}</AuthNotice> : null}
+        {notice ? <AuthNotice tone="success">{notice}</AuthNotice> : null}
+        <Button
+          type="submit"
+          size="lg"
+          loading={remove.isPending}
+          className="bg-error-600 hover:bg-error-700 focus-visible:ring-error-500 h-12 w-full rounded-md text-base font-semibold"
+        >
+          {t("deletePermanently")}
+        </Button>
+      </form>
+      <div className="mt-4 flex flex-wrap gap-x-6">
+        <button
+          type="button"
+          onClick={() => void send(true)}
+          disabled={waiting || sendCode.isPending}
+          className={`min-h-11 text-sm ${AUTH_LINK} disabled:text-slate-500 disabled:no-underline`}
+        >
+          {waiting ? t("resendIn", { seconds: cooldown }) : t("resend")}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setStep("email");
+            setCode("");
+            setError(null);
+          }}
+          className="min-h-11 text-sm font-semibold text-slate-600 hover:underline"
+        >
+          {t("changeEmail")}
+        </button>
       </div>
-
-      {/* Right — Form Panel */}
-      <div className="flex w-full items-center justify-center bg-gray-50 px-6 py-12 lg:w-1/2">
-        <div className="w-full max-w-sm">
-          {/* Mobile logo */}
-          <div className="mb-8 flex items-center justify-center gap-3 lg:hidden">
-            <div className="bg-error-600 flex h-11 w-11 items-center justify-center rounded-xl">
-              <BedDouble className="h-6 w-6 text-white" />
-            </div>
-            <span className="text-lg font-bold text-gray-900">HeyRoom</span>
-          </div>
-
-          {/* Progress */}
-          {step !== "success" && (
-            <div className="mb-6 flex items-center justify-center gap-2">
-              {[1, 2].map((n) => (
-                <div
-                  key={n}
-                  className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium transition-colors ${
-                    n < stepNumber
-                      ? "bg-success-500 text-white"
-                      : n === stepNumber
-                        ? "bg-error-600 text-white"
-                        : "bg-gray-200 text-gray-400"
-                  }`}
-                >
-                  {n < stepNumber ? <Check className="h-4 w-4" /> : n}
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Step 1: Email → send OTP */}
-          {step === "email" && (
-            <>
-              <div className="mb-8 text-center">
-                <div className="bg-error-50 mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full">
-                  <Trash2 className="text-error-600 h-7 w-7" />
-                </div>
-                <h1 className="text-2xl font-bold tracking-tight text-gray-900">
-                  {t("emailStepTitle")}
-                </h1>
-                <p className="mt-1.5 text-sm text-gray-500">{t("emailStepSubtitle")}</p>
-              </div>
-
-              <div className="rounded-2xl border border-gray-200 bg-white p-7 shadow-sm">
-                <div className="flex flex-col gap-5">
-                  <Input
-                    label={t("emailLabel")}
-                    type="email"
-                    placeholder="ban@example.com"
-                    leftElement={<Mail className="h-4 w-4" />}
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") handleSendOtp();
-                    }}
-                  />
-                  <div className="bg-error-50 border-error-200 rounded-lg border px-4 py-3">
-                    <p className="text-error-700 text-xs">{t("emailWarning")}</p>
-                  </div>
-                  <Button
-                    className="mt-1 w-full"
-                    size="lg"
-                    loading={sendOtpMutation.isPending}
-                    onClick={handleSendOtp}
-                  >
-                    {t("sendOtp")}
-                  </Button>
-                  <button
-                    onClick={() => router.push("/login")}
-                    className="text-center text-xs text-gray-400 hover:text-gray-600"
-                  >
-                    {t("backToLogin")}
-                  </button>
-                </div>
-              </div>
-            </>
-          )}
-
-          {/* Step 2: OTP → confirm delete */}
-          {step === "otp" && (
-            <>
-              <div className="mb-8 text-center">
-                <div className="bg-error-50 mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full">
-                  <KeyRound className="text-error-600 h-7 w-7" />
-                </div>
-                <h1 className="text-2xl font-bold tracking-tight text-gray-900">
-                  {t("otpStepTitle")}
-                </h1>
-                <p className="mt-1.5 text-sm text-gray-500">{t("otpStepSubtitle")}</p>
-              </div>
-
-              <div className="rounded-2xl border border-gray-200 bg-white p-7 shadow-sm">
-                <div className="flex flex-col gap-5">
-                  <Input
-                    label={t("otpLabel")}
-                    placeholder="000000"
-                    maxLength={6}
-                    className="text-center text-lg tracking-widest"
-                    leftElement={<KeyRound className="h-4 w-4" />}
-                    value={otp}
-                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") handleDelete();
-                    }}
-                  />
-                  <div className="bg-error-50 border-error-200 rounded-lg border px-4 py-3">
-                    <p className="text-error-700 text-xs">{t("otpWarning")}</p>
-                  </div>
-                  <Button
-                    variant="danger"
-                    className="mt-1 w-full"
-                    size="lg"
-                    loading={deleteMutation.isPending}
-                    onClick={handleDelete}
-                  >
-                    {t("deletePermanently")}
-                  </Button>
-                  <div className="flex items-center justify-between">
-                    <button
-                      onClick={() => setStep("email")}
-                      className="flex items-center gap-1 text-xs text-gray-400 hover:text-gray-600"
-                    >
-                      <ArrowLeft className="h-3 w-3" />
-                      {t("back")}
-                    </button>
-                    <button
-                      onClick={handleResendOtp}
-                      disabled={sendOtpMutation.isPending}
-                      className="text-brand-600 hover:text-brand-700 text-xs"
-                    >
-                      {t("resend")}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </>
-          )}
-
-          {/* Step 3: Success */}
-          {step === "success" && (
-            <div className="text-center">
-              <div className="bg-success-50 mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full">
-                <Check className="text-success-600 h-8 w-8" />
-              </div>
-              <h1 className="text-2xl font-bold tracking-tight text-gray-900">
-                {t("successTitle")}
-              </h1>
-              <p className="mt-2 text-sm text-gray-500">
-                {t("successDescriptionPrefix")} <strong>{email}</strong>{" "}
-                {t("successDescriptionSuffix")}
-              </p>
-              <Button className="mt-8 w-full" size="lg" onClick={() => router.push("/login")}>
-                {t("goToLogin")}
-              </Button>
-            </div>
-          )}
-
-          <p className="mt-6 text-center text-xs text-gray-400">{t("footerRights")}</p>
-        </div>
-      </div>
-    </div>
+    </>
   );
 }

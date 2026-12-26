@@ -243,7 +243,7 @@ export default function AccountsPage() {
           <AllUsersPanel />
         </TabsContent>
         <TabsContent value="internal" className="flex flex-col gap-6 pt-4">
-          <div className="flex flex-wrap gap-3">
+          <div data-filters="" className="flex flex-wrap gap-3">
             <Input
               placeholder={t("accounts.searchPlaceholder")}
               value={search}

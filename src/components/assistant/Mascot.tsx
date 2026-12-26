@@ -57,7 +57,7 @@ export function Mascot({ className, badge = 0, away = false, ...rest }: Props) {
       {...rest}
       type="button"
       className={cn(
-        "fixed right-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 size-12 rounded-2xl transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] sm:right-5 sm:bottom-5 sm:size-16",
+        "rumi-corner fixed right-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 size-12 rounded-2xl transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] sm:right-5 sm:bottom-5 sm:size-16",
         away && "invisible",
         className,
       )}

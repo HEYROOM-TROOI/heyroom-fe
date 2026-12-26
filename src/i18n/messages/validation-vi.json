@@ -8,7 +8,6 @@
     "emailInvalid": "Email không hợp lệ",
     "passwordMin": "Mật khẩu tối thiểu 6 ký tự",
     "passwordMin8": "Mật khẩu cần ít nhất 8 ký tự",
-    "confirmPasswordMismatch": "Mật khẩu xác nhận chưa khớp",
     "nameRequired": "Vui lòng nhập tên của bạn",
     "phoneInvalid": "Số điện thoại không hợp lệ",
     "otpInvalid": "Mã xác thực gồm 6 chữ số"

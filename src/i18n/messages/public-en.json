@@ -356,7 +356,7 @@
       "rows": [
         [
           "Account",
-          "Full name, email, phone number, profile photo, one-way encrypted password.",
+          "Full name, email, phone number, profile photo, one-way encrypted password. If you sign in with Google: your name, email and Google account ID.",
           "Signing in, contacting you and protecting your account."
         ],
         [
@@ -401,6 +401,10 @@
           "Amount, transfer note and receiving account, to create the QR code and confirm the money arrived."
         ],
         [
+          "Google",
+          "Only when you press “Continue with Google”. Google learns that you are signing in to HeyRoom; we never receive your Google password and cannot read your mail or files."
+        ],
+        [
           "OneSignal",
           "Device ID and notification content, to send push notifications once you have signed in."
         ],
@@ -426,6 +430,11 @@
           "access_token, refresh_token",
           "Keep you signed in. Only set when you sign in.",
           "1 hour and 30 days after you last used HeyRoom"
+        ],
+        [
+          "google_sign_in",
+          "Makes sure the Google sign-in was started by you. Only set when you sign in with Google.",
+          "10 minutes"
         ],
         ["csrf_token", "Stops other sites from faking your actions.", "1 hour"],
         ["NEXT_LOCALE", "Remembers Vietnamese or English.", "Until you close the browser"],

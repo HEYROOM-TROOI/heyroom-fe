@@ -238,7 +238,7 @@ export function NotificationCreateForm() {
           <CardContent className="flex flex-col gap-4">
             <div>
               <label className="mb-1.5 block text-sm font-medium" htmlFor="notif-title">
-                {t("create.titleLabel")} *
+                {t("create.titleLabel")}
               </label>
               <Input
                 id="notif-title"
@@ -249,7 +249,7 @@ export function NotificationCreateForm() {
             </div>
             <div>
               <label className="mb-1.5 block text-sm font-medium" htmlFor="notif-body">
-                {t("create.bodyLabel")} *
+                {t("create.bodyLabel")}
               </label>
               <Textarea
                 id="notif-body"
@@ -293,7 +293,7 @@ export function NotificationCreateForm() {
           <CardContent className="flex flex-col gap-4">
             <div>
               <label className="mb-1.5 block text-sm font-medium">
-                {t("create.propertyLabel")} *
+                {t("create.propertyLabel")}
               </label>
               <Select
                 value={propertyId}
@@ -348,7 +348,7 @@ export function NotificationCreateForm() {
             {audienceType === "building" && (
               <div>
                 <label className="mb-1.5 block text-sm font-medium">
-                  {t("create.buildingLabel")} *
+                  {t("create.buildingLabel")}
                 </label>
                 <Select
                   value={watch("building_id") ?? ""}
@@ -364,7 +364,7 @@ export function NotificationCreateForm() {
             {audienceType === "room" && (
               <div>
                 <label className="mb-1.5 block text-sm font-medium">
-                  {t("create.roomLabel")} *
+                  {t("create.roomLabel")}
                 </label>
                 <Select
                   value={watch("room_id") ?? ""}
@@ -380,7 +380,7 @@ export function NotificationCreateForm() {
             {audienceType === "individual" && (
               <div>
                 <label className="mb-1.5 block text-sm font-medium">
-                  {t("create.residentLabel")} *
+                  {t("create.residentLabel")}
                 </label>
                 <Select
                   value={watch("resident_id") ?? ""}

@@ -192,7 +192,7 @@
       },
       "register-password": {
         "name": "Set a password",
-        "say": "Set a password and type it again."
+        "say": "Choose a password of at least 8 characters. Tap the eye to check what you typed."
       },
       "register-submit": {
         "name": "Create the account",
@@ -208,7 +208,7 @@
       },
       "forgot-code": {
         "name": "Enter the code from the email",
-        "say": "Enter the 6-digit code here, then set a new password in the two fields below."
+        "say": "Open your email, type the 6-digit code here, then set a new password in the box below."
       },
       "forgot-save": {
         "name": "Change the password",

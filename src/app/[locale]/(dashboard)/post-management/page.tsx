@@ -132,7 +132,7 @@ export default function PostManagementPage() {
           </h1>
           <p className="mt-1 text-sm text-gray-600">{t("description")}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div data-filters="" className="flex flex-wrap items-center gap-3 max-sm:w-full">
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-gray-400" />
             <Input

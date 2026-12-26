@@ -16,7 +16,9 @@ import {
   Send,
   Trash2,
 } from "lucide-react";
+import { QrFrame } from "@/components/payments/QrFrame";
 import { PageHeader } from "@/components/layout/page-header";
+import { CardTable } from "@/components/ui/card-table";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -471,13 +473,19 @@ export default function BillDetailPage({ params }: { params: Promise<{ id: strin
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[540px] text-sm">
+                  <CardTable className="w-full min-w-[540px] text-sm">
                     <thead>
                       <tr className="border-b text-left text-xs text-gray-500 uppercase">
                         <th className="py-2">{t("billDetail.colItem")}</th>
-                        <th className="py-2 text-right">{t("billDetail.colQuantity")}</th>
-                        <th className="py-2 text-right">{t("billDetail.colUnitPrice")}</th>
-                        <th className="py-2 text-right">{t("billDetail.colAmount")}</th>
+                        <th className="py-2 text-right md:pl-5">
+                          {t("billDetail.colQuantity")}
+                        </th>
+                        <th className="py-2 text-right md:pl-5">
+                          {t("billDetail.colUnitPrice")}
+                        </th>
+                        <th className="py-2 text-right md:pl-5">
+                          {t("billDetail.colAmount")}
+                        </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y">
@@ -491,11 +499,13 @@ export default function BillDetailPage({ params }: { params: Promise<{ id: strin
                               </span>
                             )}
                           </td>
-                          <td className="py-3 text-right">{fmt.number(item.quantity)}</td>
-                          <td className="py-3 text-right">
+                          <td className="py-3 text-right md:pl-5">
+                            {fmt.number(item.quantity)}
+                          </td>
+                          <td className="py-3 text-right md:pl-5">
                             {fmt.vnd(billingNumber(item.unit_price))}
                           </td>
-                          <td className="py-3 text-right font-medium">
+                          <td className="py-3 text-right font-medium md:pl-5">
                             {fmt.vnd(billingNumber(item.amount))}
                           </td>
                         </tr>
@@ -506,12 +516,12 @@ export default function BillDetailPage({ params }: { params: Promise<{ id: strin
                         <td colSpan={3} className="py-3 text-right font-semibold">
                           {t("billDetail.grandTotal")}
                         </td>
-                        <td className="py-3 text-right text-lg font-bold text-blue-700">
+                        <td className="py-3 text-right text-lg font-bold text-blue-700 md:pl-5">
                           {fmt.vnd(billingNumber(bill.total_amount))}
                         </td>
                       </tr>
                     </tfoot>
-                  </table>
+                  </CardTable>
                 </div>
               )}
               <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t pt-4 text-sm text-gray-600">
@@ -596,7 +606,7 @@ export default function BillDetailPage({ params }: { params: Promise<{ id: strin
                 </CardHeader>
                 <CardContent>
                   {!canManage && qr && (
-                    <div data-rumi="bill-qr" className="mb-4 rounded-lg border p-3">
+                    <div data-rumi="bill-qr" className="mb-4">
                       {pendingPayments.length > 0 ? (
                         <p className="mb-2 rounded-md bg-amber-50 p-2 text-xs leading-5 text-amber-800">
                           {t("billDetail.qrPendingReserve", {
@@ -605,10 +615,15 @@ export default function BillDetailPage({ params }: { params: Promise<{ id: strin
                           })}
                         </p>
                       ) : null}
-                      <img
+                      <QrFrame
                         src={qr}
                         alt={t("billDetail.qrAlt")}
-                        className="mx-auto h-auto w-56"
+                        fileName={`VietQR-${bill.bank_transfer?.reference ?? bill.id}`}
+                        headline={fmt.vnd(reportable)}
+                        lines={[
+                          bill.bank_transfer?.bank_account_name,
+                          bill.bank_transfer?.bank_account_number,
+                        ]}
                       />
                       <p className="mt-2 text-xs leading-5 text-gray-600">
                         {t("billDetail.qrNote")}

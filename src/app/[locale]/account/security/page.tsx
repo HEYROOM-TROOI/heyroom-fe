@@ -8,6 +8,7 @@ import { ChangePasswordDialog } from "@/components/account/ChangePasswordDialog"
 import { SessionList } from "@/components/account/SessionList";
 import { Button } from "@/components/ui/button";
 import { Link, useRouter } from "@/i18n/navigation";
+import { useSignInMethods } from "@/lib/api/profile";
 import { useAuthStore } from "@/lib/stores";
 
 const CARD = "overflow-hidden rounded-2xl border border-[#e8e2d8] bg-white shadow-sm";
@@ -20,6 +21,8 @@ export default function AccountSecurityPage() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isHydrated = useAuthStore((state) => state.isHydrated);
   const [dialog, setDialog] = useState<"email" | "password" | null>(null);
+  const { data: methods } = useSignInMethods(isHydrated && isAuthenticated);
+  const hasPassword = methods?.has_password ?? true;
   const close = () => setDialog(null);
 
   useEffect(() => {
@@ -40,17 +43,26 @@ export default function AccountSecurityPage() {
           <Row
             label={t("emailLabel")}
             value={email || "—"}
-            hint={t("emailHint")}
-            action={t("changeEmail")}
+            hint={t(hasPassword ? "emailHint" : "emailNeedsPassword")}
+            action={hasPassword ? t("changeEmail") : undefined}
             onAction={() => setDialog("email")}
           />
           <Row
             label={t("passwordLabel")}
-            value="••••••••••"
-            hint={t("passwordRule")}
-            action={t("changePassword")}
-            onAction={() => setDialog("password")}
+            value={hasPassword ? "••••••••••" : t("noPassword")}
+            hint={t(hasPassword ? "passwordRule" : "noPasswordHint")}
+            action={t(hasPassword ? "changePassword" : "setPassword")}
+            onAction={() =>
+              hasPassword ? setDialog("password") : router.push("/forgot-password")
+            }
           />
+          {methods ? (
+            <Row
+              label="Google"
+              value={methods.google_email ?? t("googleNone")}
+              hint={t(methods.google_email ? "googleHint" : "googleNoneHint")}
+            />
+          ) : null}
         </div>
       </section>
 
@@ -93,8 +105,8 @@ function Row({
   label: string;
   value: string;
   hint: string;
-  action: string;
-  onAction: () => void;
+  action?: string;
+  onAction?: () => void;
 }) {
   return (
     <div className="flex flex-col gap-3 px-6 py-5 sm:flex-row sm:items-center sm:gap-6 sm:px-8">
@@ -103,13 +115,15 @@ function Row({
         <p className="mt-0.5 font-semibold break-all">{value}</p>
         <p className="mt-1 text-xs leading-5 text-slate-500">{hint}</p>
       </div>
-      <Button
-        variant="outline"
-        className="min-h-11 self-start rounded-md sm:min-h-9 sm:min-w-36 sm:self-center"
-        onClick={onAction}
-      >
-        {action}
-      </Button>
+      {action ? (
+        <Button
+          variant="outline"
+          className="min-h-11 self-start rounded-md sm:min-h-9 sm:min-w-36 sm:self-center"
+          onClick={onAction}
+        >
+          {action}
+        </Button>
+      ) : null}
     </div>
   );
 }

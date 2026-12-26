@@ -126,7 +126,7 @@ export function OverridesCard() {
           <h2 className="text-lg font-semibold">{t("overridesTitle")}</h2>
           <p className="text-xs text-slate-500">{t("overridesHint")}</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div data-filters="" className="flex flex-wrap gap-2">
           <Input
             aria-label={t("searchPlaceholder")}
             placeholder={t("searchPlaceholder")}

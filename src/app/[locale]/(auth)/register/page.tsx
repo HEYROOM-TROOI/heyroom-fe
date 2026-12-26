@@ -1,11 +1,20 @@
 "use client";
 
-import Image from "next/image";
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, ArrowRight, LockKeyhole, Mail, Phone, UserRound } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useLocale, useTranslations } from "next-intl";
 import { useRegister } from "@/api/endpoints/authentication";
+import { PasswordInput } from "@/components/account/PasswordInput";
+import {
+  AUTH_INPUT,
+  AUTH_LINK,
+  AUTH_SUBMIT,
+  AuthHeading,
+  AuthNotice,
+} from "@/components/auth/auth-ui";
+import { GoogleSignIn } from "@/components/auth/GoogleSignIn";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createRegisterSchema, type RegisterFormValues } from "@/lib/validations";
@@ -27,8 +36,6 @@ function mapApiFieldToFormField(field: string): keyof RegisterFormValues | undef
       return "lastName";
     case "password":
       return "password";
-    case "confirm" + "_password":
-      return "confirmPassword";
     default:
       return undefined;
   }
@@ -108,147 +115,102 @@ export default function RegisterPage() {
     }
   };
   return (
-    <main className="grid min-h-screen bg-[#f7f4ed] lg:grid-cols-[0.92fr_1.08fr]">
-      <section className="relative hidden overflow-hidden bg-[#123b70] lg:block">
-        <Image
-          src="/thumnail.png"
-          alt={t("heroImageAlt")}
-          fill
-          priority
-          sizes="50vw"
-          className="object-cover object-[58%_center]"
+    <>
+      <AuthHeading title={t("title")}>
+        {t("haveAccount")}{" "}
+        <Suspense
+          fallback={
+            <Link href="/login" className={AUTH_LINK}>
+              {t("loginLink")}
+            </Link>
+          }
+        >
+          <LoginLink />
+        </Suspense>
+      </AuthHeading>
+      <div className="mt-7">
+        <GoogleSignIn divider={t("orEmail")} />
+      </div>
+      <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-5" noValidate>
+        <div data-rumi="register-name" className="grid grid-cols-2 gap-4">
+          <Input
+            label={t("lastNameLabel")}
+            autoComplete="family-name"
+            placeholder={t("lastNamePlaceholder")}
+            className={AUTH_INPUT}
+            error={errors.lastName?.message}
+            {...register("lastName")}
+          />
+          <Input
+            label={t("firstNameLabel")}
+            autoComplete="given-name"
+            placeholder={t("firstNamePlaceholder")}
+            className={AUTH_INPUT}
+            error={errors.firstName?.message}
+            {...register("firstName")}
+          />
+        </div>
+        <Input
+          data-rumi="register-email"
+          label={t("emailLabel")}
+          type="email"
+          autoComplete="email"
+          placeholder="ban@email.com"
+          className={AUTH_INPUT}
+          error={errors.email?.message}
+          {...register("email")}
         />
-        <div className="absolute inset-0 bg-[linear-gradient(145deg,rgba(8,35,69,0.92),rgba(18,59,112,0.5),rgba(18,59,112,0.12))]" />
-        <div className="relative flex h-full flex-col justify-between p-12 text-white">
-          <Link href="/" className="w-fit">
-            <Image
-              src="/ThumnailSeo.png"
-              alt="HeyRoom"
-              width={728}
-              height={355}
-              className="h-auto w-40 brightness-0 invert"
-            />
-          </Link>
-          <div className="max-w-sm">
-            <p className="text-sm font-semibold text-[#f6a12d]">{t("heroEyebrow")}</p>
-            <h2 className="mt-5 text-4xl leading-tight font-semibold tracking-[-0.04em]">
-              {t("heroTitle")}
-            </h2>
-            <p className="mt-5 text-base leading-7 text-white/80">{t("heroSubtitle")}</p>
-          </div>
-          <p className="text-sm text-white/70">{t("heroFooter")}</p>
+        <Input
+          label={t("phoneLabel")}
+          type="tel"
+          autoComplete="tel"
+          placeholder="090 123 4567"
+          className={AUTH_INPUT}
+          error={errors.phone?.message}
+          {...register("phone")}
+        />
+        <div data-rumi="register-password">
+          <PasswordInput
+            label={t("passwordLabel")}
+            autoComplete="new-password"
+            placeholder={t("passwordPlaceholder")}
+            className={AUTH_INPUT}
+            error={errors.password?.message}
+            {...register("password")}
+          />
         </div>
-      </section>
-      <section className="flex items-center justify-center px-5 py-12 sm:px-8">
-        <div className="w-full max-w-md">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-[#b85e15]"
-          >
-            <ArrowLeft className="size-4" /> {t("backHome")}
-          </Link>
-          <div className="mt-10 flex items-center justify-between">
-            <Image
-              src="/ThumnailSeo.png"
-              alt="HeyRoom"
-              width={728}
-              height={355}
-              className="h-auto w-32 lg:hidden"
-            />
-            <p className="text-sm text-slate-500">
-              {t("haveAccount")}{" "}
-              <Link href="/login" className="font-semibold text-[#b85e15] hover:underline">
-                {t("loginLink")}
-              </Link>
-            </p>
-          </div>
-          <h1 className="mt-12 text-4xl font-semibold tracking-[-0.04em] text-slate-900">
-            {t("title")}
-          </h1>
-          <p className="mt-3 text-base text-slate-600">{t("subtitle")}</p>
-          <form onSubmit={handleSubmit(onSubmit)} className="mt-9 space-y-5" noValidate>
-            <div data-rumi="register-name" className="grid gap-5 sm:grid-cols-2">
-              <Input
-                label={t("lastNameLabel")}
-                autoComplete="family-name"
-                placeholder={t("lastNamePlaceholder")}
-                error={errors.lastName?.message}
-                leftElement={<UserRound className="size-4" />}
-                {...register("lastName")}
-              />
-              <Input
-                label={t("firstNameLabel")}
-                autoComplete="given-name"
-                placeholder={t("firstNamePlaceholder")}
-                error={errors.firstName?.message}
-                {...register("firstName")}
-              />
-            </div>
-            <Input
-              data-rumi="register-email"
-              label={t("emailLabel")}
-              type="email"
-              autoComplete="email"
-              placeholder="ban@heyroom.vn"
-              error={errors.email?.message}
-              leftElement={<Mail className="size-4" />}
-              {...register("email")}
-            />
-            <Input
-              label={t("phoneLabel")}
-              type="tel"
-              autoComplete="tel"
-              placeholder="090 123 4567"
-              error={errors.phone?.message}
-              leftElement={<Phone className="size-4" />}
-              {...register("phone")}
-            />
-            <div data-rumi="register-password" className="grid gap-5 sm:grid-cols-2">
-              <Input
-                label={t("passwordLabel")}
-                type="password"
-                autoComplete="new-password"
-                placeholder={t("passwordPlaceholder")}
-                error={errors.password?.message}
-                leftElement={<LockKeyhole className="size-4" />}
-                {...register("password")}
-              />
-              <Input
-                label={t("confirmPasswordLabel")}
-                type="password"
-                autoComplete="new-password"
-                placeholder={t("confirmPasswordPlaceholder")}
-                error={errors.confirmPassword?.message}
-                {...register("confirmPassword")}
-              />
-            </div>
-            {errors.root && (
-              <p
-                role="alert"
-                className="border-error-200 bg-error-50 text-error-700 border px-4 py-3 text-sm"
-              >
-                {errors.root.message}
-              </p>
-            )}
-            <Button
-              type="submit"
-              data-rumi="register-submit"
-              loading={isSubmitting}
-              size="lg"
-              className="h-12 w-full rounded-full bg-[#123b70] hover:bg-[#0d2f5b]"
-            >
-              {t("submit")} <ArrowRight className="size-4" />
-            </Button>
-          </form>
-          <p className="mt-7 text-xs leading-5 text-slate-500">
-            {t("agreePrefix")}{" "}
-            <Link href="/privacy-policy" className="underline underline-offset-2">
-              {t("privacyLink")}
-            </Link>{" "}
-            {t("agreeSuffix")}
-          </p>
-        </div>
-      </section>
-    </main>
+        {errors.root && <AuthNotice>{errors.root.message}</AuthNotice>}
+        <Button
+          type="submit"
+          data-rumi="register-submit"
+          loading={isSubmitting}
+          size="lg"
+          className={AUTH_SUBMIT}
+        >
+          {t("submit")}
+        </Button>
+      </form>
+      <p className="mt-6 text-sm leading-6 text-slate-500">
+        {t("agreePrefix")}{" "}
+        <Link href="/privacy-policy" className="underline underline-offset-2">
+          {t("privacyLink")}
+        </Link>
+        {t("agreeSuffix")}
+      </p>
+    </>
+  );
+}
+
+/** Keeps the page the person was heading to when they switch to signing in. */
+function LoginLink() {
+  const t = useTranslations("auth.register");
+  const returnTo = safeReturnTo(useSearchParams().get("returnTo"));
+  return (
+    <Link
+      href={returnTo ? `/login?returnTo=${encodeURIComponent(returnTo)}` : "/login"}
+      className={AUTH_LINK}
+    >
+      {t("loginLink")}
+    </Link>
   );
 }

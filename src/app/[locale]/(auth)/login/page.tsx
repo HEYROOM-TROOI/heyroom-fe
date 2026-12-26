@@ -1,13 +1,20 @@
 "use client";
 
 import { Suspense, useState } from "react";
-import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, ArrowRight, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useLocale, useTranslations } from "next-intl";
 import { useLoginWeb } from "@/api/endpoints/authentication";
+import { PasswordInput } from "@/components/account/PasswordInput";
+import {
+  AUTH_INPUT,
+  AUTH_LINK,
+  AUTH_SUBMIT,
+  AuthHeading,
+  AuthNotice,
+} from "@/components/auth/auth-ui";
+import { GoogleSignIn } from "@/components/auth/GoogleSignIn";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { noteGoodMoment } from "@/lib/pwa/install";
@@ -24,7 +31,7 @@ function RegisterLink() {
   return (
     <Link
       href={returnTo ? `/register?returnTo=${encodeURIComponent(returnTo)}` : "/register"}
-      className="font-semibold text-[#b85e15] hover:underline"
+      className={AUTH_LINK}
     >
       {t("registerLink")}
     </Link>
@@ -48,6 +55,7 @@ export default function LoginPage() {
     resolver: zodResolver(createLoginSchema((key) => tv(key))),
   });
   const onSubmit = async (values: LoginFormValues) => {
+    setUnverifiedEmail(null);
     try {
       const response = await loginMutation.mutateAsync({ data: values });
       const loginData = response.data;
@@ -95,131 +103,77 @@ export default function LoginPage() {
     }
   };
   return (
-    <main className="grid min-h-screen bg-[#f7f4ed] lg:grid-cols-[1.08fr_0.92fr]">
-      <section className="relative hidden overflow-hidden bg-[#123b70] lg:block">
-        <Image
-          src="/thumnail.png"
-          alt={t("heroImageAlt")}
-          fill
-          priority
-          sizes="55vw"
-          className="object-cover"
+    <>
+      <AuthHeading title={t("title")}>
+        {t("noAccount")}{" "}
+        <Suspense
+          fallback={
+            <Link href="/register" className={AUTH_LINK}>
+              {t("registerLink")}
+            </Link>
+          }
+        >
+          <RegisterLink />
+        </Suspense>
+      </AuthHeading>
+      <div className="mt-7">
+        <GoogleSignIn divider={t("orEmail")} />
+      </div>
+      <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-5" noValidate>
+        <Input
+          label={t("emailLabel")}
+          type="email"
+          autoComplete="email"
+          placeholder="ban@email.com"
+          className={AUTH_INPUT}
+          error={errors.email?.message}
+          {...register("email")}
         />
-        <div className="absolute inset-0 bg-[linear-gradient(145deg,rgba(8,35,69,0.9),rgba(18,59,112,0.44),rgba(18,59,112,0.15))]" />
-        <div className="relative flex h-full flex-col justify-between p-12 text-white">
-          <Link href="/" className="w-fit">
-            <Image
-              src="/ThumnailSeo.png"
-              alt="HeyRoom"
-              width={728}
-              height={355}
-              className="h-auto w-40 brightness-0 invert"
-            />
-          </Link>
-          <div className="max-w-md">
-            <ShieldCheck className="size-7 text-[#f6a12d]" />
-            <h2 className="mt-7 text-4xl leading-tight font-semibold tracking-[-0.04em]">
-              {t("heroTitle")}
-            </h2>
-            <p className="mt-5 text-base leading-7 text-white/80">{t("heroSubtitle")}</p>
-          </div>
-          <p className="text-sm text-white/70">{t("heroCopyright")}</p>
-        </div>
-      </section>
-      <section className="flex items-center justify-center px-5 py-12 sm:px-8">
-        <div className="w-full max-w-md">
+        <div className="relative">
+          <PasswordInput
+            label={t("passwordLabel")}
+            autoComplete="current-password"
+            className={AUTH_INPUT}
+            error={errors.password?.message}
+            {...register("password")}
+          />
           <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-[#b85e15]"
+            href="/forgot-password"
+            className={`absolute -top-1.5 right-0 inline-flex h-8 items-center text-sm ${AUTH_LINK}`}
           >
-            <ArrowLeft className="size-4" /> {t("backHome")}
+            {t("forgotPassword")}
           </Link>
-          <div className="mt-10 flex items-center justify-between">
-            <Image
-              src="/ThumnailSeo.png"
-              alt="HeyRoom"
-              width={728}
-              height={355}
-              className="h-auto w-32 lg:hidden"
-            />
-            <p className="text-sm text-slate-500">
-              {t("noAccount")}{" "}
-              <Suspense fallback={<Link href="/register">{t("registerLink")}</Link>}>
-                <RegisterLink />
-              </Suspense>
-            </p>
-          </div>
-          <h1 className="mt-12 text-4xl font-semibold tracking-[-0.04em] text-slate-900">
-            {t("welcomeTitle")}
-          </h1>
-          <p className="mt-3 text-base text-slate-600">{t("welcomeSubtitle")}</p>
-          <form onSubmit={handleSubmit(onSubmit)} className="mt-10 space-y-5" noValidate>
-            <Input
-              label={t("emailLabel")}
-              type="email"
-              autoComplete="email"
-              placeholder="ban@heyroom.vn"
-              error={errors.email?.message}
-              leftElement={<Mail className="size-4" />}
-              {...register("email")}
-            />
-            <Input
-              label={t("passwordLabel")}
-              type="password"
-              autoComplete="current-password"
-              placeholder={t("passwordPlaceholder")}
-              error={errors.password?.message}
-              leftElement={<LockKeyhole className="size-4" />}
-              {...register("password")}
-            />
-            {errors.root && (
-              <p
-                role="alert"
-                className="border-error-200 bg-error-50 text-error-700 border px-4 py-3 text-sm"
-              >
-                {errors.root.message}
-              </p>
-            )}
+        </div>
+        {errors.root && (
+          <AuthNotice>
+            {errors.root.message}
             {unverifiedEmail && (
               <Link
                 href={`/register/verify?email=${encodeURIComponent(unverifiedEmail)}`}
-                className="text-sm font-semibold text-[#b85e15] hover:underline"
+                className="mt-1 block font-semibold underline underline-offset-4"
               >
                 {t("verifyNowLink")}
               </Link>
             )}
-            <div className="flex justify-end">
-              <Link
-                href="/forgot-password"
-                className="inline-flex min-h-11 items-center text-sm font-semibold text-[#b85e15] hover:underline"
-              >
-                {t("forgotPassword")}
-              </Link>
-            </div>
-            <Button
-              type="submit"
-              loading={isSubmitting}
-              size="lg"
-              className="h-12 w-full rounded-full bg-[#123b70] hover:bg-[#0d2f5b]"
-            >
-              {t("submit")} <ArrowRight className="size-4" />
-            </Button>
-          </form>
-          <p className="mt-10 text-xs leading-5 text-slate-500">
-            {t("agreePrefix")}{" "}
-            <Link href="/privacy-policy" className="underline underline-offset-2">
-              {t("privacyLink")}
-            </Link>{" "}
-            {t("agreeSuffix")}
-          </p>
-          <Link
-            href="/delete-account"
-            className="mt-2 inline-flex min-h-11 items-center text-xs text-slate-500 underline underline-offset-2 hover:text-slate-700"
-          >
-            {t("deleteAccount")}
-          </Link>
-        </div>
-      </section>
-    </main>
+          </AuthNotice>
+        )}
+        <Button type="submit" loading={isSubmitting} size="lg" className={AUTH_SUBMIT}>
+          {t("submit")}
+        </Button>
+      </form>
+      <p className="mt-6 text-sm leading-6 text-slate-500">
+        {t("agreePrefix")}{" "}
+        <Link href="/privacy-policy" className="underline underline-offset-2">
+          {t("privacyLink")}
+        </Link>
+        {t("agreeSuffix")}
+      </p>
+      <Link
+        href="/delete-account"
+        className="mt-1 inline-flex min-h-11 items-center text-sm text-slate-500 underline underline-offset-2 hover:text-slate-700"
+      >
+        {t("deleteAccount")}
+      </Link>
+    </>
   );
 }

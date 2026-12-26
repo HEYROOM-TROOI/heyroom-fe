@@ -386,7 +386,7 @@ export function PostEditorForm({
                     key={field.id}
                     className="flex flex-col gap-3 rounded-lg border border-[#e8e2d8] bg-white p-3"
                   >
-                    <div className="flex items-start gap-3">
+                    <div className="flex items-start gap-3 max-sm:flex-wrap">
                       <div className="relative size-20 shrink-0 overflow-hidden rounded-md bg-gray-100">
                         {fileId && (
                           <Image
@@ -401,7 +401,7 @@ export function PostEditorForm({
                           />
                         )}
                       </div>
-                      <div className="flex flex-1 flex-col gap-2">
+                      <div className="flex flex-1 flex-col gap-2 max-sm:order-last max-sm:basis-full">
                         <Input
                           {...register(`body_images.${index}.alt_text` as const)}
                           placeholder={t("form.altPlaceholder")}

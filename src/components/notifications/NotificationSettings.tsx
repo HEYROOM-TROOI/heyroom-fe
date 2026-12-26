@@ -82,7 +82,7 @@ export function NotificationSettings({ id }: { id?: string }) {
 
       <div className="border-brand-line mb-2 flex flex-wrap items-center gap-3 rounded-xl border bg-white px-4 py-3">
         <MonitorSmartphone className="text-brand-navy size-5 shrink-0" aria-hidden />
-        <span className="min-w-0 flex-1 text-sm font-medium text-slate-800">
+        <span className="min-w-0 flex-1 text-sm font-medium text-slate-800 max-sm:basis-[calc(100%-2rem)]">
           {onIphoneBrowser ? tPwa("body") : deviceLabel}
         </span>
         {onIphoneBrowser ? (

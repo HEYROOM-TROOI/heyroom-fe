@@ -3,16 +3,8 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  Building2,
-  Download,
-  Landmark,
-  Pencil,
-  Plus,
-  ShieldCheck,
-  Star,
-  Trash2,
-} from "lucide-react";
+import { Building2, Landmark, Pencil, Plus, ShieldCheck, Star, Trash2 } from "lucide-react";
+import { QrFrame } from "@/components/payments/QrFrame";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -271,12 +263,15 @@ export default function PaymentAccountsPage() {
                 )}
               </header>
               <div className="mt-4 flex gap-4">
-                {/* eslint-disable-next-line @next/next/no-img-element -- remote VietQR image */}
-                <img
+                <QrFrame
+                  thumbnail
                   src={accountQrUrl(row)}
                   alt={t("qrAlt", { account: row.account_number })}
-                  className="size-32 shrink-0 rounded-xl border bg-white object-contain p-1"
-                  loading="lazy"
+                  fileName={`VietQR-${row.account_number}`}
+                  lines={[
+                    row.account_name,
+                    `${bankName(row.bank_bin)} · ${groupDigits(row.account_number)}`,
+                  ]}
                 />
                 <dl className="min-w-0 space-y-2 text-sm">
                   <div>
@@ -334,15 +329,6 @@ export default function PaymentAccountsPage() {
                 >
                   {t("edit")}
                 </Button>
-                <a
-                  href={accountQrUrl(row)}
-                  download={`VietQR-${row.account_number}.png`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
-                >
-                  <Download className="size-4" aria-hidden /> {t("downloadQr")}
-                </a>
                 <Button
                   size="sm"
                   variant="ghost"
@@ -413,7 +399,7 @@ function AccountDialog({
           <DialogDescription>{t("dialogHint")}</DialogDescription>
         </DialogHeader>
         <form
-          className="grid gap-6 sm:grid-cols-[1fr_200px]"
+          className="grid gap-6 sm:grid-cols-[1fr_250px]"
           onSubmit={(event) => {
             event.preventDefault();
             if (ready)
@@ -470,13 +456,15 @@ function AccountDialog({
           </div>
           <aside className="flex flex-col items-center rounded-2xl bg-slate-50 p-4 text-center">
             <p className="text-xs font-semibold text-slate-600">{t("preview")}</p>
-            <div className="mt-3 grid size-40 place-items-center rounded-xl border bg-white">
+            <div className="mt-3 grid aspect-square w-full max-w-60 place-items-center rounded-md border bg-white">
               {ready ? (
-                // eslint-disable-next-line @next/next/no-img-element -- remote VietQR image
-                <img
+                <QrFrame
+                  thumbnail
                   src={accountQrUrl(value)}
                   alt={t("qrAlt", { account: value.account_number })}
-                  className="size-36 object-contain"
+                  fileName={`VietQR-${value.account_number}`}
+                  lines={[value.account_name, value.account_number]}
+                  className="size-full border-0"
                 />
               ) : (
                 <Landmark className="size-10 text-slate-300" aria-hidden />

@@ -1132,7 +1132,7 @@ export default function ContractsPage() {
       {canManage && (
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <div className="flex items-start gap-3">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-[#edf3fb] text-[#123b70]">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#edf3fb] text-[#123b70]">
               <Plus className="size-5" />
             </span>
             <div>

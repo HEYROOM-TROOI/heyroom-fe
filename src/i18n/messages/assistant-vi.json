@@ -192,7 +192,7 @@
       },
       "register-password": {
         "name": "Đặt mật khẩu",
-        "say": "Bạn đặt mật khẩu và nhập lại lần nữa cho giống."
+        "say": "Bạn đặt mật khẩu ít nhất 8 ký tự. Bấm hình con mắt để xem lại cho chắc."
       },
       "register-submit": {
         "name": "Bấm tạo tài khoản",
@@ -208,7 +208,7 @@
       },
       "forgot-code": {
         "name": "Nhập mã trong email",
-        "say": "Bạn mở email lấy mã 6 số nhập vào đây, rồi đặt mật khẩu mới ở hai ô bên dưới."
+        "say": "Bạn mở email lấy mã 6 số nhập vào đây, rồi đặt mật khẩu mới ở ô bên dưới."
       },
       "forgot-save": {
         "name": "Bấm đổi mật khẩu",

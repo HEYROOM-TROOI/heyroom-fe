@@ -113,7 +113,7 @@ export default function SignContractPage({ params }: { params: Promise<{ id: str
   const missing = doc.lessee_missing_fields;
   return (
     <main className="min-h-screen bg-slate-100 pb-40 print:bg-white print:pb-0">
-      <div className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur print:hidden">
+      <div className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur print:hidden">
         <div className="mx-auto flex max-w-[210mm] items-center justify-between gap-3 px-4 py-3">
           <Link
             href={returnTo}

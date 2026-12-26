@@ -415,6 +415,13 @@
       }
     }
   },
+  "qr": {
+    "enlarge": "Phóng to mã QR",
+    "enlargeShort": "Phóng to",
+    "save": "Lưu ảnh QR",
+    "saveError": "Chưa lưu được ảnh QR. Bạn thử lại nhé.",
+    "close": "Đóng"
+  },
   "pay": {
     "copy": "Sao chép {label}",
     "copied": "Đã chép",

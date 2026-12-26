@@ -18,6 +18,7 @@ import type {
 import { workspaceHref } from "@/lib/auth/workspace-routes";
 import { useFormat } from "@/lib/i18n/use-format";
 import { localeTag } from "@/lib/i18n/format";
+import { CardTable } from "@/components/ui/card-table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DashboardMetric, DashboardSectionTitle, NotAvailableNote } from "./DashboardUi";
 import type { AppLocale } from "@/i18n/routing";
@@ -258,7 +259,7 @@ export function PortfolioMetrics({
           />
           <Card className="border-slate-200 shadow-none">
             <CardContent className="overflow-x-auto pt-5">
-              <table className="w-full min-w-[42rem] text-left text-sm">
+              <CardTable className="w-full min-w-[42rem] text-left text-sm">
                 <thead className="border-b border-slate-200 text-xs tracking-wide text-slate-500 uppercase">
                   <tr>
                     <th className="pr-4 pb-3 font-medium">
@@ -306,7 +307,7 @@ export function PortfolioMetrics({
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </CardTable>
               {properties.length > propertyOccupancy.length ? (
                 <p className="mt-3 text-xs text-slate-500">
                   {t("overview.portfolio.propertiesNote")}

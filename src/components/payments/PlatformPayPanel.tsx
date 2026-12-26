@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check, CheckCircle2, Clock3, Copy, Download } from "lucide-react";
+import { Check, CheckCircle2, Clock3, Copy } from "lucide-react";
+import { QrFrame } from "@/components/payments/QrFrame";
 import { Button } from "@/components/ui/button";
 import { useFormat } from "@/lib/i18n/use-format";
 import { bankName } from "@/lib/banks";
@@ -79,24 +80,18 @@ export function PlatformPayPanel({
   const transfer = payment.transfer;
   const qr = platformQrUrl(transfer);
   return (
-    <div className="grid gap-6 md:grid-cols-[260px_1fr]">
-      <div className="flex flex-col items-center rounded-2xl bg-slate-50 p-4">
-        {/* eslint-disable-next-line @next/next/no-img-element -- remote VietQR image */}
-        <img
-          src={qr}
-          alt={t("qrAlt", { amount: fmt.vnd(transfer.amount) })}
-          className="size-56 rounded-xl bg-white object-contain p-2"
-        />
-        <a
-          href={qr}
-          download={`VietQR-${transfer.content}.png`}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#123b70] hover:underline"
-        >
-          <Download className="size-4" aria-hidden /> {t("download")}
-        </a>
-      </div>
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(300px,352px)_1fr]">
+      <QrFrame
+        src={qr}
+        alt={t("qrAlt", { amount: fmt.vnd(transfer.amount) })}
+        fileName={`VietQR-${transfer.content}`}
+        headline={fmt.vnd(transfer.amount)}
+        lines={[
+          transfer.account_name,
+          `${bankName(transfer.bank_bin)} · ${transfer.account_number}`,
+        ]}
+        className="self-start"
+      />
       <div>
         <CopyRow label={t("bank")} value={bankName(transfer.bank_bin) || transfer.bank_code} />
         <CopyRow label={t("account")} value={transfer.account_number} />

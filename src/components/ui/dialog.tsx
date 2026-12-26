@@ -40,6 +40,8 @@ const DialogContent = React.forwardRef<
       ref={ref}
       className={cn(
         "fixed top-1/2 left-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2",
+        // Phones: keep a margin and scroll inside, so the buttons at the end stay reachable.
+        "max-sm:max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-sm:w-[calc(100%-1.5rem)] max-sm:overflow-y-auto",
         "rounded-[var(--radius-xl)] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-xl)]",
         "data-[state=open]:animate-in data-[state=closed]:animate-out",
         "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
@@ -56,7 +58,15 @@ const DialogContent = React.forwardRef<
       {...props}
     >
       {/* Header */}
-      <div className="flex items-start justify-between border-b border-[var(--border)] p-5">
+      <div
+        className={cn(
+          "flex items-start justify-between border-b border-[var(--border)] p-5",
+          // Phones: a dialog that writes its own title gets no empty strip, only the close button.
+          !title &&
+            !description &&
+            "max-sm:sticky max-sm:top-3 max-sm:z-10 max-sm:mt-3 max-sm:h-0 max-sm:border-0 max-sm:py-0 max-sm:pr-3",
+        )}
+      >
         <div>
           {title && (
             <DialogPrimitive.Title className="text-base font-semibold text-[var(--text-primary)]">
@@ -69,7 +79,7 @@ const DialogContent = React.forwardRef<
             </DialogPrimitive.Description>
           )}
         </div>
-        <DialogPrimitive.Close className="ml-4 rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--primary-light)] hover:text-[var(--primary)] focus:outline-none">
+        <DialogPrimitive.Close className="ml-4 rounded-lg bg-[var(--surface)] p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--primary-light)] hover:text-[var(--primary)] focus:outline-none max-sm:p-2">
           <X className="h-4 w-4" />
           <span className="sr-only">Close</span>
         </DialogPrimitive.Close>
@@ -83,7 +93,7 @@ const DialogContent = React.forwardRef<
 DialogContent.displayName = DialogPrimitive.Content.displayName;
 
 const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex flex-col gap-1.5", className)} {...props} />
+  <div className={cn("flex flex-col gap-1.5 max-sm:mb-4 max-sm:pr-8", className)} {...props} />
 );
 DialogHeader.displayName = "DialogHeader";
 

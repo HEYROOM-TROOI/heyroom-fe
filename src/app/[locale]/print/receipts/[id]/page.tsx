@@ -36,7 +36,7 @@ export default function ReceiptPrintPage({ params }: { params: Promise<{ id: str
 
   return (
     <div className="min-h-screen bg-slate-100 py-8 print:bg-white print:py-0">
-      <div className="mx-auto mb-4 flex max-w-[148mm] justify-end print:hidden">
+      <div className="mx-auto mb-4 flex max-w-[148mm] justify-end max-sm:px-4 print:hidden">
         <button
           type="button"
           onClick={() => window.print()}

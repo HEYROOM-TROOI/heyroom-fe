@@ -45,6 +45,26 @@ export function updateAccountProfile(data: {
   });
 }
 
+export interface SignInMethods {
+  has_password: boolean;
+  google_email: string | null;
+}
+
+/** Whether this account has a password and which Google account opens it. */
+export function useSignInMethods(enabled: boolean) {
+  return useQuery({
+    queryKey: ["account", "sign-in-methods"],
+    queryFn: async () => {
+      const response = await mainInstance<ApiEnvelope<SignInMethods>>({
+        url: "/api/v1/auth/sign-in-methods",
+        method: "GET",
+      });
+      return response.data ?? null;
+    },
+    enabled,
+  });
+}
+
 export function requestEmailChange(data: { new_email: string; confirm_password: string }) {
   return mainInstance<ApiEnvelope<{ expires_in_seconds: number; dev_code?: string }>>({
     url: "/api/v1/auth/profile/email-change/request",

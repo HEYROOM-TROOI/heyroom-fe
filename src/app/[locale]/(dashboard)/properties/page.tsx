@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useGetProperties } from "@/api/endpoints/property";
 import { Link } from "@/i18n/navigation";
 import { DataTablePage } from "@/components/layout/data-table-page";
+import { CardTable } from "@/components/ui/card-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -103,8 +104,8 @@ export default function PropertiesPage() {
       {isError ? (
         <div className="text-destructive min-h-[24rem] p-6 text-sm">{t("list.loadError")}</div>
       ) : (
-        <div className="min-h-[24rem] overflow-x-auto">
-          <table className="w-full min-w-[60rem] table-fixed text-left text-sm">
+        <div className="overflow-x-auto md:min-h-[24rem]">
+          <CardTable className="w-full min-w-[60rem] table-fixed text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs tracking-wide text-slate-500 uppercase">
               <tr>
                 <th scope="col" className="w-[24%] px-6 py-3 font-semibold">
@@ -197,7 +198,7 @@ export default function PropertiesPage() {
                 );
               })}
             </tbody>
-          </table>
+          </CardTable>
         </div>
       )}
     </DataTablePage>

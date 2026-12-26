@@ -125,7 +125,14 @@
     },
     "deleteTitle": "Delete account",
     "deleteHint": "Close your HeyRoom account. HeyRoom emails you a code to confirm.",
-    "deleteAction": "Delete account"
+    "deleteAction": "Delete account",
+    "noPassword": "No password yet",
+    "noPasswordHint": "You sign in with Google. Set a password if you also want to log in with your email.",
+    "setPassword": "Set a password",
+    "emailNeedsPassword": "Set a password before changing your email.",
+    "googleHint": "You can sign in quickly with this Google account.",
+    "googleNone": "Not linked",
+    "googleNoneHint": "On the login page press “Continue with Google” and choose the Gmail that matches the email above to link it."
   },
   "contracts": {
     "backToAccount": "Account profile",

@@ -116,7 +116,7 @@ export function Header({
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 flex h-16 items-center justify-between border-b px-3 transition-[padding] duration-300 motion-reduce:transition-none sm:px-6",
+        "sticky top-0 z-50 flex h-[calc(4rem+env(safe-area-inset-top))] items-center justify-between border-b px-3 pt-[env(safe-area-inset-top)] transition-[padding] duration-300 motion-reduce:transition-none sm:px-6",
         // Room for the tab that sticks out of the folded sidebar.
         sidebarCollapsed && "lg:pl-[52px]",
       )}

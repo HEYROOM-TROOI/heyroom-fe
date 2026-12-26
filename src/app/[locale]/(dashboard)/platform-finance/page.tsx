@@ -8,7 +8,6 @@ import {
   ArrowDownLeft,
   CheckCircle2,
   Copy,
-  Download,
   Landmark,
   Link2,
   Undo2,
@@ -18,7 +17,9 @@ import {
   XCircle,
   type LucideIcon,
 } from "lucide-react";
+import { QrFrame } from "@/components/payments/QrFrame";
 import { PageHeader } from "@/components/layout/page-header";
+import { CardTable } from "@/components/ui/card-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -152,24 +153,14 @@ export default function PlatformFinancePage() {
                 {t("account.title")}
               </h2>
               {data.config.payee ? (
-                <div className="mt-4 grid gap-5 sm:grid-cols-[180px_1fr]">
-                  <div className="flex flex-col items-center rounded-2xl bg-slate-50 p-3">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- remote VietQR image */}
-                    <img
-                      src={accountQr(data.config.payee)}
-                      alt={t("account.qrAlt")}
-                      className="size-40 rounded-xl bg-white object-contain p-1.5"
-                    />
-                    <a
-                      href={accountQr(data.config.payee)}
-                      target="_blank"
-                      rel="noreferrer"
-                      download
-                      className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-[#123b70]"
-                    >
-                      <Download className="size-4" aria-hidden /> {t("account.download")}
-                    </a>
-                  </div>
+                <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-[300px_1fr] xl:grid-cols-1">
+                  <QrFrame
+                    src={accountQr(data.config.payee)}
+                    alt={t("account.qrAlt")}
+                    fileName={`VietQR-${data.config.payee.account_number}`}
+                    lines={[data.config.payee.account_name, data.config.payee.account_number]}
+                    className="self-start"
+                  />
                   <dl className="space-y-3 text-sm">
                     <Row
                       label={t("account.bank")}
@@ -313,7 +304,7 @@ export default function PlatformFinancePage() {
           <p className="px-5 py-12 text-center text-sm text-slate-500">{t("ledger.empty")}</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[860px] text-sm">
+            <CardTable className="w-full min-w-[860px] text-sm">
               <thead className="bg-slate-50 text-left text-xs font-semibold tracking-wide text-slate-500 uppercase">
                 <tr>
                   <th className="px-5 py-3">{t("ledger.time")}</th>
@@ -419,7 +410,7 @@ export default function PlatformFinancePage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </CardTable>
           </div>
         )}
         {total > PAGE_SIZE && (

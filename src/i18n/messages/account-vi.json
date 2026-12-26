@@ -125,7 +125,14 @@
     },
     "deleteTitle": "Xóa tài khoản",
     "deleteHint": "Đóng tài khoản HeyRoom của bạn. HeyRoom sẽ gửi mã qua email để xác nhận.",
-    "deleteAction": "Xóa tài khoản"
+    "deleteAction": "Xóa tài khoản",
+    "noPassword": "Chưa đặt mật khẩu",
+    "noPasswordHint": "Bạn đang đăng nhập bằng Google. Đặt thêm mật khẩu nếu muốn đăng nhập bằng email.",
+    "setPassword": "Đặt mật khẩu",
+    "emailNeedsPassword": "Hãy đặt mật khẩu trước khi đổi email.",
+    "googleHint": "Bạn có thể đăng nhập nhanh bằng tài khoản Google này.",
+    "googleNone": "Chưa liên kết",
+    "googleNoneHint": "Bấm “Tiếp tục với Google” ở trang đăng nhập và chọn Gmail trùng với email ở trên để liên kết."
   },
   "contracts": {
     "backToAccount": "Hồ sơ tài khoản",

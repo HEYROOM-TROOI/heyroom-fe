@@ -641,7 +641,7 @@ export function Sidebar({
       )}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-[60] flex h-full w-[290px] shrink-0 flex-col bg-[var(--sidebar-bg)] transition-all duration-300 motion-reduce:transition-none lg:relative lg:inset-auto lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-[60] flex h-full w-[290px] shrink-0 flex-col bg-[var(--sidebar-bg)] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-all duration-300 motion-reduce:transition-none lg:relative lg:inset-auto lg:translate-x-0",
           mobileOpen
             ? "pointer-events-auto visible translate-x-0"
             : "pointer-events-none invisible -translate-x-full lg:pointer-events-auto lg:visible lg:translate-x-0",

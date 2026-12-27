@@ -865,89 +865,138 @@
     "watchVideo": "Xem video"
   },
   "about": {
-    "metaTitle": "Giới thiệu nền tảng tìm trọ và quản lý nhà cho thuê",
-    "metaDescription": "HeyRoom kết nối người tìm trọ với Chủ trọ, hỗ trợ xem tin phòng, gửi yêu cầu và quản lý vận hành, hồ sơ thuê cùng bảng kê tiền thuê.",
-    "heroEyebrow": "TÌM TRỌ & QUẢN LÝ CHO THUÊ",
-    "pageTitle": "Tìm chỗ ở phù hợp. Quản lý nhà cho thuê rõ ràng hơn.",
-    "pageIntro": "HeyRoom kết nối người đang tìm phòng với Chủ trọ, đồng thời hỗ trợ Chủ trọ tổ chức tin phòng, yêu cầu thuê và các công việc trong quá trình cho thuê — trên cùng một nền tảng.",
-    "heroRentersCta": "Khám phá phòng",
-    "heroOwnersCta": "Dành cho Chủ trọ",
-    "heroNote": "Gửi yêu cầu để bắt đầu trao đổi; yêu cầu không giữ chỗ hoặc thay thế việc xác nhận trực tiếp.",
-    "heroImageAlt": "Ảnh minh họa một Chủ trọ đang sử dụng HeyRoom trên máy tính xách tay trong không gian làm việc.",
-    "heroImageCaption": "Hình ảnh minh họa cho công việc quản lý nhà cho thuê cùng HeyRoom.",
-    "storyEyebrow": "VÌ MỘT HÀNH TRÌNH THUÊ TRỌ MẠCH LẠC HƠN",
-    "storyTitle": "Thông tin tìm phòng và công việc vận hành, cùng một mạch.",
-    "storyBody": "Việc thuê nhà bắt đầu từ một tin phòng và còn tiếp tục qua trao đổi, hồ sơ thuê, tiền phòng mỗi kỳ. HeyRoom được xây dựng để người tìm trọ và Chủ trọ có thể theo dõi các bước liên quan trong một không gian trực tuyến, với vai trò và quyền truy cập phù hợp.",
-    "storyLink": "Tìm hiểu cách HeyRoom hỗ trợ hành trình thuê",
-    "audiencesEyebrow": "HAI NHÓM NGƯỜI DÙNG",
-    "audiencesTitle": "Mỗi bên có công cụ phù hợp với phần việc của mình.",
-    "rentersLabel": "NGƯỜI TÌM TRỌ",
-    "ownersLabel": "CHỦ TRỌ",
-    "forTenantsTitle": "Tìm hiểu phòng trước khi quyết định",
-    "forTenantsBody": "Xem tin phòng đã công khai, đọc mô tả và chi phí được đăng, rồi gửi yêu cầu để Chủ trọ tiếp nhận. Bạn chủ động trao đổi và xem phòng trước khi quyết định thuê.",
-    "forTenantsPoint1": "Xem ảnh, mô tả và thông tin giá được đăng cho phòng.",
-    "forTenantsPoint2": "Gửi yêu cầu xem hoặc thuê qua trang thông tin phòng.",
-    "forTenantsPoint3": "Trao đổi trực tiếp với Chủ trọ về điều kiện và thời điểm thuê.",
-    "forTenantsCta": "Tìm phòng phù hợp",
-    "forOwnersTitle": "Theo dõi công việc cho thuê tại một nơi",
-    "forOwnersBody": "Tổ chức thông tin nơi cho thuê, đăng tin phòng và tiếp nhận yêu cầu từ người quan tâm. Khi bắt đầu cho thuê, Chủ trọ có thể theo dõi hồ sơ thuê, bảng kê và báo thanh toán theo quyền được cấp.",
-    "forOwnersPoint1": "Quản lý nơi cho thuê, tòa nhà, phòng và tin đăng.",
-    "forOwnersPoint2": "Tiếp nhận, ghi chú và cập nhật tiến trình yêu cầu thuê.",
-    "forOwnersPoint3": "Theo dõi hồ sơ hợp đồng, bảng kê và báo thanh toán.",
-    "forOwnersCta": "Tìm hiểu dành cho Chủ trọ",
-    "journeyEyebrow": "TỪ TIN PHÒNG ĐẾN QUÁ TRÌNH THUÊ",
-    "journeyTitle": "Một hành trình có những bước tiếp nối rõ ràng.",
-    "journeyIntro": "HeyRoom hỗ trợ ghi nhận thông tin và công việc liên quan trong từng giai đoạn. Hai bên vẫn trao đổi và xác nhận các điều kiện thuê với nhau.",
-    "journey": {
-      "discover": {
-        "title": "Khám phá tin phòng",
-        "body": "Người tìm trọ xem các tin đã công khai, hình ảnh, mô tả và thông tin giá do Chủ trọ đăng."
+    "metaTitle": "Giới thiệu: nền tảng tìm phòng trọ và quản lý nhà trọ",
+    "metaDescription": "HeyRoom giúp người thuê tìm phòng trọ, chủ trọ quản lý hợp đồng, điện nước và tiền cọc. Khoản nào cũng có cách tính rõ ràng, hai bên cùng xem được.",
+    "slogan": "Trọ ơi!",
+    "title": "Tìm phòng trọ, quản lý nhà trọ, tính tiền rõ ràng.",
+    "intro": "Ở trọ hay cho thuê, tháng nào cũng có từng ấy việc: ghi số điện, tính tiền, nhắc nhau, lục lại hợp đồng. HeyRoom gom hết về một chỗ, để hai bên cùng nhìn vào một con số.",
+    "findRoom": "Tìm phòng",
+    "listRoom": "Tôi có phòng cho thuê",
+    "teamAlt": "Nhóm HeyRoom cầm bảng hiệu Hey Room, đứng trước một dãy phòng trọ có vườn cây",
+    "teamCaption": "Nhóm HeyRoom tại một dãy trọ.",
+    "video": {
+      "pause": "Dừng video nền",
+      "play": "Phát video nền"
+    },
+    "why": {
+      "title": "Chuyện không vui ở nhà trọ thường bắt đầu từ một con số khó hiểu",
+      "p1": "Điện tháng này sao cao hơn tháng trước? Cọc hai triệu, sao nhận lại chưa tới triệu tám? Người thuê ngại hỏi, sợ mang tiếng khó tính. Chủ trọ thì phải giải thích lại từ đầu, trong khi số ghi trong sổ, ảnh đồng hồ nằm trong máy, tin nhắn trôi mất từ tuần trước.",
+      "p2": "Chúng tôi làm HeyRoom để những câu đó có sẵn câu trả lời. Khoản nào cũng kèm cách tính, và người thuê với chủ trọ mở ra đều thấy như nhau."
+    },
+    "questions": {
+      "title": "Ba câu hay phải hỏi lại",
+      "example": "Ví dụ",
+      "power": {
+        "q": "“Sao điện tháng này cao vậy?”",
+        "a": "Cuối tháng, người thuê chụp đồng hồ gửi lên, chủ trọ xem rồi duyệt. Hoá đơn ghi rõ đã dùng bao nhiêu số, mỗi số bao nhiêu tiền.",
+        "l1": "Điện đã dùng",
+        "v1": "62 số",
+        "l2": "Đơn giá",
+        "v2": "3.500đ",
+        "l3": "Tiền điện",
+        "v3": "217.000đ"
       },
-      "request": {
-        "title": "Gửi yêu cầu quan tâm",
-        "body": "Người tìm trọ gửi yêu cầu xem hoặc thuê để Chủ trọ tiếp nhận và theo dõi phản hồi."
+      "deposit": {
+        "q": "“Cọc còn lại bao nhiêu?”",
+        "a": "Trả phòng xong, chủ trọ gửi bảng trừ cọc ghi từng khoản. Người thuê có 3 ngày để đồng ý hoặc khiếu nại, quá hạn thì xem như đồng ý. Hạn hoàn cọc là 7 ngày kể từ ngày bàn giao phòng.",
+        "l1": "Tiền cọc",
+        "v1": "2.000.000đ",
+        "l2": "Hoá đơn tháng cuối",
+        "v2": "−217.000đ",
+        "l3": "Hoàn lại",
+        "v3": "1.783.000đ"
       },
-      "meet": {
-        "title": "Trao đổi và hoàn thiện hồ sơ",
-        "body": "Hai bên trao đổi điều kiện, sắp xếp xem phòng và hoàn thiện hồ sơ thuê theo quy trình hiện có."
-      },
-      "manage": {
-        "title": "Theo dõi trong thời gian thuê",
-        "body": "Chủ trọ quản lý trạng thái thuê, bảng kê định kỳ và các báo thanh toán cần xác nhận."
+      "contract": {
+        "q": "“Hợp đồng ghi sao nhỉ?”",
+        "a": "Hai bên đọc và ký ngay trên điện thoại. Ký xong, nội dung được khoá lại. Cần xem hay in lúc nào cũng mở ra đúng bản đã ký.",
+        "l1": "Chủ trọ",
+        "v1": "Đã ký",
+        "l2": "Người thuê",
+        "v2": "Đã ký",
+        "l3": "Nội dung",
+        "v3": "Đã khoá"
       }
     },
-    "journeyNote": "Yêu cầu gửi qua HeyRoom chưa phải là đặt chỗ và không tự giữ phòng. Hồ sơ hợp đồng hiện theo quy trình giấy; báo thanh toán được Chủ trọ hoặc nhân sự đủ quyền xác nhận.",
-    "capabilitiesEyebrow": "CÔNG CỤ ĐANG CÓ",
-    "featuresTitle": "Tập trung vào những đầu việc cốt lõi.",
-    "featuresIntro": "HeyRoom hỗ trợ khám phá phòng và quản lý vận hành cho thuê theo phạm vi chức năng hiện có — từ thông tin tài sản đến hồ sơ và theo dõi thu tiền.",
-    "features": {
-      "properties": {
-        "title": "Nơi cho thuê, tòa nhà và phòng",
-        "body": "Tổ chức không gian cho thuê theo cấu trúc tài sản; theo dõi thông tin và tình trạng phòng gắn với quá trình thuê."
-      },
-      "listingsAndInquiries": {
-        "title": "Tin phòng và yêu cầu thuê",
-        "body": "Đưa tin phòng đủ điều kiện lên khu vực công khai; tiếp nhận, ghi chú và cập nhật yêu cầu từ người quan tâm."
-      },
-      "rentalRecords": {
-        "title": "Hồ sơ thuê theo quy trình hiện tại",
-        "body": "Theo dõi thông tin và trạng thái hợp đồng. Phiên bản hiện tại sử dụng hồ sơ giấy được số hóa, không phải ký điện tử."
-      },
-      "billing": {
-        "title": "Bảng kê và báo thanh toán",
-        "body": "Lập bảng kê theo kỳ, nhận báo chuyển khoản từ người thuê và để Chủ trọ hoặc nhân sự đủ quyền xác nhận thủ công. Bảng kê nội bộ không phải hóa đơn điện tử thuế."
-      },
-      "operations": {
-        "title": "Quyền truy cập và nhật ký thao tác",
-        "body": "Quyền sử dụng được phân theo vai trò; các thao tác có hỗ trợ được ghi nhận trong nhật ký hệ thống."
-      }
+    "device": {
+      "title": "Cuối tháng khỏi đi một vòng ghi số",
+      "p1": "Dãy trọ mười phòng là hai mươi cái đồng hồ, cái trên cao, cái sát đất. Với HeyRoom, người thuê chụp đồng hồ phòng mình rồi gửi lên. Bạn xem ảnh, bấm duyệt, số đó vào thẳng hoá đơn.",
+      "p2": "Phòng nào chưa gửi, bạn vẫn tự nhập được như trước.",
+      "noteTitle": "Bước tiếp theo: khỏi cần chụp.",
+      "note": "Nhóm đang hoàn thiện thiết bị úp lên đồng hồ để tự đọc số, và đã mang ra dãy trọ lắp thử. Ai muốn thì gắn thêm, không gắn vẫn dùng HeyRoom bình thường.",
+      "powerAlt": "Thành viên HeyRoom đội mũ bảo hộ, ướm thử thiết bị cạnh công tơ điện",
+      "waterAlt": "Thành viên HeyRoom gắn thử thiết bị vào ống đồng hồ nước sát đất",
+      "filmAlt": "Hai bàn tay cầm bo mạch của thiết bị đọc đồng hồ trước khi lắp"
     },
-    "closingEyebrow": "BẮT ĐẦU TỪ NHU CẦU CỦA BẠN",
-    "closingTitle": "Bạn đang tìm phòng hay quản lý nơi cho thuê?",
-    "closingBody": "Chọn hành trình phù hợp để khám phá HeyRoom và những công cụ hiện có.",
-    "furtherReading": "Tìm hiểu thêm:",
-    "articlesCta": "Đọc bài viết",
-    "privacyCta": "Chính sách quyền riêng tư"
+    "model": {
+      "title": "Thiết bị nhìn đồng hồ thay bạn",
+      "intro": "Thiết bị nằm ở đáy một chiếc phễu nhựa, miệng phễu úp vừa vòng tròn của đồng hồ. Camera bên trong chụp mặt số, đọc ra con số rồi gửi về HeyRoom, nên không phải cắt dây điện hay tháo ống nước.",
+      "electricity": {
+        "t": "Công tơ điện",
+        "b": "Miệng phễu ôm quanh mặt kính, camera nhìn thẳng vào dãy số kWh."
+      },
+      "water": {
+        "t": "Đồng hồ nước",
+        "b": "Phễu úp lên vòng đồng, camera nhìn thẳng xuống mặt số."
+      },
+      "received": "HeyRoom nhận",
+      "last": "Lần đọc gần nhất",
+      "attach": "Lắp thiết bị",
+      "detach": "Tháo thiết bị",
+      "inside": "Thiết bị gồm những gì?",
+      "parts": {
+        "shell": {
+          "t": "Thân hộp.",
+          "b": "Giữ mọi thứ gọn trong một khối, có dây cấp điện."
+        },
+        "board": {
+          "t": "Mạch Wi-Fi.",
+          "b": "Xử lý ảnh vừa chụp và gửi số đi."
+        },
+        "camera": {
+          "t": "Camera và đèn soi.",
+          "b": "Đồng hồ nằm chỗ tối vẫn chụp được."
+        },
+        "cover": {
+          "t": "Nắp trước.",
+          "b": "Đậy kín hộp, chỉ để ống kính nhô ra và một ô cho đèn."
+        },
+        "funnel": {
+          "t": "Phễu chụp.",
+          "b": "Nhựa đục in 3D. Đầu nhỏ giữ thiết bị, đầu to úp lên đồng hồ."
+        }
+      },
+      "open": "Tách rời",
+      "close": "Khép hộp",
+      "note": "Mô hình minh hoạ, số trên hình là ví dụ. Thiết bị đang được hoàn thiện nên hình dáng có thể thay đổi.",
+      "fit": "Gắn phễu"
+    },
+    "never": {
+      "title": "Ba điều HeyRoom không làm",
+      "hold": {
+        "t": "Không giữ tiền phòng, tiền cọc",
+        "b": "Người thuê chuyển thẳng vào tài khoản ngân hàng của chủ trọ."
+      },
+      "charge": {
+        "t": "Không thu phí người thuê",
+        "b": "HeyRoom chỉ thu phí phần mềm của chủ trọ, tính theo số phòng. Nhà ít phòng có gói miễn phí."
+      },
+      "renew": {
+        "t": "Không tự gia hạn gói",
+        "b": "Hết hạn thì tài khoản về mức miễn phí. Dữ liệu, hợp đồng, hoá đơn vẫn còn nguyên."
+      },
+      "pricing": "Xem bảng giá"
+    },
+    "team": {
+      "title": "Ai làm ra HeyRoom?",
+      "p1": "Một nhóm nhỏ, vừa viết phần mềm vừa tự ráp thiết bị.",
+      "operator": "HeyRoom do {company} vận hành.",
+      "p2": "Bạn có nhà trọ, có góp ý, hay thấy chỗ nào khó dùng, cứ gọi hoặc nhắn thẳng cho nhóm.",
+      "contact": "Gửi lời nhắn",
+      "meetingAlt": "Nhóm HeyRoom họp quanh bàn gỗ với máy tính xách tay",
+      "duoAlt": "Hai thành viên HeyRoom chụp ảnh trước dãy trọ sau buổi thử thiết bị"
+    },
+    "breadcrumbHome": "Trang chủ",
+    "breadcrumbAbout": "Giới thiệu"
   },
   "contact": {
     "title": "Liên hệ",

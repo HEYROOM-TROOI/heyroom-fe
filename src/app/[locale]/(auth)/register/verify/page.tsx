@@ -174,7 +174,7 @@ function VerifyEmailForm() {
   return (
     <>
       <AuthHeading title={t("title")}>
-        {t("codeSentPrefix")} <strong className="break-all text-slate-900">{email}</strong>{" "}
+        {t("codeSentPrefix")} <strong className="break-words text-slate-900">{email}</strong>{" "}
         {t("codeSentSuffix")}
       </AuthHeading>
       <form onSubmit={handleSubmit(onSubmit)} className="mt-7 space-y-5" noValidate>
@@ -194,7 +194,7 @@ function VerifyEmailForm() {
         type="button"
         onClick={() => void handleResend()}
         disabled={cooldown > 0 || resendMutation.isPending}
-        className={`min-h-11 text-sm ${AUTH_LINK} disabled:text-slate-500 disabled:no-underline`}
+        className={`min-h-11 self-start text-sm ${AUTH_LINK} disabled:text-slate-500 disabled:no-underline`}
       >
         {cooldown > 0 ? t("resendIn", { seconds: cooldown }) : t("resend")}
       </button>

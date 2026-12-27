@@ -53,12 +53,13 @@ export function GoogleSignIn({ divider }: { divider: string }) {
       <Suspense fallback={null}>
         <GoogleProblem />
       </Suspense>
-      {/* Colours, border and logo follow https://developers.google.com/identity/branding-guidelines */}
+      {/* Logo and colours follow https://developers.google.com/identity/branding-guidelines, with the light border
+          of the button that Google itself draws. */}
       <button
         type="button"
         onClick={start}
         disabled={leaving}
-        className="flex h-12 w-full items-center justify-center gap-3 rounded-md border border-[#747775] bg-white px-4 text-base font-medium text-[#1f1f1f] transition-colors hover:bg-[#f7f8f8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] disabled:opacity-60"
+        className="flex h-12 w-full items-center justify-center gap-3 rounded-md border border-[#c4c7c5] bg-white px-4 text-base font-medium text-[#1f1f1f] transition-colors hover:bg-[#f7f8f8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#123b70] disabled:opacity-60"
       >
         <GoogleLogo />
         {leaving ? t("opening") : t("continue")}

@@ -11,6 +11,7 @@ import {
   AUTH_INPUT,
   AUTH_LINK,
   AUTH_SUBMIT,
+  AuthFootnote,
   AuthHeading,
   AuthNotice,
 } from "@/components/auth/auth-ui";
@@ -116,19 +117,8 @@ export default function RegisterPage() {
   };
   return (
     <>
-      <AuthHeading title={t("title")}>
-        {t("haveAccount")}{" "}
-        <Suspense
-          fallback={
-            <Link href="/login" className={AUTH_LINK}>
-              {t("loginLink")}
-            </Link>
-          }
-        >
-          <LoginLink />
-        </Suspense>
-      </AuthHeading>
-      <div className="mt-7">
+      <AuthHeading title={t("title")}>{t("subtitle")}</AuthHeading>
+      <div className="mt-8">
         <GoogleSignIn divider={t("orEmail")} />
       </div>
       <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-5" noValidate>
@@ -190,13 +180,25 @@ export default function RegisterPage() {
           {t("submit")}
         </Button>
       </form>
-      <p className="mt-6 text-sm leading-6 text-slate-500">
+      <p className="mt-6 text-base text-slate-600">
+        {t("haveAccount")}{" "}
+        <Suspense
+          fallback={
+            <Link href="/login" className={AUTH_LINK}>
+              {t("loginLink")}
+            </Link>
+          }
+        >
+          <LoginLink />
+        </Suspense>
+      </p>
+      <AuthFootnote>
         {t("agreePrefix")}{" "}
         <Link href="/privacy-policy" className="underline underline-offset-2">
           {t("privacyLink")}
         </Link>
         {t("agreeSuffix")}
-      </p>
+      </AuthFootnote>
     </>
   );
 }

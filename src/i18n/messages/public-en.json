@@ -867,89 +867,138 @@
     "watchVideo": "Watch video"
   },
   "about": {
-    "metaTitle": "About the room-finding and rental management platform",
-    "metaDescription": "HeyRoom connects renters with landlords and supports room listings, rental requests, tenancy records and rent statements in one platform.",
-    "heroEyebrow": "ROOM FINDING & RENTAL MANAGEMENT",
-    "pageTitle": "Find a place that fits. Manage rentals with more clarity.",
-    "pageIntro": "HeyRoom connects people looking for a room with landlords, while helping landlords organise listings, rental requests and day-to-day rental work in one platform.",
-    "heroRentersCta": "Explore rooms",
-    "heroOwnersCta": "For landlords",
-    "heroNote": "A request starts a conversation. It does not reserve a room or replace direct confirmation.",
-    "heroImageAlt": "Illustration of a landlord using HeyRoom on a laptop in a workspace.",
-    "heroImageCaption": "An illustrative view of rental management work with HeyRoom.",
-    "storyEyebrow": "A MORE CONNECTED RENTAL JOURNEY",
-    "storyTitle": "Room discovery and rental operations, in one flow.",
-    "storyBody": "Finding a place starts with a room listing and continues through conversations, rental records and recurring charges. HeyRoom is designed to help renters and landlords follow related steps in one online workspace, with access based on their roles.",
-    "storyLink": "See how HeyRoom supports the rental journey",
-    "audiencesEyebrow": "TWO GROUPS OF USERS",
-    "audiencesTitle": "Useful tools for each side of the rental journey.",
-    "rentersLabel": "RENTERS",
-    "ownersLabel": "LANDLORDS",
-    "forTenantsTitle": "Learn about a room before deciding",
-    "forTenantsBody": "Browse public room listings, read their descriptions and posted costs, then send a request for the landlord to receive. You can talk directly and view the room before deciding to rent.",
-    "forTenantsPoint1": "Review the photos, description and posted price details.",
-    "forTenantsPoint2": "Send a viewing or rental request from a room page.",
-    "forTenantsPoint3": "Discuss rental terms and timing directly with the landlord.",
-    "forTenantsCta": "Find a room",
-    "forOwnersTitle": "Keep rental work organised in one place",
-    "forOwnersBody": "Organise rental properties, publish room listings and receive enquiries. Once a tenancy begins, landlords can follow rental records, statements and payment reports according to their assigned access.",
-    "forOwnersPoint1": "Manage rental properties, buildings, rooms and listings.",
-    "forOwnersPoint2": "Receive requests, add notes and update their progress.",
-    "forOwnersPoint3": "Follow contract records, rent statements and payment reports.",
-    "forOwnersCta": "Learn about HeyRoom for landlords",
-    "journeyEyebrow": "FROM LISTING TO TENANCY",
-    "journeyTitle": "A journey with clear steps along the way.",
-    "journeyIntro": "HeyRoom helps record information and related work at each stage. Renters and landlords still discuss and confirm rental terms with each other.",
-    "journey": {
-      "discover": {
-        "title": "Explore room listings",
-        "body": "Renters browse public listings, photos, descriptions and price details posted by landlords."
+    "metaTitle": "About: find a room and manage your rentals in Vietnam",
+    "metaDescription": "HeyRoom helps renters find a room and landlords handle contracts, utilities and deposits. Every charge shows how it was worked out, and both sides see it.",
+    "slogan": "Trọ ơi!",
+    "title": "Find a room, run your rentals, keep the money clear.",
+    "intro": "Renting or letting, the same jobs come back every month: read the meters, work out the bill, send reminders, dig out the contract. HeyRoom puts them in one place, so both sides look at the same number.",
+    "findRoom": "Find a room",
+    "listRoom": "I have rooms to let",
+    "teamAlt": "The HeyRoom team holding a Hey Room sign in front of a row of rented rooms beside a garden",
+    "teamCaption": "The HeyRoom team at a row of rented rooms.",
+    "video": {
+      "pause": "Pause background video",
+      "play": "Play background video"
+    },
+    "why": {
+      "title": "Trouble in a rented room often starts with a number nobody explained",
+      "p1": "Why is the electricity higher than last month? I paid a deposit of two million, so why did I get less than 1.8 back? Renters hesitate to ask and look difficult. Landlords explain it all again, with the readings in a notebook, the meter photos on a phone and the messages long scrolled away.",
+      "p2": "We built HeyRoom so those questions already have an answer. Every charge shows how it was worked out, and the renter and the landlord see the same thing."
+    },
+    "questions": {
+      "title": "Three questions that keep coming back",
+      "example": "Example",
+      "power": {
+        "q": "“Why is my electricity so high?”",
+        "a": "At the end of the month the renter sends a photo of the meter and the landlord approves it. The bill shows how many units were used and the price of each.",
+        "l1": "Units used",
+        "v1": "62",
+        "l2": "Price per unit",
+        "v2": "3,500₫",
+        "l3": "Electricity",
+        "v3": "217,000₫"
       },
-      "request": {
-        "title": "Send an enquiry",
-        "body": "Renters send a viewing or rental request for the landlord to receive and follow up on."
+      "deposit": {
+        "q": "“How much of my deposit is left?”",
+        "a": "After move-out the landlord sends a statement listing each deduction. The renter has 3 days to accept or dispute it; after that it counts as accepted. The deposit is due back within 7 days of handing over the room.",
+        "l1": "Deposit",
+        "v1": "2,000,000₫",
+        "l2": "Last month’s bill",
+        "v2": "−217,000₫",
+        "l3": "Refund",
+        "v3": "1,783,000₫"
       },
-      "meet": {
-        "title": "Discuss and complete rental records",
-        "body": "Both sides discuss terms, arrange a viewing and complete rental records through the current process."
-      },
-      "manage": {
-        "title": "Follow the tenancy",
-        "body": "Landlords manage tenancy status, periodic statements and payment reports that need confirmation."
+      "contract": {
+        "q": "“What did the contract say?”",
+        "a": "Both sides read and sign on their phones. Once signed, the text is locked. Open or print it any time and you get the version you signed.",
+        "l1": "Landlord",
+        "v1": "Signed",
+        "l2": "Renter",
+        "v2": "Signed",
+        "l3": "Text",
+        "v3": "Locked"
       }
     },
-    "journeyNote": "A request through HeyRoom is not a reservation and does not automatically hold a room. Contract records follow the current paper-based process; the landlord or authorised staff manually confirms payment reports.",
-    "capabilitiesEyebrow": "CURRENT CAPABILITIES",
-    "featuresTitle": "Focused on the work that matters.",
-    "featuresIntro": "HeyRoom supports room discovery and rental operations within the product's current capabilities, from property information to tenancy records and rent tracking.",
-    "features": {
-      "properties": {
-        "title": "Rental properties, buildings and rooms",
-        "body": "Organise rental spaces by property structure and follow room details and status through the tenancy process."
-      },
-      "listingsAndInquiries": {
-        "title": "Room listings and rental requests",
-        "body": "Publish eligible room listings publicly and receive, note and update requests from interested renters."
-      },
-      "rentalRecords": {
-        "title": "Rental records for the current process",
-        "body": "Follow contract details and status. The current version uses digitised paper records; it does not provide electronic signing."
-      },
-      "billing": {
-        "title": "Rent statements and payment reports",
-        "body": "Create periodic statements, receive tenant transfer reports and let an authorised landlord or staff member confirm them manually. Internal statements are not tax e-invoices."
-      },
-      "operations": {
-        "title": "Access roles and activity logs",
-        "body": "Access is assigned by role, and supported actions are recorded in system logs."
-      }
+    "device": {
+      "title": "No more monthly round to read the meters",
+      "p1": "Ten rooms means twenty meters, some high on the wall, some down at the floor. With HeyRoom, renters send a photo of their own meter. You look at it, approve it, and the number goes straight into the bill.",
+      "p2": "If a room has not sent one, you can still type the number in yourself.",
+      "noteTitle": "Next step: no photo needed.",
+      "note": "We are finishing a small device that fits over the meter and reads it by itself, and have taken it to rented rooms to try. It will be an optional extra: HeyRoom works the same without it.",
+      "powerAlt": "A HeyRoom member in a safety helmet holding the device beside an electricity meter",
+      "waterAlt": "A HeyRoom member fitting the device into a water meter pipe at floor level",
+      "filmAlt": "Two hands holding the circuit board of the meter reader before fitting it"
     },
-    "closingEyebrow": "START WITH WHAT YOU NEED",
-    "closingTitle": "Looking for a room or managing rentals?",
-    "closingBody": "Choose a path to explore HeyRoom and the tools currently available.",
-    "furtherReading": "Learn more:",
-    "articlesCta": "Read articles",
-    "privacyCta": "Privacy policy"
+    "model": {
+      "title": "A device that watches the meter for you",
+      "intro": "The device sits at the narrow end of a plastic funnel, and the wide end fits over the round meter. The camera inside takes a picture of the dial, reads the number and sends it to HeyRoom, so no wire is cut and no pipe is opened.",
+      "electricity": {
+        "t": "Electricity meter",
+        "b": "The funnel closes around the glass, and the camera looks straight at the kWh digits."
+      },
+      "water": {
+        "t": "Water meter",
+        "b": "The funnel sits on the brass ring, and the camera looks straight down at the dial."
+      },
+      "received": "HeyRoom gets",
+      "last": "Last reading",
+      "attach": "Fit the device",
+      "detach": "Take it off",
+      "inside": "What is it made of?",
+      "parts": {
+        "shell": {
+          "t": "Case.",
+          "b": "Keeps everything in one piece, with a power cable."
+        },
+        "board": {
+          "t": "Wi-Fi board.",
+          "b": "Works on the picture and sends the number."
+        },
+        "camera": {
+          "t": "Camera and light.",
+          "b": "So a meter in a dark corner can still be photographed."
+        },
+        "cover": {
+          "t": "Front cover.",
+          "b": "Closes the case, with only the lens standing out and a window for the light."
+        },
+        "funnel": {
+          "t": "Funnel.",
+          "b": "Solid 3D-printed plastic. The narrow end holds the device, the wide end fits over the meter."
+        }
+      },
+      "open": "Take apart",
+      "close": "Close case",
+      "note": "Illustrative model with example numbers. The device is still being finished, so its shape may change.",
+      "fit": "Add funnel"
+    },
+    "never": {
+      "title": "Three things HeyRoom does not do",
+      "hold": {
+        "t": "Hold your rent or deposit",
+        "b": "Renters pay straight into the landlord’s bank account."
+      },
+      "charge": {
+        "t": "Charge renters",
+        "b": "Only landlords pay, for the software, by number of rooms. Small houses have a free plan."
+      },
+      "renew": {
+        "t": "Renew a plan by itself",
+        "b": "When a plan ends, the account goes back to the free limit. Data, contracts and bills all stay."
+      },
+      "pricing": "See pricing"
+    },
+    "team": {
+      "title": "Who makes HeyRoom?",
+      "p1": "A small team that writes the software and builds the devices.",
+      "operator": "HeyRoom is run by {company}.",
+      "p2": "If you let rooms, have a suggestion, or find something hard to use, call or write to the team directly.",
+      "contact": "Send a message",
+      "meetingAlt": "The HeyRoom team meeting around a wooden table with laptops",
+      "duoAlt": "Two HeyRoom members in front of the rooms after a day of testing"
+    },
+    "breadcrumbHome": "Home",
+    "breadcrumbAbout": "About"
   },
   "contact": {
     "title": "Contact",

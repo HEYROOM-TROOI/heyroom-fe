@@ -14,6 +14,8 @@ badges/most-*.webp    https://github.com/microsoft/fluentui-emoji  (Fire, MIT li
 badges/new-*.webp     https://github.com/microsoft/fluentui-emoji  (Sparkles, MIT licence, Microsoft Corporation)
 budget-pig/back, front, mask  https://www.pexels.com/photo/3833052/  (Joslyn Pickens)
 budget-pig/money.webp  picture supplied by the owner of HeyRoom, source and licence to be confirmed
+../about/hero*.mp4, hero-poster.webp  https://www.pexels.com/video/38444650/  /38224338/  /18693817/  (cut and recoloured)
+../about/, everything else  photos and clips taken by the HeyRoom team
 journey/*.webp        HeyRoom screens captured with demo data
 
 Partner logos (../partners), trademarks of their owners:

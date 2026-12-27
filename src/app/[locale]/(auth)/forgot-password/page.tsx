@@ -131,7 +131,10 @@ function EmailStep({
           {t("sendCode")}
         </Button>
       </form>
-      <Link href="/login" className={`mt-4 inline-flex min-h-11 items-center ${AUTH_LINK}`}>
+      <Link
+        href="/login"
+        className={`mt-4 inline-flex min-h-11 items-center self-start ${AUTH_LINK}`}
+      >
         {t("backLogin")}
       </Link>
     </>
@@ -200,7 +203,7 @@ function ResetStep({
       <AuthHeading title={t("resetTitle")}>
         {t.rich("resetSubtitle", {
           email,
-          b: (chunks) => <strong className="break-all text-slate-900">{chunks}</strong>,
+          b: (chunks) => <strong className="break-words text-slate-900">{chunks}</strong>,
         })}
       </AuthHeading>
       <form onSubmit={handleSubmit(onSubmit)} className="mt-7 space-y-5" noValidate>

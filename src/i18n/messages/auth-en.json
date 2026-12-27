@@ -17,8 +17,9 @@
     "agreePrefix": "By continuing, you agree to the HeyRoom",
     "privacyLink": "privacy policy",
     "agreeSuffix": ".",
-    "title": "Log in",
-    "orEmail": "or use your email"
+    "title": "Welcome back",
+    "orEmail": "or use your email",
+    "subtitle": "Log in to carry on with HeyRoom."
   },
   "forgot": {
     "backLogin": "Back to log in",
@@ -65,7 +66,8 @@
     "privacyLink": "privacy policy",
     "agreeSuffix": ".",
     "errorGeneric": "Could not create the account at this time. Please try again.",
-    "orEmail": "or sign up with your email"
+    "orEmail": "or sign up with your email",
+    "subtitle": "Free for tenants and landlords."
   },
   "verify": {
     "errorGeneric": "Could not verify at this time. Please try again.",
@@ -115,7 +117,10 @@
     "deleteFailed": "The account could not be deleted. Try again in a few minutes."
   },
   "frame": {
-    "backHome": "Back to home"
+    "backHome": "Back to home",
+    "titleFirst": "Easier renting.",
+    "titleSecond": "Easier managing.",
+    "note": "Rooms, contracts and bills in one place."
   },
   "google": {
     "continue": "Continue with Google",

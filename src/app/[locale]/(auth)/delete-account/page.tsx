@@ -49,7 +49,10 @@ export default function DeleteAccountPage() {
   }, [waiting]);
 
   const explain = (problem: unknown, fallback: string) => {
-    if ((problem as { status?: number }).status === 429) return t("rateLimited");
+    const status = (problem as { status?: number }).status;
+    if (status === 429) return t("rateLimited");
+    // Nothing came back, so the only text there is comes from the browser, in English.
+    if (!status) return fallback;
     return parseApiError(problem, locale).message || fallback;
   };
 
@@ -90,7 +93,7 @@ export default function DeleteAccountPage() {
         <AuthHeading title={t("successTitle")}>
           {t.rich("successDescription", {
             email,
-            b: (chunks) => <strong className="break-all text-slate-900">{chunks}</strong>,
+            b: (chunks) => <strong className="break-words text-slate-900">{chunks}</strong>,
           })}
         </AuthHeading>
         <Button asChild size="lg" className={`mt-7 ${AUTH_SUBMIT}`}>
@@ -120,13 +123,16 @@ export default function DeleteAccountPage() {
             value={typedEmail ?? signedInEmail}
             onChange={(event) => setTypedEmail(event.target.value)}
           />
-          <AuthNotice tone="info">{t("emailWarning")}</AuthNotice>
+          <AuthNotice tone="warning">{t("emailWarning")}</AuthNotice>
           {error ? <AuthNotice>{error}</AuthNotice> : null}
           <Button type="submit" size="lg" loading={sendCode.isPending} className={AUTH_SUBMIT}>
             {t("sendOtp")}
           </Button>
         </form>
-        <Link href="/" className={`mt-4 inline-flex min-h-11 items-center ${AUTH_LINK}`}>
+        <Link
+          href="/"
+          className={`mt-4 inline-flex min-h-11 items-center self-start ${AUTH_LINK}`}
+        >
           {t("keepAccount")}
         </Link>
       </>
@@ -137,7 +143,7 @@ export default function DeleteAccountPage() {
       <AuthHeading title={t("otpStepTitle")}>
         {t.rich("otpStepSubtitle", {
           email,
-          b: (chunks) => <strong className="break-all text-slate-900">{chunks}</strong>,
+          b: (chunks) => <strong className="break-words text-slate-900">{chunks}</strong>,
         })}
       </AuthHeading>
       <form

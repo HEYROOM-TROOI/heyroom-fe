@@ -53,6 +53,7 @@ export function CookieNotice() {
   return (
     <section
       aria-label={t("title")}
+      data-cookie-notice
       data-holds-invite
       // Rumi keeps the bottom-right corner, so on phones this stops short of it; it also waits there while a
       // toast is up, because both would sit at the bottom.

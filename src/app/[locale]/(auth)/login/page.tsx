@@ -11,6 +11,7 @@ import {
   AUTH_INPUT,
   AUTH_LINK,
   AUTH_SUBMIT,
+  AuthFootnote,
   AuthHeading,
   AuthNotice,
 } from "@/components/auth/auth-ui";
@@ -104,19 +105,8 @@ export default function LoginPage() {
   };
   return (
     <>
-      <AuthHeading title={t("title")}>
-        {t("noAccount")}{" "}
-        <Suspense
-          fallback={
-            <Link href="/register" className={AUTH_LINK}>
-              {t("registerLink")}
-            </Link>
-          }
-        >
-          <RegisterLink />
-        </Suspense>
-      </AuthHeading>
-      <div className="mt-7">
+      <AuthHeading title={t("title")}>{t("subtitle")}</AuthHeading>
+      <div className="mt-8">
         <GoogleSignIn divider={t("orEmail")} />
       </div>
       <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-5" noValidate>
@@ -133,6 +123,7 @@ export default function LoginPage() {
           <PasswordInput
             label={t("passwordLabel")}
             autoComplete="current-password"
+            placeholder={t("passwordPlaceholder")}
             className={AUTH_INPUT}
             error={errors.password?.message}
             {...register("password")}
@@ -161,19 +152,31 @@ export default function LoginPage() {
           {t("submit")}
         </Button>
       </form>
-      <p className="mt-6 text-sm leading-6 text-slate-500">
+      <p className="mt-6 text-base text-slate-600">
+        {t("noAccount")}{" "}
+        <Suspense
+          fallback={
+            <Link href="/register" className={AUTH_LINK}>
+              {t("registerLink")}
+            </Link>
+          }
+        >
+          <RegisterLink />
+        </Suspense>
+      </p>
+      <AuthFootnote>
         {t("agreePrefix")}{" "}
         <Link href="/privacy-policy" className="underline underline-offset-2">
           {t("privacyLink")}
         </Link>
         {t("agreeSuffix")}
-      </p>
-      <Link
-        href="/delete-account"
-        className="mt-1 inline-flex min-h-11 items-center text-sm text-slate-500 underline underline-offset-2 hover:text-slate-700"
-      >
-        {t("deleteAccount")}
-      </Link>
+        <Link
+          href="/delete-account"
+          className="block w-fit underline underline-offset-2 max-lg:mt-1 max-lg:leading-11"
+        >
+          {t("deleteAccount")}
+        </Link>
+      </AuthFootnote>
     </>
   );
 }

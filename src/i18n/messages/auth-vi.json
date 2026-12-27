@@ -16,9 +16,10 @@
     "submit": "Đăng nhập",
     "agreePrefix": "Khi tiếp tục, bạn đồng ý với",
     "privacyLink": "chính sách quyền riêng tư",
-    "agreeSuffix": " của HeyRoom.",
-    "title": "Đăng nhập",
-    "orEmail": "hoặc dùng email"
+    "agreeSuffix": ".",
+    "title": "Chào mừng trở lại",
+    "orEmail": "hoặc dùng email",
+    "subtitle": "Đăng nhập để tiếp tục với HeyRoom."
   },
   "forgot": {
     "backLogin": "Quay lại đăng nhập",
@@ -63,9 +64,10 @@
     "submit": "Tạo tài khoản",
     "agreePrefix": "Khi tạo tài khoản, bạn đồng ý với",
     "privacyLink": "chính sách quyền riêng tư",
-    "agreeSuffix": " của HeyRoom.",
+    "agreeSuffix": ".",
     "errorGeneric": "Không thể tạo tài khoản lúc này. Vui lòng thử lại.",
-    "orEmail": "hoặc đăng ký bằng email"
+    "orEmail": "hoặc đăng ký bằng email",
+    "subtitle": "Miễn phí cho cả người thuê và chủ trọ."
   },
   "verify": {
     "errorGeneric": "Không thể xác thực lúc này. Vui lòng thử lại.",
@@ -115,7 +117,10 @@
     "deleteFailed": "Chưa xoá được tài khoản. Hãy thử lại sau ít phút."
   },
   "frame": {
-    "backHome": "Về trang chủ"
+    "backHome": "Về trang chủ",
+    "titleFirst": "Tìm trọ dễ dàng.",
+    "titleSecond": "Quản lý nhẹ nhàng.",
+    "note": "Tin phòng, hợp đồng, hoá đơn ở cùng một nơi."
   },
   "google": {
     "continue": "Tiếp tục với Google",

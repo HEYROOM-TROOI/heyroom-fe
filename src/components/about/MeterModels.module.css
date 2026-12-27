@@ -1,0 +1,158 @@
+/* Small movements of the meter models. One reading cycle is 5 s (CYCLE_MS): count, send, arrive. */
+
+.current {
+  stroke-dasharray: 5 17;
+  animation: flow-22 0.7s linear infinite;
+}
+.water {
+  stroke-dasharray: 12 20;
+  animation: flow-32 1.1s linear infinite;
+}
+.fall {
+  stroke-dasharray: 9 13;
+  animation: flow-22 0.5s linear infinite;
+}
+.wheel {
+  stroke-dasharray: 10 54;
+  animation: flow-64 2.4s linear infinite;
+}
+.circuit {
+  stroke-dasharray: 8 8;
+  animation: flow-32 1.8s linear infinite;
+}
+.needle {
+  animation: turn 5s linear infinite;
+}
+.blink {
+  animation: blink 1.6s ease-in-out infinite;
+}
+.glow {
+  animation: glow 2.6s ease-in-out infinite;
+}
+.lamp {
+  animation: lamp 2.6s ease-in-out infinite;
+}
+.ripple {
+  animation: ripple 1.5s ease-out infinite;
+}
+.roll {
+  animation: roll 0.5s ease-out;
+}
+.arrive {
+  animation: arrive 0.45s ease-out;
+}
+.signal {
+  opacity: 0.25;
+  animation: signal 5s linear;
+}
+.packet {
+  stroke-dasharray: 5 200;
+  stroke-dashoffset: 6;
+  animation: packet 5s linear;
+}
+
+.idle * {
+  animation-play-state: paused !important;
+}
+
+@keyframes flow-22 {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+@keyframes flow-32 {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+@keyframes flow-64 {
+  to {
+    stroke-dashoffset: -64;
+  }
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+@keyframes lamp {
+  50% {
+    opacity: 0.6;
+  }
+}
+@keyframes ripple {
+  from {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+@keyframes roll {
+  from {
+    transform: translateY(24px);
+  }
+}
+@keyframes arrive {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+@keyframes signal {
+  0%,
+  22%,
+  100% {
+    opacity: 0.25;
+  }
+  4%,
+  14% {
+    opacity: 1;
+  }
+}
+@keyframes packet {
+  0%,
+  36% {
+    stroke-dashoffset: 6;
+  }
+  66%,
+  100% {
+    stroke-dashoffset: -101;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .idle *,
+  .current,
+  .water,
+  .fall,
+  .wheel,
+  .circuit,
+  .needle,
+  .blink,
+  .glow,
+  .lamp,
+  .ripple,
+  .roll,
+  .arrive,
+  .signal,
+  .packet {
+    animation: none !important;
+  }
+}

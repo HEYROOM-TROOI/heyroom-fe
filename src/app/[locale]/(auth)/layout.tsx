@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { isAppLocale } from "@/i18n/routing";
+import { AuthPanelText } from "@/components/auth/AuthPanelText";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { Link } from "@/i18n/navigation";
 import siteUrl from "@/lib/configs/site-url";
@@ -53,8 +54,8 @@ export async function generateMetadata({
 }
 
 /**
- * One frame for every page about the account itself: a white card on the HeyRoom photo, and just the card's
- * content on a phone. The pages only bring what goes inside.
+ * One frame for every page about the account itself: the HeyRoom photo in a rounded frame on the left and the
+ * page's content on white on the right. Below 1024px there is only the content, with the logo above it.
  */
 export default async function AuthLayout({
   children,
@@ -69,50 +70,61 @@ export default async function AuthLayout({
     namespace: "auth.frame",
   });
   return (
-    <div className="relative isolate flex min-h-dvh flex-col bg-white sm:bg-[#dfe7f1]">
-      <div className="fixed inset-0 -z-10 hidden overflow-hidden sm:block">
-        {/* Lazy: a phone never shows it, so it never downloads it. */}
+    <div className="min-h-dvh bg-white lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:p-5">
+      {/* Stays in view while a long form scrolls. */}
+      <aside className="sticky top-5 hidden h-[calc(100dvh-2.5rem)] min-h-[26rem] overflow-hidden rounded-xl bg-[#123b70] text-white lg:block">
+        {/* Lazy: a phone never shows it, so it never downloads it. The photo is as wide as 1.8 times its height.
+            It is mirrored: the towers and the lit path fill the right, and the calm water is where the words go. */}
         <Image
           src={photo}
           alt=""
           fill
           loading="lazy"
           placeholder="blur"
-          sizes="100vw"
-          className="object-cover"
+          sizes="180vh"
+          className="-scale-x-100 object-cover object-[7%_center]"
         />
-        {/* Only the strip behind the links is darkened; the photo itself stays bright. */}
-        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#0b2747]/75 to-transparent" />
-      </div>
-      <header className="flex items-center justify-between px-5 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-2 sm:px-8 sm:pt-5">
+        <div className="absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-[#082345]/60 to-transparent" />
         <Link
           href="/"
-          className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-slate-700 underline-offset-4 hover:underline sm:text-white"
+          className="absolute top-10 left-11 z-10 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-white"
         >
-          <ArrowLeft className="size-4" aria-hidden="true" /> {t("backHome")}
+          <Image
+            src="/branding/heyroom-logo-on-dark.png"
+            alt="HeyRoom"
+            width={640}
+            height={223}
+            loading="eager"
+            className="h-auto w-40"
+          />
         </Link>
-        <div className="sm:hidden">
+        <AuthPanelText title={[t("titleFirst"), t("titleSecond")]} note={t("note")} />
+      </aside>
+      <div className="flex min-h-dvh flex-col lg:min-h-[calc(100dvh-2.5rem)]">
+        <header className="flex items-center justify-between px-5 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-2 sm:px-8 lg:pt-3">
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-slate-600 underline-offset-4 hover:text-slate-900 hover:underline"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" /> {t("backHome")}
+          </Link>
           <LanguageSwitcher variant="light" />
-        </div>
-        <div className="hidden sm:block">
-          <LanguageSwitcher variant="dark" />
-        </div>
-      </header>
-      <main className="flex flex-1 justify-center px-5 pt-4 pb-28 sm:items-center sm:py-8">
-        <div className="w-full max-w-[28rem] sm:rounded-lg sm:bg-white sm:px-10 sm:py-9 sm:shadow-[0_24px_60px_-12px_rgba(11,39,71,0.45)]">
-          <Link href="/" className="mb-7 block w-fit">
+        </header>
+        {/* The two empty flexible ends keep the form in the middle; an AuthFootnote goes below the second one. */}
+        <main className="mx-auto flex w-full max-w-[27.5rem] flex-1 flex-col px-5 pt-4 pb-28 sm:pb-10 lg:max-w-[28.5rem] lg:px-7 lg:pt-6 lg:pb-3 lg:before:flex-1 lg:after:order-1 lg:after:flex-1">
+          <Link href="/" className="mb-7 block w-fit lg:hidden">
             <Image
               src="/ThumnailSeo.png"
               alt="HeyRoom"
               width={728}
               height={355}
-              priority
+              loading="eager"
               className="h-auto w-28"
             />
           </Link>
           {children}
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }
